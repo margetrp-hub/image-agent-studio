@@ -313,6 +313,10 @@ func TestNodeSQLiteInteroperability(t *testing.T) {
 	if _, statErr := os.Stat(authModule); statErr != nil {
 		t.Skipf("standaloneAuth.js not accessible: %v", statErr)
 	}
+	undiciPkg := filepath.Join(repoRoot, "node_modules", "undici", "package.json")
+	if _, statErr := os.Stat(undiciPkg); statErr != nil {
+		t.Skipf("node_modules/undici not installed; skipping Node SQLite interop test: %v", statErr)
+	}
 
 	dataDir := t.TempDir()
 	dbPath := filepath.Join(dataDir, "auth.sqlite")

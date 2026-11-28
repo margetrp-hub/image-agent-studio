@@ -206,7 +206,7 @@ try {
   assert(sideResult.images.every((item) => item.complete && item.naturalWidth > 0 && item.naturalHeight > 0), 'Reference thumbnails did not finish loading real image content.', sideResult);
   assert(sideResult.images.every((item) => item.width > 80 && item.height > 80), 'Reference thumbnails are too small to read as thumbnails.', sideResult);
   assert(sideResult.panelRect?.right >= sideResult.viewport.width - 1, 'Reference panel should be attached to the right edge.', sideResult);
-  assert(sideResult.panelRect?.height >= sideResult.viewport.height - 1, 'Reference panel should run full height.', sideResult);
+  assert(sideResult.panelRect?.bottom >= sideResult.viewport.height - 1 && sideResult.panelRect?.height >= sideResult.viewport.height - 60, 'Reference panel should run full workspace height below the topbar.', sideResult);
   assert(!sideResult.panelText.includes('reference-product-angle') && !sideResult.panelText.includes('reference-style-board'), 'Reference sidebar should not expose filenames as primary content.', sideResult);
   assert(sideResult.uploadText.includes('继续添加 / 拖入更多'), 'Reference upload drop zone should describe the next action after files are selected.', sideResult);
 

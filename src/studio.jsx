@@ -6411,6 +6411,31 @@ function StudioApp() {
     firstRunOpen
   ]);
 
+  const isPreservedCommunityItem = (item) => Boolean(
+    item?.kind === 'community-prompt' || String(item?.id || '').startsWith('share-')
+  );
+
+  const mergePreservedCommunityCases = (currentData, nextData) => {
+    const base = nextData || EMPTY_SITE_DATA;
+    const preserved = (currentData?.cases || []).filter(isPreservedCommunityItem);
+    if (!preserved.length) return base;
+    const baseCases = Array.isArray(base.cases) ? base.cases : [];
+    const seen = new Set(baseCases.map((item) => String(item?.id || '')));
+    const additions = preserved.filter((item) => !seen.has(String(item?.id || '')));
+    if (!additions.length) return base;
+    const mergedCases = [...additions, ...baseCases];
+    const mergedCategories = [...new Set([
+      ...(Array.isArray(base.categories) ? base.categories : []),
+      ...additions.map((item) => item?.category).filter(Boolean)
+    ])].sort();
+    return {
+      ...base,
+      totalCases: Math.max(Number(base.totalCases || 0) + additions.length, mergedCases.length),
+      categories: mergedCategories,
+      cases: mergedCases
+    };
+  };
+
   useEffect(() => {
     if (activeWorkspace === 'inspiration') setLibraryRequested(true);
   }, [activeWorkspace]);
@@ -6422,16 +6447,16 @@ function StudioApp() {
     const signal = controller.signal;
     if (!session?.accessToken) {
       let active = true;
-      setSiteData(null);
+      setSiteData((current) => (current?.cases?.some(isPreservedCommunityItem) ? current : null));
       loadStaticLibraryData({ signal })
         .then((nextSiteData) => {
           if (!active) return;
-          setSiteData(nextSiteData);
+          setSiteData((current) => mergePreservedCommunityCases(current, nextSiteData));
           setSelectedCase(null);
         })
         .catch(() => {
           if (!active) return;
-          setSiteData(EMPTY_SITE_DATA);
+          setSiteData((current) => mergePreservedCommunityCases(current, EMPTY_SITE_DATA));
           setSelectedCase(null);
         });
       return () => {
@@ -6441,7 +6466,7 @@ function StudioApp() {
     }
     let active = true;
     const libraryClient = createHistoryClient({ session });
-    setSiteData(null);
+    setSiteData((current) => (current?.cases?.some(isPreservedCommunityItem) ? current : null));
     libraryClient.listLibrary({ signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]) })
       .then((payload) => {
         if (!active) return;
@@ -6453,9 +6478,9 @@ function StudioApp() {
       })
       .then((nextSiteData) => {
         if (!active) return;
-        setSiteData(nextSiteData);
+        setSiteData((current) => mergePreservedCommunityCases(current, nextSiteData));
         const savedDraft = loadDraft();
-        const cases = nextSiteData.cases || [];
+        const cases = nextSiteData?.cases || [];
         const draftedCase = savedDraft?.caseId ? cases.find((item) => String(item.id) === String(savedDraft.caseId)) : null;
         setSelectedCase(draftedCase || null);
       })
@@ -6464,12 +6489,12 @@ function StudioApp() {
         loadStaticLibraryData({ signal, skipService: true })
           .then((nextSiteData) => {
             if (!active) return;
-            setSiteData(nextSiteData);
+            setSiteData((current) => mergePreservedCommunityCases(current, nextSiteData));
             setBootError('');
           })
           .catch(() => {
             if (!active) return;
-            setSiteData(EMPTY_SITE_DATA);
+            setSiteData((current) => mergePreservedCommunityCases(current, EMPTY_SITE_DATA));
             setBootError(error.message);
           });
       });

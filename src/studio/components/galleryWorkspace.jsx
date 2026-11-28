@@ -116,8 +116,9 @@ function isDuplicatePreview(title, promptPreview) {
   const b = String(promptPreview || '').replace(/\s+/g, ' ').trim();
   if (!a || !b) return true;
   if (a === b) return true;
-  const cleanA = a.replace(/\.{3}$|…$/, '');
-  return cleanA.length >= 10 && b.startsWith(cleanA);
+  const cleanA = a.replace(/(\.{3}|…)$/, '').trim();
+  const cleanB = b.replace(/(\.{3}|…)$/, '').trim();
+  return cleanA === cleanB || (cleanA.length >= 10 && cleanA.length >= cleanB.length && cleanA.startsWith(cleanB));
 }
 
 function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onAppend, onReact, t = (key, fallback) => fallback || key }) {
@@ -324,7 +325,7 @@ function HistoryCard({
     : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? QUALITY_LABELS[item.quality] || item.quality : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : '', usage].filter(Boolean);
   const titleText = isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(item.prompt, 32);
   const promptExcerpt = compact(item.prompt, 74);
-  const showPromptExcerpt = Boolean(promptExcerpt) && !isDuplicatePreview(titleText, item.prompt);
+  const showPromptExcerpt = Boolean(promptExcerpt) && !isDuplicatePreview(titleText, promptExcerpt);
   return (
     <div className={`historyTile ${selected ? 'selected' : ''}`}>
       <button className="historyOpen" type="button" onClick={() => onSelect(item)}>
