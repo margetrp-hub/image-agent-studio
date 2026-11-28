@@ -1,0 +1,44 @@
+# 单容器开箱极简版（内置 Go 服务端 + 内嵌 SQLite WAL + 已构建前端，无 Nginx / Node / 复杂配置）
+# 用法：docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+# 访问：http://localhost:8080/studio/
+
+services:
+  studio:
+    build:
+      context: ../..
+      target: studio-go-allinone
+      args:
+        STUDIO_BASE_PATH: /studio/
+        VITE_STUDIO_STANDALONE: ${VITE_STUDIO_STANDALONE:-false}
+        VITE_STUDIO_GATEWAY_PROXY: ${VITE_STUDIO_GATEWAY_PROXY:-false}
+    image: image-agent-studio-allinone:local
+    env_file:
+      - path: .env.quickstart
+        required: false
+    environment:
+      STUDIO_RUNTIME_MODE: production
+      STUDIO_AUTH_MODE: ${STUDIO_AUTH_MODE:-local}
+      STUDIO_GATEWAY_TYPE: ${STUDIO_GATEWAY_TYPE:-sub2api}
+      STUDIO_GATEWAY_AUTH: ${STUDIO_GATEWAY_AUTH:-api-key}
+      AI_GATEWAY_BASE_URL: ${AI_GATEWAY_BASE_URL:-}
+      STUDIO_MASTER_KEY: ${STUDIO_MASTER_KEY:-}
+      STUDIO_STATIC_DIR: /app/www
+      STUDIO_HISTORY_HOST: 0.0.0.0
+      STUDIO_HISTORY_PORT: 8080
+      STUDIO_DATA_DIR: /data
+      STUDIO_LIBRARY_DIR: /app/library
+      STUDIO_LIBRARY_ASSET_DIR: /app/library/image-library
+      STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    ports:
+      - "${STUDIO_PORT:-8080}:8080"
+    volumes:
+      - studio-go-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/studio-api/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  studio-go-data:

@@ -1,0 +1,80 @@
+# 3 分钟新手极简上手指南
+
+Image Agent Studio 从 `v1.0.33` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。根据你的使用方式任选其一即可，最快 **30 秒** 启动：
+
+---
+
+## 方式一：Windows 纯 Go 桌面版（最简单，0 配置推荐）
+
+适合个人在本地电脑直接使用，无需安装 Docker、Node.js 或配置反向代理：
+
+1. 前往 [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v<版本>-windows-amd64.zip`。
+2. 解压后双击运行 `Image-Agent-Studio-Desktop.exe`。
+3. 在弹出的 **「创建第一张图片」** 新手向导中：
+   - 点选顶部的 **一键预设**（如 `OpenAI 官方`、`Google Gemini`、`xAI Grok`、`NewAPI / 聚合站` 或 `自定义兼容接口`），系统会自动填好接口地址与默认生图模型；
+   - 粘贴你的 API Key，点 **下一步**；
+   - 输入想法，或直接点击底部的 **新手示例提示词**，点击 **生成第一张** 即可出图！
+
+> 提示：桌面端按 `Ctrl + Shift + D` 可随时在「本地离线工作区」与「远程服务器（如线上团队工作台）」之间切换。
+
+---
+
+## 方式二：Go 单容器一体版（极简 Docker 自托管）
+
+只需 1 个轻量容器，同时托管前端静态页面、API 与 SQLite 数据卷，无需手写 Nginx 配置：
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+```
+
+打开浏览器访问：
+
+```text
+http://localhost:8080/studio/
+```
+
+如需自定义端口、接网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），只需复制或修改 [极简环境变量模板](../../deploy/quickstart/.env.quickstart) 即可。
+
+---
+
+## 方式三：已有 Sub2API / New API 网关（无管理后台轻量部署）
+
+如果你已有现成的网关站点，且账号与额度统一由网关管理：
+
+1. 复制根目录 `.env.example` 为 `.env`（只需改动第 1 段 Quick Start 中的 2 个参数）：
+
+   ```env
+   AI_GATEWAY_BASE_URL=https://你的网关域名
+   STUDIO_GATEWAY_TYPE=sub2api   # 或 newapi
+   ```
+
+2. 启动：
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. 打开 `http://localhost:8080/studio/`，填自己的 API Key 即可使用。若不想自行编译前端，可直接从 Releases 下载 `image-agent-studio-lite-<版本>.tar.gz` 解压即用。
+
+---
+
+## 常用服务商填写速查表
+
+| 常用类型 | 接口地址示例 | 默认生图模型 |
+| :--- | :--- | :--- |
+| **OpenAI 官方** | `https://api.openai.com/v1` | `gpt-image-2` |
+| **Google Gemini** | `https://generativelanguage.googleapis.com` | `gemini-3.1-flash-image` |
+| **xAI Grok** | `https://api.x.ai/v1` | `grok-imagine-image` |
+| **NewAPI / 聚合站** | `https://你的中转站域名`（可省略或保留 `/v1`） | `gpt-image-2` |
+
+---
+
+## 常见上手排查（3 条够用）
+
+1. **提示 `ORIGIN_NOT_ALLOWED`（HTTP 403）**
+   - 原因：浏览器的访问域名/端口不在服务端的 `STUDIO_ALLOWED_ORIGINS` 白名单中。
+   - 解决：把浏览器地址栏的 `协议://域名:端口`（例如 `http://192.168.1.10:8080`）加入 `.env` 的 `STUDIO_ALLOWED_ORIGINS`（逗号分隔）后重启服务。
+2. **模型下拉框为空或同步失败**
+   - 先确认是否填入了正确的接口根地址与 API Key；部分中转接口未开放 `/v1/models` 时，直接在「生图模型」输入框手填模型名也能正常生图。
+3. **本机本地测试自建或内网接口提示地址被拒绝**
+   - 默认服务端会拦截私网与 `localhost` 出站地址；仅在可信内网部署时，在环境变量加设 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`。

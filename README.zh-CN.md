@@ -1,71 +1,40 @@
 # Image Agent Studio
 
-默认采用无管理后台的轻量部署：账号、API Key、额度与扣费归 Sub2API / New API，Studio 保留创作界面、任务队列、历史和图片资产。沿用一个仓库、一套核心代码。
+独立 AI 图像与视频创作工作站（内置 Go 服务端与 Wails 桌面端支持），提供提示词管理、参考图生图、Mask 局部重绘、多分支历史、图库资产与任务队列。
 
-不想自行构建前端时，从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-lite-<版本>.tar.gz`，按包内说明填 `.env` 后启动。正式 Release 发布后自动生成同版本轻量包；维护和补发说明见 [轻量发布](docs/LITE-RELEASE.md)。
+## 30 秒快速开始
 
-快速开始：复制 `.env.example` 为 `.env`，设置 `AI_GATEWAY_BASE_URL` 为网关站点根地址，选择 `STUDIO_GATEWAY_TYPE=sub2api` 或 `newapi`，运行 `docker compose up --build -d`，打开 `http://localhost:8080/studio/`，填自己的 API Key 即可。无需创建 Studio 管理员或配置共享模型 Key。
+| 使用场景 | 启动方式 | 文档 |
+| :--- | :--- | :--- |
+| **本地极简单容器（新手推荐）** | `docker compose -f deploy/quickstart/docker-compose.go.yml --env-file deploy/quickstart/.env.quickstart up --build -d` | [3 分钟快速上手](docs/QUICKSTART.zh-CN.md) |
+| **标准 Docker 生产 / 网关模式** | `cp .env.example .env && docker compose up --build -d` | [Docker 部署](docs/DOCKER.zh-CN.md) |
+| **预构建轻量发布包** | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-lite-<版本>.tar.gz` | [轻量发布](docs/LITE-RELEASE.md) |
+| **Windows 桌面端** | 运行打包后的桌面安装程序或 `npm run package:windows:go` / `npm run package:windows` | [Windows 桌面端](docs/WINDOWS-DESKTOP.zh-CN.md) |
 
-默认按 Key 隔离历史；Key 只保留在浏览器当前标签页会话，关闭后重新连接即可找回服务端历史。换 Key 前导出个人备份，连接新 Key 后恢复。已有站点可选 `STUDIO_GATEWAY_AUTH=account`，使用网关账号身份保存历史，详见 [Docker 部署](docs/DOCKER.zh-CN.md)。旧 standalone 数据不自动迁移，升级前保留明确配置与备份。
+- **首次使用极简引导**：打开工作站后，在引导弹窗中一键选择预设服务商（**OpenAI 官方** / **Google Gemini** / **xAI** / **NewAPI / OneAPI** / **自定义兼容接口**），填入 API Key 即可直接开始创作，并内置示例提示词胶囊可供一键体验。
+- **按 Key / 账号隔离**：在 `gateway` 轻量模式下，账号、API Key 与计费保留在 Sub2API / New API；默认按 Key 隔离历史（只留在当前标签页会话），可选 `STUDIO_GATEWAY_AUTH=account` 使用网关账号保存历史。
+- **在线演示**：[studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/) · English README: [README.md](./README.md)
 
-我做 Image Agent Studio，是因为生图工作流很容易被拆散：提示词在一个地方，参考图在另一个地方，参数藏在请求里，生成结果刷新后又可能丢，上下文和分支关系也很难追。
+## 交流与支持
 
-这个项目想把这些东西放回一个稳定工作区：写需求、挂参考图、选模型路线、生成或编辑、把结果留在画布上，并且能从任意一张图继续往下做，不丢提示词、Mask、参数、分支和历史。
+欢迎加入 QQ 交流群 `260789529`，交流 AI 生图工作流、OpenAI 兼容接口、NewAPI / Sub2API 适配、Docker 部署与桌面端使用经验。
 
-核心项目 **不依赖 Sub2API 或 NewAPI**。它们只是可选的适配器/网关形态。工作站本身可以连接官方 OpenAI 风格接口、自定义 OpenAI 兼容接口、NewAPI 兼容部署、Sub2API 兼容部署，以及未来的图片、视频模型适配器。
-
-Image Agent Studio 是独立的创作工作站。它不是 Image Agent Canvas Codex 插件，也不内置该插件。
-
-演示入口：[studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/)
-
-English README: [README.md](./README.md)
-
-## 交流
-
-如果你也在做 AI 生图工作流、提示词工作流、OpenAI 兼容接口、自定义模型网关、NewAPI、Sub2API、Docker 部署或后续视频创作工作站，欢迎加入 QQ 交流群：`260789529`。
+> 核心项目 **不依赖 Sub2API 或 NewAPI**，它们只是可选网关形态；工作站可直连 OpenAI 官方接口、Gemini、xAI、NewAPI 或任意 OpenAI 兼容网关。它与 Image Agent Canvas Codex 插件互相独立，不内置该插件。
 
 ## 中文搜索关键词
 
 AI 图像工作站、AI 生图工作台、图片生成工作流、提示词工作流、参考图生图、Mask 局部重绘、OpenAI 兼容接口、NewAPI 适配、Sub2API 适配、自托管生图平台、AI 创作画布、图片历史图库、图像生成队列、视频创作工作站。
 
-## 当前运行线
+## 当前架构（v1.0.33 Go 主线 + 兼容层）
 
-Go 迁移期间，根目录 Web 应用和 Node Studio 服务仍是兼容现有部署的运行线。
+自 `v1.0.33` 起，生产服务端与桌面端已切换至 Go 核心运行时，同时保留兼容契约以支持平滑升级：
 
-- 文生图默认使用 `POST /v1/images/generations`。
-- 参考图编辑和 Mask 局部重绘使用 `POST /v1/images/edits`。
-- 提示词助手使用 `POST /v1/chat/completions`。
-- `xai-compatible` 适配器支持持久化的 base64 图片结果和异步视频轮询，但不改变工作站本身的接口边界。
-- `/v1/responses` 只作为显式兼容路径，不是默认生图路线。
-- Docker 默认使用网关鉴权，不启用工作站注册、充值和管理后台；原 standalone 配置仅保留升级兼容。
-- 会话、生成任务、历史记录和生成资产通过 Studio API 保存，现有部署可在刷新或服务重启后恢复工作状态。
-- 历史图库、模板库和灵感库采用分批渲染，降低大量图片同时进入浏览器的压力。
-- 旧的 `VITE_SUB2API_*`、`SUB2API_*`、进程名和数据目录只在兼容旧部署时保留。
+- **Go 服务端核心（`apps/server-go`）**：统一承担生产态认证、历史/资产/项目 API、SSE 任务事件推送与模型路由（文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词助手 `POST /v1/chat/completions`，`xai-compatible` 支持持久化 base64 与异步视频轮询）。
+- **Go 原生桌面端（`apps/desktop-go`）**：基于 Wails 的原生桌面壳，与现有 Web 前端共用 Go 服务端与本地数据目录；旧 Electron 打包（`apps/desktop`）仍保留升级兼容，支持 `image-agent-studio-core-update-*.zip` 热更新与 `npm run check:local`。
+- **单容器与极简配置**：`Dockerfile` 新增 `studio-go-allinone` 目标，将 Go 服务与前端静态资源打包进单个容器；`.env.example` 已按 Quick Start / Deployment / Advanced 三段收敛整理。
+- **数据安全与可靠性**：个人 Provider 模型同步默认阻断私网/环回地址（需运维显式开启 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`）；资产上传校验白名单 MIME 并附带 `X-Content-Type-Options: nosniff`；主提示词支持最高 100,000 JavaScript 字符并在超限时明确提示；支持个人备份导入导出、进程中断恢复与私人/公开灵感隔离。
 
-## 分享与数据可靠性
-
-- 新保存的灵感默认仅自己可见；明确勾选公开后，提示词、生成参数及素材才会分享给其他已登录用户，作者可以撤回。旧私人分享不会自动公开。
-- 公开素材独立保存；新外链必须转成上传素材（浏览器会尝试读取转换），失效或无法读取的链接可以在分享弹窗里重新上传。删除旧历史前，会先保全旧私人分享仍在引用的素材。
-- 主提示词字段支持最多 100,000 个 JavaScript 字符；超限明确提示，不再静默截断。上游模型自己的请求限制仍然适用。
-- 个人备份不包含全站公开分享，恢复不会重新发布作品。恢复使用日志及整体回滚，支持异常与进程中断后恢复；不承诺 fsync/断电级事务，文件后端仍要求单写进程。
-
-## 正在迁移的架构
-
-新的工作站以项目、场景、镜头和工作流连续性组织创作，不再把一次 Provider 请求当作顶层结构。
-
-- `apps/web` 已有新的项目型工作台和 Studio API 客户端，但还在联调阶段，尚未替代根目录生产应用。
-- `apps/server-go` 已有自有账号、每用户项目聚合、持久化任务记录、SSE 任务事件、SHA-256 内容寻址资产及每用户访问校验、共享 Provider Link，以及加密的每用户 Provider Connection。
-- `packages/contracts` 提供项目、场景、镜头、资产、提示词修订、任务、事件、分支关系和 Provider Connection 的中立协议。
-- 共享管理员 Provider Link 引用服务端环境变量中的凭据，并按 Studio 角色开放；每用户 Provider Connection 使用 AES-256-GCM 保存 API Key 或 Access Token，密文绑定用户与连接 ID，目前支持服务端模型同步。
-- Go 核心当前仍使用每用户原子 JSON 作为兼容存储，SQLite 和 PostgreSQL 存储层尚未实现。
-- Go 已增加显式启用的 OpenAI-compatible 文生图执行器。`dispatch-plan` 仍只生成脱敏计划；`POST .../execute` 默认关闭，启用后使用服务端凭据、按持久化状态机推进任务，并把 base64 结果写入用户私有的内容寻址资产库。视频、编辑、重试和生产 worker 仍由 Node 兼容运行时承担。
-- 个人 Provider 模型同步默认阻断 localhost 和私网 URL；只有运维方显式设置 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` 才允许有意使用的私网端点。
-- 资产上传只接受 Go 白名单内的图片/视频 MIME，资产响应设置 `X-Content-Type-Options: nosniff`。
-- SSE 回放只保存在当前进程的有界内存中，不是持久化事件日志。
-- 现有 Electron 打包仍包裹兼容 Web/Node 运行时；v1 桌面端与 Go 集成尚未完成。
-- 小程序和 Android 目前只是客户端边界，不是已经完成的移动端产品。
-
-架构事实源见 [docs/architecture-v1.md](./docs/architecture-v1.md) 和 [docs/GO-SERVER-CORE.md](./docs/GO-SERVER-CORE.md)。**Image Agent Canvas** 是独立的 Codex 插件仓库；它的 MCP 和画布运行时不打包进本工作站。
+架构与 Go 核心细节见 [docs/architecture-v1.md](./docs/architecture-v1.md) 和 [docs/GO-SERVER-CORE.md](./docs/GO-SERVER-CORE.md)。**Image Agent Canvas** 是独立的 Codex 插件仓库，不打包进本工作站。
 
 ## 边界说明
 
@@ -261,23 +230,16 @@ AI_GATEWAY_UPSTREAM=https://your-gateway-domain
 
 完整说明见 [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md)。
 
-## 现有 Windows 桌面打包
+## 桌面端打包（Go 原生 & Electron 兼容）
 
-仓库现在提供可复现的 Windows 桌面打包路径。它会先构建前端，再用 Electron 启动本地历史/会话服务和本地静态服务器，最后以桌面窗口打开工作站。
-
-这条路径打包的是现有 Web 与 Node 兼容运行时，不代表尚未完成的 v1 桌面客户端或 Go 桌面部署。
+`v1.0.33+` 优先推荐零 Node / 零 Electron 依赖的纯 Go Windows Edge WebView2 桌面端，同时保留兼容 Electron 打包脚本：
 
 ```bash
-npm run package:windows
+npm run package:desktop:go   # 产出 pure-Go desktop-go-windows-amd64.zip 与 server-go-linux-amd64.tar.gz
+npm run package:windows      # 兼容 Electron + Node 运行时包
 ```
 
-产物会写到：
-
-```text
-release/desktop/
-```
-
-`.exe` 是 release 产物，不应该提交进 Git 仓库。发布时把它上传到 GitHub Releases。更多见 [Windows 桌面打包说明](docs/WINDOWS-DESKTOP.zh-CN.md)。
+`.exe` 和 Release 产物不提交进 Git 仓库。更多见 [Windows 桌面说明](docs/WINDOWS-DESKTOP.zh-CN.md)。
 
 ## 验证
 

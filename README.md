@@ -1,61 +1,46 @@
 # Image Agent Studio
 
+> **New to Image Agent Studio?** Start with the [Quickstart Guide (ZH)](docs/QUICKSTART.zh-CN.md) — choose between the **Zero-Config Pure Go Windows Desktop App**, **Single-Container Go All-in-One Docker**, or **Gateway Lite Docker**.
+
+## 30-Second Quick Start
+
+| Option | Best For | Command / Download |
+| :--- | :--- | :--- |
+| **Pure Go Windows Desktop** | Personal creators (zero Node/Docker setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` |
+| **Go All-in-One Container** | Single-container self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` -> `http://localhost:8080/studio/` |
+| **Gateway Lite Docker** | Existing Sub2API / New API deployments | Copy `.env.example` to `.env`, set `AI_GATEWAY_BASE_URL`, then `docker compose up --build -d` (or use `image-agent-studio-lite-<ver>.tar.gz`) |
+
 I built Image Agent Studio because image creation work was getting split across too many places. Prompts sat in one tab, reference images in another, parameters were hidden inside request payloads, and useful results could vanish after a refresh.
 
-This project is my attempt to keep that loop in one durable workspace: write the brief, attach references, choose the model route, generate or edit, keep the result on a canvas, and continue from any image without losing the prompt, mask, branch, or history behind it.
+This project keeps that loop in one durable workspace: write the brief, attach references, choose the model route, generate or edit, keep the result on a canvas, and continue from any image without losing the prompt, mask, branch, or history behind it.
 
-The core project does **not** depend on Sub2API, NewAPI, or any single gateway. It can connect to official OpenAI-style APIs, custom OpenAI-compatible endpoints, NewAPI-compatible deployments, Sub2API-compatible deployments, and future image/video adapters. Those integrations are provider adapters around the workstation, not the identity of the project.
+The core project does **not** depend on Sub2API, NewAPI, or any single gateway. It connects to official OpenAI-style APIs, Google Gemini native APIs, xAI Grok, custom OpenAI-compatible endpoints, NewAPI-compatible deployments, and Sub2API-compatible deployments.
 
 Image Agent Studio is a standalone workstation. It is not the Image Agent Canvas Codex plugin, and it does not embed that plugin.
 
-Demo: [studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/)
-
-Chinese README: [README.zh-CN.md](./README.zh-CN.md)
+Demo: [studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/) · Chinese README: [README.zh-CN.md](./README.zh-CN.md) · QQ Group: `260789529`
 
 Each published release automatically builds a matching lite bundle: prebuilt UI plus the necessary task service, with identity and billing owned by your gateway. See [lite releases](docs/LITE-RELEASE.md) for downloads, verification and retry behavior.
 
-## Community
+## Current Runtime & Architecture (`v1.0.33+`)
 
-If you are exploring AI image workflows, OpenAI-compatible image endpoints, gateway deployment, model routing, prompt workflows, or future workstation improvements, you are welcome to join the QQ group: `260789529`.
+As of `v1.0.33`, Image Agent Studio ships a **production-parity Go server (`apps/server-go` with pure-Go `modernc.org/sqlite` WAL)**, a **zero-Electron Edge WebView2 Go Windows desktop client (`apps/desktop-go`)**, and the Node compatibility runtime (`scripts/image-agent-studio-history-service.mjs`):
 
-## Current Runtime
-
-The root web application and Node Studio service remain the production-compatible runtime during the Go migration.
-
-- Text-to-image uses `POST /v1/images/generations` by default.
-- Reference image and mask editing use `POST /v1/images/edits`.
-- Prompt helper requests use `POST /v1/chat/completions`.
-- The `xai-compatible` adapter supports durable base64 image results and asynchronous video polling without changing the workstation contract.
-- `/v1/responses` is an explicit compatibility path, not the default image route.
-- Docker defaults to gateway authentication, with no Studio registration, billing or admin console. Sub2API and New API own credentials and quota; Studio keeps tasks, history and assets.
-- Sessions, generation jobs, history records, and generated assets use Studio API persistence so established deployments can recover after refresh or service restart.
-- Large history, template, and inspiration views render in batches to reduce browser pressure.
-- Legacy `VITE_SUB2API_*`, `SUB2API_*`, process names, and data paths remain only where existing deployments need them.
+- Text-to-image uses `POST /v1/images/generations` by default; reference image and mask editing use `POST /v1/images/edits`.
+- Native Gemini endpoints use `/v1beta/models/{model}:generateContent`; `xai-compatible` supports durable base64 image results and asynchronous video polling.
+- Prompt helper requests use `POST /v1/chat/completions`; `/v1/responses` is an explicit compatibility path.
+- Docker defaults to gateway authentication (`STUDIO_AUTH_MODE=gateway`), with no Studio registration, billing or admin console. Standalone multi-user SQLite accounts and billing remain supported when `STUDIO_AUTH_MODE=standalone` is enabled (`.env.example` section 2).
+- Sessions, generation jobs, history records, and generated assets persist across refreshes and restarts; personal provider model sync blocks `localhost` and private IPs unless `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` is explicitly configured.
+- `apps/server-go` maintains PBKDF2-SHA256 user hashes, AES-256-GCM provider credential envelopes, SQLite billing/CDK ledgers, SSE job streams, and multi-protocol image/edit/video workers; `apps/desktop-go` embeds built web assets (`//go:embed all:dist`) and the Go local engine under `CGO_ENABLED=0`.
 
 ## Sharing and data durability
 
 - New inspiration saves are private by default. Explicitly confirming publication shares the prompt, generation parameters, and media with other signed-in users; only the author can withdraw it. Existing private shares are not automatically published.
 - Published media has its own copy. New remote links must be uploaded (the browser attempts conversion when readable); expired or inaccessible links can be replaced in the sharing dialog. Deleting old source history first preserves media referenced by existing private shares.
 - Main prompt fields accept up to 100,000 JavaScript characters; larger values are rejected explicitly, not silently truncated. Provider-specific request limits still apply.
-- Personal backups do not include global public shares, and restoring a backup does not republish them. Restore uses a journal and whole-operation rollback after errors or process interruption; this is not an fsync/power-loss guarantee. The file backend still requires a single writer process.
+- Personal backups do not include global public shares, and restoring a backup does not republish them. Restore uses a journal and whole-operation rollback after errors or process interruption; this is not an fsync/power-loss guarantee.
 
-## Architecture In Progress
-
-The next workstation is organized around projects, scenes, shots, and workflow continuity rather than isolated provider requests.
-
-- `apps/web` contains the new project-oriented workstation and Studio API client. It is still being integrated and is not yet the production replacement for the root application.
-- `apps/server-go` now has first-party auth, per-user project aggregates, durable job records, SSE job events, SHA-256 content-addressed assets with per-user access checks, shared provider links, and encrypted per-user provider connections.
-- `packages/contracts` defines provider-neutral schemas for projects, scenes, shots, assets, prompt revisions, jobs, events, lineage, and provider connections.
-- The Go core currently uses per-user atomic JSON repositories for compatibility. SQLite is planned for desktop and single-node installs; PostgreSQL is planned for multi-user server deployments.
-- Shared admin provider links reference server environment secrets and are filtered by Studio role. Personal connections use AES-256-GCM envelopes bound to the owning user and connection, and currently support server-side model sync.
-- Go now has an explicit, opt-in OpenAI-compatible image executor. `dispatch-plan` remains a sanitized dry run; `POST .../execute` is disabled by default, uses server-held credentials, enforces durable job transitions, and saves base64 results into the private content-addressed asset store. Video, edits, retries, and production worker parity remain on the Node compatibility runtime.
-- Personal provider model sync blocks localhost and private-network URLs by default. Operators must set `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` to allow an intentional private endpoint.
-- Asset uploads accept only the image/video MIME allowlist enforced by Go, and asset responses set `X-Content-Type-Options: nosniff`.
-- SSE replay is bounded process memory, not durable event storage.
-- The existing Electron package wraps the compatibility web/Node runtime. The v1 desktop/Go integration is not complete.
-- Mini Program and Android directories are client boundaries, not finished mobile applications.
-
-The canonical status and ownership rules are in [docs/architecture-v1.md](./docs/architecture-v1.md). **Image Agent Canvas** is a separate Codex plugin repository; its MCP and canvas runtime are not bundled into this workstation.
+The canonical status and ownership rules are in [docs/architecture-v1.md](./docs/architecture-v1.md) and [docs/GO-SERVER-CORE.md](./docs/GO-SERVER-CORE.md). **Image Agent Canvas** is a separate Codex plugin repository; its MCP and canvas runtime are not bundled into this workstation.
 
 ## Boundary
 
@@ -260,23 +245,16 @@ AI_GATEWAY_UPSTREAM=https://your-gateway-domain
 
 See [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md) for the full Docker path.
 
-## Existing Windows Desktop Packaging
+## Windows Desktop Packaging (Go Native & Electron)
 
-The repository now includes a reproducible Windows desktop packaging path. It builds the web app, starts the local history/session service inside Electron, serves the built files from a local loopback server, and opens the workstation as a desktop window.
-
-This packages the existing web and Node compatibility runtime. It is not the unfinished v1 desktop client or a Go-backed desktop deployment.
+Starting in `v1.0.33`, the primary desktop client is the zero-Node/zero-Electron Go Edge WebView2 application (`apps/desktop-go`). The legacy Electron wrapper remains available via `package:windows`:
 
 ```bash
-npm run package:windows
+npm run package:desktop:go   # pure-Go Windows desktop zip + Linux Go server tarball
+npm run package:windows      # compatibility Electron + Node package
 ```
 
-The generated installer or portable executable is written under:
-
-```text
-release/desktop/
-```
-
-The `.exe` is a release artifact, not source code, so it should be uploaded to GitHub Releases instead of committed to the repository. See [Windows desktop packaging](docs/WINDOWS-DESKTOP.zh-CN.md).
+Built `.exe` artifacts stay out of source control and are published via GitHub Releases. See [Windows desktop notes](docs/WINDOWS-DESKTOP.zh-CN.md).
 
 ## Verification
 

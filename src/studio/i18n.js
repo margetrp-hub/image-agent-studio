@@ -565,6 +565,7 @@ export const dictionaries = {
       availableModels: '当前 Key 可用模型',
       loadingModels: '正在读取模型',
       defaultModels: '默认模型',
+      noAvailableModels: '暂无可用模型',
       routeGenerations: '当前会自动使用 /v1/images/generations。',
       routeEdits: '当前会自动使用 /v1/images/edits。',
       outputSize: '输出 {width} x {height}',
@@ -758,7 +759,9 @@ export const dictionaries = {
       testConnection: '测试连接',
       testingConnection: '测试中',
       testConnectionSuccess: '连通正常 · {latency}ms · {count} 个可用模型',
-      testConnectionFailed: '连接测试失败: {reason}'
+      testConnectionFailed: '连接测试失败: {reason}',
+      quickPresets: '一键预设',
+      advancedModels: '进阶模型设置（编辑 / 视频 / 预览帧）'
     },
     onboarding: {
       title: '创建第一张图片',
@@ -775,7 +778,23 @@ export const dictionaries = {
       next: '下一步',
       generateFirst: '生成第一张',
       starting: '正在开始',
-      startFailed: '保存失败，请检查配置。'
+      startFailed: '保存失败，请检查配置。',
+      quickPresets: '一键选择常用服务商（自动填地址和默认模型）',
+      endpointHint: '支持官方或兼容网关根地址',
+      starterPrompts: '不知道写什么？点选一个新手示例直接试试：'
+    },
+    presets: {
+      openai: 'OpenAI 官方',
+      gemini: 'Google Gemini',
+      xai: 'xAI Grok',
+      newapi: 'NewAPI / 聚合站',
+      custom: '自定义兼容接口',
+      starterProductTitle: '极简产品静物',
+      starterProductPrompt: '磨砂陶瓷香薰瓶置于浅灰石材桌面，清晨窗边柔和侧光，自然投影，干净留白构图，高质感商业静物摄影',
+      starterStreetTitle: '雨夜电影街景',
+      starterStreetPrompt: '雨后的城市巷口夜景，湿润柏油路面反射暖色店招与青色霓虹，35mm 电影胶片质感，景深柔和，16:9',
+      starterWatercolorTitle: '温柔水彩插画',
+      starterWatercolorPrompt: '阳光洒满的玻璃花房与橘猫，水彩手绘绘本风格，细腻纸张纹理，柔和鼠尾草绿与奶油白色调，温暖治愈'
     },
     progress: {
       aria: '生成进度',
@@ -1564,6 +1583,7 @@ export const dictionaries = {
       availableModels: 'Models available for this key',
       loadingModels: 'Loading models',
       defaultModels: 'Default models',
+      noAvailableModels: 'No available models',
       routeGenerations: 'This request will use /v1/images/generations.',
       routeEdits: 'This request will use /v1/images/edits.',
       outputSize: 'Output {width} x {height}',
@@ -1757,7 +1777,9 @@ export const dictionaries = {
       testConnection: 'Test connection',
       testingConnection: 'Testing',
       testConnectionSuccess: 'Connected · {latency}ms · {count} models available',
-      testConnectionFailed: 'Connection test failed: {reason}'
+      testConnectionFailed: 'Connection test failed: {reason}',
+      quickPresets: 'Quick presets',
+      advancedModels: 'Advanced model slots (Edit / Video / Preview)'
     },
     onboarding: {
       title: 'Create your first image',
@@ -1774,7 +1796,23 @@ export const dictionaries = {
       next: 'Next',
       generateFirst: 'Generate first image',
       starting: 'Starting',
-      startFailed: 'Could not save the connection. Check the settings.'
+      startFailed: 'Could not save the connection. Check the settings.',
+      quickPresets: 'Quick provider presets (auto-fill URL & default model)',
+      endpointHint: 'Supports official or OpenAI-compatible gateway URLs',
+      starterPrompts: 'Not sure what to write? Pick a starter prompt:'
+    },
+    presets: {
+      openai: 'Official OpenAI',
+      gemini: 'Google Gemini',
+      xai: 'xAI Grok',
+      newapi: 'NewAPI / Aggregator',
+      custom: 'Custom OpenAI-compatible',
+      starterProductTitle: 'Minimalist Product Still Life',
+      starterProductPrompt: 'Matte ceramic diffuser bottle on light grey stone desk, soft morning window side light, clean natural shadow, commercial studio photography',
+      starterStreetTitle: 'Rainy Cinema Street',
+      starterStreetPrompt: 'Rainy city alley night scene, wet asphalt reflecting warm shop signs and cyan neon, 35mm film grain, shallow depth of field, 16:9',
+      starterWatercolorTitle: 'Gentle Watercolor Illustration',
+      starterWatercolorPrompt: 'Sunlit glass conservatory with a ginger cat, watercolor picture book style, fine paper texture, sage green and cream tones'
     },
     progress: {
       aria: 'Generation progress',

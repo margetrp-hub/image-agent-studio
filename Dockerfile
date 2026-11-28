@@ -118,3 +118,34 @@ VOLUME ["/data"]
 EXPOSE 8788
 
 CMD ["/usr/local/bin/studio-server"]
+
+FROM alpine:3.21 AS studio-go-allinone
+
+RUN apk add --no-cache ca-certificates wget \
+  && addgroup -S -g 1000 studio \
+  && adduser -S -D -H -u 1000 -G studio studio \
+  && mkdir -p /data /app/www /app/library/image-library \
+  && chown -R studio:studio /data /app
+
+COPY --from=server-go-builder /out/studio-server /usr/local/bin/studio-server
+COPY --from=builder /app/dist /app/www
+COPY public /app/library
+
+ENV STUDIO_RUNTIME_MODE=production
+ENV STUDIO_AUTH_MODE=local
+ENV STUDIO_STATIC_DIR=/app/www
+ENV STUDIO_HISTORY_HOST=0.0.0.0
+ENV STUDIO_HISTORY_PORT=8080
+ENV STUDIO_DATA_DIR=/data
+ENV STUDIO_LIBRARY_DIR=/app/library
+ENV STUDIO_LIBRARY_ASSET_DIR=/app/library/image-library
+ENV STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+
+USER studio
+
+VOLUME ["/data"]
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD wget -qO- http://127.0.0.1:8080/studio-api/health >/dev/null || exit 1
+
+CMD ["/usr/local/bin/studio-server"]

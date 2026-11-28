@@ -16,7 +16,8 @@ import {
   providerAccountBindingTypes,
   providerConnectionTypeLabel,
   providerForConnectionType,
-  providerModelSlots as providerModelSlotDefinitions
+  providerModelSlots as providerModelSlotDefinitions,
+  QUICK_PROVIDER_PRESETS
 } from '../providers/index.js';
 import {
   apiKeyDisplay,
@@ -263,6 +264,26 @@ export function SettingsPanel({
       manualGatewayBaseUrl: '',
       ...providerModelDefaults(nextProvider)
     });
+  };
+
+  const applyQuickPreset = (preset) => {
+    const nextProvider = providerChoices.find((provider) => provider.id === preset.providerId) || providerChoices[0];
+    if (!nextProvider) return;
+    setBindingProviderType(providerAccountBindingTypes(nextProvider)[0] || DEFAULT_PROVIDER_CONNECTION_TYPE);
+    const defaults = providerModelDefaults(nextProvider);
+    updateDraft({
+      providerProfileId: '',
+      providerId: nextProvider.id,
+      apiKeySource: nextProvider.nextApiKeySource,
+      manualGatewayBaseUrl: preset.baseUrl || '',
+      ...defaults,
+      imageGenerationModel: preset.imageGenerationModel || defaults.imageGenerationModel,
+      imageEditModel: preset.imageEditModel || defaults.imageEditModel
+    });
+    const knownNames = new Set(QUICK_PROVIDER_PRESETS.map((item) => item.defaultName));
+    if (!String(draftName || '').trim() || knownNames.has(String(draftName || '').trim())) {
+      setDraftName(preset.defaultName);
+    }
   };
 
   const selectProfileForEditing = (profile) => {
@@ -513,6 +534,23 @@ export function SettingsPanel({
 
         {editing ? <>
         {feedback ? <div className="providerEditorFeedback" role="status">{feedback}</div> : null}
+        {!selectedProfile ? (
+          <div className="providerQuickPresets" role="group" aria-label={t('settings.quickPresets', '一键预设')}>
+            <span>{t('settings.quickPresets', '一键预设')}</span>
+            <div>
+              {QUICK_PROVIDER_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`providerQuickPresetBtn ${currentProvider?.id === preset.providerId ? 'isActive' : ''}`}
+                  onClick={() => applyQuickPreset(preset)}
+                >
+                  {t(preset.labelKey, preset.fallbackLabel)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <div className="settingsGroup providerSettingsGroup">
           <label className="settingsSelectField">
             <small>{t('settings.providerFamily', '接口类型')}</small>
@@ -644,23 +682,30 @@ export function SettingsPanel({
                 <span>{t('settings.imageGenerationModel', '生图模型')}</span>
                 <ModelSettingControl value={draft.imageGenerationModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageGenerationModel: value })} placeholder="gpt-image-2 / nano-banana" t={t} />
               </label> : null}
-              {generationModelSlots.has('imageEditModel') ? <label className="providerImageEditModelField">
-                <span>{t('settings.imageEditModel', '编辑 / Mask 模型')}</span>
-                <ModelSettingControl value={draft.imageEditModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageEditModel: value })} placeholder={draft.imageGenerationModel || 'gpt-image-2'} t={t} />
-              </label> : null}
-              {generationModelSlots.has('videoModel') ? <label className="providerVideoModelField">
-                <span>{t('settings.videoModel', '视频模型')}</span>
-                <ModelSettingControl value={draft.videoModel} options={selectedModels.video} onChange={(value) => updateDraft({ videoModel: value })} placeholder="veo3 / grok-imagine-video / runway" t={t} />
-              </label> : null}
-              {generationModelSlots.has('videoModel') ? <label className="providerVideoGatewayField">
-                <span>{t('settings.videoGateway', '视频接口 URL')}</span>
-                <input value={draft.videoGatewayBaseUrl || ''} onChange={(event) => updateDraft({ videoGatewayBaseUrl: event.target.value })} placeholder={draft.manualGatewayBaseUrl || getConfiguredBaseUrls().gatewayBaseUrl} />
-              </label> : null}
-              {generationModelSlots.has('imageGenerationModel') ? <label className="providerPreviewFramesField">
-                <span>{t('settings.previewFrames', '预览帧')}</span>
-                <input type="number" min="0" max="3" value={draft.partialImages} onChange={(event) => updateDraft({ partialImages: event.target.value })} />
-              </label> : null}
             </div>
+            {(generationModelSlots.has('imageEditModel') || generationModelSlots.has('videoModel') || generationModelSlots.has('imageGenerationModel')) ? (
+              <details className="settingsAdvancedModels">
+                <summary>{t('settings.advancedModels', '进阶模型设置（编辑 / 视频 / 预览帧）')}</summary>
+                <div className="settingsCallGrid settingsAdvancedCallGrid">
+                  {generationModelSlots.has('imageEditModel') ? <label className="providerImageEditModelField">
+                    <span>{t('settings.imageEditModel', '编辑 / Mask 模型')}</span>
+                    <ModelSettingControl value={draft.imageEditModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageEditModel: value })} placeholder={draft.imageGenerationModel || 'gpt-image-2'} t={t} />
+                  </label> : null}
+                  {generationModelSlots.has('videoModel') ? <label className="providerVideoModelField">
+                    <span>{t('settings.videoModel', '视频模型')}</span>
+                    <ModelSettingControl value={draft.videoModel} options={selectedModels.video} onChange={(value) => updateDraft({ videoModel: value })} placeholder="veo3 / grok-imagine-video / runway" t={t} />
+                  </label> : null}
+                  {generationModelSlots.has('videoModel') ? <label className="providerVideoGatewayField">
+                    <span>{t('settings.videoGateway', '视频接口 URL')}</span>
+                    <input value={draft.videoGatewayBaseUrl || ''} onChange={(event) => updateDraft({ videoGatewayBaseUrl: event.target.value })} placeholder={draft.manualGatewayBaseUrl || getConfiguredBaseUrls().gatewayBaseUrl} />
+                  </label> : null}
+                  {generationModelSlots.has('imageGenerationModel') ? <label className="providerPreviewFramesField">
+                    <span>{t('settings.previewFrames', '预览帧')}</span>
+                    <input type="number" min="0" max="3" value={draft.partialImages} onChange={(event) => updateDraft({ partialImages: event.target.value })} />
+                  </label> : null}
+                </div>
+              </details>
+            ) : null}
           </div> : null}
           {providerDescriptor.modelSync?.supported ? <div className={`settingsModelSync ${modelsStatus}`}>
             <div className="settingsModelSyncText">

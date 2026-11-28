@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Image as ImageIcon, KeyRound, Link2, Sparkles, X } from 'lucide-react';
 import '../../styles/studio.first-run.css';
 
-import { orderedImageProviders, providerModelSlots } from '../providers/index.js';
+import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { FirstRunPlatformChoice } from './firstRunPlatformChoice.jsx';
 
 function providerDefaults(providerId) {
@@ -28,6 +28,7 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
   const initialModels = providerDefaults(initialProvider?.id);
   const [step, setStep] = useState(0);
   const [source, setSource] = useState('manual');
+  const [selectedPresetId, setSelectedPresetId] = useState('');
   const [providerId, setProviderId] = useState(initialProvider?.id || 'openai-compatible');
   const [baseUrl, setBaseUrl] = useState('');
   const [apiKey, setApiKey] = useState('');
@@ -45,11 +46,24 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
     const defaults = providerDefaults(nextProviderId);
     setProviderId(nextProviderId);
     setImageModel(defaults.imageGenerationModel);
+    setSelectedPresetId('');
+    setFeedback('');
+  };
+
+  const applyQuickPreset = (preset) => {
+    const target = providers.find((item) => item.id === preset.providerId) || initialProvider;
+    const defaults = providerDefaults(target?.id || preset.providerId);
+    setSelectedPresetId(preset.id);
+    setProviderId(target?.id || preset.providerId);
+    setBaseUrl(preset.baseUrl || '');
+    setImageModel(preset.imageGenerationModel || defaults.imageGenerationModel);
     setFeedback('');
   };
 
   const goToPrompt = () => {
-    if (!validEndpoint(baseUrl)) {
+    const cleanUrl = String(baseUrl || '').trim().replace(/\/+$/, '');
+    if (cleanUrl !== baseUrl) setBaseUrl(cleanUrl);
+    if (!validEndpoint(cleanUrl)) {
       setFeedback(t('onboarding.urlInvalid', '请输入有效的 HTTP(S) 接口地址。'));
       return;
     }
@@ -116,6 +130,21 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
               <span><Link2 size={16} /></span>
               <strong>{t('onboarding.connectTitle', '连接图片供应商')}</strong>
             </div>
+            <div className="firstRunPresetSection">
+              <span className="firstRunPresetLabel">{t('onboarding.quickPresets', '一键选择常用服务商（自动填地址和默认模型）')}</span>
+              <div className="firstRunPresets" role="group" aria-label={t('onboarding.quickPresets', '一键选择常用服务商（自动填地址和默认模型）')}>
+                {QUICK_PROVIDER_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`firstRunPresetChip ${selectedPresetId === preset.id ? 'isSelected' : ''}`}
+                    onClick={() => applyQuickPreset(preset)}
+                  >
+                    {t(preset.labelKey, preset.fallbackLabel)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="firstRunFields">
               <label className="firstRunWideField">
                 <span>{t('settings.providerFamily', '接口类型')}</span>
@@ -125,7 +154,7 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
               </label>
               <label>
                 <span>{t('settings.gateway', '接口地址')}</span>
-                <input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder={endpointPlaceholder} autoComplete="url" />
+                <input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder={endpointPlaceholder} autoComplete="url" title={t('onboarding.endpointHint', '支持官方或兼容网关根地址')} />
               </label>
               <label>
                 <span>{t('settings.key', '密钥')}</span>
@@ -155,6 +184,24 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
               <span>{t('single.promptLabel', '描述')}</span>
               <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={t('onboarding.promptPlaceholder', '例如：雨后的东京街道，电影感，柔和霓虹，16:9')} autoFocus />
             </label>
+            <div className="firstRunPresetSection">
+              <span className="firstRunPresetLabel">{t('onboarding.starterPrompts', '不知道写什么？点选一个新手示例直接试试：')}</span>
+              <div className="firstRunStarterPrompts">
+                {STARTER_PROMPT_PRESETS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="firstRunStarterChip"
+                    onClick={() => {
+                      setPrompt(t(item.promptKey, item.fallbackPrompt));
+                      setFeedback('');
+                    }}
+                  >
+                    {t(item.titleKey, item.fallbackTitle)}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 

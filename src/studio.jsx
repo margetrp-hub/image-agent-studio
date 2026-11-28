@@ -4835,7 +4835,7 @@ function CreationDesk({
                     <label className="singleField">
                       <span>{t('params.imageModel', '图片模型')}</span>
                       <select value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
-                        {!imageModelOptions.length ? <option value="">{t('params.defaultModels', '默认模型')}</option> : null}
+                        {!imageModelOptions.length ? <option value="">{providerSettings.apiKeySource === 'platform' ? t('params.noAvailableModels', '暂无可用模型') : t('params.defaultModels', '默认模型')}</option> : null}
                         {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
                       </select>
                     </label>
