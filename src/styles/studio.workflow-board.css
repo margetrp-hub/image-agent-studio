@@ -494,45 +494,22 @@
   gap: 8px;
 }
 
+.workflowAnchorBar { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-surface-soft); }
+.workflowAnchorTitle { color: var(--studio-text-strong); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.workflowAnchorBar input { min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--studio-border); border-radius: 7px; background: var(--studio-surface-strong); color: var(--studio-text); font-size: 12px; }
+.workflowAnchorApply { height: 30px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--studio-primary) 45%, var(--studio-border)); border-radius: 7px; background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 @media (max-width: 980px) {
-  .studioLayout .workflowStoryboard {
-    inset-inline: 12px;
-  }
-
-  .workflowStoryboardHead {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .workflowStats {
-    display: none;
-  }
+  .studioLayout .workflowStoryboard { inset-inline: 12px; }
+  .workflowStoryboardHead { grid-template-columns: minmax(0, 1fr) auto; }
+  .workflowStats { display: none; }
+  .workflowAnchorBar { grid-template-columns: 1fr 1fr; }
 }
-
 @media (max-width: 760px) {
-  .studioLayout .workflowStoryboard {
-    top: 124px;
-    bottom: 150px;
-  }
-
-  .workflowStoryboardHead {
-    min-height: 86px;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .workflowPrimaryActions {
-    width: 100%;
-  }
-
-  .workflowPrimaryActions button {
-    flex: 1 1 0;
-  }
-
-  .workflowStageTrack {
-    display: none;
-  }
-
-  .workflowShotRail {
-    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  }
+  .studioLayout .workflowStoryboard { top: 124px; bottom: 150px; }
+  .workflowStoryboardHead { min-height: 86px; grid-template-columns: 1fr; gap: 8px; }
+  .workflowPrimaryActions { width: 100%; }
+  .workflowPrimaryActions button { flex: 1 1 0; }
+  .workflowStageTrack { display: none; }
+  .workflowShotRail { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+  .workflowAnchorBar { grid-template-columns: 1fr; }
 }

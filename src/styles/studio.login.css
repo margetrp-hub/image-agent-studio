@@ -117,41 +117,44 @@ button, input { font: inherit; }
   .studioLoginContent { padding: 24px 22px 25px; }
 }
 
-/* Product-wide native refinement. */
+/* Atelier Slate login refinement: warm gallery paper, obsidian showcase, ink-teal accent. */
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --ias-bg: #f5f5f7;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --ias-bg: #f6f5f1;
   --ias-surface: #ffffff;
-  --ias-surface-muted: #f2f2f7;
-  --ias-ink: #1d1d1f;
-  --ias-copy: #6e6e73;
-  --ias-muted: #86868b;
-  --ias-line: rgba(0, 0, 0, 0.1);
-  --ias-line-strong: rgba(0, 0, 0, 0.16);
-  --ias-accent: #0071e3;
-  --ias-accent-strong: #0058b0;
-  --ias-accent-soft: rgba(0, 113, 227, 0.09);
+  --ias-surface-muted: #efeee9;
+  --ias-ink: #161614;
+  --ias-copy: #52504a;
+  --ias-muted: #85827a;
+  --ias-line: #e2dfd7;
+  --ias-line-strong: #c9c4b8;
+  --ias-accent: #146c63;
+  --ias-accent-strong: #0f5750;
+  --ias-accent-soft: rgba(20, 108, 99, 0.09);
 }
 
 .studioLoginShell {
   background: var(--ias-bg);
 }
 
-.studioLoginShell::before,
+.studioLoginShell::before {
+  opacity: 0.28;
+}
+
 .studioLoginAside::after {
-  display: none;
+  border-color: rgba(255, 255, 255, 0.06);
 }
 
 .studioLoginPanel {
-  width: min(100%, 780px);
+  width: min(100%, 790px);
   border-color: var(--ias-line);
-  border-radius: 8px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 20px 54px rgba(18, 18, 16, 0.11);
 }
 
 .studioLoginAside {
-  min-height: 500px;
-  background: #1d1d1f;
+  min-height: 492px;
+  background: #161614;
 }
 
 .studioLoginMark,
@@ -160,7 +163,7 @@ button, input { font: inherit; }
 .studioLoginMode button,
 .studioLoginReward,
 .studioLoginField input {
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 .studioLoginMark,
@@ -178,13 +181,13 @@ button, input { font: inherit; }
 }
 
 .studioLoginMode button.is-active {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(18, 18, 16, 0.08);
 }
 
 .studioLoginSubmit {
   border-color: var(--ias-accent);
   color: #ffffff;
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .studioLoginSubmit:hover {
@@ -192,9 +195,27 @@ button, input { font: inherit; }
   border-color: var(--ias-accent-strong);
 }
 .studioLoginShell.isGatewayLogin .studioLoginAside { min-height: 360px; }
-.studioLoginShell.isGatewayLogin .studioLoginContent { display: grid; align-content: center; }
+.studioLoginShell.isGatewayLogin .studioLoginContent { display: grid; align-content: center; padding: 34px 40px; }
 @media (max-width: 720px) {
   .studioLoginShell.isGatewayLogin .studioLoginAside { min-height: 0; padding: 24px; }
   .studioLoginShell.isGatewayLogin .studioLoginIntro { margin-top: 28px; }
   .studioLoginShell.isGatewayLogin .studioLoginContent { padding: 24px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ias-bg: #0f1012;
+    --ias-surface: #1a1c20;
+    --ias-surface-muted: #23262c;
+    --ias-ink: #f3f2ee;
+    --ias-copy: #b5b3ac;
+    --ias-muted: #8b8981;
+    --ias-line: #2d3138;
+    --ias-line-strong: #434954;
+    --ias-accent: #2ca89b;
+    --ias-accent-strong: #248f84;
+    --ias-accent-soft: rgba(62, 196, 182, 0.12);
+  }
+  .studioLoginAside { background: #141619; border-right: 1px solid var(--ias-line); }
+  .studioLoginPanel { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48); }
+  .studioLoginField input { background: #141619; border-color: var(--ias-line-strong); color: var(--ias-ink); }
 }

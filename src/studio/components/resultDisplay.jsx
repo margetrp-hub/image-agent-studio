@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Download, ImageIcon, Share2, Video, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Columns2, Download, ImageIcon, Share2, Video, X } from 'lucide-react';
 import '../../styles/studio.prompt-lightbox.css';
 import { StudioModal, CopyTextButton } from './studioModal.jsx';
 import { PromptSectionList } from './promptTools.jsx';
@@ -12,6 +12,7 @@ import {
   resultVideoExtension
 } from '../util/resultFiles.js';
 import { displayResultUrl } from '../util/assets.js';
+import { embedPngMetadata } from '../util/pngMetadata.js';
 
 function navigatePreview(event, onPrevious, onNext) {
   if (event.defaultPrevented || event.target.closest('input, textarea, video, [contenteditable="true"]')) return;
@@ -95,57 +96,155 @@ export function VideoLightbox({ url, index = 0, total, downloadMeta, onClose, on
   );
 }
 
-export function ResultGrid({ urls, featured = false, carousel = false, outputFormat = 'png', downloadMeta, resultMetadata, onPreview, onShare, t = (key, fallback) => fallback || key }) {
+export function ResultGrid({
+  urls,
+  featured = false,
+  carousel = false,
+  outputFormat = 'png',
+  downloadMeta,
+  resultMetadata,
+  generatingCount = 0,
+  compareAvailable = false,
+  onCompare,
+  onExtendToCanvas,
+  embedPngMetadataEnabled = true,
+  onPreview,
+  onShare,
+  t = (key, fallback) => fallback || key
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const pendingSkeletons = Math.max(0, Math.min(4, Number(generatingCount || 0)));
 
   useEffect(() => {
     if (carousel) setActiveIndex(Math.max(0, urls.length - 1));
   }, [carousel, urls]);
 
-  if (!urls.length) {
+  if (!urls.length && !pendingSkeletons) {
     return (
       <div className="emptyResult">
-        <ImageIcon size={32} />
-        <p>{t('composer.resultTitle', '生成结果')}</p>
+        <div className="emptyResultFrame">
+          <span className="emptyResultIcon"><ImageIcon size={24} /></span>
+          <p>{t('composer.resultTitle', '生成结果')}</p>
+          <small>{t('composer.emptyResultHint', '输入描述后点击生成，作品会呈现在这里')}</small>
+        </div>
       </div>
     );
   }
-  const currentIndex = Math.min(activeIndex, urls.length - 1);
-  const visibleResults = carousel
+  const currentIndex = Math.min(activeIndex, Math.max(0, urls.length - 1));
+  const visibleResults = carousel && urls.length
     ? [{ url: urls[currentIndex], index: currentIndex }]
     : urls.map((url, index) => ({ url, index }));
   const carouselEnabled = carousel && urls.length > 1;
+
+  const handleDownloadClick = async (event, url, index, meta, extension) => {
+    if (!embedPngMetadataEnabled || extension !== 'png') return;
+    event.preventDefault();
+    const filename = buildStudioDownloadFilename({
+      ...(meta || {}),
+      mode: 'image',
+      index,
+      extension
+    });
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('DOWNLOAD_FETCH_FAILED');
+      const rawBytes = new Uint8Array(await response.arrayBuffer());
+      const taggedBytes = await embedPngMetadata(rawBytes, meta || {});
+      const blob = new Blob([taggedBytes], { type: 'image/png' });
+      const blobUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+    } catch {
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    }
+  };
+
   return (
     <div className={`resultGrid${featured ? ' resultGridFeatured' : ''}${carouselEnabled ? ' resultGridCarousel' : ''}`}>
-      {visibleResults.map(({ url, index }) => (
-        <figure key={`${url}-${index}`}>
-          <button type="button" className="resultPreviewButton" onClick={() => onPreview(url, index)} aria-label={`${t('lightbox.preview', '预览')} ${index + 1}`} title={t('lightbox.preview', '预览')}>
-            <img src={url} alt={`${t('lightbox.imageAlt', '生成结果')} ${index + 1}`} />
-          </button>
-          <div className="resultMediaActions">
-            <a className="resultDownloadButton" href={url} download={buildStudioDownloadFilename({
-              ...(resultMetadata?.[index] || downloadMeta || {}),
-              mode: 'image',
-              index,
-              extension: resultExtension(url, resultMetadata?.[index]?.outputFormat || outputFormat)
-            })} aria-label={t('canvas.download', '下载')} title={t('canvas.download', '下载')}>
-              <Download size={16} />
-            </a>
-            {onShare ? (
-              <button
-                type="button"
-                className="resultShareButton"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onShare(url, index, resultMetadata?.[index] || downloadMeta);
-                }}
-                aria-label={t('canvas.shareResult', '分享到灵感库')}
-                title={t('canvas.shareResult', '分享到灵感库')}
+      {visibleResults.map(({ url, index }) => {
+        const meta = resultMetadata?.[index] || downloadMeta || {};
+        const extension = resultExtension(url, meta?.outputFormat || outputFormat);
+        return (
+          <figure key={`${url}-${index}`}>
+            <button type="button" className="resultPreviewButton" onClick={() => onPreview(url, index)} aria-label={`${t('lightbox.preview', '预览')} ${index + 1}`} title={t('lightbox.preview', '预览')}>
+              <img src={url} alt={`${t('lightbox.imageAlt', '生成结果')} ${index + 1}`} />
+            </button>
+            <div className="resultMediaActions">
+              <a
+                className="resultDownloadButton"
+                href={url}
+                download={buildStudioDownloadFilename({
+                  ...meta,
+                  mode: 'image',
+                  index,
+                  extension
+                })}
+                onClick={(event) => handleDownloadClick(event, url, index, meta, extension)}
+                aria-label={t('canvas.download', '下载')}
+                title={t('canvas.download', '下载')}
               >
-                <Share2 size={16} />
-              </button>
-            ) : null}
-          </div>
+                <Download size={16} />
+              </a>
+              {compareAvailable && onCompare ? (
+                <button
+                  type="button"
+                  className="resultActionButton"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onCompare(url, index, meta);
+                  }}
+                  aria-label={t('compare.title', '前后对比')}
+                  title={t('compare.title', '前后对比')}
+                >
+                  <Columns2 size={16} />
+                </button>
+              ) : null}
+              {onExtendToCanvas ? (
+                <button
+                  type="button"
+                  className="resultActionButton"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onExtendToCanvas(url, index, meta);
+                  }}
+                  aria-label={t('canvas.extendResult', '推回画布继续改')}
+                  title={t('canvas.extendResult', '推回画布继续改')}
+                >
+                  <ArrowUpRight size={16} />
+                </button>
+              ) : null}
+              {onShare ? (
+                <button
+                  type="button"
+                  className="resultShareButton"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onShare(url, index, meta);
+                  }}
+                  aria-label={t('canvas.shareResult', '分享到灵感库')}
+                  title={t('canvas.shareResult', '分享到灵感库')}
+                >
+                  <Share2 size={16} />
+                </button>
+              ) : null}
+            </div>
+          </figure>
+        );
+      })}
+      {Array.from({ length: urls.length ? (carousel ? 0 : pendingSkeletons) : pendingSkeletons }).map((_, idx) => (
+        <figure key={`pending-skeleton-${idx}`} className="resultSkeletonCard" aria-label={t('composer.generatingPlaceholder', '正在生成图像')}>
+          <div className="resultSkeletonShimmer" />
+          <span className="resultSkeletonLabel">{t('composer.generatingPlaceholder', '正在生成图像...')}</span>
         </figure>
       ))}
       {carouselEnabled ? (
@@ -184,8 +283,11 @@ export function VideoResultGrid({ urls, downloadMeta, resultMetadata, onPreview,
   if (!urls.length) {
     return (
       <div className="emptyResult">
-        <Video size={32} />
-        <p>{t('canvas.videoResult', '视频结果')}</p>
+        <div className="emptyResultFrame">
+          <span className="emptyResultIcon"><Video size={24} /></span>
+          <p>{t('canvas.videoResult', '视频结果')}</p>
+          <small>{t('composer.emptyResultHint', '输入描述后点击生成，作品会呈现在这里')}</small>
+        </div>
       </div>
     );
   }

@@ -19,6 +19,7 @@ import {
   ImageIcon,
   Info,
   MessageSquareText,
+  Package,
   Search,
   Share2,
   Sparkles,
@@ -35,6 +36,7 @@ import '../../styles/studio.gallery-cards.css';
 import { compact, templateKey } from '../util/formatters.js';
 import { displayResultUrl } from '../util/assets.js';
 import { prepareCommunityInspirationDraft } from '../util/share.js';
+import { createZipBlob } from '../util/zipExport.js';
 import { COMMUNITY_LICENSE_NOTICE } from '../util/library.js';
 import {
   groupHistorySessions,
@@ -282,7 +284,16 @@ function VideoInspirationCard({ item, selected, onSelect }) {
   );
 }
 
-function HistoryCard({ item, selected, onSelect, onDelete, onShare, t = (key, fallback) => fallback || key }) {
+function HistoryCard({
+  item,
+  selected,
+  checkedForExport = false,
+  onToggleExportSelect,
+  onSelect,
+  onDelete,
+  onShare,
+  t = (key, fallback) => fallback || key
+}) {
   const resultItems = historyResultItems(item);
   const resultUrl = resultItems[0]?.displayUrl || resultItems[0]?.url || item.displayResultUrls?.[0] || item.resultUrls?.[0] || '';
   const thumbnail = safeImageCandidate(resultUrl || item.case?.image || '');
@@ -337,6 +348,16 @@ function HistoryCard({ item, selected, onSelect, onDelete, onShare, t = (key, fa
           >
             <Share2 size={14} /> {t('lightbox.share', '分享')}
           </button>
+        ) : null}
+        {onToggleExportSelect ? (
+          <label className="historyExportSelect" onClick={(event) => event.stopPropagation()} title={t('gallery.selectForZip', '勾选用于批量导出')}>
+            <input
+              type="checkbox"
+              checked={checkedForExport}
+              onChange={(event) => onToggleExportSelect(item.id, event.target.checked)}
+              aria-label={t('gallery.selectForZip', '勾选用于批量导出')}
+            />
+          </label>
         ) : null}
         <button type="button" onClick={() => onDelete(item)}>
           <Trash2 size={14} /> {t('canvas.delete', '删除')}
@@ -533,8 +554,25 @@ export function GalleryWorkspacePanel({
   const visibleVideoItems = visibleVideoInspirations.slice(0, visibleLimit);
   const videoLocalHasMore = visibleLimit < visibleVideoInspirations.length;
   const historySessionItems = useMemo(() => groupHistorySessions(historyItems || []), [historyItems]);
-  const visibleHistoryItems = historySessionItems.slice(0, visibleLimit);
-  const historyLocalHasMore = visibleLimit < historySessionItems.length;
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyModeFilter, setHistoryModeFilter] = useState('all');
+  const [selectedExportIds, setSelectedExportIds] = useState(() => new Set());
+  const [exportingZip, setExportingZip] = useState(false);
+
+  const filteredHistorySessionItems = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    return historySessionItems.filter((item) => {
+      const isVideo = item.mode === 'video' || item.kind === 'video';
+      if (historyModeFilter === 'image' && isVideo) return false;
+      if (historyModeFilter === 'video' && !isVideo) return false;
+      if (!q) return true;
+      const haystack = [item.prompt, item.case?.title, item.model, item.aspectRatio, item.aspect].filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [historySessionItems, historySearch, historyModeFilter]);
+
+  const visibleHistoryItems = filteredHistorySessionItems.slice(0, visibleLimit);
+  const historyLocalHasMore = visibleLimit < filteredHistorySessionItems.length;
   const selectedHistoryItem = useMemo(() => {
     if (!isHistory || !selectedHistoryId) return null;
     return historySessionItems.find((item) => (
@@ -543,6 +581,74 @@ export function GalleryWorkspacePanel({
       || item.recordIds?.includes?.(selectedHistoryId)
     )) || null;
   }, [historySessionItems, isHistory, selectedHistoryId]);
+
+  const toggleExportSelect = (id, nextChecked) => {
+    setSelectedExportIds((current) => {
+      const next = new Set(current);
+      if (nextChecked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const handleExportHistoryZip = async () => {
+    if (exportingZip) return;
+    const pool = selectedExportIds.size
+      ? filteredHistorySessionItems.filter((item) => selectedExportIds.has(item.id))
+      : visibleHistoryItems;
+    const targets = pool.slice(0, 20);
+    if (!targets.length) return;
+    setExportingZip(true);
+    try {
+      const zipEntries = [];
+      const manifest = [];
+      for (let i = 0; i < targets.length; i += 1) {
+        const item = targets[i];
+        const resultList = historyResultItems(item);
+        const isVideo = item.mode === 'video' || item.kind === 'video';
+        const firstUrl = resultList[0]?.displayUrl || resultList[0]?.url || item.displayResultUrls?.[0] || item.resultUrls?.[0] || '';
+        const resolvedUrl = firstUrl ? displayResultUrl(firstUrl) : '';
+        manifest.push({
+          id: item.id,
+          prompt: item.prompt || '',
+          model: item.model || '',
+          mode: isVideo ? 'video' : 'image',
+          createdAt: item.createdAt || ''
+        });
+        if (!resolvedUrl) continue;
+        try {
+          const response = await fetch(resolvedUrl);
+          if (!response.ok) continue;
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const ext = isVideo ? resultVideoExtension(firstUrl) : resultExtension(firstUrl, item.outputFormat || 'png');
+          const name = buildStudioDownloadFilename({
+            ...downloadMetaFromHistoryItem(resultList[0] || item, isVideo),
+            index: i,
+            extension: ext
+          });
+          zipEntries.push({ name, data: bytes, modifiedAt: item.createdAt ? new Date(item.createdAt) : new Date() });
+        } catch {
+          // Skip assets that fail to fetch cleanly
+        }
+      }
+      zipEntries.push({
+        name: 'manifest.json',
+        data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)),
+        modifiedAt: new Date()
+      });
+      const blob = createZipBlob(zipEntries);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `image-agent-studio-history-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    } finally {
+      setExportingZip(false);
+    }
+  };
 
   async function handleGalleryShare(url, index, meta) {
     if (!onShareResult) return;
@@ -634,35 +740,112 @@ export function GalleryWorkspacePanel({
           </div>
         </div>
         {historyItems.length ? (
-          <div className="historyGalleryGrid">
-            {visibleHistoryItems.map((item) => (
-              <HistoryCard
-                item={item}
-                selected={selectedHistoryId === item.id || selectedHistoryId === item.sessionId}
-                onSelect={onSelectHistory}
-                onDelete={onDeleteHistory}
-                onShare={handleGalleryShare}
-                t={t}
-                key={item.id}
+          <div className="historyFilterToolbar">
+            <label className="historyFilterSearch">
+              <Search size={14} aria-hidden="true" />
+              <input
+                type="search"
+                value={historySearch}
+                onChange={(event) => setHistorySearch(event.target.value)}
+                placeholder={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
+                aria-label={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
               />
-            ))}
-            {historyLocalHasMore || historyHasMore ? (
+            </label>
+            <div className="historyModePills" role="group" aria-label={t('gallery.historyTypeFilter', '类型筛选')}>
+              {[
+                ['all', t('gallery.filterAll', '全部')],
+                ['image', t('workspace.image', '图片')],
+                ['video', t('workspace.video', '视频')]
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={historyModeFilter === value ? 'active' : ''}
+                  onClick={() => setHistoryModeFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="secondaryButton historySelectToggleBtn"
+              onClick={() => {
+                if (selectedExportIds.size && visibleHistoryItems.every((item) => selectedExportIds.has(item.id))) {
+                  setSelectedExportIds(new Set());
+                } else {
+                  setSelectedExportIds(new Set(visibleHistoryItems.map((item) => item.id)));
+                }
+              }}
+            >
+              {selectedExportIds.size ? t('gallery.clearExportSelection', '取消全选') : t('gallery.selectVisibleHistory', '全选当前')}
+            </button>
+            <button
+              type="button"
+              className="secondaryButton historyExportZipBtn"
+              disabled={exportingZip || !filteredHistorySessionItems.length}
+              onClick={handleExportHistoryZip}
+            >
+              <Package size={14} />
+              <span>
+                {exportingZip
+                  ? t('gallery.exportingZip', '正在打包...')
+                  : selectedExportIds.size
+                    ? t('gallery.exportZipCount', '导出 ZIP ({count})', { count: selectedExportIds.size })
+                    : t('gallery.exportZip', '导出 ZIP')}
+              </span>
+            </button>
+          </div>
+        ) : null}
+        {historyItems.length ? (
+          visibleHistoryItems.length ? (
+            <div className="historyGalleryGrid">
+              {visibleHistoryItems.map((item) => (
+                <HistoryCard
+                  item={item}
+                  selected={selectedHistoryId === item.id || selectedHistoryId === item.sessionId}
+                  checkedForExport={selectedExportIds.has(item.id)}
+                  onToggleExportSelect={toggleExportSelect}
+                  onSelect={onSelectHistory}
+                  onDelete={onDeleteHistory}
+                  onShare={handleGalleryShare}
+                  t={t}
+                  key={item.id}
+                />
+              ))}
+              {historyLocalHasMore || historyHasMore ? (
+                <button
+                  type="button"
+                  className="loadMoreButton galleryLoadMore"
+                  onClick={() => {
+                    if (historyLocalHasMore) {
+                      setVisibleLimit((value) => value + TEMPLATE_PAGE_SIZE);
+                      return;
+                    }
+                    onLoadMoreHistory?.();
+                  }}
+                  disabled={!historyLocalHasMore && historyLoadingMore}
+                >
+                  {historyLoadingMore ? t('gallery.loading', '正在加载') : t('gallery.loadMoreHistory', '加载更多历史')}
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="workspaceEmptyPanel">
+              <Search size={28} />
+              <h2>{t('gallery.historyFilterEmpty', '没有匹配的历史记录')}</h2>
               <button
                 type="button"
-                className="loadMoreButton galleryLoadMore"
+                className="secondaryButton"
                 onClick={() => {
-                  if (historyLocalHasMore) {
-                    setVisibleLimit((value) => value + TEMPLATE_PAGE_SIZE);
-                    return;
-                  }
-                  onLoadMoreHistory?.();
+                  setHistorySearch('');
+                  setHistoryModeFilter('all');
                 }}
-                disabled={!historyLocalHasMore && historyLoadingMore}
               >
-                {historyLoadingMore ? t('gallery.loading', '正在加载') : t('gallery.loadMoreHistory', '加载更多历史')}
+                {t('gallery.resetHistoryFilters', '清除筛选条件')}
               </button>
-            ) : null}
-          </div>
+            </div>
+          )
         ) : (
           <div className="workspaceEmptyPanel">
             <History size={34} />
@@ -670,7 +853,7 @@ export function GalleryWorkspacePanel({
             <p>{t('gallery.noHistoryHint', '生成完成后会自动出现在当前会话和历史图库里。')}</p>
           </div>
         )}
-        {historyItems.length ? (
+        {visibleHistoryItems.length ? (
           <HistoryDetailPanel item={selectedHistoryItem} onOpenWorkspace={onOpenWorkspace} onShare={handleGalleryShare} t={t} />
         ) : null}
       </section>

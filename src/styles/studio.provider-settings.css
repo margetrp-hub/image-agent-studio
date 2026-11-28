@@ -14,17 +14,16 @@
 
 .settingsDialog {
   box-sizing: border-box;
-  width: min(820px, calc(100vw - 40px));
+  width: min(800px, calc(100vw - 40px));
   max-height: min(740px, calc(100dvh - 32px));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--studio-muted) 42%, transparent) transparent;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
-  border-radius: var(--studio-radius-panel, 18px);
-  background: color-mix(in srgb, var(--studio-surface-strong) 96%, transparent);
-  box-shadow: 0 20px 58px rgba(15, 23, 42, 0.18), inset 0 1px 0 color-mix(in srgb, #fff 58%, transparent);
-  backdrop-filter: blur(16px);
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-panel, 12px);
+  background: var(--studio-surface-strong);
+  box-shadow: var(--studio-shadow, 0 20px 50px rgba(18, 18, 16, 0.14));
 }
 
 .settingsDialog::-webkit-scrollbar {
@@ -187,17 +186,18 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 
 .loginInlineButton,
 .settingsActions button:first-child {
-  background: #ebe5d7;
-  color: #17211b;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text);
+  border: 1px solid var(--studio-border);
 }
 
 .settingsEmpty {
   min-height: 42px;
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(34, 51, 43, 0.18);
-  border-radius: var(--studio-radius-control, 13px);
-  color: #6a766e;
+  border: 1px dashed var(--studio-border-strong);
+  border-radius: var(--studio-radius-control, 9px);
+  color: var(--studio-muted);
 }
 
 .settingsActions {
@@ -277,11 +277,9 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
   display: grid !important;
   gap: 9px !important;
   padding: 11px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
-  border-radius: var(--studio-radius-control, 13px) !important;
-  background:
-    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--studio-primary) 8%, transparent), transparent 42%),
-    color-mix(in srgb, var(--studio-surface-soft) 72%, transparent) !important;
+  border: 1px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius-control, 9px) !important;
+  background: var(--studio-surface-soft) !important;
 }
 
 .settingsCallConfigHead {
@@ -371,7 +369,7 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
   display: block;
   object-fit: cover;
   border-radius: 7px;
-  background: #000000;
+  background: var(--studio-stage-bg, var(--studio-surface-soft));
 }
 
 .inspirationSharePreview > div {
@@ -427,3 +425,5 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 }
 .settingsTitle h2 { font-weight: 650; line-height: 1.35; }
 .settingsDialog :is(label, .settingsGroup > span) { font-weight: 600; }
+.settingsModelSyncActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.settingsConnectionTestOk { color: var(--studio-primary); font-size: 11.5px; font-weight: 600; }

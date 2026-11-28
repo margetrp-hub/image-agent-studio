@@ -69,7 +69,16 @@ export const dictionaries = {
       confirmBatch: '开始批量生成',
       defaultVideoInstruction: '基于这个关键帧生成连贯镜头，保持人物、场景、光线和构图一致。',
       batchQueued: '已提交 {count} 个图生视频任务。',
-      imageBatchReady: '已切到批量图片设置，填写提示词后可一次生成多张关键帧。'
+      imageBatchReady: '已切到批量图片设置，填写提示词后可一次生成多张关键帧。',
+      anchorsTitle: '连贯性锚点',
+      anchorCharacterPlaceholder: '角色锚点（例如：短发穿风衣的女性）',
+      anchorCharacterLabel: '角色一致性锚点',
+      anchorScenePlaceholder: '场景锚点（例如：雨夜霓虹街道）',
+      anchorSceneLabel: '场景一致性锚点',
+      anchorStylePlaceholder: '画风/镜头（例如：35mm胶片冷色调）',
+      anchorStyleLabel: '风格一致性锚点',
+      anchorApply: '套用到提示词',
+      anchorsApplied: '已将角色/场景连贯性锚点套用到提示词。'
     },
     single: {
       title: '单次生图',
@@ -240,7 +249,18 @@ export const dictionaries = {
       promptNote: '说明',
       promptNotePlaceholder: '适合什么场景、需要注意什么，可选',
       publishPrompt: '保存到广场',
-      usePrompt: '使用提示词'
+      usePrompt: '使用提示词',
+      selectForZip: '勾选用于批量导出',
+      historySearchPlaceholder: '按提示词或模型筛选历史记录...',
+      historyTypeFilter: '类型筛选',
+      filterAll: '全部',
+      clearExportSelection: '取消全选',
+      selectVisibleHistory: '全选当前',
+      exportingZip: '正在打包...',
+      exportZipCount: '导出 ZIP ({count})',
+      exportZip: '导出 ZIP',
+      historyFilterEmpty: '没有匹配的历史记录',
+      resetHistoryFilters: '清除筛选条件'
     },
     canvas: {
       toolbar: '画布工具',
@@ -297,7 +317,9 @@ export const dictionaries = {
       workflowEdit: '参考编辑',
       workflowVideo: '视频',
       workflowTimeline: '版本演进',
-      workflowTimelineLatest: '本轮'
+      workflowTimelineLatest: '本轮',
+      extendResult: '推回画布继续改',
+      extendedToCanvas: '已将生成结果推回画布并设为参考图，可直接继续修改。'
     },
     references: {
       title: '参考图（可选）',
@@ -332,7 +354,13 @@ export const dictionaries = {
       selectedVideo: '已选择视频参考图',
       videoReference: '视频参考图',
       collapsedVideoSelected: '参考图已收起，共 1 张',
-      collapsedSimple: '参考图已收起，点击展开。'
+      collapsedSimple: '参考图已收起，点击展开。',
+      reversePrompt: '反推提示词',
+      reversePromptTitle: '用多模态模型从参考图反推提示词',
+      pngMetaTitle: '检测到 PNG 内嵌创作参数',
+      pngMetaApply: '一键套用参数',
+      pngMetaDismiss: '忽略',
+      pngMetaApplied: '已导入图片内嵌的提示词与创作参数。'
     },
     context: {
       title: '创作上下文',
@@ -414,6 +442,7 @@ export const dictionaries = {
       optimizing: '优化中',
       stopWaiting: '停止当前等待',
       resultTitle: '生成结果',
+      emptyResultHint: '输入描述后点击生成，作品会呈现在这里',
       pending: '待生成',
       resultCount: '共 {count} 张',
       conversation: '创作会话',
@@ -478,7 +507,17 @@ export const dictionaries = {
       confirmStandaloneNotice: '生成完成后，结果会保存到你的历史图库。',
       confirmQueueNow: '确认后立即开始',
       confirmQueueParallel: '确认后并行执行，还可使用 {count} 个并发位',
-      confirmQueueBehind: '当前并发已满，确认后进入等待队列'
+      confirmQueueBehind: '当前并发已满，确认后进入等待队列',
+      confirmSkipNext: '本会话不再逐次弹窗',
+      queueConcurrencyLabel: '并发上限',
+      queueConcurrencyOption: '{count} 并发',
+      clearCompletedQueue: '清理已结束任务',
+      generatingPlaceholder: '正在生成图像...',
+      reversePromptNeedReference: '请先上传一张参考图，或先选中画布上的参考节点。',
+      reversePromptRunning: '正在分析参考图并反推提示词...',
+      reversePromptDone: '已根据参考图反推并填入提示词，可继续微调后生成。',
+      reversePromptEmpty: '未能从图片识别出有效提示词，请换一张或手动描述。',
+      reversePromptFailed: '图片反推提示词失败，请检查对话模型是否支持视觉输入。'
     },
     params: {
       aria: '参数',
@@ -493,6 +532,7 @@ export const dictionaries = {
       generate: '生成',
       imageModel: '图片模型',
       videoModel: '视频模型',
+      moreOptions: '更多选项',
       imageCount: '批量图片数',
       aspect: '尺寸比例',
       apiSize: '接口尺寸',
@@ -708,7 +748,11 @@ export const dictionaries = {
       modelSelectionHint: '保存后生成时可直接选择',
       modelSelection: '模型选择',
       customModelId: '自定义模型 ID',
-      saveProvider: '保存供应商'
+      saveProvider: '保存供应商',
+      testConnection: '测试连接',
+      testingConnection: '测试中',
+      testConnectionSuccess: '连通正常 · {latency}ms · {count} 个可用模型',
+      testConnectionFailed: '连接测试失败: {reason}'
     },
     onboarding: {
       title: '创建第一张图片',
@@ -915,6 +959,44 @@ export const dictionaries = {
       emptyHint: '涂抹区域会在生成时被重绘，未涂区域会保留。',
       sizeAuto: 'Mask 尺寸会自动匹配当前参考图',
       transparentMeansRedraw: '透明区 = 要重绘'
+    },
+    commandPalette: {
+      title: '命令面板',
+      placeholder: '搜索快捷操作、生成模式、比例预设或工具...',
+      empty: '没有匹配的命令',
+      runHint: '回车执行',
+      navHint: '↑↓ 切换 · Esc 关闭',
+      button: '命令',
+      groupActions: '操作',
+      groupNavigation: '导航',
+      groupSettings: '设置',
+      actionGenerate: '立即执行生成',
+      actionOptimize: 'AI 优化当前提示词',
+      actionReversePrompt: '从参考图反推提示词',
+      actionCompare: '打开前后 A/B 对比视图',
+      actionToggleFlow: '切换单图 / 自由画布视图',
+      actionOpenHistory: '打开历史图库',
+      actionOpenInspiration: '打开灵感广场',
+      actionOpenSettings: '打开供应商与连接设置',
+      actionToggleSkipConfirm: '切换：单次生成免逐次确认弹窗',
+      actionClearCompleted: '清理已结束队列任务',
+      hintGenerate: '使用当前提示词与参数开始生图',
+      hintOptimize: '补全主体、光影、镜头与细节层次',
+      hintReversePrompt: '使用多模态视觉识别生成可编辑提示词',
+      hintCompare: '拖拽滑块对比原图与最新生成图',
+      hintToggleFlow: '当前为快捷切换视图流',
+      hintClearCompleted: '仅移除已完成、已取消或失败项'
+    },
+    compare: {
+      title: '前后对比',
+      viewMode: '对比模式',
+      modeSplit: '滑块对比',
+      modeSide: '并排对照',
+      resetSplit: '重置中线',
+      holdBefore: '切换原图',
+      sliderLabel: '对比滑块位置',
+      beforeLabel: '原图 / 参考图',
+      afterLabel: '生成结果'
     }
   },
   en: {
@@ -980,7 +1062,16 @@ export const dictionaries = {
       confirmBatch: 'Start batch',
       defaultVideoInstruction: 'Animate this keyframe as a coherent shot while preserving the subject, scene, lighting, and composition.',
       batchQueued: 'Submitted {count} image-to-video tasks.',
-      imageBatchReady: 'Batch image settings are ready. Enter a prompt to create multiple keyframes.'
+      imageBatchReady: 'Batch image settings are ready. Enter a prompt to create multiple keyframes.',
+      anchorsTitle: 'Consistency anchors',
+      anchorCharacterPlaceholder: 'Character anchor (e.g. woman in trench coat)',
+      anchorCharacterLabel: 'Character consistency anchor',
+      anchorScenePlaceholder: 'Scene anchor (e.g. rainy neon street)',
+      anchorSceneLabel: 'Scene consistency anchor',
+      anchorStylePlaceholder: 'Style/camera (e.g. 35mm film cool tone)',
+      anchorStyleLabel: 'Style consistency anchor',
+      anchorApply: 'Apply to prompt',
+      anchorsApplied: 'Consistency anchors applied to prompt.'
     },
     single: {
       title: 'Single generation',
@@ -1151,7 +1242,18 @@ export const dictionaries = {
       promptNote: 'Notes',
       promptNotePlaceholder: 'Optional: where it works best and what to watch for',
       publishPrompt: 'Save to gallery',
-      usePrompt: 'Use prompt'
+      usePrompt: 'Use prompt',
+      selectForZip: 'Select for batch export',
+      historySearchPlaceholder: 'Filter history by prompt or model...',
+      historyTypeFilter: 'Type filter',
+      filterAll: 'All',
+      clearExportSelection: 'Clear selection',
+      selectVisibleHistory: 'Select visible',
+      exportingZip: 'Zipping...',
+      exportZipCount: 'Export ZIP ({count})',
+      exportZip: 'Export ZIP',
+      historyFilterEmpty: 'No matching history records',
+      resetHistoryFilters: 'Clear filters'
     },
     canvas: {
       toolbar: 'Canvas tools',
@@ -1208,7 +1310,9 @@ export const dictionaries = {
       workflowEdit: 'Reference edit',
       workflowVideo: 'Video',
       workflowTimeline: 'Version history',
-      workflowTimelineLatest: 'This round'
+      workflowTimelineLatest: 'This round',
+      extendResult: 'Send back to canvas',
+      extendedToCanvas: 'Result sent back to canvas as reference for continuation.'
     },
     references: {
       title: 'Reference images (optional)',
@@ -1243,7 +1347,13 @@ export const dictionaries = {
       selectedVideo: 'Video reference selected',
       videoReference: 'Video reference',
       collapsedVideoSelected: 'References collapsed, 1 selected',
-      collapsedSimple: 'References collapsed. Click to expand.'
+      collapsedSimple: 'References collapsed. Click to expand.',
+      reversePrompt: 'Reverse prompt',
+      reversePromptTitle: 'Extract an editable prompt from this reference image',
+      pngMetaTitle: 'Embedded PNG generation metadata detected',
+      pngMetaApply: 'Apply metadata',
+      pngMetaDismiss: 'Dismiss',
+      pngMetaApplied: 'Imported embedded prompt and settings from PNG.'
     },
     context: {
       title: 'Creation context',
@@ -1325,6 +1435,7 @@ export const dictionaries = {
       optimizing: 'Refining',
       stopWaiting: 'Stop waiting',
       resultTitle: 'Generation result',
+      emptyResultHint: 'Describe your idea and generate to preview results here',
       pending: 'Pending',
       resultCount: '{count} images',
       conversation: 'Creation conversation',
@@ -1389,7 +1500,17 @@ export const dictionaries = {
       confirmStandaloneNotice: 'When complete, the result will be saved to your History.',
       confirmQueueNow: 'Start immediately after confirmation',
       confirmQueueParallel: 'Run in parallel after confirmation ({count} slot(s) available)',
-      confirmQueueBehind: 'Concurrency is full; wait in the queue'
+      confirmQueueBehind: 'Concurrency is full; wait in the queue',
+      confirmSkipNext: 'Skip confirmation for single runs this session',
+      queueConcurrencyLabel: 'Concurrency limit',
+      queueConcurrencyOption: '{count} parallel',
+      clearCompletedQueue: 'Clear completed',
+      generatingPlaceholder: 'Generating image...',
+      reversePromptNeedReference: 'Upload a reference image or select a canvas node first.',
+      reversePromptRunning: 'Analyzing image to reverse prompt...',
+      reversePromptDone: 'Prompt extracted from reference image.',
+      reversePromptEmpty: 'Could not extract a usable prompt from this image.',
+      reversePromptFailed: 'Failed to reverse prompt. Check that your assistant model supports vision.'
     },
     params: {
       aria: 'Parameters',
@@ -1404,6 +1525,7 @@ export const dictionaries = {
       generate: 'Generate',
       imageModel: 'Image model',
       videoModel: 'Video model',
+      moreOptions: 'More options',
       imageCount: 'Batch images',
       aspect: 'Aspect',
       apiSize: 'API size',
@@ -1619,7 +1741,11 @@ export const dictionaries = {
       modelSelectionHint: 'Choose the model directly when generating',
       modelSelection: 'Model selection',
       customModelId: 'Custom model ID',
-      saveProvider: 'Save provider'
+      saveProvider: 'Save provider',
+      testConnection: 'Test connection',
+      testingConnection: 'Testing',
+      testConnectionSuccess: 'Connected · {latency}ms · {count} models available',
+      testConnectionFailed: 'Connection test failed: {reason}'
     },
     onboarding: {
       title: 'Create your first image',
@@ -1826,6 +1952,44 @@ export const dictionaries = {
       emptyHint: 'Painted areas will be redrawn; unpainted areas are preserved.',
       sizeAuto: 'Mask size matches the current reference automatically',
       transparentMeansRedraw: 'Transparent area = redraw'
+    },
+    commandPalette: {
+      title: 'Command palette',
+      placeholder: 'Search actions, workspace modes, tools...',
+      empty: 'No matching commands',
+      runHint: 'Enter to run',
+      navHint: '↑↓ navigate · Esc close',
+      button: 'Commands',
+      groupActions: 'Actions',
+      groupNavigation: 'Navigation',
+      groupSettings: 'Settings',
+      actionGenerate: 'Run generation now',
+      actionOptimize: 'AI optimize current prompt',
+      actionReversePrompt: 'Reverse prompt from reference',
+      actionCompare: 'Open before/after compare',
+      actionToggleFlow: 'Switch Single / Canvas flow',
+      actionOpenHistory: 'Open History gallery',
+      actionOpenInspiration: 'Open Inspiration gallery',
+      actionOpenSettings: 'Open provider settings',
+      actionToggleSkipConfirm: 'Toggle skip confirm for single runs',
+      actionClearCompleted: 'Clear finished queue items',
+      hintGenerate: 'Start generating with current prompt and settings',
+      hintOptimize: 'Enrich subject, lighting, camera, and details',
+      hintReversePrompt: 'Use vision model to extract prompt from reference',
+      hintCompare: 'Compare reference/source image against latest output',
+      hintToggleFlow: 'Switch between Single generation and Canvas',
+      hintClearCompleted: 'Remove done, canceled, or failed queue items'
+    },
+    compare: {
+      title: 'Compare before & after',
+      viewMode: 'Compare mode',
+      modeSplit: 'Split slider',
+      modeSide: 'Side by side',
+      resetSplit: 'Reset center',
+      holdBefore: 'Toggle original',
+      sliderLabel: 'Comparison slider position',
+      beforeLabel: 'Source / Reference',
+      afterLabel: 'Generated'
     }
   }
 };

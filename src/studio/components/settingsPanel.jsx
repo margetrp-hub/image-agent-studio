@@ -131,6 +131,7 @@ export function SettingsPanel({
   modelsStatus = 'idle',
   modelSyncError = null,
   onSyncModels,
+  onTestActiveConnection,
   onOpenOnboarding,
   isAuthenticated,
   onLogin,
@@ -148,6 +149,7 @@ export function SettingsPanel({
   const [bindingPassword, setBindingPassword] = useState('');
   const [bindingBusy, setBindingBusy] = useState(false);
   const [bindingFeedback, setBindingFeedback] = useState('');
+  const [connectionTestState, setConnectionTestState] = useState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
 
   const activeId = activeProviderProfileId || providerSettings.providerProfileId || providerProfiles[0]?.id || '';
   const selectedProfile = providerProfiles.find((profile) => profile.id === selectedProfileId) || null;
@@ -212,6 +214,7 @@ export function SettingsPanel({
     setBindingPassword('');
     setBindingBusy(false);
     setBindingFeedback('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
   }, [open]);
 
   if (!open) return null;
@@ -664,13 +667,56 @@ export function SettingsPanel({
               <span>{modelSyncLabel}</span>
               <em>{modelSyncMeta}</em>
               {modelSyncError ? <small className="settingsModelSyncError" title={modelSyncErrorDetails}>{modelSyncErrorLabel} · {modelSyncErrorDetails}</small> : null}
+              {connectionTestState.status === 'ok' ? (
+                <small className="settingsConnectionTestOk">
+                  {t('settings.testConnectionSuccess', '连通正常 · {latency}ms · {count} 个可用模型', {
+                    latency: connectionTestState.latencyMs,
+                    count: connectionTestState.modelCount
+                  })}
+                </small>
+              ) : connectionTestState.status === 'error' ? (
+                <small className="settingsModelSyncError">
+                  {t('settings.testConnectionFailed', '连接测试失败: {reason}', { reason: connectionTestState.error })}
+                </small>
+              ) : null}
             </div>
-            {onSyncModels ? (
-              <button type="button" className="settingsModelSyncButton" onClick={() => onSyncModels()} disabled={!isActiveDraft || modelsStatus === 'loading'} aria-label={t('settings.modelsSyncNowAria', '同步模型')}>
-                <RefreshCw size={14} />
-                <span>{t('settings.modelsSyncNow', '同步')}</span>
-              </button>
-            ) : null}
+            <div className="settingsModelSyncActions">
+              {onTestActiveConnection ? (
+                <button
+                  type="button"
+                  className="settingsModelSyncButton"
+                  disabled={!isActiveDraft || connectionTestState.status === 'testing'}
+                  onClick={async () => {
+                    setConnectionTestState({ status: 'testing', latencyMs: 0, modelCount: 0, error: '' });
+                    try {
+                      const result = await onTestActiveConnection();
+                      setConnectionTestState({
+                        status: 'ok',
+                        latencyMs: Number(result?.latencyMs || 0),
+                        modelCount: Number(result?.modelCount || 0),
+                        error: ''
+                      });
+                    } catch (error) {
+                      setConnectionTestState({
+                        status: 'error',
+                        latencyMs: 0,
+                        modelCount: 0,
+                        error: error?.message || 'REQUEST_FAILED'
+                      });
+                    }
+                  }}
+                >
+                  <Check size={14} />
+                  <span>{connectionTestState.status === 'testing' ? t('settings.testingConnection', '测试中') : t('settings.testConnection', '测试连接')}</span>
+                </button>
+              ) : null}
+              {onSyncModels ? (
+                <button type="button" className="settingsModelSyncButton" onClick={() => onSyncModels()} disabled={!isActiveDraft || modelsStatus === 'loading'} aria-label={t('settings.modelsSyncNowAria', '同步模型')}>
+                  <RefreshCw size={14} />
+                  <span>{t('settings.modelsSyncNow', '同步')}</span>
+                </button>
+              ) : null}
+            </div>
           </div> : null}
         </div>
 

@@ -7,7 +7,7 @@ body:has(.singleGenerationWorkspace),
 .singleGenerationWorkspace {
   position: absolute;
   inset: 0;
-  padding: clamp(14px, 1.7vw, 24px);
+  padding: clamp(12px, 1.5vw, 20px);
   display: grid;
   overflow: hidden;
 }
@@ -18,26 +18,24 @@ body:has(.singleGenerationWorkspace),
   min-height: 100%;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-  gap: clamp(14px, 1.6vw, 22px);
+  grid-template-columns: minmax(330px, 412px) minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 18px);
   align-items: stretch;
 }
 
 .studioLayout .creationDesk.singleFlowMode .workbenchTopControls {
   left: auto;
-  right: clamp(18px, 2vw, 30px);
+  right: clamp(16px, 2vw, 24px);
   transform: none;
 }
 
 .singleGenerationWorkspace section {
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent);
-  border-radius: var(--studio-radius-panel, 22px);
-  background: color-mix(in srgb, var(--studio-surface-strong) 95%, transparent);
-  box-shadow:
-    0 18px 46px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 color-mix(in srgb, #fff 58%, transparent);
-  backdrop-filter: blur(14px);
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-panel, 12px);
+  background: var(--studio-surface-strong);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .singleGenerationControlColumn,
@@ -100,9 +98,9 @@ body:has(.singleGenerationWorkspace),
 
 .singleGenerationWorkspace .singleGenerationFormPanel {
   display: grid;
-  gap: 16px;
+  gap: 13px;
   width: 100%;
-  padding: 20px !important;
+  padding: 16px !important;
   align-self: stretch;
   align-content: start;
 }
@@ -110,44 +108,66 @@ body:has(.singleGenerationWorkspace),
 .singleGenerationHead,
 .singleBlockTitle {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .singleGenerationHead strong {
   display: block;
   color: var(--studio-text-strong);
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 650;
 }
 
 .singleGenerationHead span,
 .singleBlockTitle em {
   display: block;
-  margin-top: 5px;
+  margin-top: 3px;
   color: var(--studio-muted);
   font-size: 12px;
   line-height: 1.45;
 }
 
+.singleHeadActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
 .singleGenerationHead > button,
+.singleHeadGhostBtn,
 .singleActionBar button,
 .singleKeyButton {
-  min-height: 42px;
-  padding: 0 13px;
+  min-height: 40px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 16px);
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface);
   color: var(--studio-text);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.singleHeadGhostBtn {
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  background: var(--studio-surface-soft) !important;
+  color: var(--studio-muted) !important;
+  font-size: 12px !important;
+}
+
+.singleHeadGhostBtn:hover {
+  border-color: var(--studio-border-strong) !important;
+  background: var(--studio-surface-hover) !important;
+  color: var(--studio-text-strong) !important;
 }
 
 .singleGenerationHead > div:first-child {
@@ -169,13 +189,13 @@ body:has(.singleGenerationWorkspace),
 .singleFieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px;
   align-items: start;
 }
 
 .singleParamsGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
 
@@ -278,25 +298,35 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleUploadDrop {
-  min-height: clamp(58px, 6.5vh, 70px);
-  padding: 8px 10px;
-  display: grid;
-  place-items: center;
-  gap: 6px;
-  border: 1px dashed color-mix(in srgb, var(--studio-border) 82%, var(--studio-primary));
-  border-radius: var(--studio-radius-card, 20px);
-  background: color-mix(in srgb, var(--studio-surface-soft) 82%, transparent);
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed var(--studio-border-strong);
+  border-radius: var(--studio-radius-control, 9px);
+  background: var(--studio-surface-soft);
   cursor: pointer;
   text-align: center;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.singleUploadDrop:hover,
+.singleUploadDrop.isDragging {
+  border-color: var(--studio-primary);
+  background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-soft));
 }
 
 .singleUploadDrop svg {
   color: var(--studio-primary);
+  flex: 0 0 auto;
 }
 
 .singleUploadDrop span {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
+  color: var(--studio-text);
 }
 
 .singleUploadDrop small {
@@ -307,6 +337,53 @@ body:has(.singleGenerationWorkspace),
 
 .singleUploadDrop input {
   display: none;
+}
+
+.singleAdvancedParams {
+  display: grid;
+  gap: 8px;
+}
+
+.singleAdvancedToggle {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-control, 9px);
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.singleAdvancedToggle:hover {
+  border-color: var(--studio-border-strong);
+  color: var(--studio-text-strong);
+}
+
+.singleAdvancedToggle em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--studio-muted);
+}
+
+.singleAdvancedToggle svg {
+  transition: transform 160ms ease;
+}
+
+.singleAdvancedToggle svg.isRotated {
+  transform: rotate(180deg);
+}
+
+.singleAdvancedGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
 }
 
 .singleReferenceThumbs {
@@ -346,13 +423,13 @@ body:has(.singleGenerationWorkspace),
 
 .singleActionBar {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 9px;
 }
 
 .singleActionBar .singleGenerateButton {
   border-color: transparent;
-  background: var(--studio-primary);
+  background: var(--studio-cta-bg, var(--studio-primary));
   color: #fff;
 }
 
@@ -375,11 +452,44 @@ body:has(.singleGenerationWorkspace),
   justify-content: center;
   gap: 12px;
   min-height: 240px;
-  background: var(--studio-surface-soft);
+  padding: 24px;
+  border: 1px dashed var(--studio-border);
+  border-radius: var(--studio-radius-card, 11px);
+  background: var(--studio-stage-bg, var(--studio-surface-soft));
   color: var(--studio-muted);
 }
 
-.singleLatestResult .emptyResult p { margin: 0; }
+.emptyResultFrame {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 280px;
+  text-align: center;
+}
+
+.emptyResultIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-surface-strong);
+  color: var(--studio-primary);
+}
+
+.singleLatestResult .emptyResult p {
+  margin: 0;
+  color: var(--studio-text-strong);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.emptyResultFrame small {
+  color: var(--studio-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
 
 .singleLatestResult :is(.resultGrid, .videoResultGrid, .emptyCanvasState, .resultEmptyState) {
   min-height: 100%;
@@ -694,9 +804,9 @@ body:has(.singleGenerationWorkspace),
   }
 
   .singleUploadDrop {
-    min-height: 96px;
-    padding: 12px;
-    border-radius: var(--studio-radius-card, 14px);
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: var(--studio-radius-control, 9px);
   }
 
   .singleFieldGrid {
@@ -735,3 +845,48 @@ body:has(.singleGenerationWorkspace),
 }
 .singleGenerationHead strong { font-weight: 650; line-height: 1.35; }
 .singleGenerationWorkspace :is(input, select, textarea) { font-size: 14px; }
+.resultActionButton {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.68);
+  color: #fff;
+  cursor: pointer;
+}
+.resultSkeletonCard {
+  position: relative;
+  min-height: 180px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border));
+  border-radius: 12px;
+  background: var(--studio-surface-soft);
+  overflow: hidden;
+}
+.resultSkeletonShimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, color-mix(in srgb, var(--studio-primary) 12%, transparent) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: studioSkeletonPulse 1.6s linear infinite;
+}
+.resultSkeletonLabel {
+  position: relative;
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--studio-surface-strong);
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+@keyframes studioSkeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

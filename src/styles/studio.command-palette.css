@@ -1,0 +1,169 @@
+.commandPaletteBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: start center;
+  padding: clamp(48px, 11vh, 112px) 16px 24px;
+  background: color-mix(in srgb, var(--studio-text-strong) 34%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.commandPaletteDialog {
+  width: min(600px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 80px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 1px solid var(--studio-border-strong);
+  border-radius: 16px;
+  background: var(--studio-surface-strong);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+  overflow: hidden;
+}
+
+.commandPaletteInputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent);
+  color: var(--studio-muted);
+}
+
+.commandPaletteInputRow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--studio-text-strong);
+  font-size: 14px;
+  outline: none;
+}
+
+.commandPaletteClose {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
+  border-radius: 8px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  cursor: pointer;
+}
+
+.commandPaletteList {
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.commandPaletteItem {
+  width: 100%;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--studio-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.commandPaletteItem.active,
+.commandPaletteItem:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft));
+}
+
+.commandPaletteItem:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.commandPaletteItemIcon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface));
+  color: var(--studio-primary);
+}
+
+.commandPaletteItemText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.commandPaletteItemText strong {
+  color: var(--studio-text-strong);
+  font-size: 13px;
+  font-weight: 620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commandPaletteItemText small {
+  color: var(--studio-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commandPaletteGroup {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.commandPaletteShortcut {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 82%, transparent);
+  border-radius: 6px;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.commandPaletteEmpty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--studio-muted);
+  font-size: 13px;
+}
+
+.commandPaletteFoot {
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--studio-border) 55%, transparent);
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  font-size: 11px;
+}
+
+.commandPaletteFoot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

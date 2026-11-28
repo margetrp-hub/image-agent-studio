@@ -12,6 +12,7 @@ const include = [
   'studio.html',
   'admin.html',
   'login.html',
+  'manifest.webmanifest',
   'favicon.svg',
   'demo-canvas-1.svg',
   'demo-canvas-2.svg',
@@ -44,7 +45,8 @@ const serviceInclude = [
   'docs/DOCKER.zh-CN.md',
   'docs/PROVIDERS.md',
   'docs/OPERATIONS.zh-CN.md',
-  'docs/VPS-GIT-SYNC.zh-CN.md'
+  'docs/VPS-GIT-SYNC.zh-CN.md',
+  'docs/AGENT-BRIDGE.md'
 ];
 const serviceRuntimeInclude = [
   'deploy/service-runtime/package.json',

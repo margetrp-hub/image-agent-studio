@@ -73,49 +73,20 @@
 }
 
 .studioLayout .creationDesk .workbenchModeSwitch {
-  position: absolute !important;
-  top: 14px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  z-index: 21 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 3px !important;
-  padding: 4px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-surface) 86%, transparent) !important;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08) !important;
-  backdrop-filter: blur(12px) !important;
 }
-
 .studioLayout .creationDesk .workbenchModeSwitch button {
-  min-height: 32px !important;
   padding: 0 12px !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 7px !important;
   border: 0 !important;
-  border-radius: 999px !important;
   background: transparent !important;
-  color: var(--studio-muted) !important;
   font-size: 13px !important;
   font-weight: 760 !important;
   cursor: pointer !important;
-  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
-}
-
-.studioLayout .creationDesk .workbenchModeSwitch button:hover {
-  color: var(--studio-text) !important;
-  transform: translateY(-1px) !important;
-}
-
-.studioLayout .creationDesk .workbenchModeSwitch button.active {
-  background: var(--studio-surface-strong) !important;
-  color: var(--studio-text) !important;
-  box-shadow:
-    0 8px 20px rgba(15, 23, 42, 0.10),
-    inset 0 0 0 1px color-mix(in srgb, var(--studio-border) 72%, transparent) !important;
 }
 
 .studioLayout .creationDesk .generationQueueDock,

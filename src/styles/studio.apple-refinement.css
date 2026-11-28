@@ -1,107 +1,72 @@
-/* Final product skin: quiet system surfaces, precise hierarchy, and native-feeling controls. */
+/* Atelier Slate product skin: warm gallery paper, darkroom slate, quiet hierarchy, and content-first craft. */
 :root {
   color-scheme: light;
-  --studio-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --studio-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --studio-bg: #f5f5f7;
-  --studio-grid: rgba(0, 0, 0, 0.045);
-  --studio-surface: rgba(255, 255, 255, 0.88);
+  --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --studio-font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --studio-bg: #f6f5f1;
+  --studio-grid: rgba(22, 22, 20, 0.08);
+  --studio-surface: rgba(255, 255, 255, 0.90);
   --studio-surface-strong: #ffffff;
-  --studio-surface-soft: #f2f2f7;
-  --studio-surface-hover: #e9e9ee;
-  --studio-text: #1d1d1f;
-  --studio-text-strong: #101012;
-  --studio-muted: #6e6e73;
-  --studio-border: rgba(0, 0, 0, 0.1);
-  --studio-border-strong: rgba(0, 0, 0, 0.18);
-  --studio-primary: #0071e3;
-  --studio-primary-strong: #0058b0;
-  --studio-accent: #ff3b30;
-  --studio-accent-soft: rgba(255, 59, 48, 0.1);
-  --studio-info: #0a84ff;
-  --studio-success: #248a3d;
-  --studio-warning: #b25000;
-  --studio-danger: #d70015;
+  --studio-surface-soft: #efeee9;
+  --studio-surface-hover: #e7e5de;
+  --studio-text: #161614;
+  --studio-text-strong: #0e0e0c;
+  --studio-muted: #76736b;
+  --studio-border: rgba(22, 22, 20, 0.095);
+  --studio-border-strong: rgba(22, 22, 20, 0.17);
+  --studio-primary: #146c63;
+  --studio-primary-strong: #0f5750;
+  --studio-cta-bg: #146c63;
+  --studio-cta-hover: #0f5750;
+  --studio-accent: #b45309;
+  --studio-accent-soft: rgba(180, 83, 9, 0.1);
+  --studio-info: #146c63;
+  --studio-success: #117a4b;
+  --studio-warning: #b45309;
+  --studio-danger: #c02b28;
   --studio-on-dark: #ffffff;
-  --studio-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
-  --studio-shadow-soft: 0 5px 18px rgba(0, 0, 0, 0.08);
+  --studio-stage-bg: #efeee9;
+  --studio-shadow: 0 20px 50px rgba(18, 18, 16, 0.11);
+  --studio-shadow-soft: 0 4px 16px rgba(18, 18, 16, 0.06);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --studio-bg: #000000;
-  --studio-grid: rgba(255, 255, 255, 0.055);
-  --studio-surface: rgba(28, 28, 30, 0.88);
-  --studio-surface-strong: #1c1c1e;
-  --studio-surface-soft: #2c2c2e;
-  --studio-surface-hover: #3a3a3c;
-  --studio-text: #f5f5f7;
+  --studio-bg: #0f1012;
+  --studio-grid: rgba(255, 255, 255, 0.09);
+  --studio-surface: rgba(26, 28, 32, 0.90);
+  --studio-surface-strong: #1a1c20;
+  --studio-surface-soft: #23262c;
+  --studio-surface-hover: #2c3038;
+  --studio-text: #f3f2ee;
   --studio-text-strong: #ffffff;
-  --studio-muted: #a1a1a6;
-  --studio-border: rgba(255, 255, 255, 0.13);
-  --studio-border-strong: rgba(255, 255, 255, 0.22);
-  --studio-primary: #0a84ff;
-  --studio-primary-strong: #409cff;
-  --studio-accent: #ff453a;
-  --studio-accent-soft: rgba(255, 69, 58, 0.14);
-  --studio-success: #30d158;
-  --studio-warning: #ff9f0a;
-  --studio-danger: #ff453a;
-  --studio-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
-  --studio-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --studio-muted: #9a9890;
+  --studio-border: rgba(255, 255, 255, 0.095);
+  --studio-border-strong: rgba(255, 255, 255, 0.18);
+  --studio-primary: #3ec4b6;
+  --studio-primary-strong: #5ed4c7;
+  --studio-cta-bg: #2ca89b;
+  --studio-cta-hover: #248f84;
+  --studio-accent: #f4b15d;
+  --studio-accent-soft: rgba(244, 177, 93, 0.14);
+  --studio-info: #3ec4b6;
+  --studio-success: #4cd68f;
+  --studio-warning: #f4b15d;
+  --studio-danger: #f27c78;
+  --studio-stage-bg: #141619;
+  --studio-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+  --studio-shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.28);
 }
 
-html,
-body {
-  background: var(--studio-bg) !important;
-}
-
-body,
-body button,
-body input,
-body select,
-body textarea,
-.studioLayout {
-  font-family: var(--studio-font-sans) !important;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--studio-primary) 24%, transparent);
-}
-
-.studioLayout {
-  --studio-shell-gap: 10px !important;
-  --studio-radius-shell: 8px !important;
-  --studio-radius-panel: 8px !important;
-  --studio-radius-card: 8px !important;
-  --studio-radius-field: 8px !important;
-  --studio-radius-control: 8px !important;
-  padding: 10px !important;
-  gap: 10px !important;
-  background: var(--studio-bg) !important;
-}
-
-.studioTopbar {
-  height: 58px !important;
-  padding: 0 16px !important;
-  border-bottom: 1px solid var(--studio-border) !important;
-  background: color-mix(in srgb, var(--studio-surface) 90%, transparent) !important;
-  box-shadow: none !important;
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-.templateRail,
-.studioLayout .templateRail {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--studio-surface) 94%, transparent) !important;
-  box-shadow: none !important;
-  backdrop-filter: saturate(160%) blur(18px);
-}
+html, body { background: var(--studio-bg) !important; color: var(--studio-text); }
+::selection { background: color-mix(in srgb, var(--studio-primary) 22%, transparent); }
+.studioLayout { --studio-shell-gap: 10px !important; --studio-radius-shell: 14px !important; --studio-radius-panel: 12px !important; --studio-radius-card: 11px !important; --studio-radius-field: 9px !important; --studio-radius-control: 9px !important; padding: 10px !important; gap: 10px !important; background: var(--studio-bg) !important; }
+.studioTopbar { height: 56px !important; padding: 0 16px !important; border-bottom: 1px solid var(--studio-border) !important; background: color-mix(in srgb, var(--studio-surface) 92%, transparent) !important; box-shadow: none !important; backdrop-filter: saturate(150%) blur(16px); }
+.templateRail { border: 1px solid var(--studio-border) !important; border-radius: var(--studio-radius-shell) !important; background: color-mix(in srgb, var(--studio-surface) 96%, transparent) !important; box-shadow: none !important; backdrop-filter: saturate(140%) blur(14px); }
 
 .sideBrandMark,
 .composerSessionIcon {
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--studio-text-strong) !important;
   color: var(--studio-surface-strong) !important;
   box-shadow: none !important;
@@ -115,7 +80,7 @@ body textarea,
 .workspaceNav button,
 .workbenchModeSwitch button,
 .workflowViewSwitch button {
-  border-radius: 7px !important;
+  border-radius: var(--studio-radius-control) !important;
   color: var(--studio-muted) !important;
   box-shadow: none !important;
 }
@@ -127,7 +92,7 @@ body textarea,
 .workflowViewSwitch button:hover {
   transform: none !important;
   background: var(--studio-surface-hover) !important;
-  color: var(--studio-text) !important;
+  color: var(--studio-text-strong) !important;
 }
 
 .sidePrimaryNav button.active,
@@ -136,95 +101,46 @@ body textarea,
 .workbenchModeSwitch button.active,
 .workflowViewSwitch button.active {
   border-color: transparent !important;
-  background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-strong)) !important;
+  background: color-mix(in srgb, var(--studio-primary) 11%, var(--studio-surface-strong)) !important;
   color: var(--studio-primary) !important;
+  font-weight: 650 !important;
   box-shadow: none !important;
 }
 
-.newChatButton,
-.primaryAction,
-.deskActions .primaryAction {
-  border-color: var(--studio-primary) !important;
-  border-radius: 8px !important;
-  background: var(--studio-primary) !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
-}
-
-.newChatButton:hover,
-.primaryAction:hover,
-.deskActions .primaryAction:hover {
-  transform: none !important;
-  border-color: var(--studio-primary-strong) !important;
-  background: var(--studio-primary-strong) !important;
-}
-
-button,
-.ghostLink {
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, box-shadow 140ms ease !important;
-}
-
-button:hover,
-.ghostLink:hover,
-button:active,
-.ghostLink:active {
-  transform: none;
-}
-
-input,
-select,
-textarea {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: var(--studio-surface-strong) !important;
-  color: var(--studio-text) !important;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.025) !important;
-  font-weight: 500 !important;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--studio-primary) !important;
-  outline: 0 !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 16%, transparent) !important;
-}
-
-.studioLayout .creationDesk {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: none !important;
-}
-
-.studioLayout .creationDesk .workPreview.infiniteCanvas,
-.singleGenerationPreview,
-.canvasGenerationPreview,
-.workflowBoardPreview {
-  border-radius: 8px !important;
-  background-color: var(--studio-surface-soft) !important;
-}
-
-.studioLayout .creationDesk .workbenchTopControls,
-.studioLayout .creationDesk .workbenchModeSwitch,
-.workflowViewSwitch,
-.generationQueueDock,
-.canvasQueueDock {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--studio-surface) 94%, transparent) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07) !important;
-  backdrop-filter: saturate(160%) blur(18px);
-}
+.newChatButton:not(:disabled) { min-height: 38px !important; border: 1px solid var(--studio-border) !important; border-radius: var(--studio-radius-control) !important; background: var(--studio-surface-strong) !important; color: var(--studio-text-strong) !important; box-shadow: 0 1px 2px rgba(18, 18, 16, 0.04) !important; font-weight: 650 !important; }
+.newChatButton:not(:disabled):hover { border-color: var(--studio-border-strong) !important; background: var(--studio-surface-soft) !important; color: var(--studio-primary) !important; box-shadow: none !important; }
+:root[data-theme="dark"] .newChatButton:not(:disabled) { border-color: var(--studio-border-strong) !important; background: var(--studio-surface-soft) !important; color: var(--studio-text-strong) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important; }
+.sideProjectItem { padding: 3px !important; border: 1px solid transparent !important; border-radius: 10px !important; background: transparent !important; }
+.sideProjectItem:hover { background: color-mix(in srgb, var(--studio-surface-soft) 72%, transparent) !important; }
+.sideProjectItem.active { border-color: color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)) !important; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)) !important; }
+.sideProjectDelete { opacity: 0.36 !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+.sideProjectItem:hover .sideProjectDelete, .sideProjectItem:focus-within .sideProjectDelete { opacity: 0.92 !important; }
+.railAccountCard { border: 1px solid var(--studio-border) !important; border-radius: 10px !important; background: var(--studio-surface-soft) !important; box-shadow: none !important; }
+.railAccountCard:hover { border-color: var(--studio-border-strong) !important; background: var(--studio-surface-hover) !important; }
+.studioLayout :is(.primaryAction, .composerGenerateAction, .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled) { border: 1px solid transparent !important; border-radius: var(--studio-radius-control) !important; background: var(--studio-cta-bg) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 3px rgba(18, 18, 16, 0.10) !important; font-weight: 650 !important; }
+.studioLayout :is(.primaryAction, .composerGenerateAction, .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled):hover { transform: none !important; filter: none !important; background: var(--studio-cta-hover) !important; }
+button, .ghostLink { transition: background 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, box-shadow 140ms ease !important; }
+input, select, textarea { border: 1px solid var(--studio-border) !important; border-radius: var(--studio-radius-field) !important; background: var(--studio-surface-strong) !important; color: var(--studio-text) !important; box-shadow: none !important; font-weight: 500 !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) !important; outline: 0 !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 14%, transparent) !important; }
+.studioLayout .creationDesk { border: 1px solid var(--studio-border) !important; border-radius: var(--studio-radius-shell) !important; background: var(--studio-surface-strong) !important; box-shadow: none !important; }
+.studioLayout .creationDesk .workPreview.infiniteCanvas, .singleGenerationPreview, .canvasGenerationPreview, .workflowBoardPreview { border-radius: var(--studio-radius-shell) !important; background-color: var(--studio-stage-bg) !important; }
+.canvasGenerationPreview { background-image: radial-gradient(circle, var(--studio-grid) 1px, transparent 1px) !important; background-size: 20px 20px !important; }
+.workbenchTopControls { gap: 6px !important; }
+.workbenchTopControls > .workbenchModeSwitch, .workflowViewSwitch, .generationQueueDock, .canvasQueueDock { border: 1px solid var(--studio-border) !important; border-radius: 999px !important; background: color-mix(in srgb, var(--studio-surface) 92%, transparent) !important; box-shadow: var(--studio-shadow-soft) !important; backdrop-filter: saturate(150%) blur(14px); }
+.generationQueueDock, .canvasQueueDock { border-radius: var(--studio-radius-panel) !important; }
+.workbenchTopControls > .workbenchModeSwitch:not(.workflowModeSwitch) { opacity: 0.96 !important; transform: none !important; padding: 3px !important; }
+.workbenchTopControls > .workflowModeSwitch { min-height: 38px !important; padding: 3px !important; }
+.workbenchTopControls > .workflowModeSwitch button, .workflowViewSwitch button { min-height: 30px !important; border-radius: 999px !important; font-size: 12.5px !important; font-weight: 600 !important; }
+.workbenchTopControls > .workflowModeSwitch button.active { background: var(--studio-cta-bg) !important; color: #fff !important; box-shadow: none !important; }
+.workbenchTopControls > .workbenchModeSwitch:not(.workflowModeSwitch) button.active, .workflowViewSwitch button.active { background: var(--studio-surface-strong) !important; color: var(--studio-text-strong) !important; box-shadow: 0 1px 3px rgba(18, 18, 16, 0.08), inset 0 0 0 1px var(--studio-border) !important; }
 
 .bottomComposerBar,
 .studioLayout .creationDesk .bottomComposerBar {
   border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
+  border-radius: var(--studio-radius-panel) !important;
   background: color-mix(in srgb, var(--studio-surface) 96%, transparent) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
-  backdrop-filter: saturate(170%) blur(20px);
+  box-shadow: var(--studio-shadow) !important;
+  backdrop-filter: saturate(150%) blur(18px);
 }
 
 .composerHeader,
@@ -241,7 +157,7 @@ textarea:focus {
 .composerIconPill,
 .composerParamFoldButton {
   border-color: var(--studio-border) !important;
-  border-radius: 7px !important;
+  border-radius: var(--studio-radius-control) !important;
   background: var(--studio-surface-soft) !important;
   box-shadow: none !important;
 }
@@ -250,66 +166,22 @@ textarea:focus {
 .composerMiniSegment button.active {
   background: var(--studio-surface-strong) !important;
   color: var(--studio-primary) !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 1px 3px rgba(18, 18, 16, 0.08) !important;
 }
 
 .referenceSidePanel.isOpen,
 .studioLayout .creationDesk .referenceSidePanel.isOpen {
   border-left: 1px solid var(--studio-border) !important;
-  border-radius: 8px 0 0 8px !important;
+  border-radius: var(--studio-radius-panel) 0 0 var(--studio-radius-panel) !important;
   background: color-mix(in srgb, var(--studio-surface) 96%, transparent) !important;
-  box-shadow: -12px 0 34px rgba(0, 0, 0, 0.1) !important;
-  backdrop-filter: saturate(170%) blur(20px);
-}
-
-.galleryWorkspacePanel {
-  background: var(--studio-bg) !important;
-}
-
-.galleryWorkspaceHead,
-.galleryWorkspaceToolbar,
-.gallerySelectionPreview,
-.galleryLicenseLine,
-.workspaceEmptyPanel,
-.historyDetailPanel {
-  border-color: var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: none !important;
-}
-
-.categoryTile,
-.caseTile,
-.historyGalleryCard,
-.videoInspirationCard,
-.promptOnlyZone,
-.galleryWorkspacePanel .inspirationCanvasGrid .caseTile {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: none !important;
-}
-
-.categoryTile:hover,
-.caseTile:hover,
-.historyGalleryCard:hover,
-.videoInspirationCard:hover {
-  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.08) !important;
-}
-
-.caseMedia,
-.categoryThumbs,
-.gallerySelectionMedia,
-.historyGalleryThumb,
-.resultGrid figure {
-  border-radius: 8px !important;
+  box-shadow: -12px 0 32px rgba(18, 18, 16, 0.08) !important;
+  backdrop-filter: saturate(150%) blur(16px);
 }
 
 .resultGrid figure {
   border: 1px solid var(--studio-border) !important;
-  background: #000000 !important;
+  border-radius: var(--studio-radius-card) !important;
+  background: var(--studio-stage-bg) !important;
   box-shadow: none !important;
 }
 
@@ -323,47 +195,32 @@ textarea:focus {
 .resultGrid .resultMediaActions > button,
 .lightboxMediaActions > a,
 .lightboxMediaActions > button {
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent) !important;
+  border: 1px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius-control) !important;
+  background: color-mix(in srgb, var(--studio-surface-strong) 90%, transparent) !important;
   color: var(--studio-text) !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12) !important;
-  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--studio-shadow-soft) !important;
+  backdrop-filter: saturate(150%) blur(12px);
 }
 
 @media (min-width: 761px) {
   .studioLayout .creationDesk.singleFlowMode .canvasQueueDock:not(.isPositioned) {
-    top: 124px !important;
+    top: 118px !important;
     width: min(288px, calc(100% - 36px)) !important;
     max-width: min(288px, calc(100% - 36px)) !important;
     z-index: 12 !important;
   }
 }
 
-.studioLayout .creationDesk.canvasFlowMode .canvasQueueDock:not(.isPositioned) {
-  left: auto !important;
-  right: calc(var(--workbench-side-reserved, 0px) + 72px) !important;
-  top: 124px !important;
-}
-
+.studioLayout .creationDesk.canvasFlowMode :is(.canvasQueueDock:not(.isPositioned)),
 .studioLayout .creationDesk.canvasFlowMode:not(.referencesOpen) .canvasQueueDock.isPositioned {
   left: auto !important;
   right: calc(var(--workbench-side-reserved, 0px) + 72px) !important;
   top: 124px !important;
 }
 
-.lightboxOverlay {
-  background: rgba(0, 0, 0, 0.28) !important;
-  backdrop-filter: blur(12px);
-}
-
-.lightboxPanel,
-.generationConfirmPanel,
-.regeneratePanel {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: 8px !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: var(--studio-shadow) !important;
-}
+.lightboxOverlay { background: rgba(18, 18, 16, 0.34) !important; backdrop-filter: blur(10px); }
+.lightboxPanel { border: 1px solid var(--studio-border) !important; border-radius: var(--studio-radius-panel) !important; background: var(--studio-surface-strong) !important; box-shadow: var(--studio-shadow) !important; }
 
 .lightboxPromptHead,
 .lightboxPanel figcaption {
@@ -466,137 +323,33 @@ textarea:focus {
   overflow-wrap: anywhere !important;
 }
 
-.historyGalleryGrid {
-  align-items: start !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)) !important;
-}
 
-.historyGalleryGrid .historyTile {
-  min-height: 188px !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-.historyGalleryGrid .historyOpen {
-  min-height: 126px !important;
-  grid-template-columns: 126px minmax(0, 1fr) !important;
-}
-
-.historyGalleryGrid .historyThumb {
-  width: 126px !important;
-  height: 126px !important;
-  min-width: 126px !important;
-}
-
-.historyGalleryGrid .historyActions {
-  margin-top: auto !important;
-}
-
-.historyPromptDisclosure {
-  display: grid;
-  gap: 8px;
-}
-
-.historyPromptToggle {
-  width: fit-content;
-  min-height: 28px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong));
-  color: var(--studio-primary);
-  font-size: 11px;
-  font-weight: 850;
-  cursor: pointer;
-}
-
-.historyPromptExcerpt {
-  max-height: 76px;
-  margin: 0;
-  overflow: hidden;
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.historyPromptExpanded {
-  max-height: min(360px, 42dvh);
-  overflow-y: auto;
-  padding-right: 4px;
-}
 
 @media (min-width: 861px) {
-  /* Empty sessions only need a compact prompt row and the parameter summary. */
   .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
   .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer {
-    height: min(390px, calc(100dvh - 72px)) !important;
-    min-height: min(350px, calc(100dvh - 72px)) !important;
-    max-height: min(390px, calc(100dvh - 72px)) !important;
-    grid-template-rows: 42px minmax(190px, 1fr) 46px !important;
+    height: min(340px, calc(100dvh - 80px)) !important; min-height: min(300px, calc(100dvh - 80px)) !important; max-height: min(340px, calc(100dvh - 80px)) !important; grid-template-rows: 42px minmax(168px, 1fr) 46px !important;
   }
-
   .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread.paramsExpanded:has(.composerParamShelf.isExpanded),
   .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
-    height: min(480px, calc(100dvh - 64px)) !important;
-    min-height: min(420px, calc(100dvh - 64px)) !important;
-    max-height: min(480px, calc(100dvh - 64px)) !important;
-    grid-template-rows: 42px minmax(190px, 1fr) minmax(118px, auto) !important;
+    height: min(440px, calc(100dvh - 68px)) !important; min-height: min(380px, calc(100dvh - 68px)) !important; max-height: min(440px, calc(100dvh - 68px)) !important; grid-template-rows: 42px minmax(168px, 1fr) minmax(118px, auto) !important;
   }
 }
-
 @media (max-width: 760px) {
-  .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
-  .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer {
-    height: min(360px, calc(100dvh - 28px)) !important;
-    min-height: min(320px, calc(100dvh - 28px)) !important;
-    max-height: min(360px, calc(100dvh - 28px)) !important;
-    grid-template-rows: 42px minmax(150px, 1fr) minmax(46px, auto) !important;
+  .studioLayout { padding: 6px !important; gap: 6px !important; }
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer {
+    height: min(360px, calc(100dvh - 28px)) !important; min-height: min(320px, calc(100dvh - 28px)) !important; max-height: min(360px, calc(100dvh - 28px)) !important; grid-template-rows: 42px minmax(150px, 1fr) minmax(46px, auto) !important;
   }
-
-  .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread.paramsExpanded:has(.composerParamShelf.isExpanded),
-  .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
-    height: min(430px, calc(100dvh - 20px)) !important;
-    min-height: min(380px, calc(100dvh - 20px)) !important;
-    max-height: min(430px, calc(100dvh - 20px)) !important;
-    grid-template-rows: 42px minmax(150px, 1fr) minmax(118px, auto) !important;
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread.paramsExpanded:has(.composerParamShelf.isExpanded),
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
+    height: min(430px, calc(100dvh - 20px)) !important; min-height: min(380px, calc(100dvh - 20px)) !important; max-height: min(430px, calc(100dvh - 20px)) !important; grid-template-rows: 42px minmax(150px, 1fr) minmax(118px, auto) !important;
   }
 }
-
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel .bottomComposerInput textarea {
-  box-sizing: border-box !important;
-  height: 62px !important;
-  min-height: 62px !important;
-  max-height: 62px !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  box-sizing: border-box !important; height: 62px !important; min-height: 62px !important; max-height: 62px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
 }
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--studio-muted) 34%, transparent) transparent;
-}
-
-@media (max-width: 760px) {
-  .studioLayout {
-    padding: 6px !important;
-    gap: 6px !important;
-  }
-
-}
-
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--studio-muted) 34%, transparent) transparent; }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }

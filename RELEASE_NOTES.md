@@ -1,5 +1,17 @@
 ﻿# Release Notes
 
+## 1.0.32
+
+This release refines the Studio workstation design into a unified Atelier Slate system, trims first-screen assets, and expands creative workflow productivity, live queue responsiveness, and read-only external agent integration.
+
+- **Design convergence & PWA**: Aligned left rail, composer, canvas toolbar, modals, gallery cards, and login surfaces on shared Atelier Slate tokens (`packages/theme/tokens.json`), reduced entry CSS overhead to 916.5 KB while keeping lazy chunks separated, and added `manifest.webmanifest` with theme-color metadata.
+- **High-frequency creation controls**: Added the lazy-loaded `Ctrl/Cmd+K` Command Palette, an interactive before/after `CompareOverlay` slider, optimistic generation placeholders, session-scoped single-run confirmation skip toggle, dynamic concurrency selection (`1/2/3/5`) with completed-item cleanup, and result-to-canvas extension.
+- **Metadata portability & batch export**: PNG downloads embed sanitized prompt/model/parameter metadata inside `tEXt` chunks (`ImageAgentStudio`), reference uploads auto-detect and offer one-click metadata import, and History adds prompt/model/type filters alongside client-side ZIP archiving with a `manifest.json` index.
+- **Multimodal reverse prompt & storyboard anchors**: Added `POST /studio-api/prompt/reverse` (plus client fallback) to infer editable prompts from reference images, live gateway connection latency/model diagnostics in Settings, and character/scene/style consistency anchors on the workflow storyboard.
+- **SSE job stream & read-only Agent Bridge**: Added `/studio-api/generation-jobs/stream` (non-locking SSE snapshot and job transition updates with polling fallback), backward-compatible `/studio-api/library` query filtering/pagination, and the secret-free read-only `/studio-api/agent/context` endpoint documented in `docs/AGENT-BRIDGE.md`.
+
+Verification includes PNG metadata & ZIP unit tests, all theme/UI/CSS/i18n/boundary/service/deploy/doc/repo/HTML checks, Vite production and studio-subpath asset checks, persistence/gateway/integrity backend smokes, Playwright modal/layout/confirm/workflow/autosave smokes, and an isolated end-to-end verification of the new backend endpoints and frontend flows. Real upstream image/video generation and external gateway connectivity remain dependent on user-configured provider credentials.
+
 ## 1.0.31
 
 The administrator console now separates user management, suppliers, registration, credits, redemption codes, and runtime configuration. Administrators can publish platform models and prices so customers can generate without their own API key.

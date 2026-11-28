@@ -60,3 +60,17 @@
 ### 2026-11-14 网关连接入口
 
 保持原创作工作台布局。默认部署的登录页改为网关连接页，不展示 Studio 注册、积分奖励或管理员入口。API Key 接入仅一个凭据字段；New API 账号接入额外显示用户编号。无效凭据不写会话，网络失败保留输入并提供原按钮重试；Key 仅存当前标签页 sessionStorage。连接页桌面两栏、手机上下排列，手机品牌区不再保留桌面固定高度。管理页面只在显式 standalone 构建生成。
+
+### 2026-11-28 视觉收敛与「Atelier Slate / 静谧画室」设计升级
+
+- **统一语义色板与圆角体系**：`packages/theme/tokens.json`、`packages/theme/web.css`、`src/styles/studio.apple-refinement.css` 与 `src/styles/studio.login.css` 同步切换至 Warm Gallery Paper 暖美术纸浅色（`#f6f5f1` / `#ffffff`）与 Studio Darkroom 暗房石墨深色（`#0f1012` / `#1a1c20`），主强调色统一为墨玉青（`#146c63` / `#3ec4b6`），全局圆角收敛为 `14px` 壳层 / `12px` 面板 / `11px` 卡片 / `9px` 控件，消除登录页、工作台与弹窗之间的割裂感。
+- **主次层级与噪音收敛**：左侧栏「新建会话」改为静谧高对比描边按钮，把高饱和实心主色 CTA 专权让位给工作区「生成」按钮；项目列表收敛为双行紧凑展示（悬停 tooltip 查看摘要，删除按钮默认弱化）；画布引入 20px 细腻点阵纹理，空态底部对话框高度进一步收敛，结果展陈卡片告别纯黑底色，改用柔和展墙底衬。
+- **单次生图渐进披露**：单次生图表单主参数区聚焦 `尺寸比例 / 质量 / 分辨率 / 图片数量` 高频 2×2 核心项，将低频的 `格式 / 审核` 收入「更多选项」折叠条；右栏结果空态升级为居中画框取景线与简明引导文案。
+- **弹窗与图库统一收口**：确认生成弹窗、供应商设置弹窗、首次引导、画布工具栏及灵感广场统一切换为轻边框平面语言，去除多余渐变与重阴影，在保证既有 DOM 契约和零增量 CSS 预算的同时提升深浅色可读性与质感。
+
+## 功能与性能全栈升级记录
+
+- **首屏性能优化与 PWA**：清理冗余首屏样式将入口 CSS 进一步压缩至 `<= 916 KB`，同时新增 `public/manifest.webmanifest` 与 `theme-color` 支持桌面快捷安装；`CommandPalette`、`CompareOverlay` 及其样式均按需懒加载拆分。
+- **高频创作流增强**：新增 `Ctrl/Cmd+K` 全局命令面板与工作区快捷键、单次生成弹窗会话内跳过开关、参考图 PNG `tEXt` 元数据（`ImageAgentStudio` 关键字）自动写入与导入识别、多模态参考图反推提示词（`POST /studio-api/prompt/reverse`）、A/B 交互式滑块对比与结果一键推回画布继续改。
+- **队列与历史/分镜增强**：队列栏支持动态调整并发上限（1/2/3/5）与清理已结束任务；接入 `GET /studio-api/generation-jobs/stream` SSE 实时任务状态推送并保留轮询兜底；设置面板新增真实网关连通性测速（耗时 + 可用模型数）；历史图库新增关键字/类型搜索筛选与纯前端 Store-mode ZIP 批量打包导出（`src/studio/util/zipExport.js`）；分镜工作流支持角色/场景/风格连贯性锚点。
+- **开放只读 Agent Bridge**：服务端新增免密/只读 `GET /studio-api/agent/context` 与分页/搜索参数兼容的 `GET /studio-api/library`，详细协议见 [docs/AGENT-BRIDGE.md](AGENT-BRIDGE.md)。

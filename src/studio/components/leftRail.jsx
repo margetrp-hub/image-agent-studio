@@ -195,6 +195,7 @@ export function LeftRail({
                   <button
                     type="button"
                     className="sideProjectOpen"
+                    title={summary || title}
                     onClick={() => {
                       if (item.current) {
                         onWorkspaceChange('image');
@@ -221,7 +222,6 @@ export function LeftRail({
                         <b>{resultLabel}</b>
                       </span>
                       {meta ? <em>{meta}</em> : null}
-                      {summary ? <small>{summary}</small> : null}
                     </span>
                   </button>
                   <button

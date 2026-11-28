@@ -1,31 +1,7 @@
 ﻿/* Conversation-first refinement: make the left side work like a chat/session rail. */
-.studioLayout {
-  width: 100%;
-}
-
-.studioLayout,
-.studioLayout.railCollapsed {
-  grid-template-columns: 168px minmax(0, 1fr);
-}
-
-.studioLayout.railCollapsed {
-  grid-template-columns: 64px minmax(0, 1fr);
-}
-
-.templateRail {
-  min-width: 0;
-  padding: 14px 7px 12px;
-  border-radius: var(--studio-radius-panel, 22px);
-}
-.templateRail.collapsed {
-  width: 64px;
-  padding: 10px 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-right: 1px solid var(--studio-border);
-  background: var(--studio-surface-strong);
-}
+.studioLayout { width: 100%; }
+.templateRail { min-width: 0; padding: 14px 7px 12px; border-radius: var(--studio-radius-panel, 12px); }
+.templateRail.collapsed { width: 64px; padding: 10px 8px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--studio-border); background: var(--studio-surface-strong); }
 
 .sideBrand {
   margin-bottom: 12px;
@@ -332,27 +308,6 @@
   color: var(--studio-text-strong);
   font-size: 12px;
   font-weight: 950;
-}
-
-.creationDesk {
-  grid-template-columns: minmax(300px, 1.08fr) minmax(260px, 0.92fr) 64px;
-  gap: 12px;
-  padding: 14px 12px 12px 14px;
-}
-
-.studioLayout.railCollapsed .creationDesk {
-  grid-template-columns: minmax(0, 1fr) 64px;
-}
-
-.bottomComposerBar::before,
-.creationDesk .bottomComposerBar::before {
-  content: "浼氳瘽";
-  min-width: 30px;
-}
-
-html[lang="en"] .bottomComposerBar::before,
-html[lang="en"] .creationDesk .bottomComposerBar::before {
-  content: "Chat";
 }
 
 .bottomComposerBar span,

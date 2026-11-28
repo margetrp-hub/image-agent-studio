@@ -918,8 +918,25 @@ async function writeJobs(auth, jobs) {
   return withUserJobLock(auth, () => writeJobsUnlocked(auth, jobs));
 }
 
+const jobStreamListeners = new Map();
+
+function emitJobStreamEvent(userKey, eventName, payload) {
+  if (!userKey) return;
+  const listeners = jobStreamListeners.get(userKey);
+  if (!listeners || !listeners.size) return;
+  const encoded = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const listener of [...listeners]) {
+    if (listener.sessionId && payload?.sessionId && listener.sessionId !== payload.sessionId) continue;
+    try {
+      listener.res.write(encoded);
+    } catch {
+      listeners.delete(listener);
+    }
+  }
+}
+
 async function updateJob(auth, jobId, patch) {
-  return withUserJobLock(auth, async () => {
+  const updated = await withUserJobLock(auth, async () => {
     const jobs = await readJobsUnlocked(auth);
     const index = jobs.findIndex((job) => job.id === jobId);
     if (index < 0) return null;
@@ -932,6 +949,10 @@ async function updateJob(auth, jobId, patch) {
     await writeJobsUnlocked(auth, nextJobs);
     return nextJob;
   });
+  if (updated) {
+    emitJobStreamEvent(auth.userKey, 'job', updated);
+  }
+  return updated;
 }
 
 const userBackupService = createUserBackupService({
@@ -1262,6 +1283,47 @@ async function readLibrary(auth = null) {
       videoInspirations: VIDEO_INSPIRATIONS.map(sanitizeVideoInspirationSummary),
       cases
     }
+  };
+}
+
+function paginateLibraryPayload(payload, url) {
+  const hasQuery = ['limit', 'offset', 'q', 'category', 'source'].some((key) => url.searchParams.has(key));
+  if (!hasQuery) return payload;
+  const q = text(url.searchParams.get('q'), 200).toLowerCase();
+  const category = text(url.searchParams.get('category'), 120);
+  const source = text(url.searchParams.get('source'), 80).toLowerCase();
+  const offset = Math.max(0, Number(url.searchParams.get('offset') || 0) || 0);
+  const rawLimit = Number(url.searchParams.get('limit') || 60) || 60;
+  const limit = Math.max(1, Math.min(500, rawLimit));
+  let filtered = Array.isArray(payload.cases) ? payload.cases : [];
+  if (category && category !== 'all') {
+    filtered = filtered.filter((item) => String(item.category || '') === category);
+  }
+  if (source && source !== 'all') {
+    filtered = filtered.filter((item) => String(item.source || (item.isCommunity ? 'community' : 'preset')).toLowerCase() === source);
+  }
+  if (q) {
+    filtered = filtered.filter((item) => {
+      const haystack = [
+        item.title,
+        item.prompt,
+        item.category,
+        item.author,
+        ...(Array.isArray(item.styles) ? item.styles : []),
+        ...(Array.isArray(item.scenes) ? item.scenes : []),
+        ...(Array.isArray(item.tags) ? item.tags : [])
+      ].filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+  const pagedCases = filtered.slice(offset, offset + limit);
+  return {
+    ...payload,
+    cases: pagedCases,
+    totalFiltered: filtered.length,
+    limit,
+    offset,
+    hasMore: offset + pagedCases.length < filtered.length
   };
 }
 
@@ -1769,6 +1831,40 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
     if (!messages.length) return sendJson(res, 400, { ok: false, error: 'PROMPT_REQUIRED' });
     const result = await providerChatCompletion({ model: body.model, messages, signal: req.signal, request: body, userId });
     return sendJson(res, 200, { ok: true, text: result.text, model: result.model });
+  }
+  if (parts[2] === 'reverse') {
+    const rawImage = String(body.imageDataUrl || body.imageUrl || '').trim();
+    if (!rawImage) return sendJson(res, 400, { ok: false, error: 'IMAGE_REQUIRED' });
+    const isDataUrl = /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i.test(rawImage);
+    const isHttpUrl = /^https?:\/\/[^\s]+$/i.test(rawImage);
+    if ((!isDataUrl && !isHttpUrl) || rawImage.length > 14_000_000) {
+      return sendJson(res, 400, { ok: false, error: 'INVALID_IMAGE_INPUT' });
+    }
+    const hint = text(body.hint, 2_000);
+    const lang = text(body.language, 24) || 'zh';
+    const systemPrompt = lang.startsWith('en')
+      ? 'You are a senior AI visual prompt analyst. Inspect the attached reference image carefully (subject, pose, outfit, composition, camera lens, lighting, palette, texture, medium/style). Return ONLY one polished, high-detail English image generation prompt ready to paste, with no preamble or markdown fences.'
+      : '你是资深图像提示词逆向分析师。请仔细观察参考图中的主体细节、姿态服饰、构图视角、景深镜头、光影气氛、色彩搭配与材质风格。仅输出一段可直接用于生成的高质量提示词（简体中文为主，可保留必要英文光学/风格专有名词），不要添加任何前缀说明或 Markdown 代码块。';
+    const userText = hint
+      ? `请结合补充要求反推这张图的生成提示词：${hint}`
+      : '请精确反推还原这张图片的高质量图像生成提示词。';
+    const result = await providerChatCompletion({
+      model: body.model,
+      request: body,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: userText },
+            { type: 'image_url', image_url: { url: rawImage } }
+          ]
+        }
+      ],
+      signal: req.signal,
+      userId
+    });
+    return sendJson(res, 200, { ok: true, prompt: result.text, text: result.text, model: result.model });
   }
   return sendJson(res, 404, { ok: false, error: 'NOT_FOUND' });
 }
@@ -3186,7 +3282,7 @@ async function handler(req, res) {
     });
   }
 
-  if (parts[0] !== 'studio-api' || !['gateway', 'auth', 'history', 'session', 'generation-jobs', 'model-sync', 'prompt', 'library', 'library-assets', 'community-prompts', 'prompt-presets', 'video-inspirations', 'backup'].includes(parts[1])) {
+  if (parts[0] !== 'studio-api' || !['gateway', 'auth', 'history', 'session', 'generation-jobs', 'model-sync', 'prompt', 'library', 'library-assets', 'community-prompts', 'prompt-presets', 'video-inspirations', 'backup', 'agent'].includes(parts[1])) {
     return sendJson(res, 404, { ok: false, error: 'NOT_FOUND' });
   }
 
@@ -3219,7 +3315,7 @@ async function handler(req, res) {
 
     if (!hasAuthHeader && req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library' && parts.length === 2) {
       const { payload } = await readLibrary(null);
-      return sendJson(res, 200, payload);
+      return sendJson(res, 200, paginateLibraryPayload(payload, url));
     }
 
     if (!hasAuthHeader && req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library' && parts.length === 3) {
@@ -3235,11 +3331,72 @@ async function handler(req, res) {
     }
 
     const auth = await authenticate(req);
+    const isGenerationJobStream = parts[1] === 'generation-jobs' && parts[2] === 'stream';
     // Lock the whole read/modify/write operation, including shared asset copies.
     // Generation runners take the same lock only when committing their history.
-    if (['history', 'session', 'community-prompts', 'backup', 'generation-jobs', 'library'].includes(parts[1])) {
+    // SSE stream must never hold userDataLocks across a long-lived connection.
+    if (['history', 'session', 'community-prompts', 'backup', 'generation-jobs', 'library'].includes(parts[1]) && !isGenerationJobStream) {
       releaseUserData = await userDataLocks.acquire(auth.userKey);
       await recoverUserRestore(auth);
+    }
+
+    if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'agent' && parts[2] === 'context' && parts.length === 3) {
+      const requestedSessionId = text(url.searchParams.get('sessionId'), 120);
+      const sessionSnapshot = requestedSessionId
+        ? await readSession(auth, requestedSessionId)
+        : await readSession(auth);
+      const [jobs, records] = await Promise.all([readJobs(auth), readRecords(auth)]);
+      return sendJson(res, 200, {
+        ok: true,
+        serviceVersion: SERVICE_VERSION,
+        authMode: AUTH_MODE,
+        readOnly: true,
+        user: {
+          id: auth.user?.id || '',
+          email: auth.user?.email || '',
+          name: auth.user?.name || ''
+        },
+        session: sessionSnapshot ? {
+          sessionId: sessionSnapshot.sessionId || requestedSessionId || '',
+          label: sessionSnapshot.label || '',
+          prompt: text(sessionSnapshot.prompt, 4000),
+          aspectRatio: sessionSnapshot.aspectRatio || '',
+          size: sessionSnapshot.size || '',
+          quality: sessionSnapshot.quality || '',
+          resolutionTier: sessionSnapshot.resolutionTier || '',
+          count: Number(sessionSnapshot.count || 1),
+          selectedModel: sessionSnapshot.selectedModel || '',
+          selectedCanvasId: sessionSnapshot.selectedCanvasId || '',
+          updatedAt: sessionSnapshot.updatedAt || ''
+        } : null,
+        recentJobs: (Array.isArray(jobs) ? jobs : []).slice(0, 10).map((job) => ({
+          id: job.id,
+          sessionId: job.sessionId || '',
+          status: job.status,
+          stage: job.stage || job.status,
+          mode: job.mode || 'image',
+          model: job.model || '',
+          prompt: text(job.prompt, 500),
+          resultCount: Array.isArray(job.results) ? job.results.length : 0,
+          createdAt: job.createdAt || '',
+          updatedAt: job.updatedAt || ''
+        })),
+        recentHistory: (Array.isArray(records) ? records : []).slice(0, 10).map((rec) => ({
+          id: rec.id,
+          prompt: text(rec.prompt, 500),
+          model: rec.model || '',
+          aspect: rec.aspect || '',
+          createdAt: rec.createdAt || '',
+          assetCount: Array.isArray(rec.resultUrls) ? rec.resultUrls.length : 0
+        })),
+        endpoints: {
+          agentContext: '/studio-api/agent/context',
+          generationJobs: '/studio-api/generation-jobs',
+          generationJobsStream: '/studio-api/generation-jobs/stream',
+          reversePrompt: '/studio-api/prompt/reverse',
+          library: '/studio-api/library'
+        }
+      });
     }
 
     if (req.method === 'GET' && parts[1] === 'community-prompts' && parts[3] === 'assets' && parts.length === 5) {
@@ -3318,6 +3475,42 @@ async function handler(req, res) {
       return sendJson(res, 200, { ok: true });
     }
 
+    if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'generation-jobs' && parts[2] === 'stream' && parts.length === 3) {
+      const sessionId = text(url.searchParams.get('sessionId'), 120);
+      const jobs = await readJobs(auth);
+      const filtered = sessionId ? jobs.filter((job) => job.sessionId === sessionId) : jobs;
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no'
+      });
+      res.write(`event: snapshot\ndata: ${JSON.stringify({ ok: true, jobs: filtered.slice(0, 40) })}\n\n`);
+      const listener = { res, sessionId };
+      if (!jobStreamListeners.has(auth.userKey)) {
+        jobStreamListeners.set(auth.userKey, new Set());
+      }
+      jobStreamListeners.get(auth.userKey).add(listener);
+      const heartbeat = setInterval(() => {
+        try {
+          res.write(': keepalive\n\n');
+        } catch {
+          clearInterval(heartbeat);
+          jobStreamListeners.get(auth.userKey)?.delete(listener);
+        }
+      }, 20000);
+      heartbeat.unref?.();
+      req.on('close', () => {
+        clearInterval(heartbeat);
+        const set = jobStreamListeners.get(auth.userKey);
+        if (set) {
+          set.delete(listener);
+          if (!set.size) jobStreamListeners.delete(auth.userKey);
+        }
+      });
+      return;
+    }
+
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'generation-jobs' && parts.length === 2) {
       const sessionId = text(url.searchParams.get('sessionId'), 120);
       const requestedLimit = Math.max(1, Number(url.searchParams.get('limit') || 40));
@@ -3374,6 +3567,7 @@ async function handler(req, res) {
         return { job, runtime, duplicate: false };
       });
       if (result.duplicate) return sendJson(res, 202, { ok: true, job: result.job, duplicate: true });
+      emitJobStreamEvent(auth.userKey, 'job', result.job);
       try {
         enqueueGenerationJob(auth, result.job, result.runtime);
       } catch (error) {
@@ -3433,7 +3627,7 @@ async function handler(req, res) {
 
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library' && parts.length === 2) {
       const { payload } = await readLibrary(auth);
-      return sendJson(res, 200, payload);
+      return sendJson(res, 200, paginateLibraryPayload(payload, url));
     }
 
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library' && parts.length === 3) {

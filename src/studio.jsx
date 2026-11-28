@@ -8,6 +8,9 @@ import {
   ArrowUp,
   BotMessageSquare,
   Brush,
+  ChevronDown,
+  Columns2,
+  Command,
   Eraser,
   History,
   ImageIcon,
@@ -35,6 +38,7 @@ import {
   Redo2,
   FlipHorizontal,
   ScanLine,
+  ScanSearch,
   SquarePen,
   WandSparkles,
   Trash2,
@@ -195,6 +199,13 @@ const InspirationUploadDialog = React.lazy(() => import('./studio/components/ins
 const WorkflowStoryboard = React.lazy(() => import('./studio/components/workflowStoryboard.jsx').then((module) => ({
   default: module.WorkflowStoryboard
 })));
+const CommandPalette = React.lazy(() => import('./studio/components/commandPalette.jsx').then((module) => ({
+  default: module.CommandPalette
+})));
+const CompareOverlay = React.lazy(() => import('./studio/components/compareOverlay.jsx').then((module) => ({
+  default: module.CompareOverlay
+})));
+import { extractPngMetadata } from './studio/util/pngMetadata.js';
 import { buildGenerationTask as buildGenerationTaskPure, generationFilesForJob as generationFilesForJobPure, waitForServerJob as waitForServerJobPure } from './studio/generation/taskBuilder.js';
 import { platformModelOptions, platformModelSupports, platformPriceLabel, platformProviderSettings } from './studio/providers/platformCatalog.js';
 import { usePlatformCatalog } from './studio/providers/usePlatformCatalog.js';
@@ -596,6 +607,15 @@ function revokeBlobUrls(urls) {
   }
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('READ_FILE_FAILED'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function categoryLabel(value) {
   if (value === 'All') return '全部分类';
   return CATEGORY_LABELS[value] || value || '未分类';
@@ -910,9 +930,26 @@ function CreationDesk({
   const [videoDropActive, setVideoDropActive] = useState(false);
   const [maskExportUrl, setMaskExportUrl] = useState('');
   const [layoutSections, setLayoutSections] = useState(() => loadWorkbenchLayout());
+  const [singleAdvancedOpen, setSingleAdvancedOpen] = useState(false);
   const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
   const [generationConfirmOpen, setGenerationConfirmOpen] = useState(false);
   const [generationConfirmTask, setGenerationConfirmTask] = useState(null);
+  const [skipSingleConfirm, setSkipSingleConfirm] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [compareState, setCompareState] = useState(null);
+  const [detectedPngMeta, setDetectedPngMeta] = useState(null);
+  const [reversingPrompt, setReversingPrompt] = useState(false);
+  const [consistencyAnchors, setConsistencyAnchors] = useState({ character: '', scene: '', style: '' });
+  const [maxConcurrency, setMaxConcurrency] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('image-agent-studio:queue-concurrency:v1'));
+      return [1, 2, 3, 5].includes(saved) ? saved : (GENERATION_CONCURRENCY || 3);
+    } catch {
+      return GENERATION_CONCURRENCY || 3;
+    }
+  });
+  const maxConcurrencyRef = useRef(maxConcurrency);
+  maxConcurrencyRef.current = maxConcurrency;
   const {
     canvasView,
     setCanvasView,
@@ -1859,6 +1896,23 @@ function CreationDesk({
     };
   }, [remoteSessionReady, persistenceKey, sessionId]);
 
+  useEffect(() => {
+    if (!remoteSessionReady || !sessionId) return undefined;
+    const historyClient = createHistoryClient({ session: loadSession() });
+    const stream = historyClient.subscribeGenerationJobs({
+      sessionId,
+      onSnapshot: (payload) => {
+        if (!Array.isArray(payload?.jobs)) return;
+        payload.jobs.filter(isVisibleServerJob).forEach(syncRemoteGenerationJob);
+      },
+      onJob: (job) => {
+        if (job?.id && isVisibleServerJob(job)) syncRemoteGenerationJob(job);
+      },
+      onError: () => {}
+    });
+    return () => stream.close();
+  }, [remoteSessionReady, sessionId]);
+
   function composedGenerationPrompt() {
     const currentPrompt = prompt.trim();
     if (!currentPrompt) return selectedCanvasNode?.prompt?.trim() || '';
@@ -2279,6 +2333,34 @@ function CreationDesk({
     ].slice(0, IMAGE_REFERENCE_LIMIT));
     setStatus('idle');
     setMessage('');
+    const pngFile = nextFiles.find((file) => /\.png$/i.test(file?.name || '') || file?.type === 'image/png');
+    if (pngFile?.arrayBuffer) {
+      pngFile.arrayBuffer()
+        .then((buffer) => extractPngMetadata(new Uint8Array(buffer)))
+        .then((meta) => {
+          if (meta && (meta.prompt || meta.model || meta.aspect || meta.size || meta.quality || meta.resolutionTier)) {
+            setDetectedPngMeta({ fileName: pngFile.name, ...meta });
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  function applyDetectedPngMeta() {
+    if (!detectedPngMeta) return;
+    if (detectedPngMeta.prompt) setPrompt(detectedPngMeta.prompt);
+    if (detectedPngMeta.aspect) {
+      const normalizedAspect = normalizeAspect(detectedPngMeta.aspect, customSize);
+      setAspect(normalizedAspect);
+      const matched = imageAspectOptions.find((item) => item.value === normalizedAspect);
+      if (matched?.size) setCustomSize(matched.size);
+    }
+    if (detectedPngMeta.size) setCustomSize(normalizeSize(detectedPngMeta.size));
+    if (detectedPngMeta.quality) setQuality(normalizeQuality(detectedPngMeta.quality));
+    if (detectedPngMeta.resolutionTier) setResolutionTier(normalizeResolutionTier(detectedPngMeta.resolutionTier));
+    setDetectedPngMeta(null);
+    setStatus('success');
+    setMessage(t('references.pngMetaApplied', '已导入图片内嵌的提示词与创作参数。'));
   }
 
   function appendVideoReferenceImage(files) {
@@ -2953,19 +3035,39 @@ function CreationDesk({
     return true;
   }
 
+  function handleConcurrencyChange(nextValue) {
+    const normalized = [1, 2, 3, 5].includes(Number(nextValue)) ? Number(nextValue) : 3;
+    maxConcurrencyRef.current = normalized;
+    setMaxConcurrency(normalized);
+    try {
+      localStorage.setItem('image-agent-studio:queue-concurrency:v1', String(normalized));
+    } catch {
+      // Optional layout preference
+    }
+    runGenerationQueue();
+  }
+
+  function clearCompletedQueueTasks() {
+    commitGenerationQueue(
+      generationQueueRef.current.filter((item) => item.status === 'queued' || item.status === 'running')
+    );
+    setMessage(t('statusMessages.queueDismissed', '已收起队列提示。'));
+  }
+
   function enqueueGenerationTask(task) {
     if (!validateGenerationTask(task)) return false;
     const activeCount = activeGenerationQueueCount(generationQueueRef.current);
-    const availableSlots = GENERATION_CONCURRENCY > 0
-      ? Math.max(0, GENERATION_CONCURRENCY - activeCount)
+    const concurrencyLimit = Number(maxConcurrencyRef.current || 0);
+    const availableSlots = concurrencyLimit > 0
+      ? Math.max(0, concurrencyLimit - activeCount)
       : Number.POSITIVE_INFINITY;
     showComposerForGeneration();
     commitGenerationQueue(appendGenerationQueueTask(generationQueueRef.current, task));
     setMessage(activeCount && availableSlots > 0
-      ? GENERATION_CONCURRENCY > 0
+      ? concurrencyLimit > 0
         ? t('statusMessages.parallelStarted', '已加入并行生成，当前将同时运行 {count}/{limit} 个任务。', {
-          count: Math.min(GENERATION_CONCURRENCY, activeCount + 1),
-          limit: GENERATION_CONCURRENCY
+          count: Math.min(concurrencyLimit, activeCount + 1),
+          limit: concurrencyLimit
         })
         : t('statusMessages.parallelStartedUnlimited', '已加入并行生成，工作台不设置并发上限。')
       : activeCount
@@ -3030,7 +3132,7 @@ function CreationDesk({
     if (generationQueueRunnerRef.current) return;
     generationQueueRunnerRef.current = true;
     while (
-      (!GENERATION_CONCURRENCY || generationQueueActiveCountRef.current < GENERATION_CONCURRENCY)
+      (!maxConcurrencyRef.current || generationQueueActiveCountRef.current < maxConcurrencyRef.current)
       && firstQueuedGenerationTask(generationQueueRef.current)
     ) {
         const nextTask = firstQueuedGenerationTask(generationQueueRef.current);
@@ -3850,8 +3952,8 @@ function CreationDesk({
     : selectedCase?.imageAlt || selectedCase?.title || 'Preview';
   const activeGenerationCount = generationQueue.filter((item) => item?.status === 'running').length;
   const activeQueuedGenerationCount = activeGenerationQueueCount(generationQueue);
-  const availableGenerationSlots = GENERATION_CONCURRENCY > 0
-    ? Math.max(0, GENERATION_CONCURRENCY - activeQueuedGenerationCount)
+  const availableGenerationSlots = maxConcurrency > 0
+    ? Math.max(0, maxConcurrency - activeQueuedGenerationCount)
     : Number.POSITIVE_INFINITY;
   const isGenerating = activeGenerationCount > 0
     || (status === 'loading' && Boolean(generationRef.current.controller));
@@ -3909,8 +4011,89 @@ function CreationDesk({
     openBottomParamShelf();
   };
   const handleGenerateAction = () => {
+    if (skipSingleConfirm && !needsReviewBeforeRetry && mode !== 'video' && countValue === 1) {
+      const task = buildGenerationTask();
+      if (validateGenerationTask(task)) enqueueIndependentImageBatch(task);
+      return;
+    }
     openGenerationConfirm();
   };
+  const compareBeforeUrl = referencePreviews[0] || selectedCanvasNode?.url || (results.length > 1 ? results[0] : '');
+  const openCompareForResult = (afterUrl, index = 0, meta = currentDownloadMeta) => {
+    const beforeUrl = referencePreviews[0] || selectedCanvasNode?.url || (results.length > 1 ? results[0] : '');
+    if (!beforeUrl || !afterUrl) return;
+    setCompareState({
+      beforeUrl,
+      afterUrl,
+      beforeLabel: selectedCanvasNode ? `#${selectedCanvasNode.canvasIndex || 1}` : t('compare.beforeLabel', '原图 / 参考图'),
+      afterLabel: `${t('compare.afterLabel', '生成结果')} #${index + 1}`,
+      downloadMeta: meta
+    });
+  };
+  const handleExtendResultToCanvas = async (url, index = 0) => {
+    try {
+      const file = await imageUrlToFile(displayResultUrl(url), `extend-${index + 1}.png`);
+      setReferenceItems([createReferenceItem(file, 'identity')]);
+      setMode('edit');
+      updateLayoutSections({ flowMode: 'canvas', references: true, bottomComposer: true, composerFolded: false });
+      setStatus('success');
+      setMessage(t('canvas.extendedToCanvas', '已将生成结果推回画布并设为参考图，可直接继续修改。'));
+    } catch {
+      updateLayoutSections({ flowMode: 'canvas', bottomComposer: true, composerFolded: false });
+    }
+  };
+  async function handleReversePromptFromReference() {
+    if (reversingPrompt) return;
+    const primaryFile = referenceItems[0]?.file || videoReferenceFiles[0] || null;
+    const fallbackUrl = selectedCanvasNode?.kind !== 'video' ? selectedCanvasNode?.url : '';
+    if (!primaryFile && !fallbackUrl) {
+      setStatus('error');
+      setMessage(t('composer.reversePromptNeedReference', '请先上传一张参考图，或先选中画布上的参考节点。'));
+      return;
+    }
+    if (usesGatewayAccount(promptAssistantSettings) && !isAuthenticated) {
+      onRequireLogin();
+      return;
+    }
+    const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
+    if (promptAssistantSettings.apiKeySource === 'platform') {
+      setMessage('平台供应商暂不支持提示词助手。');
+      return;
+    }
+    if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
+      setStatus('error');
+      setMessage(providerSetupMessage(promptAssistantSettings, providerRequest, t));
+      onOpenSettings();
+      return;
+    }
+    setReversingPrompt(true);
+    setStatus('loading');
+    setMessage(t('composer.reversePromptRunning', '正在分析参考图并反推提示词...'));
+    try {
+      const imageDataUrl = primaryFile
+        ? await readFileAsDataUrl(primaryFile)
+        : (fallbackUrl.startsWith('data:') ? fallbackUrl : await readFileAsDataUrl(await imageUrlToFile(fallbackUrl, 'reverse-source.png')));
+      const result = await promptAssistantClient.reversePromptFromImage({
+        ...providerRequest,
+        model: promptAssistantSettings.responsesModel,
+        imageDataUrl,
+        language: (document.documentElement.lang || 'zh').startsWith('en') ? 'en' : 'zh'
+      });
+      if (result?.prompt) {
+        setPrompt(result.prompt);
+        setStatus('success');
+        setMessage(t('composer.reversePromptDone', '已根据参考图反推并填入提示词，可继续微调后生成。'));
+      } else {
+        setStatus('error');
+        setMessage(t('composer.reversePromptEmpty', '未能从图片识别出有效提示词，请换一张或手动描述。'));
+      }
+    } catch (error) {
+      setStatus('error');
+      setMessage(error?.message || t('composer.reversePromptFailed', '图片反推提示词失败，请检查对话模型是否支持视觉输入。'));
+    } finally {
+      setReversingPrompt(false);
+    }
+  }
   const switchWorkbenchMode = (nextWorkspace) => {
     if (nextWorkspace === activeWorkspace) return;
     if (nextWorkspace === 'image') setMode((current) => (current === 'video' ? 'image' : current));
@@ -4126,9 +4309,138 @@ function CreationDesk({
       composerParameters: false
     });
   };
-  const prepareWorkflowImageBatch = () => {
+  useEffect(() => {
+    const onGlobalKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandPaletteOpen((open) => !open);
+        return;
+      }
+      if (event.defaultPrevented) return;
+      const inInput = Boolean(event.target?.closest?.('input, textarea, select, [contenteditable="true"]'));
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'l') {
+        event.preventDefault();
+        switchWorkflowMode(workspaceFlowMode === 'single' ? 'canvas' : 'single');
+        return;
+      }
+      if (!inInput && event.altKey && !event.ctrlKey && !event.metaKey) {
+        if (event.key === '1') {
+          event.preventDefault();
+          switchWorkflowMode('single');
+        } else if (event.key === '2') {
+          event.preventDefault();
+          switchWorkflowMode('canvas');
+        }
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [workspaceFlowMode]);
+
+  const paletteCommands = !commandPaletteOpen ? [] : [
+    {
+      id: 'cmd-generate',
+      label: t('commandPalette.actionGenerate', '立即执行生成'),
+      hint: t('commandPalette.hintGenerate', '使用当前提示词与参数开始生图'),
+      group: t('commandPalette.groupActions', '操作'),
+      shortcut: 'Ctrl+Enter',
+      icon: Sparkles,
+      disabled: generationActionDisabled,
+      run: () => handleGenerateAction()
+    },
+    {
+      id: 'cmd-optimize',
+      label: t('commandPalette.actionOptimize', 'AI 优化当前提示词'),
+      hint: t('commandPalette.hintOptimize', '补全主体、光影、镜头与细节层次'),
+      group: t('commandPalette.groupActions', '操作'),
+      icon: WandSparkles,
+      disabled: optimizingPrompt,
+      run: () => optimizeCurrentPrompt()
+    },
+    {
+      id: 'cmd-reverse',
+      label: t('commandPalette.actionReversePrompt', '从参考图反推提示词'),
+      hint: t('commandPalette.hintReversePrompt', '使用多模态视觉识别生成可编辑提示词'),
+      group: t('commandPalette.groupActions', '操作'),
+      icon: ScanSearch,
+      disabled: reversingPrompt || (!referenceFiles.length && !selectedCanvasNode?.url),
+      run: () => handleReversePromptFromReference()
+    },
+    {
+      id: 'cmd-compare',
+      label: t('commandPalette.actionCompare', '打开前后 A/B 对比视图'),
+      hint: t('commandPalette.hintCompare', '拖拽滑块对比原图与最新生成图'),
+      group: t('commandPalette.groupActions', '操作'),
+      icon: Columns2,
+      disabled: !compareBeforeUrl || !results.length,
+      run: () => openCompareForResult(results[results.length - 1], results.length - 1)
+    },
+    {
+      id: 'cmd-toggle-flow',
+      label: t('commandPalette.actionToggleFlow', '切换单图 / 自由画布视图'),
+      hint: t('commandPalette.hintToggleFlow', '当前为快捷切换视图流'),
+      group: t('commandPalette.groupNavigation', '导航'),
+      shortcut: 'Ctrl+Shift+L',
+      icon: LayoutList,
+      run: () => switchWorkflowMode(workspaceFlowMode === 'single' ? 'canvas' : 'single')
+    },
+    {
+      id: 'cmd-history',
+      label: t('commandPalette.actionOpenHistory', '打开历史图库'),
+      group: t('commandPalette.groupNavigation', '导航'),
+      icon: History,
+      run: () => onOpenWorkspace?.('history')
+    },
+    {
+      id: 'cmd-inspiration',
+      label: t('commandPalette.actionOpenInspiration', '打开灵感广场'),
+      group: t('commandPalette.groupNavigation', '导航'),
+      icon: Sparkles,
+      run: () => onOpenWorkspace?.('inspiration')
+    },
+    {
+      id: 'cmd-settings',
+      label: t('commandPalette.actionOpenSettings', '打开供应商与连接设置'),
+      group: t('commandPalette.groupSettings', '设置'),
+      icon: KeyRound,
+      run: () => onOpenSettings?.()
+    },
+    {
+      id: 'cmd-skip-confirm',
+      label: t('commandPalette.actionToggleSkipConfirm', '切换：单次生成免逐次确认弹窗'),
+      hint: skipSingleConfirm ? 'ON' : 'OFF',
+      group: t('commandPalette.groupSettings', '设置'),
+      icon: SlidersHorizontal,
+      run: () => setSkipSingleConfirm((value) => !value)
+    },
+    {
+      id: 'cmd-clear-queue',
+      label: t('commandPalette.actionClearCompleted', '清理已结束队列任务'),
+      hint: t('commandPalette.hintClearCompleted', '仅移除已完成、已取消或失败项'),
+      group: t('commandPalette.groupActions', '操作'),
+      icon: Trash2,
+      disabled: !activeGenerationQueueItems.some((item) => item.status !== 'queued' && item.status !== 'running'),
+      run: () => clearCompletedQueueTasks()
+    }
+  ];
+
+  const applyWorkflowAnchorsToPrompt = (anchorText) => {
+    const clean = String(anchorText || '').trim();
+    if (!clean) return;
+    setPrompt((current) => {
+      const existing = String(current || '').trim();
+      if (!existing) return clean;
+      if (existing.includes(clean)) return existing;
+      return `${clean}\n\n${existing}`;
+    });
+    setStatus('success');
+    setMessage(t('workflow.anchorsApplied', '已将角色/场景连贯性锚点套用到提示词。'));
+  };
+
+  const prepareWorkflowImageBatch = (anchorText = '') => {
     setSelectedCanvasNodeId('');
     setMode('image');
+    if (anchorText) applyWorkflowAnchorsToPrompt(anchorText);
     setCount(clampCountForProvider(4, currentImageProvider, normalizeCount));
     updateLayoutSections({
       bottomComposer: true,
@@ -4141,7 +4453,9 @@ function CreationDesk({
   const enqueueWorkflowVideoBatch = (nodes) => {
     const targets = (Array.isArray(nodes) ? nodes : []).filter((node) => node?.kind !== 'video' && node?.url);
     if (!targets.length) return;
-    const instruction = t('workflow.defaultVideoInstruction', '基于这个关键帧生成连贯镜头，保持人物、场景、光线和构图一致。');
+    const anchorPrefix = [consistencyAnchors.character, consistencyAnchors.scene, consistencyAnchors.style].map((item) => String(item || '').trim()).filter(Boolean).join(' · ');
+    const baseInstruction = t('workflow.defaultVideoInstruction', '基于这个关键帧生成连贯镜头，保持人物、场景、光线和构图一致。');
+    const instruction = anchorPrefix ? `${anchorPrefix}。${baseInstruction}` : baseInstruction;
     const batchId = createGenerationTaskId();
     let accepted = 0;
     targets.forEach((node, index) => {
@@ -4177,7 +4491,10 @@ function CreationDesk({
         onAcknowledge={acknowledgeGenerationTask}
         onCancel={cancelGenerationTask}
         onRetry={retryGenerationTask}
-        concurrency={GENERATION_CONCURRENCY}
+        concurrency={maxConcurrency}
+        maxConcurrency={maxConcurrency}
+        onConcurrencyChange={handleConcurrencyChange}
+        onClearCompleted={clearCompletedQueueTasks}
       />
       <div
         ref={workPreviewRef}
@@ -4322,6 +4639,9 @@ function CreationDesk({
                 onPrepareVideo={(node) => openWorkflowComposerForNode(node, 'video')}
                 onStartImageBatch={prepareWorkflowImageBatch}
                 onBatchVideo={enqueueWorkflowVideoBatch}
+                consistencyAnchors={consistencyAnchors}
+                onConsistencyAnchorsChange={setConsistencyAnchors}
+                onApplyAnchorsToPrompt={applyWorkflowAnchorsToPrompt}
               />
             </React.Suspense>
           )
@@ -4334,14 +4654,20 @@ function CreationDesk({
                   <div>
                     <strong>{t('single.title', '单次生图')}</strong>
                   </div>
-                  <button type="button" onClick={() => onOpenWorkspace?.('inspiration')}>
-                    <Sparkles size={15} />
-                    {t('workspace.inspiration', '灵感库')}
-                  </button>
-                  <button type="button" onClick={onOpenSettings}>
-                    <KeyRound size={15} />
-                    {t('settings.title', '设置')}
-                  </button>
+                  <div className="singleHeadActions">
+                    <button type="button" className="singleHeadGhostBtn" onClick={() => setCommandPaletteOpen(true)} title="Ctrl/Cmd + K">
+                      <Command size={14} />
+                      {t('commandPalette.button', '命令')}
+                    </button>
+                    <button type="button" className="singleHeadGhostBtn" onClick={() => onOpenWorkspace?.('inspiration')}>
+                      <Sparkles size={14} />
+                      {t('workspace.inspiration', '灵感库')}
+                    </button>
+                    <button type="button" className="singleHeadGhostBtn" onClick={onOpenSettings}>
+                      <KeyRound size={14} />
+                      {t('settings.title', '设置')}
+                    </button>
+                  </div>
                 </div>
                 <div className="singleFieldGrid">
                   <label className="singleField">
@@ -4391,8 +4717,31 @@ function CreationDesk({
                 <div className="singleReferenceBlock">
                   <div className="singleBlockTitle">
                     <span>{t('references.title', '参考图')}</span>
-                    <em>{singleReferenceCount}/{singleReferenceLimit}</em>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      {(singleReferenceCount > 0 || selectedCanvasNode?.url) ? (
+                        <button
+                          type="button"
+                          className="singleHeadGhostBtn"
+                          onClick={handleReversePromptFromReference}
+                          disabled={reversingPrompt}
+                          title={t('references.reversePromptTitle', '用多模态模型从参考图反推提示词')}
+                        >
+                          <ScanSearch size={13} />
+                          {reversingPrompt ? t('composer.optimizing', '分析中') : t('references.reversePrompt', '反推提示词')}
+                        </button>
+                      ) : null}
+                      <em>{singleReferenceCount}/{singleReferenceLimit}</em>
+                    </div>
                   </div>
+                  {detectedPngMeta ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '8px 10px', marginBottom: 8, border: '1px solid var(--studio-border)', borderRadius: 10, background: 'var(--studio-surface-soft)', fontSize: 12 }}>
+                      <span>{t('references.pngMetaTitle', '检测到 PNG 内嵌创作参数')}{detectedPngMeta.prompt ? ` · ${compact(detectedPngMeta.prompt, 44)}` : ''}</span>
+                      <div style={{ display: 'inline-flex', gap: 6 }}>
+                        <button type="button" className="singleHeadGhostBtn" onClick={applyDetectedPngMeta}>{t('references.pngMetaApply', '一键套用参数')}</button>
+                        <button type="button" className="singleHeadGhostBtn" onClick={() => setDetectedPngMeta(null)}>{t('references.pngMetaDismiss', '忽略')}</button>
+                      </div>
+                    </div>
+                  ) : null}
                   <label
                     className={`singleUploadDrop ${singleReferenceDropActive ? 'isDragging' : ''}`}
                     tabIndex={0}
@@ -4563,18 +4912,6 @@ function CreationDesk({
                         </select>
                       </label>
                       <label className="singleField">
-                        <span>{t('params.format', '格式')}</span>
-                        <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
-                          {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.moderation', '审核')}</span>
-                        <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
-                          {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
                         <span>{t('params.imageCount', '图片数量')}</span>
                         <input
                           type="number"
@@ -4587,6 +4924,36 @@ function CreationDesk({
                     </>
                   )}
                 </div>
+                {!isVideoSingleMode ? (
+                  <div className={`singleAdvancedParams ${singleAdvancedOpen ? 'isOpen' : ''}`}>
+                    <button
+                      type="button"
+                      className="singleAdvancedToggle"
+                      aria-expanded={singleAdvancedOpen}
+                      onClick={() => setSingleAdvancedOpen((open) => !open)}
+                    >
+                      <span>{t('params.moreOptions', '更多选项')}</span>
+                      <em>{`${OUTPUT_FORMAT_LABELS[outputFormat] || outputFormat} · ${moderationLabel(moderation)}`}</em>
+                      <ChevronDown size={14} className={singleAdvancedOpen ? 'isRotated' : ''} />
+                    </button>
+                    {singleAdvancedOpen ? (
+                      <div className="singleAdvancedGrid">
+                        <label className="singleField">
+                          <span>{t('params.format', '格式')}</span>
+                          <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
+                            {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
+                          </select>
+                        </label>
+                        <label className="singleField">
+                          <span>{t('params.moderation', '审核')}</span>
+                          <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
+                            {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
+                          </select>
+                        </label>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 <div className="singleActionBar">
                   <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
                     {optimizingPrompt ? <LoaderCircle className="spin" size={18} /> : <WandSparkles size={18} />}
@@ -4626,7 +4993,20 @@ function CreationDesk({
                   {isVideoSingleMode ? (
                     <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
                   ) : (
-                    <ResultGrid urls={results} featured carousel outputFormat={outputFormat} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewImage({ url, index })} onShare={handleShareResult} t={t} />
+                    <ResultGrid
+                      urls={results}
+                      featured
+                      carousel
+                      outputFormat={outputFormat}
+                      downloadMeta={currentDownloadMeta}
+                      generatingCount={isGenerating ? Math.max(1, countValue) : 0}
+                      compareAvailable={Boolean(compareBeforeUrl)}
+                      onCompare={openCompareForResult}
+                      onExtendToCanvas={handleExtendResultToCanvas}
+                      onPreview={(url, index) => setPreviewImage({ url, index })}
+                      onShare={handleShareResult}
+                      t={t}
+                    />
                   )}
                 </section>
               </div>
@@ -5374,7 +5754,18 @@ function CreationDesk({
         {mode === 'video' ? (
           <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
         ) : (
-          <ResultGrid urls={results} outputFormat={outputFormat} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewImage({ url, index })} onShare={handleShareResult} t={t} />
+          <ResultGrid
+            urls={results}
+            outputFormat={outputFormat}
+            downloadMeta={currentDownloadMeta}
+            generatingCount={isGenerating ? Math.max(1, countValue) : 0}
+            compareAvailable={Boolean(compareBeforeUrl)}
+            onCompare={openCompareForResult}
+            onExtendToCanvas={handleExtendResultToCanvas}
+            onPreview={(url, index) => setPreviewImage({ url, index })}
+            onShare={handleShareResult}
+            t={t}
+          />
         )}
       </section>
       <BottomComposerPanel
@@ -5552,6 +5943,31 @@ function CreationDesk({
             queueLabel={confirmTaskQueueLabel}
             referenceLabel={confirmTaskReferenceLabel}
             routeLabel={confirmTaskRouteLabel}
+            skipConfirmNextTime={skipSingleConfirm}
+            onToggleSkipConfirm={setSkipSingleConfirm}
+            t={t}
+          />
+        </React.Suspense>
+      ) : null}
+      {commandPaletteOpen ? (
+        <React.Suspense fallback={null}>
+          <CommandPalette
+            open={commandPaletteOpen}
+            onClose={() => setCommandPaletteOpen(false)}
+            commands={paletteCommands}
+            t={t}
+          />
+        </React.Suspense>
+      ) : null}
+      {compareState ? (
+        <React.Suspense fallback={null}>
+          <CompareOverlay
+            open={Boolean(compareState)}
+            beforeUrl={compareState.beforeUrl}
+            afterUrl={compareState.afterUrl}
+            beforeLabel={compareState.beforeLabel}
+            afterLabel={compareState.afterLabel}
+            onClose={() => setCompareState(null)}
             t={t}
           />
         </React.Suspense>
@@ -5920,6 +6336,13 @@ function StudioApp() {
         });
         setUsageSummary('后台未开放消费接口');
       });
+  }
+
+  async function testActiveConnection() {
+    return client.testConnection({
+      apiKey: providerSettings.apiKeySource === 'manual' ? providerSettings.manualApiKey : apiKey?.key,
+      gatewayBaseUrl: providerSettings.apiKeySource === 'manual' ? providerSettings.manualGatewayBaseUrl : undefined
+    });
   }
 
   useEffect(() => {
@@ -6828,6 +7251,7 @@ function StudioApp() {
             modelsStatus={modelsStatus}
             modelSyncError={modelSyncError}
             onSyncModels={syncProviderModels}
+            onTestActiveConnection={testActiveConnection}
             onOpenOnboarding={handleOpenFirstRun}
             isAuthenticated={Boolean(session?.accessToken)}
             onLogin={handleRequireLogin}

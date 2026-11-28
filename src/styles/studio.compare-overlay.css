@@ -1,0 +1,219 @@
+.compareOverlayBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 118;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 15, 22, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.compareOverlayDialog {
+  width: min(1120px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--studio-border-strong);
+  border-radius: 16px;
+  background: var(--studio-surface-strong);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
+}
+
+.compareOverlayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compareOverlayTitle {
+  display: grid;
+  gap: 2px;
+}
+
+.compareOverlayTitle strong {
+  color: var(--studio-text-strong);
+  font-size: 14px;
+}
+
+.compareOverlayTitle span {
+  color: var(--studio-muted);
+  font-size: 11.5px;
+}
+
+.compareOverlayModes,
+.compareOverlayActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.compareOverlayModes button,
+.compareOverlayAction,
+.compareOverlayClose {
+  min-height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compareOverlayModes button.active,
+.compareOverlayAction.active {
+  border-color: color-mix(in srgb, var(--studio-primary) 55%, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-primary) 14%, var(--studio-surface-strong));
+  color: var(--studio-primary);
+}
+
+.compareOverlayAction.primary {
+  border-color: transparent;
+  background: var(--studio-cta-bg, var(--studio-primary));
+  color: #fff;
+}
+
+.compareOverlayClose {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.compareSplitBody {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(260px, 1fr) auto;
+  gap: 10px;
+}
+
+.compareSplitStage {
+  position: relative;
+  min-height: 300px;
+  max-height: calc(100dvh - 190px);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background:
+    linear-gradient(45deg, rgba(128, 138, 150, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 138, 150, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 138, 150, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 138, 150, 0.08) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  overflow: hidden;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.compareBaseImage,
+.compareOverlayImage {
+  max-width: 100%;
+  max-height: calc(100dvh - 194px);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.compareBeforeLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.compareDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 0 12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.compareDividerHandle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--studio-primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.compareCornerBadge {
+  position: absolute;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.compareCornerBadge.left { left: 10px; }
+.compareCornerBadge.right { right: 10px; }
+
+.compareRangeInput {
+  width: 100%;
+  accent-color: var(--studio-primary);
+}
+
+.compareSideGrid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow: auto;
+}
+
+.compareSideGrid figure {
+  margin: 0;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-surface-soft);
+}
+
+.compareSideGrid figcaption {
+  color: var(--studio-text-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.compareSideGrid img {
+  width: 100%;
+  max-height: calc(100dvh - 210px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .compareOverlayBackdrop { padding: 8px; }
+  .compareOverlayDialog { width: calc(100vw - 16px); padding: 10px; }
+  .compareSideGrid { grid-template-columns: 1fr; }
+}

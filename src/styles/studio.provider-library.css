@@ -19,11 +19,11 @@
 .providerLibrary {
   display: grid;
   gap: 9px;
-  margin: 12px 0 14px;
-  padding: 11px;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 82%, transparent);
-  border-radius: var(--studio-radius-card, 14px);
-  background: color-mix(in srgb, var(--studio-surface-soft) 78%, transparent);
+  margin: 10px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-card, 11px);
+  background: var(--studio-surface-soft);
 }
 
 .providerLibraryHead {
@@ -443,95 +443,95 @@
 }
 
 :root[data-theme="dark"] .settingsOverlay {
-  background: rgba(2, 6, 12, 0.72);
+  background: rgba(0, 0, 0, 0.56);
 }
 
 :root[data-theme="dark"] .settingsDialog {
-  border-color: rgba(148, 163, 184, 0.28);
-  background: #0b121b;
+  border-color: var(--studio-border-strong);
+  background: #1a1c20;
   color: var(--studio-text);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-theme="dark"] .settingsDialog input,
 :root[data-theme="dark"] .settingsDialog select,
 :root[data-theme="dark"] .settingsDialog textarea {
-  border-color: rgba(148, 163, 184, 0.24) !important;
-  background: #0d1722 !important;
-  color: #e6eef5 !important;
-  -webkit-text-fill-color: #e6eef5 !important;
+  border-color: var(--studio-border-strong) !important;
+  background: #141619 !important;
+  color: var(--studio-text) !important;
+  -webkit-text-fill-color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .settingsDialog input::placeholder {
-  color: rgba(190, 205, 218, 0.56) !important;
-  -webkit-text-fill-color: rgba(190, 205, 218, 0.56) !important;
+  color: var(--studio-muted) !important;
+  -webkit-text-fill-color: var(--studio-muted) !important;
 }
 
 :root[data-theme="dark"] .settingsDialog input:focus,
 :root[data-theme="dark"] .settingsDialog select:focus,
 :root[data-theme="dark"] .settingsDialog textarea:focus {
-  border-color: rgba(94, 234, 212, 0.62) !important;
-  background: #101d29 !important;
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14) !important;
+  border-color: var(--studio-primary) !important;
+  background: #181b20 !important;
+  box-shadow: 0 0 0 3px rgba(62, 196, 182, 0.16) !important;
 }
 
 :root[data-theme="dark"] .settingsDialog option {
-  background: #0d1722;
-  color: #e6eef5;
+  background: #1a1c20;
+  color: #f3f2ee;
 }
 
 :root[data-theme="dark"] .providerLibrary,
 :root[data-theme="dark"] .settingsCallConfig,
 :root[data-theme="dark"] .settingsModelSync {
-  border-color: rgba(148, 163, 184, 0.22) !important;
-  background: rgba(15, 23, 42, 0.58) !important;
+  border-color: var(--studio-border) !important;
+  background: #23262c !important;
 }
 
 :root[data-theme="dark"] .providerLibrarySearch,
 :root[data-theme="dark"] .providerLibraryItem {
-  background: rgba(7, 13, 20, 0.72) !important;
+  background: #141619 !important;
 }
 
 :root[data-theme="dark"] .providerLibraryItem.isSelected {
-  border-color: rgba(94, 234, 212, 0.48) !important;
-  background: rgba(20, 184, 166, 0.11) !important;
+  border-color: rgba(62, 196, 182, 0.48) !important;
+  background: rgba(62, 196, 182, 0.10) !important;
 }
 
 :root[data-theme="dark"] .providerLibraryNewButton {
-  background: rgba(45, 212, 191, 0.12) !important;
-  color: #5eead4 !important;
+  background: rgba(62, 196, 182, 0.12) !important;
+  color: #5ed4c7 !important;
 }
 
 :root[data-theme="dark"] .providerLibraryStartButton {
-  border-color: rgba(148, 163, 184, 0.24) !important;
-  background: rgba(15, 23, 42, 0.82) !important;
-  color: #dbe7ef !important;
+  border-color: var(--studio-border-strong) !important;
+  background: #23262c !important;
+  color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .keyList button,
 :root[data-theme="dark"] .settingsEmpty {
-  border-color: rgba(148, 163, 184, 0.22) !important;
-  background: rgba(15, 23, 42, 0.58) !important;
-  color: #cbd5e1 !important;
+  border-color: var(--studio-border) !important;
+  background: #141619 !important;
+  color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .loginInlineButton,
 :root[data-theme="dark"] .settingsActions .secondaryAction {
-  border-color: rgba(148, 163, 184, 0.24) !important;
-  background: rgba(15, 23, 42, 0.82) !important;
-  color: #dbe7ef !important;
+  border-color: var(--studio-border-strong) !important;
+  background: #23262c !important;
+  color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .settingsActions {
-  border-top-color: rgba(148, 163, 184, 0.22);
-  background: rgba(11, 18, 27, 0.96);
+  border-top-color: var(--studio-border);
+  background: rgba(26, 28, 32, 0.96);
 }
 
 :root[data-theme="dark"] .settingsActions .primaryAction {
-  border-color: rgba(94, 234, 212, 0.56) !important;
-  background: linear-gradient(180deg, #2dd4bf, #0f8f84) !important;
-  color: #041311 !important;
-  box-shadow: 0 10px 24px rgba(45, 212, 191, 0.2) !important;
+  border-color: transparent !important;
+  background: var(--studio-cta-bg, #2ca89b) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
 @media (max-width: 680px) {

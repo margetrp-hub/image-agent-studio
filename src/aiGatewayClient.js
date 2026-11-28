@@ -1774,6 +1774,80 @@ export class AiGatewayClient {
     return normalizeModelItems(payload.models || payload);
   }
 
+  async reversePromptFromImage({ apiKey, imageDataUrl = '', imageUrl = '', hint = '', language = 'zh', gatewayBaseUrl, model, signal } = {}) {
+    if (this.providerSettings.apiKeySource === 'platform') throw new Error('PLATFORM_PROMPT_UNSUPPORTED');
+    const resolvedImage = String(imageDataUrl || imageUrl || '').trim();
+    if (!resolvedImage) throw new Error('IMAGE_REQUIRED');
+    if (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) {
+      const providerRequest = STUDIO_GATEWAY_PROXY ? { apiKey, gatewayBaseUrl: gatewayBaseUrl || this.gatewayBaseUrl } : this.providerSettings.apiKeySource === 'manual'
+        ? { apiKey, gatewayBaseUrl, providerType: this.providerSettings.providerId, apiKeySource: 'manual' }
+        : this.providerSettings.apiKeySource === 'linked'
+          ? { providerConnectionId: this.providerSettings.providerProfileId, providerType: this.providerSettings.providerId, apiKeySource: 'linked' }
+          : {};
+      const result = await this.request('/prompt/reverse', {
+        method: 'POST',
+        signal,
+        body: JSON.stringify({
+          imageDataUrl: imageDataUrl || '',
+          imageUrl: imageUrl || '',
+          hint,
+          language,
+          model,
+          ...providerRequest
+        })
+      });
+      const prompt = String(result?.prompt || result?.text || '').trim();
+      if (!prompt) throw new Error('PROMPT_REVERSE_RETURNED_EMPTY');
+      return { prompt, text: prompt, model: result?.model || model || '' };
+    }
+    const resolvedGatewayBaseUrl = normalizeGatewayBaseUrl(gatewayBaseUrl || this.gatewayBaseUrl);
+    const reverseModel = normalizeResponsesModel(model || envPromptOptimizerModel || this.providerSettings.responsesModel || envResponsesModel);
+    const response = await fetch(`${resolvedGatewayBaseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: reverseModel,
+        messages: [
+          {
+            role: 'system',
+            content: language.startsWith('en')
+              ? 'Inspect the image and return ONLY one detailed English generation prompt with no preamble or markdown fences.'
+              : '你是资深图像提示词逆向分析师。请仔细观察参考图中的主体、姿态、构图、镜头、光线、色彩与质感，仅输出一段可直接用于生成的高质量提示词，不要任何额外说明或代码块。'
+          },
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: hint ? `补充要求：${hint}` : '请反推还原这张图片的高质量生成提示词。' },
+              { type: 'image_url', image_url: { url: resolvedImage } }
+            ]
+          }
+        ],
+        temperature: 0.5,
+        max_tokens: 700,
+        stream: false
+      }),
+      ...(signal ? { signal } : {})
+    });
+    const text = extractChatCompletionText(await readJsonResponse(response));
+    if (!text) throw new Error('PROMPT_REVERSE_RETURNED_EMPTY');
+    return { prompt: text, text, model: reverseModel };
+  }
+
+  async testConnection({ apiKey, gatewayBaseUrl, signal } = {}) {
+    const started = performance.now();
+    const models = await this.listGatewayModels({ apiKey, gatewayBaseUrl, signal });
+    const latencyMs = Math.max(1, Math.round(performance.now() - started));
+    return {
+      ok: true,
+      latencyMs,
+      modelCount: Array.isArray(models) ? models.length : 0,
+      models: Array.isArray(models) ? models : []
+    };
+  }
+
   async getGatewayUsage({ apiKey, gatewayBaseUrl, signal } = {}) {
     if (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) return {};
     const resolvedGatewayBaseUrl = normalizeGatewayBaseUrl(gatewayBaseUrl || this.gatewayBaseUrl);
@@ -2351,8 +2425,15 @@ export class StudioHistoryClient {
     };
   }
 
-  async listLibrary({ signal } = {}) {
-    const payload = await this.request('/library', { signal });
+  async listLibrary({ signal, limit, offset, q, category, source } = {}) {
+    const params = new URLSearchParams();
+    if (limit) params.set('limit', String(limit));
+    if (offset) params.set('offset', String(offset));
+    if (q) params.set('q', String(q));
+    if (category) params.set('category', String(category));
+    if (source) params.set('source', String(source));
+    const query = params.toString();
+    const payload = await this.request(`/library${query ? `?${query}` : ''}`, { signal });
     return {
       ...payload,
       cases: Array.isArray(payload.cases) ? payload.cases : []
@@ -2497,6 +2578,79 @@ export class StudioHistoryClient {
     return {
       ...record,
       displayResultUrls: resultUrls
+    };
+  }
+
+  subscribeGenerationJobs({ sessionId = '', onJob, onSnapshot, onError, signal } = {}) {
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onAbort, { once: true });
+    }
+    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+    const url = `${this.baseUrl}/studio-api/generation-jobs/stream${query}`;
+    (async () => {
+      try {
+        const response = await fetch(url, {
+          headers: {
+            Accept: 'text/event-stream',
+            ...studioAuthHeaders(this.session)
+          },
+          signal: controller.signal
+        });
+        if (!response.ok || !response.body) {
+          throw new Error(`JOB_STREAM_HTTP_${response.status}`);
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let eventName = 'message';
+        let dataLines = [];
+        const dispatch = () => {
+          if (!dataLines.length) {
+            eventName = 'message';
+            return;
+          }
+          const rawData = dataLines.join('\n');
+          dataLines = [];
+          try {
+            const parsed = JSON.parse(rawData);
+            if (eventName === 'snapshot') onSnapshot?.(parsed);
+            else if (eventName === 'job') onJob?.(parsed);
+          } catch {
+            // Ignore keepalive or malformed event payload
+          }
+          eventName = 'message';
+        };
+        while (!controller.signal.aborted) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line) {
+              dispatch();
+            } else if (line.startsWith('event:')) {
+              eventName = line.slice(6).trim() || 'message';
+            } else if (line.startsWith('data:')) {
+              dataLines.push(line.slice(5).trim());
+            }
+          }
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          onError?.(error);
+        }
+      } finally {
+        if (signal) signal.removeEventListener('abort', onAbort);
+      }
+    })();
+    return {
+      close() {
+        controller.abort();
+      }
     };
   }
 }

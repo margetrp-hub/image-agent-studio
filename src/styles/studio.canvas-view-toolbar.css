@@ -8,17 +8,18 @@
   gap: 2px;
   padding: 4px;
   border: 1px solid var(--studio-border);
-  border-radius: 10px;
-  background: var(--studio-surface-strong);
+  border-radius: var(--studio-radius-control, 9px);
+  background: color-mix(in srgb, var(--studio-surface) 92%, transparent);
   color: var(--studio-text);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+  box-shadow: var(--studio-shadow-soft, 0 4px 14px rgb(0 0 0 / 6%));
+  backdrop-filter: blur(12px);
 }
 .canvasViewToolbar button {
   width: 32px;
   height: 32px;
   min-height: 32px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: inherit;
   transition: background 140ms ease, color 140ms ease;

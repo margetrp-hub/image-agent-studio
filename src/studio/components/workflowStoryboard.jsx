@@ -30,8 +30,41 @@ export function WorkflowStoryboard({
   onContinue,
   onPrepareVideo,
   onStartImageBatch,
-  onBatchVideo
+  onBatchVideo,
+  consistencyAnchors,
+  onConsistencyAnchorsChange,
+  onApplyAnchorsToPrompt
 }) {
+  const [localAnchors, setLocalAnchors] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('image-agent-studio:storyboard-anchors:v1');
+      return saved ? JSON.parse(saved) : { character: '', scene: '', style: '' };
+    } catch {
+      return { character: '', scene: '', style: '' };
+    }
+  });
+  const activeAnchors = consistencyAnchors || localAnchors;
+  const updateAnchorField = (field, value) => {
+    const next = { ...(activeAnchors || {}), [field]: value };
+    if (onConsistencyAnchorsChange) {
+      onConsistencyAnchorsChange(next);
+    } else {
+      setLocalAnchors(next);
+      try {
+        sessionStorage.setItem('image-agent-studio:storyboard-anchors:v1', JSON.stringify(next));
+      } catch {
+        // Ignore session storage errors
+      }
+    }
+  };
+  const anchorSuffix = [activeAnchors?.character, activeAnchors?.scene, activeAnchors?.style]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean)
+    .join(' · ');
+  const handleStartAnchoredBatch = () => {
+    if (anchorSuffix && onApplyAnchorsToPrompt) onApplyAnchorsToPrompt(anchorSuffix);
+    onStartImageBatch?.(anchorSuffix);
+  };
   const scenes = useMemo(() => buildWorkflowScenes(nodes), [nodes]);
   const stats = useMemo(() => workflowStats(nodes, queueItems), [nodes, queueItems]);
   const [checkedIds, setCheckedIds] = useState(() => new Set());
@@ -68,7 +101,7 @@ export function WorkflowStoryboard({
           {stats.activeCount ? <span className="isActive"><Sparkles size={13} />{stats.activeCount}</span> : null}
         </div>
         <div className="workflowPrimaryActions">
-          <button type="button" onClick={onStartImageBatch}>
+          <button type="button" onClick={handleStartAnchoredBatch}>
             <Images size={15} />
             {t('workflow.batchImages', '批量生图')}
           </button>
@@ -92,6 +125,36 @@ export function WorkflowStoryboard({
         <span className={stats.videoCount ? 'done' : ''}><Video size={12} />{t('workflow.videoStage', '视频')}</span>
         <i />
         <span><CheckCircle2 size={12} />{t('workflow.reviewStage', '审核')}</span>
+      </div>
+
+      <div className="workflowAnchorBar" aria-label={t('workflow.anchorsTitle', '连贯性锚点')}>
+        <span className="workflowAnchorTitle">{t('workflow.anchorsTitle', '连贯性锚点')}</span>
+        <input
+          type="text"
+          value={activeAnchors?.character || ''}
+          onChange={(event) => updateAnchorField('character', event.target.value)}
+          placeholder={t('workflow.anchorCharacterPlaceholder', '角色锚点（例如：短发穿风衣的女性）')}
+          aria-label={t('workflow.anchorCharacterLabel', '角色一致性锚点')}
+        />
+        <input
+          type="text"
+          value={activeAnchors?.scene || ''}
+          onChange={(event) => updateAnchorField('scene', event.target.value)}
+          placeholder={t('workflow.anchorScenePlaceholder', '场景锚点（例如：雨夜霓虹街道）')}
+          aria-label={t('workflow.anchorSceneLabel', '场景一致性锚点')}
+        />
+        <input
+          type="text"
+          value={activeAnchors?.style || ''}
+          onChange={(event) => updateAnchorField('style', event.target.value)}
+          placeholder={t('workflow.anchorStylePlaceholder', '画风/镜头（例如：35mm胶片冷色调）')}
+          aria-label={t('workflow.anchorStyleLabel', '风格一致性锚点')}
+        />
+        {anchorSuffix && onApplyAnchorsToPrompt ? (
+          <button type="button" className="workflowAnchorApply" onClick={() => onApplyAnchorsToPrompt(anchorSuffix)}>
+            {t('workflow.anchorApply', '套用到提示词')}
+          </button>
+        ) : null}
       </div>
 
       {scenes.length ? (
@@ -167,7 +230,7 @@ export function WorkflowStoryboard({
         <div className="workflowEmpty">
           <span><Film size={24} /></span>
           <strong>{t('workflow.emptyTitle', '从第一个关键帧开始')}</strong>
-          <button type="button" onClick={onStartImageBatch}>
+          <button type="button" onClick={handleStartAnchoredBatch}>
             <Sparkles size={15} />
             {t('workflow.createFirst', '创建图片镜头')}
           </button>

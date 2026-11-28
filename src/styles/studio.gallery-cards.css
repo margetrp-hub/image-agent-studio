@@ -74,8 +74,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--studio-surface-soft) !important;
-  border-radius: 6px !important;
+  background: var(--studio-stage-bg, var(--studio-surface-soft)) !important;
+  border-radius: var(--studio-radius-control, 9px) !important;
   color: var(--studio-muted);
 }
 .inspirationWorkspace .caseMedia::after { display: none; }
@@ -158,7 +158,7 @@
   justify-content: center;
   gap: 4px;
   border: 1px solid var(--studio-border);
-  border-radius: 6px;
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface-strong);
   color: var(--studio-muted);
   font-size: 11px;
@@ -220,7 +220,7 @@
   min-height: 144px;
   padding: 14px;
   grid-template-columns: 28px minmax(0, 1fr);
-  border-radius: 8px;
+  border-radius: var(--studio-radius-card, 11px);
   box-shadow: none;
 }
 .inspirationWorkspace .videoInspirationTile strong,
@@ -233,7 +233,7 @@
   min-height: 36px;
   margin: 4px 0;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--studio-radius-control, 9px);
   font-size: 12px;
 }
 .inspirationWorkspace .workspaceEmptyPanel { grid-column: 1 / -1; min-height: 220px; }
@@ -265,3 +265,49 @@
     transition: none !important;
   }
 }
+.galleryWorkspacePanel { background: var(--studio-bg) !important; }
+.galleryWorkspaceHead,
+.galleryWorkspaceToolbar,
+.gallerySelectionPreview,
+.galleryLicenseLine,
+.workspaceEmptyPanel,
+.historyDetailPanel {
+  border-color: var(--studio-border) !important;
+  border-radius: var(--studio-radius-panel, 12px) !important;
+  background: var(--studio-surface-strong) !important;
+  box-shadow: none !important;
+}
+.categoryTile,
+.caseTile,
+.historyGalleryCard,
+.videoInspirationCard,
+.promptOnlyZone,
+.galleryWorkspacePanel .inspirationCanvasGrid .caseTile {
+  border: 1px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius-card, 11px) !important;
+  background: var(--studio-surface-strong) !important;
+  box-shadow: none !important;
+}
+.categoryTile:hover,
+.caseTile:hover,
+.historyGalleryCard:hover,
+.videoInspirationCard:hover {
+  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) !important;
+  background: var(--studio-surface-strong) !important;
+  box-shadow: var(--studio-shadow-soft) !important;
+}
+.caseMedia,
+.categoryThumbs,
+.gallerySelectionMedia,
+.historyGalleryThumb {
+  border-radius: var(--studio-radius-card, 11px) !important;
+}
+.historyGalleryGrid { align-items: start !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)) !important; }
+.historyGalleryGrid .historyTile { min-height: 188px !important; display: flex !important; flex-direction: column !important; }
+.historyGalleryGrid .historyOpen { min-height: 126px !important; grid-template-columns: 126px minmax(0, 1fr) !important; }
+.historyGalleryGrid .historyThumb { width: 126px !important; height: 126px !important; min-width: 126px !important; }
+.historyGalleryGrid .historyActions { margin-top: auto !important; }
+.historyPromptDisclosure { display: grid; gap: 8px; }
+.historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
+.historyPromptExcerpt { max-height: 76px; margin: 0; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.historyPromptExpanded { max-height: min(360px, 42dvh); overflow-y: auto; padding-right: 4px; }

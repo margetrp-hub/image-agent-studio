@@ -1,12 +1,13 @@
-/* Desktop-first typography: keep Latin text crisp while preserving CJK fallback. */
+/* Atelier Slate typography: crisp CJK/Latin balance with tabular numeric alignment. */
 :root {
-  --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  --studio-font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --studio-font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-family: var(--studio-font-sans);
   font-kerning: normal;
   font-optical-sizing: auto;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 body,
@@ -24,10 +25,15 @@ body textarea,
 .studioLayout :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--studio-font-display);
   font-kerning: normal;
-  letter-spacing: 0;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .studioLayout :is(button, input, select, textarea) {
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.studioLayout :is(small, em, span, strong) {
   font-variant-numeric: tabular-nums;
 }

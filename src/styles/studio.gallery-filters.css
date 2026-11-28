@@ -22,7 +22,7 @@
   min-height: 36px;
   padding: 0 10px;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  border-radius: 6px;
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface-strong);
   box-shadow: none;
 }
@@ -46,7 +46,7 @@
   display: flex;
   gap: 2px;
   border: 1px solid var(--studio-border);
-  border-radius: 6px;
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface-soft);
 }
 .inspirationWorkspace .gallerySourceSwitch button {
@@ -57,7 +57,7 @@
   justify-content: center;
   gap: 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 7px;
   background: transparent;
   color: var(--studio-muted);
   font-size: 12px;
@@ -74,7 +74,7 @@
   align-items: center;
   gap: 4px;
   border: 1px solid var(--studio-border);
-  border-radius: 6px;
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface-strong);
   color: var(--studio-muted);
 }
@@ -91,7 +91,7 @@
   color: var(--studio-text);
   font-size: 12px;
 }
-.inspirationWorkspace .galleryFilterButton { min-height: 36px; padding: 0 10px; border-radius: 6px; box-shadow: none; }
+.inspirationWorkspace .galleryFilterButton { min-height: 36px; padding: 0 10px; border-radius: var(--studio-radius-control, 9px); box-shadow: none; }
 .inspirationWorkspace .uploadInspirationButton { color: var(--studio-primary); }
 .inspirationWorkspace .galleryResultsSummary {
   min-height: 36px;
@@ -112,3 +112,11 @@
   color: var(--studio-muted);
   font-size: 12px;
 }
+.historyFilterToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-surface-soft); }
+.historyFilterSearch { flex: 1 1 220px; min-width: 180px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 34px; border: 1px solid var(--studio-border); border-radius: 8px; background: var(--studio-surface-strong); color: var(--studio-muted); }
+.historyFilterSearch input { width: 100%; border: 0; background: transparent; color: var(--studio-text); font-size: 12.5px; outline: none; }
+.historyModePills { display: inline-flex; gap: 4px; padding: 2px; border: 1px solid var(--studio-border); border-radius: 8px; background: var(--studio-surface-strong); }
+.historyModePills button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--studio-muted); font-size: 12px; cursor: pointer; }
+.historyModePills button.active { background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface)); color: var(--studio-primary); font-weight: 600; }
+.historyExportSelect { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.historyExportSelect input { accent-color: var(--studio-primary); cursor: pointer; }

@@ -1,105 +1,4 @@
-﻿/* Studio modern console skin */
-:root {
-  color-scheme: light;
-  --studio-bg: #f5f7fb;
-  --studio-grid: rgba(15, 23, 42, 0.055);
-  --studio-surface: rgba(255, 255, 255, 0.92);
-  --studio-surface-strong: #ffffff;
-  --studio-surface-soft: #f1f5f9;
-  --studio-surface-hover: #eaf6f7;
-  --studio-text: #101828;
-  --studio-text-strong: #020617;
-  --studio-muted: #64748b;
-  --studio-border: rgba(15, 23, 42, 0.12);
-  --studio-border-strong: rgba(15, 23, 42, 0.2);
-  --studio-primary: #0f766e;
-  --studio-primary-strong: #0f4f4a;
-  --studio-accent: #dc2626;
-  --studio-accent-soft: rgba(220, 38, 38, 0.12);
-  --studio-info: #0284c7;
-  --studio-success: #16803a;
-  --studio-warning: #b45309;
-  --studio-danger: #dc2626;
-  --studio-on-dark: #f8fafc;
-  --studio-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
-  --studio-shadow-soft: 0 10px 28px rgba(15, 23, 42, 0.08);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --studio-bg: #070a0d;
-  --studio-grid: rgba(94, 234, 212, 0.08);
-  --studio-surface: rgba(15, 23, 42, 0.88);
-  --studio-surface-strong: #0d141d;
-  --studio-surface-soft: #111c27;
-  --studio-surface-hover: #132b32;
-  --studio-text: #d8e2ea;
-  --studio-text-strong: #f8fafc;
-  --studio-muted: #8fa3b7;
-  --studio-border: rgba(148, 163, 184, 0.18);
-  --studio-border-strong: rgba(94, 234, 212, 0.32);
-  --studio-primary: #2dd4bf;
-  --studio-primary-strong: #5eead4;
-  --studio-accent: #fb7185;
-  --studio-accent-soft: rgba(251, 113, 133, 0.14);
-  --studio-info: #38bdf8;
-  --studio-success: #4ade80;
-  --studio-warning: #f59e0b;
-  --studio-danger: #fb7185;
-  --studio-on-dark: #071015;
-  --studio-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
-  --studio-shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.26);
-}
-
-body {
-  color: var(--studio-text);
-  background:
-    linear-gradient(var(--studio-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
-    var(--studio-bg);
-  background-size: 32px 32px, 32px 32px, auto;
-}
-
-body,
-input,
-select,
-textarea,
-button {
-  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-}
-
-input,
-select,
-textarea {
-  border-color: var(--studio-border);
-  background: var(--studio-surface-strong);
-  color: var(--studio-text);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--studio-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 18%, transparent);
-}
-
-button,
-.ghostLink {
-  border: 1px solid transparent;
-  background: var(--studio-text-strong);
-  color: var(--studio-on-dark);
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-
-button:hover,
-.ghostLink:hover {
-  transform: translateY(-1px);
-}
-
-button:active,
-.ghostLink:active {
-  transform: translateY(0);
-}
+﻿/* Studio modern console skin (legacy palette & base overrides superseded by studio.apple-refinement.css) */
 
 .studioTopbar {
   height: 66px;
@@ -223,15 +122,7 @@ button:active,
   color: var(--studio-primary);
 }
 
-.studioLayout {
-  grid-template-columns: 336px minmax(0, 1fr);
-  gap: 16px;
-  padding: 18px 22px 32px;
-}
 
-.studioLayout.railCollapsed {
-  grid-template-columns: 62px minmax(0, 1fr);
-}
 
 .libraryLockNotice {
   padding: 0 12px;
@@ -541,148 +432,11 @@ label span,
   color: var(--studio-warning);
 }
 
-.creationDesk {
-  grid-template-columns: minmax(280px, 0.78fr) minmax(380px, 1fr);
-}
-
-.workPreview {
-  position: sticky;
-  top: 98px;
-  border: 1px solid var(--studio-border);
-  background:
-    linear-gradient(var(--studio-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
-    #080c10;
-  background-size: 26px 26px, 26px 26px, auto;
-  box-shadow: var(--studio-shadow);
-}
-
-.workPreviewEmpty strong {
-  color: #fff;
-}
-
-.deskPanel {
-  padding: 16px;
-}
-
-.modeTabs button,
-.routeStrip button,
-.segmentedControl button,
-.optionSegment button {
-  border: 1px solid var(--studio-border);
-  background: var(--studio-surface-soft);
-  color: var(--studio-text);
-}
-
-.presetChips button:hover,
-.ghostAction:hover,
-.deskActions button:first-child:hover,
-.backCategoryButton:hover,
-.loadMoreButton:hover,
-.historyActions a:hover,
-.historyActions button:hover {
-  border-color: var(--studio-border-strong);
-  background: var(--studio-surface-hover);
-}
-
-.promptSuggestion {
-  border-color: color-mix(in srgb, var(--studio-primary) 30%, transparent);
-  background: color-mix(in srgb, var(--studio-primary) 9%, var(--studio-surface-strong));
-}
-
-.promptBlocks div,
-.finalPromptBox textarea {
-  background: var(--studio-surface-strong);
-}
-
-.promptBlocks span,
-.finalPromptBox span {
-  color: var(--studio-primary);
-}
-
-.promptBlocks p {
-  color: var(--studio-text);
-}
-
-.promptSuggestionActions button,
-.primaryAction {
-  border-color: color-mix(in srgb, var(--studio-accent) 42%, transparent);
-  background: linear-gradient(135deg, var(--studio-accent), var(--studio-primary));
-  color: #fff;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--studio-accent) 20%, transparent);
-}
-
-.deskActions .primaryAction,
-.settingsActions .primaryAction {
-  background: linear-gradient(135deg, var(--studio-accent), var(--studio-primary));
-  color: #fff;
-}
-
-.primaryAction:hover,
-.promptSuggestionActions button:hover {
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--studio-accent) 28%, transparent);
-}
-
-.deskActions {
-  align-items: center;
-}
-
-.billingStrip {
-  border: 1px solid var(--studio-border);
-}
-
-.progressTrack {
-  background: color-mix(in srgb, var(--studio-border) 72%, transparent);
-}
-
-.progressTrack i {
-  background: linear-gradient(90deg, var(--studio-primary), var(--studio-accent));
-}
-
-.generationProgress.failed .progressTrack i {
-  background: var(--studio-danger);
-}
-
-.statusLine.success {
-  color: var(--studio-success);
-}
-
-.formError,
-.statusLine.error {
-  color: var(--studio-danger);
-}
-
-.resultGrid figure,
-.referenceThumbs img {
-  background: #070a0d;
-}
-
-.resultGrid a,
-.lightboxPanel figcaption a {
-  background: var(--studio-surface-strong);
-  color: var(--studio-text);
-  border: 1px solid var(--studio-border);
-}
-
-.lightboxOverlay,
-.emptyHistory {
-  border-color: var(--studio-border);
-  color: var(--studio-muted);
-}
-
-.loginVisual {
-  background:
-    linear-gradient(120deg, rgba(6, 17, 22, 0.92), rgba(10, 72, 72, 0.84)),
-    var(--studio-preview-image) center / cover;
-}
-
-.landingPanel {
-  background: var(--studio-surface);
-}
-
-.studioError {
-  color: var(--studio-text);
-}
+.statusLine.success { color: var(--studio-success); }
+.formError, .statusLine.error { color: var(--studio-danger); }
+.resultGrid a, .lightboxPanel figcaption a { background: var(--studio-surface-strong); color: var(--studio-text); border: 1px solid var(--studio-border); }
+.lightboxOverlay, .emptyHistory { border-color: var(--studio-border); color: var(--studio-muted); }
+.studioError { color: var(--studio-text); }
 
 @media (max-width: 760px) {
   .studioLayout,
@@ -825,50 +579,9 @@ label span,
   aspect-ratio: 4 / 3;
 }
 
-.resultStage {
-  min-width: 0;
-}
-
-.resultStage,
-.bottomComposerBar {
-  grid-column: 1 / -1;
-}
-
-.resultStageHead {
-  border-color: var(--studio-border);
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-soft);
-}
-
-.resultStage .resultGrid,
-.resultStage .emptyResult {
-  background: var(--studio-surface);
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  box-shadow: var(--studio-shadow-soft);
-}
-
-.resultStage.hasResult .resultGrid {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-}
-
-.bottomComposerToggle {
-  justify-self: end;
-}
-
-.bottomComposerBar {
-  position: sticky;
-  bottom: 12px;
-  z-index: 5;
-  margin-top: -4px;
-  border-color: var(--studio-border);
-  background: var(--studio-surface-strong);
-  box-shadow: var(--studio-shadow);
-}
-
-.bottomComposerBar span {
-  color: var(--studio-muted);
-}
+.resultStage { min-width: 0; }
+.resultStage, .bottomComposerBar { grid-column: 1 / -1; }
+.bottomComposerToggle { justify-self: end; }
 
 @media (max-width: 760px) {
   .creationDesk {

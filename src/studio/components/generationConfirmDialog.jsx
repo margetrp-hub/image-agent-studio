@@ -19,6 +19,8 @@ export function GenerationConfirmDialog({
   queueLabel,
   referenceLabel,
   routeLabel,
+  skipConfirmNextTime = false,
+  onToggleSkipConfirm,
   t = (key, fallback) => fallback || key
 }) {
   useEffect(() => {
@@ -149,10 +151,22 @@ export function GenerationConfirmDialog({
         </div>
 
         <div className="generationConfirmFoot">
-          <button type="button" className="generationConfirmAdjust" onClick={onAdjustParams}>
-            <SlidersHorizontal size={14} />
-            <span>{t('composer.confirmAdjustParams', '调整参数')}</span>
-          </button>
+          <div className="generationConfirmFootLeft">
+            <button type="button" className="generationConfirmAdjust" onClick={onAdjustParams}>
+              <SlidersHorizontal size={14} />
+              <span>{t('composer.confirmAdjustParams', '调整参数')}</span>
+            </button>
+            {onToggleSkipConfirm ? (
+              <label className="generationConfirmSkipToggle">
+                <input
+                  type="checkbox"
+                  checked={Boolean(skipConfirmNextTime)}
+                  onChange={(event) => onToggleSkipConfirm(event.target.checked)}
+                />
+                <span>{t('composer.confirmSkipNext', '本会话不再逐次弹窗')}</span>
+              </label>
+            ) : null}
+          </div>
           <div>
             <button type="button" className="generationConfirmSecondary" onClick={onClose}>{t('settings.cancel', '取消')}</button>
             <button type="button" className="generationConfirmPrimary" onClick={onConfirm}>

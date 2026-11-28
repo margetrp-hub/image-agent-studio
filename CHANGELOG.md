@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.32 - 2026-11-28
+
+- Unified the workstation visual language under the Atelier Slate tokens across composer, canvas, gallery, modals, login, and left-rail controls, while trimming redundant entry CSS and adding a PWA web manifest (`manifest.webmanifest`).
+- Added a lazy-loaded `Ctrl/Cmd+K` Command Palette, workspace switching hotkeys (`Ctrl/Cmd+Shift+L`, `Alt+1/2`), and an interactive A/B `CompareOverlay` (split slider, side-by-side, and original toggle).
+- Embedded and extracted `ImageAgentStudio` PNG `tEXt` metadata on image downloads and reference uploads, plus pure client-side Store-mode ZIP batch export and keyword/type filters in the History gallery.
+- Added single-run session confirmation skip control, dynamic queue concurrency selection (`1/2/3/5`), completed queue cleanup, result-to-canvas continuation, storyboard consistency anchors, and live gateway connection latency testing.
+- Added server-side generation job SSE streaming (`/studio-api/generation-jobs/stream` without holding user data locks), multimodal image-to-prompt reverse inference (`/studio-api/prompt/reverse`), optional `/studio-api/library` filtering/pagination, and the read-only `/studio-api/agent/context` bridge (`docs/AGENT-BRIDGE.md`).
+
 ## 1.0.31 - 2026-10-16
 
 - Split administration into seven pages with desktop navigation, a mobile drawer, and independently saved configuration drafts.

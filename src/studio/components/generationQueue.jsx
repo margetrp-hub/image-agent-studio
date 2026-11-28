@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, GripVertical, Redo2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, GripVertical, Redo2, Trash2, X } from 'lucide-react';
 import { StudioModal, CopyTextButton } from './studioModal.jsx';
 import { generationErrorDetail, generationErrorMessage, serverJobMessage } from '../util/generationJobs.js';
 
@@ -70,7 +70,10 @@ export function GenerationQueueDock({
   onAcknowledge,
   onCancel,
   onRetry,
-  concurrency = 0
+  concurrency = 0,
+  maxConcurrency = 3,
+  onConcurrencyChange,
+  onClearCompleted
 }) {
   const queueItems = Array.isArray(items) ? items : [];
   const [dockLayout, setDockLayout] = useState(loadDockLayout);
@@ -255,7 +258,41 @@ export function GenerationQueueDock({
           {dockLayout.collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
         </button>
       </div>
-      {!dockLayout.collapsed ? <div className="canvasQueueList">{renderQueueItems()}</div> : null}
+      {!dockLayout.collapsed ? (
+        <>
+          {(onConcurrencyChange || (onClearCompleted && queueItems.some((item) => item.status !== 'queued' && item.status !== 'running'))) ? (
+            <div className="canvasQueueTools">
+              {onConcurrencyChange ? (
+                <select
+                  className="canvasQueueConcurrencySelect"
+                  value={Number(maxConcurrency || 3)}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onChange={(event) => onConcurrencyChange(Number(event.target.value))}
+                  aria-label={t('composer.queueConcurrencyLabel', '并发上限')}
+                  title={t('composer.queueConcurrencyLabel', '并发上限')}
+                >
+                  {[1, 2, 3, 5].map((value) => (
+                    <option key={value} value={value}>{t('composer.queueConcurrencyOption', '{count} 并发', { count: value })}</option>
+                  ))}
+                </select>
+              ) : <span />}
+              {onClearCompleted && queueItems.some((item) => item.status !== 'queued' && item.status !== 'running') ? (
+                <button
+                  type="button"
+                  className="canvasQueueClearDone"
+                  onClick={() => onClearCompleted()}
+                  aria-label={t('composer.clearCompletedQueue', '清理已结束任务')}
+                  title={t('composer.clearCompletedQueue', '清理已结束任务')}
+                >
+                  <Trash2 size={13} />
+                  <span>{t('composer.clearCompletedQueue', '清理已结束任务')}</span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="canvasQueueList">{renderQueueItems()}</div>
+        </>
+      ) : null}
     </div>
     <StudioModal open={Boolean(errorItem)} onClose={() => setExpandedErrorId(null)} title={t('composer.viewErrorDetail', '查看错误详情')} className="studioErrorDialog">
       <header>
