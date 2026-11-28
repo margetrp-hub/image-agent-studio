@@ -9,6 +9,7 @@ dist/
 .env
 .env.*
 !.env.example
+!deploy/quickstart/.env.quickstart
 .ohlaoo-studio-data/
 .image-sub2api-studio-data/
 .tmp-history-test/
