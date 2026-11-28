@@ -1,7 +1,7 @@
 {
   "name": "image-agent-studio",
   "private": true,
-  "version": "1.0.32",
+  "version": "1.0.33",
   "type": "module",
   "scripts": {
     "check:deploy": "node scripts/check-deploy-config.mjs",
@@ -60,6 +60,8 @@
     "ops:localize-inspirations": "node scripts/localize-inspiration-assets.mjs",
     "package:release": "node scripts/package-release.mjs && npm run check:release",
     "package:windows": "node scripts/package-windows.mjs",
+    "package:desktop:go": "node scripts/package-desktop-go.mjs",
+    "check:desktop:go": "cd apps/desktop-go && go vet ./... && go test ./...",
     "dev": "vite",
     "dev:studio": "vite --open /studio.html",
     "build": "vite build",

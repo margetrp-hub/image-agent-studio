@@ -55,6 +55,8 @@ export function LeftRail({
   onFocusCurrentProject,
   collapsed,
   onToggleCollapse,
+  mobileOpen = false,
+  onCloseMobile,
   currentLanguage,
   onLanguageToggle,
   t = (key, fallback) => fallback || key
@@ -62,7 +64,8 @@ export function LeftRail({
   const isInspirationWorkspace = activeWorkspace === 'inspiration';
   const isHistoryWorkspace = activeWorkspace === 'history';
   const safeAccountLabel = accountLabel || t('rail.notLoggedIn', '未登录');
-  const safeAccountDetail = accountDetail || t('rail.chooseKey', '选择 Key');
+  const rawDetail = accountDetail || t('rail.chooseKey', '点击配置连接');
+  const safeAccountDetail = rawDetail === safeAccountLabel ? t('rail.chooseKey', '点击配置连接') : rawDetail;
   const currentProjectId = currentProject?.sessionId || currentProject?.id || '';
   const currentRecordIds = new Set(currentProject?.recordIds || []);
   const historySessionItems = groupHistorySessions(historyItems || []);
@@ -75,7 +78,7 @@ export function LeftRail({
     })
   ].filter(Boolean).slice(0, 5);
 
-  if (collapsed) {
+  if (collapsed && !mobileOpen) {
     return (
       <aside className="templateRail collapsed" aria-label={t('rail.aria', '创作侧栏')}>
         <button type="button" className="railIconAction" onClick={onToggleCollapse} aria-label={t('rail.expand', '展开侧栏')}>
@@ -123,31 +126,33 @@ export function LeftRail({
   }
 
   return (
-    <aside className="templateRail" aria-label={t('rail.aria', '创作侧栏')}>
+    <>
+      {mobileOpen ? <div className="mobileRailBackdrop" onClick={onCloseMobile} aria-hidden="true" /> : null}
+      <aside className={`templateRail ${mobileOpen ? 'mobileOpen' : ''}`} aria-label={t('rail.aria', '创作侧栏')}>
       <div className="sideBrand">
         <span className="sideBrandMark"><WandSparkles size={15} /></span>
         <span>
-          <strong>{t('rail.brand', '工作台')}</strong>
-          <em>{t('rail.brandMeta', '创作')}</em>
+          <strong>{t('rail.brand', 'Image Studio')}</strong>
+          <em>{t('rail.brandMeta', 'Studio')}</em>
         </span>
-        <button type="button" className="sideCollapseButton" onClick={onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
+        <button type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
           <PanelLeftClose size={15} />
         </button>
       </div>
-      <button type="button" className="newChatButton" onClick={onNewSession}>
+      <button type="button" className="newChatButton" onClick={() => { onNewSession(); onCloseMobile?.(); }}>
         <CirclePlus size={16} />
         {t('rail.newSession', '新建会话')}
       </button>
       <nav className="sidePrimaryNav" aria-label={t('rail.workspaces', '工作区')}>
-        <button type="button" className={activeWorkspace === 'image' || activeWorkspace === 'video' ? 'active' : ''} data-workspace="image" onClick={() => onWorkspaceChange('image')}>
+        <button type="button" className={activeWorkspace === 'image' || activeWorkspace === 'video' ? 'active' : ''} data-workspace="image" onClick={() => { onWorkspaceChange('image'); onCloseMobile?.(); }}>
           <MessageSquareText size={16} />
           {t('workspace.desk', '工作台')}
         </button>
-        <button type="button" className={isHistoryWorkspace ? 'active' : ''} data-workspace="history" onClick={() => onWorkspaceChange('history')}>
+        <button type="button" className={isHistoryWorkspace ? 'active' : ''} data-workspace="history" onClick={() => { onWorkspaceChange('history'); onCloseMobile?.(); }}>
           <History size={16} />
           {t('workspace.history', '历史图库')}
         </button>
-        <button type="button" className={isInspirationWorkspace ? 'active' : ''} data-workspace="inspiration" onClick={() => onWorkspaceChange('inspiration')}>
+        <button type="button" className={isInspirationWorkspace ? 'active' : ''} data-workspace="inspiration" onClick={() => { onWorkspaceChange('inspiration'); onCloseMobile?.(); }}>
           <Sparkles size={16} />
           {t('workspace.inspiration', '灵感库')}
         </button>
@@ -200,9 +205,11 @@ export function LeftRail({
                       if (item.current) {
                         onWorkspaceChange('image');
                         onFocusCurrentProject?.();
+                        onCloseMobile?.();
                         return;
                       }
                       onSelectHistory(item);
+                      onCloseMobile?.();
                     }}
                   >
                     <span className="sideProjectThumb">
@@ -214,14 +221,12 @@ export function LeftRail({
                       ) : (
                         <span className="sideProjectFallback">{isVideo ? <Video size={16} /> : <Images size={16} />}</span>
                       )}
-                      <span className="sideProjectIndex">{orderLabel}</span>
                     </span>
                     <span className="sideProjectText">
                       <span className="sideProjectTopline">
                         <strong>{title}</strong>
-                        <b>{resultLabel}</b>
                       </span>
-                      {meta ? <em>{meta}</em> : null}
+                      <em>{[item.current ? t('rail.current', '当前') : '', resultLabel, meta].filter(Boolean).join(' · ')}</em>
                     </span>
                   </button>
                   <button
@@ -286,5 +291,6 @@ export function LeftRail({
         </div>
       </div>
     </aside>
+    </>
   );
 }

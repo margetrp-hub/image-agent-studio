@@ -199,6 +199,14 @@ The intended repository split keeps domain and HTTP contracts stable while addin
 - filesystem or object storage for large content-addressed binaries;
 - explicit import and verification from the JSON layout before cutover.
 
+## Full Production Runtime & Desktop Engine (`v1.0.33+`)
+
+Starting in `v1.0.33`, `apps/server-go` also ships the full production-parity runtime (`internal/production` and `internal/sqliteauth`, re-exported via `studioengine`) activated when `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` is set (`standalone`, `gateway`, or `local`):
+
+- Uses pure-Go `modernc.org/sqlite` (`CGO_ENABLED=0`) in WAL mode with full schema and credential compatibility (`pbkdf2-sha256` user hashes and AES-256-GCM provider envelopes) alongside existing `users/<uuid>` workspaces.
+- Serves standalone billing/CDK/admin APIs, personal & platform provider model sync, community prompts, SSE generation job streams, OpenAI/edits/Gemini/xAI/async-video workers, and optional static web bundles (`StaticDir` / `StaticFS`).
+- Powers the standalone Windows Edge WebView2 desktop client (`apps/desktop-go`) via `studioengine` and `//go:embed all:dist`, packaged with `npm run package:desktop:go`.
+
 ## Run And Check
 
 ```bash

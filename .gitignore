@@ -39,6 +39,8 @@ scripts/google-analytics-oauth.mjs
 scripts/install-style-skill.mjs
 
 # Generated deployment packages and local QA output
+apps/desktop-go/internal/webui/dist/*
+!apps/desktop-go/internal/webui/dist/.gitkeep
 release/
 release/desktop/
 output/

@@ -86,11 +86,13 @@ EXPOSE 8787
 
 CMD ["node", "scripts/image-agent-studio-history-service.mjs"]
 
-FROM golang:1.22-alpine AS server-go-builder
+FROM golang:1.24-alpine AS server-go-builder
+
+ENV GOTOOLCHAIN=auto
 
 WORKDIR /src/apps/server-go
 
-COPY apps/server-go/go.mod ./
+COPY apps/server-go/go.mod apps/server-go/go.sum ./
 RUN go mod download
 
 COPY apps/server-go ./

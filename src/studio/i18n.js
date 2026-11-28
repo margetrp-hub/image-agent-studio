@@ -78,7 +78,10 @@ export const dictionaries = {
       anchorStylePlaceholder: '画风/镜头（例如：35mm胶片冷色调）',
       anchorStyleLabel: '风格一致性锚点',
       anchorApply: '套用到提示词',
-      anchorsApplied: '已将角色/场景连贯性锚点套用到提示词。'
+      anchorsApplied: '已将角色/场景连贯性锚点套用到提示词。',
+      anchorsExpand: '展开锚点',
+      anchorsCollapse: '收起',
+      anchorsSummaryEmpty: '设置角色、场景与画风锚点'
     },
     single: {
       title: '单次生图',
@@ -110,7 +113,8 @@ export const dictionaries = {
       login: '登录',
       logout: '退出',
       light: '切换浅色',
-      dark: '切换深色'
+      dark: '切换深色',
+      menu: '导航菜单'
     },
     rail: {
       aria: '创作侧栏',
@@ -120,8 +124,8 @@ export const dictionaries = {
       inspiration: '灵感库',
       history: '历史图库',
       settings: '连接设置',
-      brand: '工作台',
-      brandMeta: '创作',
+      brand: 'Image Studio',
+      brandMeta: 'Studio',
       newSession: '新建会话',
       workspaces: '工作区',
       project: '项目',
@@ -142,7 +146,7 @@ export const dictionaries = {
       loggedIn: '已登录用户',
       notLoggedIn: '未登录',
       hiddenKey: 'Key 已隐藏',
-      chooseKey: '选择 Key',
+      chooseKey: '点击配置连接',
       serverManaged: '服务端托管',
       customProvider: '自定义接口',
       providerNotConfigured: '请配置 URL 与 Key',
@@ -260,7 +264,9 @@ export const dictionaries = {
       exportZipCount: '导出 ZIP ({count})',
       exportZip: '导出 ZIP',
       historyFilterEmpty: '没有匹配的历史记录',
-      resetHistoryFilters: '清除筛选条件'
+      resetHistoryFilters: '清除筛选条件',
+      useStyle: '做同款',
+      closeDetail: '收起详情'
     },
     canvas: {
       toolbar: '画布工具',
@@ -1071,7 +1077,10 @@ export const dictionaries = {
       anchorStylePlaceholder: 'Style/camera (e.g. 35mm film cool tone)',
       anchorStyleLabel: 'Style consistency anchor',
       anchorApply: 'Apply to prompt',
-      anchorsApplied: 'Consistency anchors applied to prompt.'
+      anchorsApplied: 'Consistency anchors applied to prompt.',
+      anchorsExpand: 'Expand anchors',
+      anchorsCollapse: 'Collapse',
+      anchorsSummaryEmpty: 'Set character, scene, and style anchors'
     },
     single: {
       title: 'Single generation',
@@ -1103,7 +1112,8 @@ export const dictionaries = {
       login: 'Log in',
       logout: 'Log out',
       light: 'Switch to light mode',
-      dark: 'Switch to dark mode'
+      dark: 'Switch to dark mode',
+      menu: 'Navigation menu'
     },
     rail: {
       aria: 'Creation sidebar',
@@ -1113,8 +1123,8 @@ export const dictionaries = {
       inspiration: 'Inspiration',
       history: 'History',
       settings: 'Connection settings',
-      brand: 'Desk',
-      brandMeta: 'Create',
+      brand: 'Image Studio',
+      brandMeta: 'Studio',
       newSession: 'New session',
       workspaces: 'Workspace',
       project: 'Projects',
@@ -1135,7 +1145,7 @@ export const dictionaries = {
       loggedIn: 'Signed in',
       notLoggedIn: 'Not signed in',
       hiddenKey: 'Key hidden',
-      chooseKey: 'Choose key',
+      chooseKey: 'Configure connection',
       serverManaged: 'Server managed',
       customProvider: 'Custom endpoint',
       providerNotConfigured: 'Set URL and key',
@@ -1253,7 +1263,9 @@ export const dictionaries = {
       exportZipCount: 'Export ZIP ({count})',
       exportZip: 'Export ZIP',
       historyFilterEmpty: 'No matching history records',
-      resetHistoryFilters: 'Clear filters'
+      resetHistoryFilters: 'Clear filters',
+      useStyle: 'Use style',
+      closeDetail: 'Close detail'
     },
     canvas: {
       toolbar: 'Canvas tools',

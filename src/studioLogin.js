@@ -196,7 +196,40 @@ if (STUDIO_GATEWAY_PROXY) {
   const { mountGatewayLogin } = await import('./studio/auth/gatewayLogin.js');
   await mountGatewayLogin({ redirect });
 } else if (!STUDIO_STANDALONE) {
-  window.location.replace(getLoginUrl());
+  const targetLoginUrl = getLoginUrl();
+  let externalLogin = false;
+  try {
+    const parsedTarget = new URL(targetLoginUrl, window.location.origin);
+    externalLogin = parsedTarget.origin !== window.location.origin
+      || (!parsedTarget.pathname.endsWith('/login') && !parsedTarget.pathname.endsWith('/login.html'));
+  } catch {
+    externalLogin = false;
+  }
+  if (externalLogin && !(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+    window.location.replace(targetLoginUrl);
+  } else {
+    document.querySelector('.studioLoginShell')?.classList.add('isLocalLaunch');
+    for (const id of ['studio-login-mode-tabs', 'studio-login-recovery-link', 'studio-login-reward', 'studio-login-identifier-field', 'studio-login-email-field', 'studio-login-username-field', 'studio-login-reset-token-field', 'studio-login-password-confirm-field']) {
+      const el = document.getElementById(id);
+      if (el) el.hidden = true;
+    }
+    const passwordField = passwordInput?.closest('.studioLoginField');
+    if (passwordField) passwordField.hidden = true;
+    for (const input of [identifierInput, emailInput, usernameInput, resetTokenInput, passwordInput, passwordConfirmInput]) {
+      if (input) {
+        input.required = false;
+        input.disabled = true;
+      }
+    }
+    const introTitle = document.querySelector('.studioLoginIntro strong');
+    if (introTitle) introTitle.textContent = '工作台已就绪。';
+    submitButton.textContent = '直接进入创作工作台';
+    setStatus('当前环境未开启独立账号拦截，可直接在工作台内配置模型与接口。', 'success');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      openStudio();
+    });
+  }
 } else {
   setMode('login');
   const configClient = new AiGatewayClient({ session: null });

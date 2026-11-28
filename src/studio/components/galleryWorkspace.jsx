@@ -18,6 +18,7 @@ import {
   History,
   ImageIcon,
   Info,
+  Menu,
   MessageSquareText,
   Package,
   Search,
@@ -110,12 +111,22 @@ function GalleryThumbnail({ src, fallbackSrc, alt }) {
   );
 }
 
+function isDuplicatePreview(title, promptPreview) {
+  const a = String(title || '').replace(/\s+/g, ' ').trim();
+  const b = String(promptPreview || '').replace(/\s+/g, ' ').trim();
+  if (!a || !b) return true;
+  if (a === b) return true;
+  const cleanA = a.replace(/\.{3}$|…$/, '');
+  return cleanA.length >= 10 && b.startsWith(cleanA);
+}
+
 function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onAppend, onReact, t = (key, fallback) => fallback || key }) {
   const image = templateThumbnail(item);
   const fallback = imageFallback(item);
   const meta = caseCardMeta(item);
   const risks = Array.isArray(item.riskTags) ? item.riskTags.slice(0, 3) : [];
   const promptPreview = item.promptPreview || item.prompt || item.summary || '';
+  const duplicatePrompt = isDuplicatePreview(item.title, promptPreview);
   return (
     <div className={`caseTile ${selected ? 'selected' : ''}`}>
       <button
@@ -140,7 +151,7 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
           <small>{risks.map(riskLabel).join(' / ')}</small>
         ) : null}
       </button>
-      {promptPreview ? (
+      {promptPreview && !duplicatePrompt ? (
         <button
           type="button"
           className="casePromptButton"
@@ -176,6 +187,7 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
             title={t('gallery.useTemplateHint', '选用后带入底部对话框')}
           >
             <Check size={13} />
+            <span>{t('gallery.useStyle', '做同款')}</span>
           </button>
         ) : null}
         <button
@@ -310,6 +322,9 @@ function HistoryCard({
   const meta = isVideo
     ? [item.model, item.aspectRatio || item.aspect, item.duration ? `${item.duration}s` : '', item.fps ? `${item.fps}fps` : '', usage].filter(Boolean)
     : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? QUALITY_LABELS[item.quality] || item.quality : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : '', usage].filter(Boolean);
+  const titleText = isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(item.prompt, 32);
+  const promptExcerpt = compact(item.prompt, 74);
+  const showPromptExcerpt = Boolean(promptExcerpt) && !isDuplicatePreview(titleText, item.prompt);
   return (
     <div className={`historyTile ${selected ? 'selected' : ''}`}>
       <button className="historyOpen" type="button" onClick={() => onSelect(item)}>
@@ -324,13 +339,23 @@ function HistoryCard({
           <small>{isVideo ? t('rail.video', '视频') : t('rail.imageCount', '{count} 张', { count: Math.max(1, resultCount) })}</small>
         </div>
         <div>
-          <span>{formatHistoryTime(item.createdAt)} · {t('rail.session', '会话')} · {isVideo ? t('rail.video', '视频') : t('rail.imageCount', '{count} 张', { count: Math.max(1, resultCount) })}</span>
-          <strong>{isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(item.prompt, 24)}</strong>
-          <p>{compact(item.prompt, 74)}</p>
+          <span>{formatHistoryTime(item.createdAt)} · {isVideo ? t('rail.video', '视频') : t('rail.imageCount', '{count} 张', { count: Math.max(1, resultCount) })}</span>
+          <strong>{titleText}</strong>
+          {showPromptExcerpt ? <p>{promptExcerpt}</p> : null}
           <em>{meta.join(' · ')}</em>
         </div>
       </button>
       <div className="historyActions">
+        {onToggleExportSelect ? (
+          <label className="historyExportSelect" onClick={(event) => event.stopPropagation()} title={t('gallery.selectForZip', '勾选用于批量导出')}>
+            <input
+              type="checkbox"
+              checked={checkedForExport}
+              onChange={(event) => onToggleExportSelect(item.id, event.target.checked)}
+              aria-label={t('gallery.selectForZip', '勾选用于批量导出')}
+            />
+          </label>
+        ) : null}
         {resultUrl ? (
           <a href={displayResultUrl(resultUrl)} download={downloadName} onClick={(event) => event.stopPropagation()}>
             <Download size={14} /> {t('canvas.download', '下载')}
@@ -348,16 +373,6 @@ function HistoryCard({
           >
             <Share2 size={14} /> {t('lightbox.share', '分享')}
           </button>
-        ) : null}
-        {onToggleExportSelect ? (
-          <label className="historyExportSelect" onClick={(event) => event.stopPropagation()} title={t('gallery.selectForZip', '勾选用于批量导出')}>
-            <input
-              type="checkbox"
-              checked={checkedForExport}
-              onChange={(event) => onToggleExportSelect(item.id, event.target.checked)}
-              aria-label={t('gallery.selectForZip', '勾选用于批量导出')}
-            />
-          </label>
         ) : null}
         <button type="button" onClick={() => onDelete(item)}>
           <Trash2 size={14} /> {t('canvas.delete', '删除')}
@@ -388,18 +403,12 @@ function HistoryPromptDisclosure({ prompt, onPreview, t = (key, fallback) => fal
   );
 }
 
-function HistoryDetailPanel({ item, onOpenWorkspace, onShare, t = (key, fallback) => fallback || key }) {
+function HistoryDetailPanel({ item, onOpenWorkspace, onShare, onClose, t = (key, fallback) => fallback || key }) {
   const [preview, setPreview] = useState(null);
   useEffect(() => setPreview(null), [item?.id]);
 
   if (!item) {
-    return (
-      <section className="workspaceEmptyPanel">
-        <History size={34} />
-        <h2>{t('gallery.selectHistory', '选择历史图库')}</h2>
-        <p>{t('gallery.selectHistoryHint', '左侧会显示图片和视频生成结果。选中后可以查看结果，也可以回到对应创作区继续调整。')}</p>
-      </section>
-    );
+    return null;
   }
 
   const isVideo = item.mode === 'video' || item.kind === 'video';
@@ -442,10 +451,17 @@ function HistoryDetailPanel({ item, onOpenWorkspace, onShare, t = (key, fallback
           </div>
           <em>{meta.join(' · ') || t('gallery.historyMetaFallback', '参数以历史图库记录为准')}</em>
         </div>
-        <button type="button" className="primaryAction" onClick={() => onOpenWorkspace(isVideo ? 'video' : 'image')}>
-          {isVideo ? <Video size={17} /> : <ImageIcon size={17} />}
-          {isVideo ? t('gallery.openVideoCreate', '打开视频创作') : t('gallery.openImageCreate', '打开图片创作')}
-        </button>
+        <div className="historyDetailActions">
+          <button type="button" className="primaryAction" onClick={() => onOpenWorkspace(isVideo ? 'video' : 'image')}>
+            {isVideo ? <Video size={17} /> : <ImageIcon size={17} />}
+            {isVideo ? t('gallery.openVideoCreate', '打开视频创作') : t('gallery.openImageCreate', '打开图片创作')}
+          </button>
+          {onClose ? (
+            <button type="button" className="secondaryButton" onClick={onClose} aria-label={t('gallery.closeDetail', '收起详情')} title={t('gallery.closeDetail', '收起详情')}>
+              <X size={16} />
+            </button>
+          ) : null}
+        </div>
       </div>
       {isVideo ? (
         <VideoResultGrid urls={urls} downloadMeta={downloadMeta} resultMetadata={resultMetadata} onPreview={openPreview} onShare={onShare} t={t} />
@@ -517,6 +533,8 @@ export function GalleryWorkspacePanel({
   onShareResult,
   licenseNotice,
   onOpenWorkspace,
+  onCloseHistoryDetail,
+  onOpenMobileRail,
   t = (key, fallback) => fallback || key
 }) {
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_TEMPLATE_LIMIT);
@@ -719,12 +737,18 @@ export function GalleryWorkspacePanel({
 
   if (isHistory) {
     return (
-      <section className="galleryWorkspacePanel historyGalleryWorkspace" aria-label={t('workspace.history', '历史图库')}>
+      <section className={`galleryWorkspacePanel historyGalleryWorkspace ${selectedHistoryItem ? 'hasSelectedDetail' : ''}`} aria-label={t('workspace.history', '历史图库')}>
         <div className="galleryWorkspaceHead">
-          <div>
-            <span>{t('workspace.history', '历史图库')}</span>
-            <h2>{t('gallery.historyTitle', '按会话保留每一次生成')}</h2>
-            <p>{t('gallery.historyHint', '点击任意记录会把图片放回画布，并继续基于这一轮创作。')}</p>
+          <div className="galleryHeadTitleGroup">
+            {onOpenMobileRail ? (
+              <button type="button" className="mobileMenuButton" onClick={onOpenMobileRail} aria-label={t('topbar.menu', '导航菜单')}>
+                <Menu size={18} />
+              </button>
+            ) : null}
+            <div>
+              <h2>{t('workspace.history', '历史图库')}</h2>
+              <p>{t('gallery.historyHint', '点击任意记录会把图片放回画布，并继续基于这一轮创作。')}</p>
+            </div>
           </div>
           <div className="galleryWorkspaceActions">
             {historyItems.length ? (
@@ -733,8 +757,8 @@ export function GalleryWorkspacePanel({
                 {t('gallery.clear', '清空')}
               </button>
             ) : null}
-            <button type="button" className="primaryAction" onClick={() => onOpenWorkspace?.('image')}>
-              <Sparkles size={16} />
+            <button type="button" className="secondaryButton" onClick={() => onOpenWorkspace?.('image')}>
+              <Sparkles size={15} />
               {t('gallery.backToCreate', '回到创作')}
             </button>
           </div>
@@ -853,17 +877,24 @@ export function GalleryWorkspacePanel({
             <p>{t('gallery.noHistoryHint', '生成完成后会自动出现在当前会话和历史图库里。')}</p>
           </div>
         )}
-        {visibleHistoryItems.length ? (
-          <HistoryDetailPanel item={selectedHistoryItem} onOpenWorkspace={onOpenWorkspace} onShare={handleGalleryShare} t={t} />
+        {visibleHistoryItems.length && selectedHistoryItem ? (
+          <HistoryDetailPanel item={selectedHistoryItem} onOpenWorkspace={onOpenWorkspace} onShare={handleGalleryShare} onClose={onCloseHistoryDetail} t={t} />
         ) : null}
       </section>
     );
   }
 
+  const hasActiveFilters = Boolean(query || (!isVideo && (category !== 'All' || sourceFilter !== 'all' || showFavoritesOnly)));
+
   return (
     <section className="galleryWorkspacePanel inspirationWorkspace" aria-label={t('workspace.inspiration', '灵感库')}>
       <div className="galleryWorkspaceHead">
-        <div>
+        <div className="galleryHeadTitleGroup">
+          {onOpenMobileRail ? (
+            <button type="button" className="mobileMenuButton" onClick={onOpenMobileRail} aria-label={t('topbar.menu', '导航菜单')}>
+              <Menu size={18} />
+            </button>
+          ) : null}
           <h2>{t('gallery.inspirationSquare', '灵感广场')}</h2>
         </div>
         <div className="galleryWorkspaceActions">
@@ -877,9 +908,9 @@ export function GalleryWorkspacePanel({
               {t('workspace.video', '视频创作')}
             </button>
           </div>
-          <button type="button" className="primaryAction" onClick={() => onOpenWorkspace?.(isVideo ? 'video' : 'image')}>
-            <MessageSquareText size={16} />
-            {t('gallery.openConversation', '打开会话')}
+          <button type="button" className="primaryAction" onClick={() => onOpenWorkspace(isVideo ? 'video' : 'image')}>
+            <Sparkles size={15} />
+            {t('gallery.backToCreate', '回到创作')}
           </button>
         </div>
       </div>
@@ -935,13 +966,13 @@ export function GalleryWorkspacePanel({
           </>
         ) : null}
       </div>
-      <div className="galleryResultsSummary" role="status" aria-live="polite" aria-atomic="true">
-        {isVideo ? <Video size={14} /> : <ImageIcon size={14} />}
-        <span>{isVideo ? `${visibleVideoItems.length} / ${visibleVideoInspirations.length}` : `${visibleLibraryCaseCount} / ${filteredSourceCases.length}`}</span>
-        {(query || (!isVideo && (category !== 'All' || sourceFilter !== 'all' || showFavoritesOnly))) ? (
+      {hasActiveFilters ? (
+        <div className="galleryResultsSummary" role="status" aria-live="polite" aria-atomic="true">
+          {isVideo ? <Video size={14} /> : <ImageIcon size={14} />}
+          <span>{isVideo ? `${visibleVideoItems.length} / ${visibleVideoInspirations.length}` : `${visibleLibraryCaseCount} / ${filteredSourceCases.length}`}</span>
           <button type="button" onClick={resetFilters}><X size={13} />{t('canvas.reset', '重置')}</button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <div className="inspirationCanvasGrid">
         {loading ? (
           <div className="workspaceEmptyPanel">
@@ -1031,10 +1062,9 @@ export function GalleryWorkspacePanel({
       </div>
       {!isVideo ? (
         <div className="galleryLicenseLine">
-          <span>{licenseNotice?.name || COMMUNITY_LICENSE_NOTICE.name}</span>
+          <a href={licenseNotice?.url || COMMUNITY_LICENSE_NOTICE.url} target="_blank" rel="noreferrer">{licenseNotice?.name || COMMUNITY_LICENSE_NOTICE.name}</a>
           <p>{licenseNotice?.notice || licenseNotice?.text || COMMUNITY_LICENSE_NOTICE.text}</p>
-          <a href={licenseNotice?.url || COMMUNITY_LICENSE_NOTICE.url} target="_blank" rel="noreferrer">CC BY 4.0</a>
-          <strong>{`${filteredSourceCases.length}/${totalCaseCount}`}</strong>
+          <strong>{`${filteredSourceCases.length} / ${Math.max(totalCaseCount, filteredSourceCases.length)}`}</strong>
         </div>
       ) : null}
       <Lightbox

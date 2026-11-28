@@ -167,6 +167,14 @@ Execution is available only when `STUDIO_GO_EXECUTION_ENABLED=true`. It supports
 
 This is a controlled migration path, not a production queue worker. It does not add retries, video, image edits, restart recovery, or numeric upstream progress.
 
+## Production Runtime (`v1.0.33+`)
+
+When `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` (`standalone` / `gateway` / `local`) is configured, `cmd/studio-server` boots `internal/production` with `internal/sqliteauth` (`modernc.org/sqlite` WAL, `CGO_ENABLED=0`):
+
+- Direct SQLite (`auth.sqlite`) and `users/<uuid>` compatibility with existing Node deployments (PBKDF2-SHA256 user passwords, AES-256-GCM encrypted provider keys, billing/CDK ledgers, community prompts, and atomic JSON backups).
+- Full background generation queue (OpenAI `/images/generations`, multipart `/images/edits` with masks, native Gemini, xAI, chat prompt reverse, async video polling, and SSE `/studio-api/generation-jobs/stream`).
+- Exported via `studioengine` for embedding inside the native Windows Edge WebView2 desktop GUI (`apps/desktop-go`).
+
 ## Checks
 
 From the repository root:

@@ -55,10 +55,11 @@
 }
 
 .singleGenerationWorkspace .singleGenerationFormPanel {
-  align-self: start;
+  align-self: stretch;
+  flex: 1 0 auto;
   min-height: 0;
 }
 
 .singleGenerationWorkspace .singleActionBar {
-  margin-top: 0;
+  margin-top: auto;
 }

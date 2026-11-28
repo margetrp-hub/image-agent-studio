@@ -1,5 +1,15 @@
 ﻿# Release Notes
 
+## 1.0.33
+
+This release completes the Studio workstation UI unification, introduces a full production-parity Go server runtime keeping WAL SQLite compatibility, and ships a native zero-Electron Go Windows desktop GUI.
+
+- **Workstation UI unification & mobile polish**: Unified the 52px topbar across desktop and 390px mobile viewports, rebuilt the single-flow workspace around a prompt-first sticky footer, eliminated light-mode high-contrast black button/box-in-box visual clutter, separated collapsed reference triggers from canvas queue docks, refined Gallery/History actions, and shipped a compact `login.html` entry card.
+- **Production-parity Go server (`apps/server-go`)**: Added `internal/production` and `internal/sqliteauth` backed by pure-Go `modernc.org/sqlite` (`CGO_ENABLED=0`) in WAL mode, maintaining byte-for-byte compatibility with existing Node-created PBKDF2-SHA256 users, AES-256-GCM provider credentials, 71+ per-user workspaces, billing/CDK ledgers, community prompts, and multi-protocol OpenAI/edits/Gemini/xAI/video generation workers with SSE streaming when `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` is configured.
+- **Native Go Windows Desktop GUI (`apps/desktop-go`)**: Delivered a standalone `CGO_ENABLED=0` Edge WebView2 application embedding the Studio frontend (`//go:embed all:dist`) alongside the local Go engine, featuring `Ctrl+Shift+D` switching between local offline workspace and remote Studio deployments, `--headless-check` self-verification, and cross-platform Go binary packaging (`npm run package:desktop:go`).
+
+Verification covers CSS cascade/build-budget gates, i18n/theme/UI/HTML/naming/doc/repo/Go contracts, Node-to-Go SQLite & AES-256-GCM interoperability tests, `desktop-go` engine/config lifecycle tests, Playwright UI/layout/mobile/workflow/lightbox smokes, and release artifact checksum verification.
+
 ## 1.0.32
 
 This release refines the Studio workstation design into a unified Atelier Slate system, trims first-screen assets, and expands creative workflow productivity, live queue responsiveness, and read-only external agent integration.

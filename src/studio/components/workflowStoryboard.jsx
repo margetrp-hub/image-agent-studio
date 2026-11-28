@@ -69,6 +69,7 @@ export function WorkflowStoryboard({
   const stats = useMemo(() => workflowStats(nodes, queueItems), [nodes, queueItems]);
   const [checkedIds, setCheckedIds] = useState(() => new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [anchorsExpanded, setAnchorsExpanded] = useState(() => Boolean(anchorSuffix));
   const imageNodes = useMemo(() => nodes.filter((node) => node.kind !== 'video' && node.url), [nodes]);
 
   useEffect(() => {
@@ -92,14 +93,13 @@ export function WorkflowStoryboard({
     <section className="workflowStoryboard" aria-label={t('workflow.aria', '创作工作流分镜视图')}>
       <header className="workflowStoryboardHead">
         <div>
-          <span className="workflowEyebrow">{t('workflow.stage', '创作工作流')}</span>
           <strong>{t('workflow.title', '分镜与批量生成')}</strong>
         </div>
-        <div className="workflowStats" aria-label={t('workflow.stats', '工作流统计')}>
-          <span><ImageIcon size={13} />{stats.imageCount}</span>
-          <span><Video size={13} />{stats.videoCount}</span>
-          {stats.activeCount ? <span className="isActive"><Sparkles size={13} />{stats.activeCount}</span> : null}
-        </div>
+        {stats.activeCount ? (
+          <div className="workflowStats" aria-label={t('workflow.stats', '工作流统计')}>
+            <span className="isActive"><Sparkles size={13} />{stats.activeCount}</span>
+          </div>
+        ) : null}
         <div className="workflowPrimaryActions">
           <button type="button" onClick={handleStartAnchoredBatch}>
             <Images size={15} />
@@ -120,40 +120,53 @@ export function WorkflowStoryboard({
       <div className="workflowStageTrack" aria-hidden="true">
         <span className="done"><Check size={12} />{t('workflow.promptStage', '提示词')}</span>
         <i />
-        <span className={stats.imageCount ? 'done' : ''}><ImageIcon size={12} />{t('workflow.keyframeStage', '关键帧')}</span>
+        <span className={stats.imageCount ? 'done' : ''}><ImageIcon size={12} />{t('workflow.keyframeStage', '关键帧')} ({stats.imageCount})</span>
         <i />
-        <span className={stats.videoCount ? 'done' : ''}><Video size={12} />{t('workflow.videoStage', '视频')}</span>
+        <span className={stats.videoCount ? 'done' : ''}><Video size={12} />{t('workflow.videoStage', '视频')} ({stats.videoCount})</span>
         <i />
         <span><CheckCircle2 size={12} />{t('workflow.reviewStage', '审核')}</span>
       </div>
 
-      <div className="workflowAnchorBar" aria-label={t('workflow.anchorsTitle', '连贯性锚点')}>
-        <span className="workflowAnchorTitle">{t('workflow.anchorsTitle', '连贯性锚点')}</span>
-        <input
-          type="text"
-          value={activeAnchors?.character || ''}
-          onChange={(event) => updateAnchorField('character', event.target.value)}
-          placeholder={t('workflow.anchorCharacterPlaceholder', '角色锚点（例如：短发穿风衣的女性）')}
-          aria-label={t('workflow.anchorCharacterLabel', '角色一致性锚点')}
-        />
-        <input
-          type="text"
-          value={activeAnchors?.scene || ''}
-          onChange={(event) => updateAnchorField('scene', event.target.value)}
-          placeholder={t('workflow.anchorScenePlaceholder', '场景锚点（例如：雨夜霓虹街道）')}
-          aria-label={t('workflow.anchorSceneLabel', '场景一致性锚点')}
-        />
-        <input
-          type="text"
-          value={activeAnchors?.style || ''}
-          onChange={(event) => updateAnchorField('style', event.target.value)}
-          placeholder={t('workflow.anchorStylePlaceholder', '画风/镜头（例如：35mm胶片冷色调）')}
-          aria-label={t('workflow.anchorStyleLabel', '风格一致性锚点')}
-        />
-        {anchorSuffix && onApplyAnchorsToPrompt ? (
-          <button type="button" className="workflowAnchorApply" onClick={() => onApplyAnchorsToPrompt(anchorSuffix)}>
-            {t('workflow.anchorApply', '套用到提示词')}
-          </button>
+      <div className={`workflowAnchorBar ${anchorsExpanded ? 'isExpanded' : 'isCollapsed'}`} aria-label={t('workflow.anchorsTitle', '连贯性锚点')}>
+        <button
+          type="button"
+          className="workflowAnchorToggle"
+          aria-expanded={anchorsExpanded}
+          onClick={() => setAnchorsExpanded((value) => !value)}
+        >
+          <span className="workflowAnchorTitle">{t('workflow.anchorsTitle', '连贯性锚点')}</span>
+          <em className="workflowAnchorSummary">{anchorSuffix || t('workflow.anchorsSummaryEmpty', '设置角色、场景与画风锚点')}</em>
+          <span className="workflowAnchorChevron">{anchorsExpanded ? t('workflow.anchorsCollapse', '收起') : t('workflow.anchorsExpand', '展开锚点')}</span>
+        </button>
+        {anchorsExpanded ? (
+          <div className="workflowAnchorInputs">
+            <input
+              type="text"
+              value={activeAnchors?.character || ''}
+              onChange={(event) => updateAnchorField('character', event.target.value)}
+              placeholder={t('workflow.anchorCharacterPlaceholder', '角色锚点（例如：短发穿风衣的女性）')}
+              aria-label={t('workflow.anchorCharacterLabel', '角色一致性锚点')}
+            />
+            <input
+              type="text"
+              value={activeAnchors?.scene || ''}
+              onChange={(event) => updateAnchorField('scene', event.target.value)}
+              placeholder={t('workflow.anchorScenePlaceholder', '场景锚点（例如：雨夜霓虹街道）')}
+              aria-label={t('workflow.anchorSceneLabel', '场景一致性锚点')}
+            />
+            <input
+              type="text"
+              value={activeAnchors?.style || ''}
+              onChange={(event) => updateAnchorField('style', event.target.value)}
+              placeholder={t('workflow.anchorStylePlaceholder', '画风/镜头（例如：35mm胶片冷色调）')}
+              aria-label={t('workflow.anchorStyleLabel', '风格一致性锚点')}
+            />
+            {anchorSuffix && onApplyAnchorsToPrompt ? (
+              <button type="button" className="workflowAnchorApply" onClick={() => onApplyAnchorsToPrompt(anchorSuffix)}>
+                {t('workflow.anchorApply', '套用到提示词')}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

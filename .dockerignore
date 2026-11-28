@@ -8,6 +8,8 @@ tmp
 .tmp-history-test
 node_modules
 dist
+apps/desktop-go/internal/webui/dist/*
+!apps/desktop-go/internal/webui/dist/.gitkeep
 release
 release/desktop
 output

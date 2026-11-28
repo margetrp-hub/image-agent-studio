@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.33 - 2026-11-29
+
+- Refactored the Studio workstation UI hierarchy: unified the 52px single-row topbar across desktop and 390px mobile, redesigned the single-flow prompt-first sticky-footer composer, removed light-mode black buttons and box-in-box nesting, prevented canvas/storyboard control collisions, improved Gallery/History card alignment, and delivered a crisp `login.html` sign-in card.
+- Implemented the full production Go server (`apps/server-go/internal/production` and `apps/server-go/internal/sqliteauth` with pure-Go `modernc.org/sqlite` WAL) achieving feature parity with the Node service across `standalone`, `gateway`, `local`, and `embed-auth` modes, PBKDF2-SHA256 / AES-256-GCM compatibility, SQLite billing/CDK ledgers, SSE job streaming, and multi-protocol image/edit/video workers.
+- Added the zero-Node/zero-Electron Windows native Go desktop client (`apps/desktop-go`, `CGO_ENABLED=0` Edge WebView2) embedding both the built workstation frontend (`//go:embed all:dist`) and the Go local production engine, with `Ctrl+Shift+D` local/remote server switching and `--headless-check` packaging (`npm run package:desktop:go`).
+
 ## 1.0.32 - 2026-11-28
 
 - Unified the workstation visual language under the Atelier Slate tokens across composer, canvas, gallery, modals, login, and left-rail controls, while trimming redundant entry CSS and adding a PWA web manifest (`manifest.webmanifest`).

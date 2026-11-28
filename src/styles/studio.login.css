@@ -194,12 +194,17 @@ button, input { font: inherit; }
   background: var(--ias-accent-strong);
   border-color: var(--ias-accent-strong);
 }
-.studioLoginShell.isGatewayLogin .studioLoginAside { min-height: 360px; }
-.studioLoginShell.isGatewayLogin .studioLoginContent { display: grid; align-content: center; padding: 34px 40px; }
+.studioLoginShell.isGatewayLogin .studioLoginAside,
+.studioLoginShell.isLocalLaunch .studioLoginAside { min-height: 340px; }
+.studioLoginShell.isGatewayLogin .studioLoginContent,
+.studioLoginShell.isLocalLaunch .studioLoginContent { display: grid; align-content: center; padding: 34px 40px; }
 @media (max-width: 720px) {
-  .studioLoginShell.isGatewayLogin .studioLoginAside { min-height: 0; padding: 24px; }
-  .studioLoginShell.isGatewayLogin .studioLoginIntro { margin-top: 28px; }
-  .studioLoginShell.isGatewayLogin .studioLoginContent { padding: 24px; }
+  .studioLoginShell.isGatewayLogin .studioLoginAside,
+  .studioLoginShell.isLocalLaunch .studioLoginAside { min-height: 0; padding: 24px; }
+  .studioLoginShell.isGatewayLogin .studioLoginIntro,
+  .studioLoginShell.isLocalLaunch .studioLoginIntro { margin-top: 28px; }
+  .studioLoginShell.isGatewayLogin .studioLoginContent,
+  .studioLoginShell.isLocalLaunch .studioLoginContent { padding: 24px; }
 }
 @media (prefers-color-scheme: dark) {
   :root {

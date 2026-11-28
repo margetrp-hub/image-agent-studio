@@ -20,6 +20,7 @@ import {
   LayoutList,
   LogOut,
   Languages,
+  Menu,
   MessageSquareText,
   Moon,
   Network,
@@ -828,6 +829,7 @@ function CreationDesk({
   onFirstRunRequestConsumed,
   onShareResult,
   focusSignal = 0,
+  onOpenMobileRail,
   t
 }) {
   const draftRef = useRef(loadDraft());
@@ -4505,20 +4507,43 @@ function CreationDesk({
         onPointerCancel={workflowCanvasActive ? endCanvasPan : undefined}
       >
         <div className="workbenchTopControls">
-          <WorkflowModeSwitch
-            activeMode={workspaceFlowMode}
-            onChange={switchWorkflowMode}
-            t={t}
-          />
-          {workspaceFlowMode === 'canvas' ? (
-            <WorkflowViewSwitch activeView={workflowView} onChange={switchWorkflowView} t={t} />
-          ) : (
-            <WorkbenchModeSwitch
-              activeWorkspace={activeWorkspace === 'video' ? 'video' : 'image'}
-              onChange={switchWorkbenchMode}
+          <div className="workbenchTopLeft">
+            {onOpenMobileRail ? (
+              <button type="button" className="mobileMenuButton" onClick={onOpenMobileRail} aria-label={t('topbar.menu', '导航菜单')}>
+                <Menu size={18} />
+              </button>
+            ) : null}
+            <WorkflowModeSwitch
+              activeMode={workspaceFlowMode}
+              onChange={switchWorkflowMode}
               t={t}
             />
-          )}
+            {workspaceFlowMode === 'canvas' ? (
+              <WorkflowViewSwitch activeView={workflowView} onChange={switchWorkflowView} t={t} />
+            ) : (
+              <WorkbenchModeSwitch
+                activeWorkspace={activeWorkspace === 'video' ? 'video' : 'image'}
+                onChange={switchWorkbenchMode}
+                t={t}
+              />
+            )}
+          </div>
+          <div className="workbenchTopRight">
+            <button type="button" className="workbenchTopUtilityBtn" onClick={() => setCommandPaletteOpen(true)} title="Ctrl/Cmd + K">
+              <Command size={14} />
+              <span>{t('commandPalette.button', '命令')}</span>
+            </button>
+            {workspaceFlowMode === 'single' ? (
+              <button type="button" className="workbenchTopUtilityBtn" onClick={() => onOpenWorkspace?.('inspiration')}>
+                <Sparkles size={14} />
+                <span>{t('workspace.inspiration', '灵感库')}</span>
+              </button>
+            ) : null}
+            <button type="button" className="workbenchTopUtilityBtn" onClick={onOpenSettings}>
+              <KeyRound size={14} />
+              <span>{t('settings.title', '设置')}</span>
+            </button>
+          </div>
         </div>
         {workspaceFlowMode === 'canvas' ? (
           workflowCanvasActive ? (
@@ -4650,60 +4675,6 @@ function CreationDesk({
             <div className="singleGenerationShell">
               <div className="singleGenerationControlColumn">
                 <section className="singleGenerationPanel singleGenerationFormPanel">
-                <div className="singleGenerationHead">
-                  <div>
-                    <strong>{t('single.title', '单次生图')}</strong>
-                  </div>
-                  <div className="singleHeadActions">
-                    <button type="button" className="singleHeadGhostBtn" onClick={() => setCommandPaletteOpen(true)} title="Ctrl/Cmd + K">
-                      <Command size={14} />
-                      {t('commandPalette.button', '命令')}
-                    </button>
-                    <button type="button" className="singleHeadGhostBtn" onClick={() => onOpenWorkspace?.('inspiration')}>
-                      <Sparkles size={14} />
-                      {t('workspace.inspiration', '灵感库')}
-                    </button>
-                    <button type="button" className="singleHeadGhostBtn" onClick={onOpenSettings}>
-                      <KeyRound size={14} />
-                      {t('settings.title', '设置')}
-                    </button>
-                  </div>
-                </div>
-                <div className="singleFieldGrid">
-                  <label className="singleField">
-                    <span>{t('settings.provider', '供应商')}</span>
-                    {providerProfiles.length ? (
-                      <select value={activeProviderProfileId} onChange={(event) => onSelectProvider?.(event.target.value)}>
-                        {providerProfiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.disabled}>{profile.name}</option>)}
-                      </select>
-                    ) : (
-                      <button type="button" className="singleKeyButton" onClick={onOpenSettings}>
-                        {STUDIO_STANDALONE ? <Server size={14} /> : <KeyRound size={14} />}
-                        <strong>{STUDIO_STANDALONE && !['manual', 'platform'].includes(providerSettings.apiKeySource)
-                          ? t('settings.studioManagedProvider', '服务端托管')
-                          : providerLabel(providerSettings, apiKey)}</strong>
-                      </button>
-                    )}
-                  </label>
-                  {isVideoSingleMode ? (
-                    <label className="singleField">
-                      <span>{t('params.videoModel', '视频模型')}</span>
-                      <select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
-                        {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
-                          <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
-                        )}
-                      </select>
-                    </label>
-                  ) : (
-                    <label className="singleField">
-                      <span>{t('params.imageModel', '图片模型')}</span>
-                      <select value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
-                        {!imageModelOptions.length ? <option value="">暂无可用模型</option> : null}
-                        {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                      </select>
-                    </label>
-                  )}
-                </div>
                 <label className="singlePromptBox">
                   <span>{t('single.promptLabel', '描述')}</span>
                   <textarea
@@ -4768,7 +4739,7 @@ function CreationDesk({
                     }}
                     onPaste={isVideoSingleMode ? videoReferencePasteFiles : referencePasteFiles}
                   >
-                    <Upload size={20} />
+                    <Upload size={16} />
                     <span>{singleReferenceCount ? t('references.addMore', '继续添加 / 拖入更多') : t('references.upload', '拖拽 / 粘贴 / 上传参考图')}</span>
                     <input
                       type="file"
@@ -4834,6 +4805,41 @@ function CreationDesk({
                       ))}
                     </div>
                   ) : null}
+                </div>
+                <div className="singleFieldGrid">
+                  <label className="singleField">
+                    <span>{t('settings.provider', '供应商')}</span>
+                    {providerProfiles.length ? (
+                      <select value={activeProviderProfileId} onChange={(event) => onSelectProvider?.(event.target.value)}>
+                        {providerProfiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.disabled}>{profile.name}</option>)}
+                      </select>
+                    ) : (
+                      <button type="button" className="singleKeyButton" onClick={onOpenSettings}>
+                        {STUDIO_STANDALONE ? <Server size={14} /> : <KeyRound size={14} />}
+                        <strong>{STUDIO_STANDALONE && !['manual', 'platform'].includes(providerSettings.apiKeySource)
+                          ? t('settings.studioManagedProvider', '服务端托管')
+                          : providerLabel(providerSettings, apiKey)}</strong>
+                      </button>
+                    )}
+                  </label>
+                  {isVideoSingleMode ? (
+                    <label className="singleField">
+                      <span>{t('params.videoModel', '视频模型')}</span>
+                      <select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
+                        {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
+                          <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
+                        )}
+                      </select>
+                    </label>
+                  ) : (
+                    <label className="singleField">
+                      <span>{t('params.imageModel', '图片模型')}</span>
+                      <select value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
+                        {!imageModelOptions.length ? <option value="">{t('params.defaultModels', '默认模型')}</option> : null}
+                        {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
+                      </select>
+                    </label>
+                  )}
                 </div>
                 <div className="singleParamsGrid">
                   {isVideoSingleMode ? (
@@ -4984,12 +4990,13 @@ function CreationDesk({
               </div>
               <div className="singleGenerationSide">
                 <section className={`singleGenerationPanel singleLatestResult ${hasPrimaryResult ? 'hasResult' : ''}`}>
-                  <div className="singleGenerationHead">
-                    <div>
-                      <strong>{isVideoSingleMode ? t('canvas.videoResult', '视频结果') : t('composer.resultTitle', '生成结果')}</strong>
-                      <span>{hasPrimaryResult ? t('composer.resultCount', '共 {count} 张', { count: singleResultCount }) : t('composer.pending', '待生成')}</span>
+                  {(!hasPrimaryResult || isVideoSingleMode || singleResultCount > 1) ? (
+                    <div className="singleGenerationHead singleStageCompactHead">
+                      <div>
+                        <span>{hasPrimaryResult ? t('composer.resultCount', '共 {count} 张', { count: singleResultCount }) : ''}</span>
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                   {isVideoSingleMode ? (
                     <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
                   ) : (
@@ -6065,6 +6072,7 @@ function StudioApp() {
   const [theme, setTheme] = useState(() => loadTheme());
   const [language, setLanguage] = useState(() => loadStudioLanguage());
   const [railCollapsed, setRailCollapsed] = useState(false);
+  const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState(() => initialCurrentSession?.mode === 'video' ? 'video' : 'image');
   const [appendTemplateRequest, setAppendTemplateRequest] = useState(null);
   const [remoteSession, setRemoteSession] = useState(null);
@@ -7091,6 +7099,8 @@ function StudioApp() {
           onFocusCurrentProject={() => setCanvasFocusSignal((value) => value + 1)}
           collapsed={railCollapsed}
           onToggleCollapse={() => setRailCollapsed((value) => !value)}
+          mobileOpen={mobileRailOpen}
+          onCloseMobile={() => setMobileRailOpen(false)}
         />
         {workspaceIsDesk ? (
           <CreationDesk
@@ -7132,6 +7142,7 @@ function StudioApp() {
             onFirstRunRequestConsumed={(requestId) => setFirstRunRequest((current) => current?.id === requestId ? null : current)}
             onShareResult={handleOpenCommunityShare}
             focusSignal={canvasFocusSignal}
+            onOpenMobileRail={() => setMobileRailOpen(true)}
             t={t}
           />
         ) : activeWorkspace === 'inspiration' ? (
@@ -7168,6 +7179,7 @@ function StudioApp() {
               onShareResult={handleOpenCommunityShare}
               licenseNotice={siteData?.license}
               onOpenWorkspace={(workspace) => handleWorkspaceChange(workspace, { preserveHistory: true })}
+              onOpenMobileRail={() => setMobileRailOpen(true)}
               t={t}
             />
           </React.Suspense>
@@ -7205,6 +7217,8 @@ function StudioApp() {
               onShareResult={handleOpenCommunityShare}
               licenseNotice={siteData?.license}
               onOpenWorkspace={(workspace) => handleWorkspaceChange(workspace, { preserveHistory: true })}
+              onCloseHistoryDetail={() => setSelectedHistory(null)}
+              onOpenMobileRail={() => setMobileRailOpen(true)}
               t={t}
             />
           </React.Suspense>

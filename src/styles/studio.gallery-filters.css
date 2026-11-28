@@ -112,11 +112,13 @@
   color: var(--studio-muted);
   font-size: 12px;
 }
-.historyFilterToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-surface-soft); }
-.historyFilterSearch { flex: 1 1 220px; min-width: 180px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 34px; border: 1px solid var(--studio-border); border-radius: 8px; background: var(--studio-surface-strong); color: var(--studio-muted); }
-.historyFilterSearch input { width: 100%; border: 0; background: transparent; color: var(--studio-text); font-size: 12.5px; outline: none; }
-.historyModePills { display: inline-flex; gap: 4px; padding: 2px; border: 1px solid var(--studio-border); border-radius: 8px; background: var(--studio-surface-strong); }
+.historyFilterToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--studio-border); border-radius: 0; background: transparent; }
+.historyFilterSearch { flex: 1 1 220px; min-width: 180px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 36px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 9px); background: var(--studio-surface-strong); color: var(--studio-muted); }
+.historyFilterSearch input { width: 100%; height: 34px; padding: 0; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--studio-text); font-size: 12.5px; outline: none; }
+.historyModePills { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 9px); background: var(--studio-surface-soft); }
 .historyModePills button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--studio-muted); font-size: 12px; cursor: pointer; }
-.historyModePills button.active { background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface)); color: var(--studio-primary); font-weight: 600; }
-.historyExportSelect { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.historyExportSelect input { accent-color: var(--studio-primary); cursor: pointer; }
+.historyModePills button.active { background: var(--studio-surface-strong); color: var(--studio-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(18, 18, 16, 0.06); }
+.historyExportSelect { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; cursor: pointer; }
+.historyExportSelect input { width: 15px; height: 15px; min-height: 15px; padding: 0; accent-color: var(--studio-primary); cursor: pointer; }
+.galleryHeadTitleGroup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.historyDetailActions { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
