@@ -1,70 +1,41 @@
-# Windows 桌面打包
+# Windows 原生桌面端（Go + Edge WebView2）
 
-这一形态适合想把 Image Agent Studio 当成一个本地桌面工具使用的人。它不是把模型网关打包进 exe，而是把工作站 UI、本地历史/会话服务和本地静态服务器放在一个 Electron 应用里。
+Image Agent Studio 从 `v1.0.33` 起采用纯 Go（`CGO_ENABLED=0`）原生 Windows 桌面应用，基于系统内置 Microsoft Edge WebView2（`go-webview2`）与内嵌 Go 生产引擎（`//go:embed all:dist`），不再依赖 Electron 或 Node 运行时。
 
 ## 它包含什么
 
-- 桌面窗口：打开构建后的 `studio.html`。
-- 本地历史/会话服务：保存历史图库、当前会话、队列和生成图片。
-- 本地数据目录：默认使用 Electron 的用户数据目录，不写入源码仓库。
-- Provider 设置：仍然由用户选择官方 API、自定义 OpenAI 兼容接口、NewAPI 兼容部署、Sub2API 兼容部署或其他网关。
+- **原生桌面窗口**：通过 Edge WebView2 加载内嵌的前端工作站页面，支持 `Ctrl+Shift+D` 在本地离线发动机与远程服务器之间切换。
+- **内嵌 Go 服务核心**：保存用户账号、历史图库、生成任务状态、提示词与资产，兼容本地 SQLite WAL 数据存储。
+- **独立用户数据目录**：数据默认写入可执行文件同级或系统用户数据目录，不污染源码仓库。
+- **多种模型接入**：支持在界面内配置官方 OpenAI、Gemini、xAI、NewAPI / OneAPI 或自定义兼容接口，也支持绑定远端 Studio 服务器。
 
 ## 它不包含什么
 
-- 不内置真实 API Key。
-- 不内置账号池、计费系统或模型网关。
-- 不把私有素材库硬塞进 exe。
-- 不保证绕过任何上游模型权限或额度限制。
+- 不内置真实 API Key、账号池、计费后台或上游模型网关。
+- 不随源码仓库提交 `.exe` 或大型私有素材包。
 
-## 打包
+## 本地检查与打包
+
+先安装构建前端所需的依赖并校验桌面端 Go 工程：
 
 ```bash
 npm install
-npm run package:windows
+npm run check:desktop
+npm run check:desktop:go
 ```
 
-产物目录：
-
-```text
-release/desktop/
-```
-
-发布时把生成的 installer 或 portable `.exe` 上传到 GitHub Releases。不要把 `.exe` 提交到 Git 仓库。
-
-## 本地数据
-
-桌面版会把数据放到 Electron 的用户数据目录下：
-
-```text
-Image Agent Studio/data/
-```
-
-里面保存：
-
-- 历史图库。
-- 当前画布会话。
-- 生成任务状态。
-- 已保存的生成图片资产。
-
-如果要迁移桌面版数据，优先使用应用内备份；或者在关闭应用后复制这个数据目录。
-
-## 调试
-
-先确认 Web 版本能构建：
+在 Windows 上打包原生桌面应用与 Linux Go 服务端归档：
 
 ```bash
-npm run build
+npm run package:desktop:go
 ```
 
-再运行桌面打包：
+产物输出至：
 
-```bash
-npm run package:windows
+```text
+release/desktop-go/
+  image-agent-studio-desktop-go-v<版本>-windows-amd64.zip
+  image-agent-studio-server-go-v<版本>-linux-amd64.tar.gz
 ```
 
-如果桌面窗口打开但历史或队列不可用，重点检查：
-
-- 本地端口是否被安全软件拦截。
-- Electron 用户数据目录是否可写。
-- Provider 的 Base URL 和 API Key 是否正确。
-- 当前模型或 token group 是否有图片生成权限。
+`package:desktop:go` 会自动编译生产版前端并嵌入二进制、运行 `go vet` / `go test`、交叉编译后执行 `--headless-check` 自检，并生成 `.sha256` 校验文件。请勿将打包产物提交到 Git。

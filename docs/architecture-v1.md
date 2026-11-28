@@ -12,40 +12,19 @@ Image Agent Canvas is a separate Codex plugin and a separate repository. This re
 
 ## Current Delivery Status
 
-The repository is in a staged migration. The following distinctions are intentional.
+Since `v1.0.33`, the Go server core and pure-Go Windows desktop client have reached production parity while preserving compatibility paths for upgrades:
 
-### Working compatibility runtime
+### Production Go server & compatibility runtime
 
-The root web application and Node Studio service remain the production-compatible path. They own the established generation flow, session/history compatibility, queue execution, generated asset handling, deployment scripts, and existing data layouts. New deployments use same-origin gateway connection, model sync, prompt helpers and persistent generation jobs. The standalone admin console and SQLite account database are omitted from the default build/runtime and retained only for explicit legacy deployments. No account data is automatically remapped when authentication mode changes; export/import is the supported manual transition.
+- `apps/server-go` implements the production server core (`CGO_ENABLED=0` with `modernc.org/sqlite` WAL): local and gateway authentication, PBKDF2-SHA256 user accounts, AES-256-GCM provider credential envelopes, billing/CDK ledgers, sessions, history, queued jobs, SSE streams, SHA-256 content-addressed assets, SSRF/DNS-pinned personal provider model sync, and image/edit/video execution workers.
+- `scripts/image-agent-studio-history-service.mjs` (and the thin `image-sub2api-studio-history-service.mjs` wrapper) remain available for existing Node/PM2/Docker upgrade paths without altering user data layouts.
+- Root `src/` (`studio.html`, `login.html`, `admin.html`) is the single active Web workstation UI. Default gateway mode (`STUDIO_AUTH_MODE=gateway`) omits user registration and admin billing UI, while explicit standalone mode enables Studio-owned accounts and SQLite storage.
 
-### Implemented Go foundations
+### Pure Go Windows desktop (`apps/desktop-go`)
 
-`apps/server-go` currently provides:
-
-- Studio-owned authentication and user isolation;
-- per-user project aggregates and lifecycle validation;
-- session, history, and queued job compatibility APIs;
-- project-aware prompt continuation plans;
-- authenticated SSE job snapshots, replay, and heartbeats;
-- authenticated SHA-256 content-addressed asset storage;
-- shared admin provider links;
-- encrypted per-user provider connections and server-side model synchronization;
-- provider-neutral JSON contracts under `packages/contracts`.
-
-### Integration-stage web workstation
-
-`apps/web` is the new project-oriented workstation entry. It contains single-generation, canvas, and storyboard surfaces and an authenticated Studio API client. Registration, project persistence, Provider connection management, model synchronization, generation confirmation, durable image jobs, authenticated SSE updates, cancellation, private result previews, and project-scoped job restoration are connected. Canvas state, reference upload, image editing, video execution, and some displayed workspace data still use fixtures or remain incomplete.
-
-### Not complete in this revision
-
-- Go has an explicit opt-in OpenAI-compatible image execution path, but not production image/video parity. It is disabled by default and does not replace the Node worker.
-- `dispatch-plan` remains a sanitized dry run. The separate `execute` endpoint can persist base64 image results, but video, image edits, retries, in-flight recovery after a Go service restart, and remote-result ingestion are not complete.
-- Go has not replaced the Node runtime in production.
-- SQLite and PostgreSQL repositories are not implemented for the Go domain layer.
-- Existing Node data has not been fully imported into the Go stores.
-- The existing Electron package wraps the compatibility web/Node runtime; the v1 desktop/Go integration is not complete.
-- Mini Program and Android directories are architectural boundaries, not complete clients.
-- Responsive web layouts are not a claim of native mobile completion.
+- `apps/desktop-go` embeds built frontend assets (`//go:embed all:dist`) and `apps/server-go/studioengine` inside a single `CGO_ENABLED=0` Edge WebView2 (`go-webview2`) executable (`Ctrl+Shift+D` toggles local offline mode vs. remote Studio server).
+- The legacy Electron shell (`apps/desktop`) and early client prototype directories have been retired.
+- Shared domain JSON Schemas live under `packages/contracts`, and cross-surface semantic tokens live under `packages/theme`.
 
 ## Runtime Shape
 

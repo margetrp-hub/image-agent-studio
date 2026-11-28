@@ -163,3 +163,7 @@ npm run check:errors
 ```
 
 后续生图、邮箱助手、账号同步、模型同步都应该逐步接入同一套字典。
+
+## 线上页面与路由冒烟
+
+公网部署完成后，按 [线上页面路由验收](PUBLIC-ROUTE-SMOKE.zh-CN.md) 执行 `npm run smoke:public:route` 验证。

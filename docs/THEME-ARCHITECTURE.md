@@ -2,16 +2,14 @@
 
 Image Agent Studio can use `创作工作台` as the Chinese product descriptor. The repository and release identity remain `Image Agent Studio` / `image-agent-studio`.
 
-The theme architecture should support four client surfaces:
+The theme architecture serves the shared React Web workstation and pure-Go Windows desktop shell (`apps/desktop-go`), keeping room for future external clients via semantic tokens.
 
-- Web workstation.
-- Desktop wrapper.
-- Mini Program companion.
-- Android client.
+- Web workstation (`src/` + `studio.html`).
+- Pure-Go Windows desktop (`apps/desktop-go`, rendering the same Web build inside Edge WebView2).
 
 ## Decision
 
-Use shared semantic design tokens instead of sharing CSS files across clients.
+Use shared semantic design tokens instead of sharing raw CSS across future platforms.
 
 The source of truth is:
 
@@ -21,44 +19,34 @@ packages/theme/tokens.json
 
 Each client maps those tokens into its own platform styling layer:
 
-- Web/Desktop: React 19 + Vite, CSS custom properties, and source-owned components.
-- Mini Program: native WXSS components or a small TDesign adapter.
-- Android: Jetpack Compose + Material 3 theme mapping.
+- Web / Go Desktop WebView2: React 19 + Vite, CSS custom properties, and source-owned components.
 
 ## Web Component Stack
 
-The Web and Electron renderer use the shadcn/ui ownership model without adopting a page template or requiring a full Tailwind rewrite. Components live in this repository and use Image Agent Studio tokens.
+The Web workstation (including the Go WebView2 desktop view) uses the shadcn/ui ownership model without adopting a page template or requiring a full Tailwind rewrite. Components live in this repository and use Image Agent Studio tokens.
 
 - Radix UI supplies behavior-heavy primitives such as dialog, switch, focus management, and keyboard navigation.
-- TanStack Query is the preferred server-state layer as the new workstation replaces effect-driven API loading.
-- TanStack Table is reserved for administrator tables that need sorting, pagination, and server-side filtering.
+- TanStack Query is the preferred server-state layer where views need cache invalidation, retries, or polling.
 - `lucide-react` remains the icon language.
 
 Go does not render UI. It owns authentication, projects, assets, provider connections, jobs, events, and persistence behind Studio API contracts. React owns presentation, local interaction, and non-secret preferences. Provider-specific URLs, credentials, and payload rules stay outside UI components.
 
 ```text
-React / Electron renderer
+React Web / Go Edge WebView2 UI
   -> Studio API contracts
-     -> Go domain and repositories
+     -> Go core and SQLite / file repositories
         -> provider adapters and durable jobs
 ```
 
-The first shared Web primitives live under `src/ui/`. `packages/theme/web.css` maps the shared theme contract to CSS variables for Web and Desktop only.
+The first shared Web primitives live under `src/ui/`. `packages/theme/web.css` maps the shared theme contract to CSS variables for the Web and Go Desktop UI.
 
 ## Runtime Choices
 
-The UI stack and the Go service are separate decisions:
-
 | Surface | Runtime | UI layer | Current decision |
 | --- | --- | --- | --- |
-| Web workstation | Browser | React + source-owned primitives | Primary client |
-| Administrator console | Browser | Same primitives + focused data views | Shares the Web design system |
-| Desktop | Electron today | Same Web build | Keep until Go execution and persistence reach parity |
-| Desktop target | Wails candidate | Same Web build inside the system WebView | Evaluate after the Go cutover gate, not before |
-| Mini Program | Taro/React or native pages | Platform components mapped to shared tokens | Lightweight companion only |
-| Android | Native Android | Jetpack Compose + Material 3 mapping | Mobile creation and review surface |
-
-Wails can reduce the long-term desktop runtime footprint and bind Go methods directly, but replacing Electron now would couple a UI migration to an unfinished service migration. The desktop shell changes only after the Go server owns durable jobs, image edit/video execution, database persistence, migration, backup, and rollback validation.
+| Web workstation | Browser | React + source-owned primitives | Primary client (`src/`) |
+| Administrator console | Browser | Same primitives + focused data views | Shares the Web design system (standalone mode) |
+| Windows Desktop | Pure Go + Edge WebView2 (`apps/desktop-go`) | Same embedded Web build | Primary desktop client (`CGO_ENABLED=0`, Electron retired) |
 
 ## Delivery Plan
 

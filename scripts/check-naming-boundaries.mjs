@@ -107,8 +107,7 @@ mustInclude('deploy/install.sh', 'SERVICE_NAME="${SERVICE_NAME:-image-agent-stud
 mustInclude('deploy/sync-from-git.sh', 'STATIC_DIR="${STATIC_DIR:-/var/www/image-agent-studio}"', 'Git sync must default to the product static root');
 mustInclude('deploy/sync-from-git.sh', 'DATA_DIR="${DATA_DIR:-/var/lib/image-agent-studio}"', 'Git sync must default to the product data root');
 
-mustNotInclude('apps/server/src/server.js', 'image-sub2api-studio-server', 'health payloads should not expose the legacy product identity');
-mustNotInclude('apps/server/src/index.js', 'image-sub2api-studio server', 'runtime logs should not expose the legacy product identity');
+assertMissing('apps/server', 'Legacy Node server prototype has been retired in favor of apps/server-go.');
 mustNotInclude('scripts/image-agent-studio-history-service.mjs', 'image-sub2api-studio history service', 'standard service logs should not expose the legacy product identity');
 mustNotInclude('deploy/image-sub2api-studio-history.service', 'AI Image Workbench', 'legacy systemd wrapper should describe compatibility for Image Agent Studio');
 

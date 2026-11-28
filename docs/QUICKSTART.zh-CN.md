@@ -17,6 +17,8 @@ Image Agent Studio 从 `v1.0.33` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 
 > 提示：桌面端按 `Ctrl + Shift + D` 可随时在「本地离线工作区」与「远程服务器（如线上团队工作台）」之间切换。
 
+![首次启动一键预设引导](screenshots/onboarding-quickstart.png)
+
 ---
 
 ## 方式二：Go 单容器一体版（极简 Docker 自托管）
@@ -33,7 +35,7 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 http://localhost:8080/studio/
 ```
 
-如需自定义端口、接网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），只需复制或修改 [极简环境变量模板](../../deploy/quickstart/.env.quickstart) 即可。
+如需自定义端口、接网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），只需复制或修改 [极简环境变量模板](../deploy/quickstart/.env.quickstart) 即可。
 
 ---
 

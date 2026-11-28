@@ -18,9 +18,6 @@ dist/
 .claude-plugin/
 agents/
 api/
-!apps/web/src/api/
-!apps/web/src/api/*.js
-!apps/web/src/api/*.mjs
 supabase/
 data/
 gallery.html
@@ -43,7 +40,6 @@ scripts/install-style-skill.mjs
 apps/desktop-go/internal/webui/dist/*
 !apps/desktop-go/internal/webui/dist/.gitkeep
 release/
-release/desktop/
 output/
 tmp/
 .tmp/

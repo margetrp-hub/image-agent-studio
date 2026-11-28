@@ -1,8 +1,8 @@
-# Image Agent Studio Migration Plan
+# Image Agent Studio Migration Status
 
-This plan moves Image Agent Studio from the established root Web plus Node Studio service into the project-oriented `apps/web` and Go service core without losing existing data or tying the product to one provider.
+Since `v1.0.33`, Image Agent Studio runs primarily on the production-parity Go core (`apps/server-go` with pure-Go SQLite WAL) and pure-Go Edge WebView2 desktop client (`apps/desktop-go`), serving the single root Web workstation (`src/`). Legacy Node service scripts remain as upgrade compatibility wrappers, while earlier `apps/web` / Electron / mobile prototype directories have been retired.
 
-Architecture definitions belong in [`architecture-v1.md`](./architecture-v1.md). This document only records migration order, current status, verification, and rollback.
+Architecture definitions belong in [`architecture-v1.md`](./architecture-v1.md). This document records migration rules, completed phases, verification, and rollback boundaries.
 
 ## Rules
 

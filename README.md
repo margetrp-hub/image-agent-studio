@@ -67,11 +67,13 @@ See [SECURITY.md](./SECURITY.md) and [docs/PROVIDERS.md](./docs/PROVIDERS.md) fo
 
 ## Screenshots
 
-Screenshots use demo data with masked keys.
+Captured from the latest UI build using masked demo settings and sample prompts:
 
 ![Main studio workspace Chinese](docs/screenshots/workstation-zh.png)
 
 ![Main studio workspace English](docs/screenshots/workstation-en.png)
+
+![First-run quickstart presets](docs/screenshots/onboarding-quickstart.png)
 
 ## Local Run
 
@@ -150,11 +152,11 @@ New independent deployments should use the `image-agent-studio` layout:
 ```text
 /opt/image-agent-studio-repo/     # Git checkout
 /var/www/image-agent-studio/      # Built static files
-/opt/image-agent-studio/          # Node history/session service
-/var/lib/image-agent-studio/      # History, sessions, queues, generated assets, protected library
+/opt/image-agent-studio/          # Go server runtime (or Node compatibility wrapper)
+/var/lib/image-agent-studio/      # History, sessions, queues, SQLite DB, assets
 ```
 
-Existing VPS installs can keep legacy paths such as `/var/www/ohlaoo-studio`, `/opt/image-sub2api-studio`, and `/var/lib/image-sub2api-studio` by passing explicit environment variables to `deploy/sync-from-git.sh`. That avoids making old history, sessions, queues, generated images, or protected library assets look lost after the rename.
+Existing VPS installs can keep custom paths (such as `/var/www/ohlaoo-studio`, `/opt/image-sub2api-studio`, and `/var/lib/image-sub2api-studio`) by passing explicit environment variables to `deploy/sync-from-git.sh`.
 
 First install on a new server:
 
@@ -169,23 +171,6 @@ Standard Git-sync update:
 ```bash
 cd /opt/image-agent-studio-repo
 sudo bash deploy/upgrade.sh
-```
-
-Legacy Oh Laoo VPS update, preserving current production paths:
-
-```bash
-cd /opt/image-agent-studio-repo
-
-sudo BRANCH=main \
-  REPO_DIR=/opt/image-agent-studio-repo \
-  STATIC_DIR=/var/www/ohlaoo-studio \
-  SERVICE_DIR=/opt/image-sub2api-studio \
-  DATA_DIR=/var/lib/image-sub2api-studio \
-  SERVICE_NAME=image-sub2api-studio-history \
-  BASE_PATH=/studio/ \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
-  REQUIRE_LIBRARY=1 \
-  bash deploy/sync-from-git.sh
 ```
 
 Useful guides:
@@ -213,10 +198,13 @@ This creates:
 
 ## Docker Deployment
 
-Docker Compose starts two containers:
+For personal or quick self-hosting, use the single-container Go all-in-one setup (`studio-go-allinone` image with built UI + Go server + embedded SQLite):
 
-- `studio-web`: Nginx static front-end and same-origin proxy.
-- `studio-history`: Node persistence service for history, sessions, jobs, and generated assets.
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+```
+
+For production gateway setups, the root Docker Compose starts `studio-web` (Nginx static front-end and same-origin proxy) and `studio-history` (persistence & API service):
 
 ```bash
 cp .env.example .env
@@ -245,13 +233,12 @@ AI_GATEWAY_UPSTREAM=https://your-gateway-domain
 
 See [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md) for the full Docker path.
 
-## Windows Desktop Packaging (Go Native & Electron)
+## Windows Desktop Packaging (Pure Go)
 
-Starting in `v1.0.33`, the primary desktop client is the zero-Node/zero-Electron Go Edge WebView2 application (`apps/desktop-go`). The legacy Electron wrapper remains available via `package:windows`:
+Starting in `v1.0.33`, the Windows desktop client is the zero-Node/zero-Electron Go Edge WebView2 application (`apps/desktop-go`):
 
 ```bash
 npm run package:desktop:go   # pure-Go Windows desktop zip + Linux Go server tarball
-npm run package:windows      # compatibility Electron + Node package
 ```
 
 Built `.exe` artifacts stay out of source control and are published via GitHub Releases. See [Windows desktop notes](docs/WINDOWS-DESKTOP.zh-CN.md).
@@ -300,10 +287,8 @@ npm run check:gateway
 
 ```text
 apps/
-  web/                               project-oriented workstation in integration
-  server-go/                         gradual Go control and data core
-  desktop/                           Electron packaging/runtime boundary
-  miniapp/ and android/              client boundaries; not complete products
+  server-go/                         production-parity Go server core (SQLite WAL)
+  desktop-go/                        pure-Go Edge WebView2 Windows desktop client
 packages/
   contracts/                         provider-neutral JSON Schemas
   theme/                             shared semantic theme tokens

@@ -1,6 +1,6 @@
 # Image Agent Studio
 
-独立 AI 图像与视频创作工作站（内置 Go 服务端与 Wails 桌面端支持），提供提示词管理、参考图生图、Mask 局部重绘、多分支历史、图库资产与任务队列。
+独立 AI 图像与视频创作工作站（内置 Go 服务端与纯 Go Edge WebView2 桌面端），提供提示词管理、参考图生图、Mask 局部重绘、多分支历史、图库资产与任务队列。
 
 ## 30 秒快速开始
 
@@ -9,7 +9,7 @@
 | **本地极简单容器（新手推荐）** | `docker compose -f deploy/quickstart/docker-compose.go.yml --env-file deploy/quickstart/.env.quickstart up --build -d` | [3 分钟快速上手](docs/QUICKSTART.zh-CN.md) |
 | **标准 Docker 生产 / 网关模式** | `cp .env.example .env && docker compose up --build -d` | [Docker 部署](docs/DOCKER.zh-CN.md) |
 | **预构建轻量发布包** | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-lite-<版本>.tar.gz` | [轻量发布](docs/LITE-RELEASE.md) |
-| **Windows 桌面端** | 运行打包后的桌面安装程序或 `npm run package:windows:go` / `npm run package:windows` | [Windows 桌面端](docs/WINDOWS-DESKTOP.zh-CN.md) |
+| **Windows 桌面端** | 从 Releases 下载 `desktop-go` 压缩包，或本地运行 `npm run package:desktop:go` | [Windows 桌面端](docs/WINDOWS-DESKTOP.zh-CN.md) |
 
 - **首次使用极简引导**：打开工作站后，在引导弹窗中一键选择预设服务商（**OpenAI 官方** / **Google Gemini** / **xAI** / **NewAPI / OneAPI** / **自定义兼容接口**），填入 API Key 即可直接开始创作，并内置示例提示词胶囊可供一键体验。
 - **按 Key / 账号隔离**：在 `gateway` 轻量模式下，账号、API Key 与计费保留在 Sub2API / New API；默认按 Key 隔离历史（只留在当前标签页会话），可选 `STUDIO_GATEWAY_AUTH=account` 使用网关账号保存历史。
@@ -30,7 +30,7 @@ AI 图像工作站、AI 生图工作台、图片生成工作流、提示词工�
 自 `v1.0.33` 起，生产服务端与桌面端已切换至 Go 核心运行时，同时保留兼容契约以支持平滑升级：
 
 - **Go 服务端核心（`apps/server-go`）**：统一承担生产态认证、历史/资产/项目 API、SSE 任务事件推送与模型路由（文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词助手 `POST /v1/chat/completions`，`xai-compatible` 支持持久化 base64 与异步视频轮询）。
-- **Go 原生桌面端（`apps/desktop-go`）**：基于 Wails 的原生桌面壳，与现有 Web 前端共用 Go 服务端与本地数据目录；旧 Electron 打包（`apps/desktop`）仍保留升级兼容，支持 `image-agent-studio-core-update-*.zip` 热更新与 `npm run check:local`。
+- **Go 原生桌面端（`apps/desktop-go`）**：基于 `CGO_ENABLED=0` 与系统 Edge WebView2 (`go-webview2`) 的纯 Go 桌面应用，内嵌前端产物与 Go 引擎，不再依赖 Electron 或 Node；仍兼容 `image-agent-studio-core-update-*.zip` 更新包与 `npm run check:local` 回归门禁。
 - **单容器与极简配置**：`Dockerfile` 新增 `studio-go-allinone` 目标，将 Go 服务与前端静态资源打包进单个容器；`.env.example` 已按 Quick Start / Deployment / Advanced 三段收敛整理。
 - **数据安全与可靠性**：个人 Provider 模型同步默认阻断私网/环回地址（需运维显式开启 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`）；资产上传校验白名单 MIME 并附带 `X-Content-Type-Options: nosniff`；主提示词支持最高 100,000 JavaScript 字符并在超限时明确提示；支持个人备份导入导出、进程中断恢复与私人/公开灵感隔离。
 
@@ -61,11 +61,13 @@ Image Agent Studio 负责：
 
 ## 截图
 
-截图使用演示数据，Key 已打码。
+以下截图来自最新版界面构建（使用脱敏演示配置与示例提示词）：
 
 ![中文工作台](docs/screenshots/workstation-zh.png)
 
 ![英文工作台](docs/screenshots/workstation-en.png)
+
+![首次启动一键预设引导](docs/screenshots/onboarding-quickstart.png)
 
 ## 本地运行
 
@@ -136,11 +138,11 @@ VITE_DEV_AI_GATEWAY_PROXY_TARGET=https://gateway.example.com
 ```text
 /opt/image-agent-studio-repo/     # Git 仓库 checkout
 /var/www/image-agent-studio/      # 构建后的静态文件
-/opt/image-agent-studio/          # Node 历史/会话服务
-/var/lib/image-agent-studio/      # 历史、会话、队列、生成图片和受保护素材库
+/opt/image-agent-studio/          # Go 服务端运行目录（或 Node 兼容包装）
+/var/lib/image-agent-studio/      # 历史、会话、队列、SQLite 数据库与生成资产
 ```
 
-已有 VPS 可以继续沿用旧路径，例如 `/var/www/ohlaoo-studio`、`/opt/image-sub2api-studio`、`/var/lib/image-sub2api-studio`。更新时显式传入这些路径即可，避免旧历史、队列、生成图片和受保护素材库因为更名而看起来丢失。
+已有 VPS 若需沿用自定义目录（例如 `/var/www/ohlaoo-studio`、`/opt/image-sub2api-studio`、`/var/lib/image-sub2api-studio`），在执行 `deploy/sync-from-git.sh` 时显式传入对应环境变量即可。
 
 新服务器第一次安装：
 
@@ -155,23 +157,6 @@ sudo REPO_URL=https://github.com/margetrp-hub/image-agent-studio.git \
 ```bash
 cd /opt/image-agent-studio-repo
 sudo bash deploy/upgrade.sh
-```
-
-旧 Oh Laoo VPS 保留当前路径的更新方式：
-
-```bash
-cd /opt/image-agent-studio-repo
-
-sudo BRANCH=main \
-  REPO_DIR=/opt/image-agent-studio-repo \
-  STATIC_DIR=/var/www/ohlaoo-studio \
-  SERVICE_DIR=/opt/image-sub2api-studio \
-  DATA_DIR=/var/lib/image-sub2api-studio \
-  SERVICE_NAME=image-sub2api-studio-history \
-  BASE_PATH=/studio/ \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
-  REQUIRE_LIBRARY=1 \
-  bash deploy/sync-from-git.sh
 ```
 
 相关文档：
@@ -198,10 +183,13 @@ npm run package:release
 
 ## Docker 部署
 
-Docker Compose 会启动两个容器：
+个人与新手开箱推荐使用单容器 Go 一体化镜像（`studio-go-allinone`，内置前端、Go 服务端与 SQLite WAL）：
 
-- `studio-web`：Nginx 静态前端和同源代理。
-- `studio-history`：历史图库、当前会话、任务队列和生成图片资产持久化服务。
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+```
+
+如需独立 Nginx 反代或接入 Sub2API / NewAPI 网关，可使用根目录双容器 Compose（`studio-web` + `studio-history`）：
 
 ```bash
 cp .env.example .env
@@ -230,13 +218,12 @@ AI_GATEWAY_UPSTREAM=https://your-gateway-domain
 
 完整说明见 [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md)。
 
-## 桌面端打包（Go 原生 & Electron 兼容）
+## 桌面端打包（纯 Go Edge WebView2）
 
-`v1.0.33+` 优先推荐零 Node / 零 Electron 依赖的纯 Go Windows Edge WebView2 桌面端，同时保留兼容 Electron 打包脚本：
+`v1.0.33+` 采用零 Node / 零 Electron 依赖的纯 Go Windows Edge WebView2 桌面端：
 
 ```bash
 npm run package:desktop:go   # 产出 pure-Go desktop-go-windows-amd64.zip 与 server-go-linux-amd64.tar.gz
-npm run package:windows      # 兼容 Electron + Node 运行时包
 ```
 
 `.exe` 和 Release 产物不提交进 Git 仓库。更多见 [Windows 桌面说明](docs/WINDOWS-DESKTOP.zh-CN.md)。
@@ -292,22 +279,21 @@ npm run check:gateway
 
 ```text
 apps/
-  web/                               联调中的项目型工作台
-  server-go/                         逐步迁移的 Go 控制与数据核心
-  desktop/                           Electron 打包与运行边界
-  miniapp/ 和 android/               客户端边界，尚非完整产品
+  server-go/                         Go 生产服务端核心（SQLite WAL）
+  desktop-go/                        纯 Go Edge WebView2 Windows 桌面端
 packages/
   contracts/                         Provider 中立 JSON Schema
   theme/                             多端语义主题 token
 src/
-  studio.jsx                         兼容现有生产的工作台 UI
+  studio.jsx                         生产工作台 UI
   studio/                            Provider、存储、错误和工作流工具
 scripts/
-  image-agent-studio-history-service.mjs     Node Studio 服务入口
+  image-agent-studio-history-service.mjs     Node 兼容服务端入口
   image-sub2api-studio-history-service.mjs   旧部署兼容包装
 deploy/
   image-agent-studio-history.service
   nginx-image-agent-studio.conf
+  quickstart/                        单容器 Go 极简部署模板
   sync-from-git.sh
 docs/
   architecture-v1.md                 架构与进度事实源
@@ -318,6 +304,8 @@ public/
   inspirations.json
   style-library.json
 ```
+
+更多说明：[UI 与前端设计笔记](docs/UI-FRONTEND-CONFIG-NOTES.zh-CN.md) · [开源致谢](docs/ACKNOWLEDGEMENTS.zh-CN.md)
 
 ## 授权
 

@@ -132,15 +132,12 @@ mustInclude('scripts/package-release.mjs', 'image-agent-studio-service-update-${
 mustInclude('README.md', 'image-agent-studio-core-update-*.zip', 'README must document the new package name');
 mustInclude('README.zh-CN.md', 'image-agent-studio-core-update-*.zip', 'Chinese README must document the new package name');
 mustInclude('deploy/UPDATE-SERVER.zh-CN.md', 'image-agent-studio-core-update-YYYYMMDD-HHMMSS.zip', 'VPS update guide must prefer the new package name');
-mustInclude('package.json', '"package:windows": "node scripts/package-windows.mjs"', 'Windows desktop packaging must be reproducible from npm scripts');
+mustInclude('package.json', '"package:desktop:go": "node scripts/package-desktop-go.mjs"', 'Go Windows desktop packaging must be reproducible from npm scripts');
 mustInclude('package.json', '"build:studio": "node scripts/build-studio.mjs"', 'Studio subpath builds must use a cross-platform build entrypoint');
 mustInclude('scripts/build-studio.mjs', "process.env.STUDIO_BASE_PATH = '/studio/'", 'Studio build helper must set the deployed base path explicitly');
-mustInclude('scripts/package-windows.mjs', '--prepackaged', 'Windows desktop packaging must retry from a prepackaged app when Windows locks the unpack rename step');
-mustInclude('electron-builder.config.cjs', "productName: 'Image Agent Studio'", 'Windows desktop package must use the Image Agent Studio product name');
-mustInclude('electron-builder.config.cjs', "output: 'release/desktop'", 'Windows desktop artifacts must stay out of source directories');
-mustInclude('electron-builder.config.cjs', "artifactName: '${productName}-${version}-${arch}-setup.${ext}'", 'Windows installer artifact must have a distinct setup filename');
-mustInclude('electron-builder.config.cjs', "artifactName: '${productName}-${version}-${arch}-portable.${ext}'", 'Windows portable artifact must have a distinct portable filename');
-mustInclude('docs/WINDOWS-DESKTOP.zh-CN.md', 'npm run package:windows', 'Windows desktop packaging doc must show the build command');
+mustInclude('scripts/package-desktop-go.mjs', 'desktop-go-v', 'Go desktop packager must build versioned Windows desktop archive');
+mustInclude('scripts/package-desktop-go.mjs', 'server-go-v', 'Go desktop packager must build versioned Linux Go server archive');
+mustInclude('docs/WINDOWS-DESKTOP.zh-CN.md', 'npm run package:desktop:go', 'Windows desktop packaging doc must show the Go desktop build command');
 
 mustInclude('Dockerfile', 'COPY --from=builder /app/dist /usr/share/nginx/html', 'Web image must serve built assets');
 mustInclude('Dockerfile', 'ARG VITE_AI_GATEWAY_BASE_URL=', 'Docker web build must accept provider-neutral gateway base URL');
@@ -160,7 +157,7 @@ mustInclude('.dockerignore', '.image-sub2api-studio-data', 'Docker context must 
 mustInclude('.dockerignore', '.env', 'Docker context must not include local secrets');
 mustInclude('.dockerignore', 'output', 'Docker context must not include Playwright screenshots');
 mustInclude('.dockerignore', 'release', 'Docker context must not include generated release packages');
-mustInclude('.dockerignore', 'release/desktop', 'Docker context must not include generated desktop executables');
+mustInclude('.dockerignore', 'apps/desktop-go/internal/webui/dist/*', 'Docker context must not include embedded Go desktop build output');
 
 mustInclude('.env.example', 'STUDIO_AUTH_MODE=gateway', 'Example config must default to gateway-owned authentication');
 mustInclude('.env.example', 'STUDIO_AUTH_REGISTRATION_MODE=open', 'Example config must default to user self-registration');
