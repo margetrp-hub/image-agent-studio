@@ -18,6 +18,7 @@ concurrency:
   group: release-go-${{ github.ref }}
   cancel-in-progress: false
 
+jobs:
   verify-windows:
     runs-on: windows-latest
     timeout-minutes: 20

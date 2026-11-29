@@ -36,10 +36,10 @@ services:
         condition: service_healthy
     read_only: true
     tmpfs:
-      - /tmp
-      - /etc/nginx/conf.d
-      - /var/cache/nginx
-      - /var/run
+      - /tmp:rw,noexec,nosuid,mode=1777
+      - /etc/nginx/conf.d:rw,noexec,nosuid,uid=101,gid=101,mode=0755
+      - /var/cache/nginx:rw,noexec,nosuid,uid=101,gid=101,mode=0755
+      - /var/run:rw,noexec,nosuid,uid=101,gid=101,mode=0755
     mem_limit: 256m
     pids_limit: 128
     security_opt:
@@ -110,7 +110,7 @@ services:
     #   - "host.docker.internal:host-gateway"
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:rw,noexec,nosuid,mode=1777
     mem_limit: 1g
     pids_limit: 256
     security_opt:
@@ -153,7 +153,7 @@ services:
       - studio-data:/data
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:rw,noexec,nosuid,mode=1777
     mem_limit: 1g
     pids_limit: 256
     security_opt:
