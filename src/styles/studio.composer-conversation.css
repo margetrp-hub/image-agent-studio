@@ -76,7 +76,6 @@
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerHeaderPill {
-  display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -88,90 +87,19 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent) !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-  width: min(760px, 92%) !important;
-  max-width: min(760px, 92%) !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: 220px !important;
-  padding: 12px 14px !important;
-  display: grid !important;
-  grid-template-columns: 28px minmax(0, 1fr) !important;
-  gap: 10px !important;
-  align-self: flex-start !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 54%, transparent) !important;
-  border-radius: 18px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, var(--studio-surface-soft)) !important;
-  box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.07),
-    inset 0 1px 0 color-mix(in srgb, #fff 66%, transparent) !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion.composerMessage > span {
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  margin: 0 !important;
-  display: grid !important;
-  place-items: center !important;
-  border-radius: 999px !important;
   background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-soft)) !important;
-  color: var(--studio-primary) !important;
-  font-size: 11px !important;
-  font-weight: 950 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
-  padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  overflow: auto !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
   scrollbar-gutter: stable !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
-  min-height: 30px !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 7px !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions button {
-  min-height: 30px !important;
-  padding: 0 10px !important;
-  flex: 0 0 auto !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded {
   height: 48px !important;
   min-height: 48px !important;
   max-height: 48px !important;
-  padding: 3px 2px !important;
-  display: flex !important;
   flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
   scrollbar-gutter: stable !important;
   border: 0 !important;
   background: transparent !important;
@@ -213,14 +141,11 @@
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMiniSegment {
   height: 36px !important;
   min-height: 36px !important;
-  padding: 3px !important;
   gap: 3px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerModeSegment button,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMiniSegment button {
-  height: 30px !important;
-  min-height: 30px !important;
   padding: 0 9px !important;
   flex: 0 0 auto !important;
   white-space: nowrap !important;
@@ -255,16 +180,9 @@
 }
 
 @media (max-width: 760px) {
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-    grid-template-rows: 42px minmax(0, 1fr) 92px 42px !important;
-  }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-    width: 100% !important;
-    max-width: 100% !important;
     padding: 10px !important;
-    grid-template-columns: 24px minmax(0, 1fr) !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks div,
@@ -282,54 +200,28 @@
 
 /* Final chat-style lock: assistant suggestions read like a conversation reply, not a nested form. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-  width: min(720px, 92%) !important;
-  max-width: min(720px, 92%) !important;
   height: auto !important;
-  max-height: 224px !important;
-  padding: 4px 0 !important;
-  grid-template-columns: 28px minmax(0, 1fr) !important;
-  gap: 10px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
   height: auto !important;
-  max-height: 214px !important;
-  padding: 0 8px 0 0 !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
-  padding-top: 2px !important;
 }
 
 /* Prompt suggestion JSX v2: a plain assistant reply with text flow and action chips. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
   min-width: 0 !important;
-  display: grid !important;
-  gap: 2px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead strong {
   color: var(--studio-text-strong) !important;
-  font-size: 13px !important;
   font-weight: 920 !important;
-  line-height: 1.3 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead small {
   color: var(--studio-muted) !important;
-  font-size: 11px !important;
   font-weight: 760 !important;
-  line-height: 1.4 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionFinalLabel {
@@ -348,17 +240,10 @@
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
   min-width: 0 !important;
-  display: grid !important;
-  gap: 7px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
-  min-width: 0 !important;
   max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: grid !important;
-  gap: 2px !important;
   overflow: visible !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -375,145 +260,77 @@
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
-  min-width: 0 !important;
-  max-height: none !important;
   margin: 0 !important;
-  padding: 0 !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
-  line-height: 1.6 !important;
-  white-space: pre-wrap !important;
-  word-break: break-word !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
   position: static !important;
-  min-height: 30px !important;
-  padding: 2px 0 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 7px !important;
   flex: 0 0 auto !important;
   flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions button {
-  min-height: 30px !important;
-  padding: 0 10px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 5px !important;
-  flex: 0 0 auto !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
 }
 
 /* Text reset for suggestion v2: older message-avatar span rules must not clip the prompt text. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-  display: grid !important;
   grid-template-rows: auto minmax(0, 1fr) auto !important;
-  gap: 8px !important;
-  overflow: hidden !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
-  min-height: 0 !important;
   max-height: none !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
   padding-right: 4px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
   width: 100% !important;
   min-width: 0 !important;
-  max-width: 100% !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
   width: auto !important;
-  min-width: 0 !important;
   max-width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
   padding: 0 !important;
-  display: block !important;
   overflow: visible !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
-  font-weight: 560 !important;
-  line-height: 1.58 !important;
   text-align: left !important;
   text-overflow: clip !important;
-  white-space: normal !important;
   word-break: normal !important;
-  overflow-wrap: anywhere !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
   z-index: 1 !important;
-  padding-top: 4px !important;
-  background: transparent !important;
 }
 
 /* Conversation surface final lock: the thread itself is not a card; only messages are bubbles. */
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerThread,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerThread {
-  padding: 8px 4px 10px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-  width: min(720px, 92%) !important;
-  max-width: min(720px, 92%) !important;
-  max-height: 224px !important;
-  padding: 12px 14px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 50%, transparent) !important;
-  border-radius: 18px !important;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 8%, transparent), transparent 54%),
-    color-mix(in srgb, var(--studio-surface-soft) 70%, var(--studio-surface-strong)) !important;
-  box-shadow:
-    0 12px 26px rgba(15, 23, 42, 0.055),
-    inset 0 1px 0 color-mix(in srgb, #fff 58%, transparent) !important;
-}
 
 /* Composer chat final override: one conversation, not card-in-card. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: 48px minmax(0, 1fr) 112px 46px !important;
   grid-template-areas:
     "composer-head"
     "composer-thread"
     "composer-prompt"
     "composer-params" !important;
-  gap: 10px !important;
   align-content: stretch !important;
   overflow: hidden !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPanelHead {
   grid-area: composer-head !important;
-  min-height: 0 !important;
   margin: 0 !important;
 }
 
@@ -523,14 +340,11 @@
   grid-area: composer-thread !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 8px 6px 10px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 12px !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
   border: 0 !important;
-  border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
@@ -540,8 +354,6 @@
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerPromptRow,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerPromptRow {
   grid-area: composer-prompt !important;
-  min-height: 0 !important;
-  height: 112px !important;
   margin: 0 !important;
   align-self: stretch !important;
   transform: none !important;
@@ -551,20 +363,15 @@
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isCollapsed {
   grid-area: composer-params !important;
-  min-height: 46px !important;
-  height: 46px !important;
-  max-height: 46px !important;
   margin: 0 !important;
   align-self: stretch !important;
   transform: none !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded {
-  padding: 2px 0 !important;
   display: flex !important;
   flex-flow: row nowrap !important;
   align-items: center !important;
-  gap: 8px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
   white-space: nowrap !important;
@@ -587,14 +394,10 @@
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-  width: 100% !important;
-  max-width: min(760px, 100%) !important;
   min-height: 0 !important;
   max-height: 248px !important;
   padding: 0 !important;
   display: grid !important;
-  grid-template-columns: 28px minmax(0, 1fr) !important;
-  gap: 10px !important;
   align-self: flex-start !important;
   overflow: visible !important;
   border: 0 !important;
@@ -619,31 +422,15 @@
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-  width: min(700px, 100%) !important;
   min-width: 0 !important;
   max-width: 100% !important;
   min-height: 0 !important;
-  max-height: 248px !important;
-  padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 8px !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
-  display: flex !important;
   align-items: baseline !important;
-  gap: 8px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead strong {
-  font-size: 13px !important;
-  line-height: 1.35 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead small {
@@ -652,62 +439,38 @@
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
-  display: grid !important;
-  gap: 8px !important;
   min-height: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  padding: 0 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
   margin: 0 !important;
-  display: block !important;
   max-width: 100% !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText b,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText em {
-  display: inline !important;
   margin-right: 6px !important;
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  line-height: inherit !important;
-  font-weight: 900 !important;
-  font-style: normal !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
   min-width: 0 !important;
-  display: inline !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
   font-weight: 560 !important;
-  line-height: 1.58 !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
-  min-height: 28px !important;
   padding: 0 !important;
   display: flex !important;
   flex-flow: row nowrap !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 6px !important;
-  overflow-x: auto !important;
   overflow-y: hidden !important;
   background: transparent !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions button {
-  min-height: 28px !important;
-  height: 28px !important;
-  padding: 0 9px !important;
   flex: 0 0 auto !important;
-  border-radius: 999px !important;
   font-size: 12px !important;
   line-height: 1 !important;
   white-space: nowrap !important;
@@ -720,11 +483,6 @@
 }
 
 @media (max-width: 760px) {
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-    grid-template-rows: 42px minmax(0, 1fr) 108px 42px !important;
-    gap: 10px !important;
-  }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
     padding: 6px 0 8px !important;
@@ -734,47 +492,17 @@
     height: 108px !important;
   }
 
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isCollapsed {
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
-  }
-
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-    width: 100% !important;
-    max-width: 100% !important;
-    max-height: 232px !important;
-    grid-template-columns: 26px minmax(0, 1fr) !important;
-    gap: 8px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
     max-height: 232px !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion.composerMessage > span {
-    width: 26px !important;
-    min-width: 26px !important;
-    height: 26px !important;
-    min-height: 26px !important;
     font-size: 10px !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
     display: grid !important;
     gap: 2px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
-    display: block !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
-    font-size: 13px !important;
-    line-height: 1.52 !important;
   }
 }
 
@@ -843,7 +571,6 @@
 }
 
 .studioLayout .creationDesk:not(.referencesOpen).paramRailCollapsed .paramRail {
-  display: grid !important;
   pointer-events: auto !important;
 }
 
@@ -884,36 +611,14 @@
   animation: studioSoftPanelIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-  gap: 12px !important;
-  padding: 18px 20px 18px !important;
-  border-radius: 24px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPanelHead {
-  height: 46px !important;
-  min-height: 46px !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerThread,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerThread {
-  padding: 12px 10px !important;
-  gap: 10px !important;
   border-radius: 18px !important;
   scrollbar-gutter: stable !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerPromptRow,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerPromptRow {
-  grid-template-columns: minmax(0, 1fr) 68px !important;
-  gap: 10px !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput textarea {
-  border-radius: 18px !important;
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
@@ -926,29 +631,6 @@
     0 0 0 3px color-mix(in srgb, var(--studio-primary) 14%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 72%, transparent),
     0 12px 30px rgba(15, 23, 42, 0.08) !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerActionGroup,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerActionGroup,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .composerActionGroup,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerActionGroup {
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
-  grid-template-columns: 68px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
-  border-radius: 16px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded {
-  padding: 4px 2px !important;
-  gap: 8px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded::-webkit-scrollbar,
@@ -1038,25 +720,10 @@
     min-height: 96px !important;
   }
 
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-    padding: 14px !important;
-    gap: 10px !important;
-  }
-
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerThread,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerThread {
-    padding: 8px 6px !important;
     scrollbar-gutter: auto !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread .promptSuggestion.composerMessage {
-    min-width: min(260px, 100%) !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    grid-template-columns: 22px minmax(0, 1fr) !important;
-    gap: 6px !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
@@ -1069,30 +736,6 @@
     min-width: 22px !important;
     height: 22px !important;
     min-height: 22px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerPromptRow,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerPromptRow {
-    grid-template-columns: minmax(0, 1fr) 58px !important;
-    gap: 8px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerActionGroup,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerActionGroup,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .composerActionGroup,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerActionGroup {
-    width: 58px !important;
-    min-width: 58px !important;
-    max-width: 58px !important;
-    grid-template-columns: 58px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-    width: 58px !important;
-    min-width: 58px !important;
-    max-width: 58px !important;
   }
 }
 
@@ -1299,17 +942,7 @@
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
   width: min(700px, 100%) !important;
   max-height: min(250px, 32dvh) !important;
-  padding: 10px 12px !important;
   gap: 9px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 48%, transparent) !important;
-  border-radius: 16px 16px 16px 5px !important;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 6%, transparent), transparent 52%),
-    color-mix(in srgb, var(--studio-surface-soft) 82%, var(--studio-surface-strong)) !important;
-  box-shadow:
-    0 12px 26px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 color-mix(in srgb, #fff 56%, transparent) !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
@@ -1411,12 +1044,9 @@
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput {
   min-width: 0 !important;
-  height: 100% !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput textarea {
-  height: 100% !important;
-  min-height: 0 !important;
   padding: 16px 18px !important;
   border-radius: 18px !important;
   border-color: color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
@@ -1441,8 +1071,6 @@
   width: 66px !important;
   min-width: 66px !important;
   max-width: 66px !important;
-  height: 104px !important;
-  min-height: 104px !important;
   display: grid !important;
   grid-template-columns: 66px !important;
   grid-template-rows: 1fr 1fr !important;
@@ -1454,8 +1082,6 @@
   width: 66px !important;
   min-width: 66px !important;
   max-width: 66px !important;
-  min-height: 0 !important;
-  height: 48px !important;
   padding: 0 !important;
   display: grid !important;
   grid-template-columns: 1fr !important;
@@ -1518,13 +1144,6 @@
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isCollapsed {
   padding: 0 !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamSummary {
-  min-height: 40px !important;
-  height: 40px !important;
-  padding: 0 12px !important;
-  border-radius: 14px !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamFoldButton,
@@ -1631,7 +1250,6 @@
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
     max-height: min(236px, 31dvh) !important;
     padding: 9px 10px !important;
-    gap: 8px !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
@@ -1644,16 +1262,6 @@
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead small {
     font-size: 10.5px !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
-    padding: 6px 0 !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
-    font-size: 12.5px !important;
-    line-height: 1.48 !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow,
@@ -1848,7 +1456,6 @@
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText {
   min-height: 0 !important;
   max-height: none !important;
-  overflow: hidden !important;
 }
 
 .creationDesk.composerOpen .composerLivePulse {

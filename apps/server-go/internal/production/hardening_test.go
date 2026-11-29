@@ -2,6 +2,7 @@ package production
 
 import (
 	"bytes"
+	"encoding/base64"
 	"io"
 	"mime/multipart"
 	"net"
@@ -824,5 +825,40 @@ func TestWriteMultipartFileSanitizesFilenameAndWriteRecordsPrunesOrphans(t *test
 	}
 	if _, err := os.Stat(filepath.Join(userDir, "assets", newID)); err != nil {
 		t.Fatalf("expected retained asset directory intact, stat err=%v", err)
+	}
+}
+
+func TestPersistImageItemEnforcesMaxImageBytesAndMagicHeader(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.MaxImageBytes = 64
+	store := NewUserStore(cfg)
+	gm := NewGenerationManager(cfg, store, nil)
+	userDir := filepath.Join(cfg.DataDir, "users", "img-guard-test")
+	auth := AuthContext{UserDir: userDir, UserKey: "img-guard"}
+	rt := jobRuntime{}
+
+	oversized := append([]byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}, bytes.Repeat([]byte{'A'}, 80)...)
+	_, err := gm.persistImageItem(t.Context(), auth, "rec_oversize", map[string]any{
+		"b64_json": base64.StdEncoding.EncodeToString(oversized),
+	}, 0, "png", rt)
+	if err == nil || !strings.Contains(err.Error(), "IMAGE_ASSET_TOO_LARGE") {
+		t.Fatalf("expected IMAGE_ASSET_TOO_LARGE for oversized b64_json, got %v", err)
+	}
+
+	_, err = gm.persistImageItem(t.Context(), auth, "rec_bad_magic", map[string]any{
+		"b64_json": base64.StdEncoding.EncodeToString([]byte("<html>not-an-image</html>")),
+	}, 0, "png", rt)
+	if err == nil || !strings.Contains(err.Error(), "INVALID_BASE64_IMAGE") {
+		t.Fatalf("expected INVALID_BASE64_IMAGE for non-image header, got %v", err)
+	}
+
+	validPNG, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=")
+	cfg.MaxImageBytes = 1024
+	gm2 := NewGenerationManager(cfg, store, nil)
+	stored, err := gm2.persistImageItem(t.Context(), auth, "rec_valid_png", map[string]any{
+		"b64_json": base64.StdEncoding.EncodeToString(validPNG),
+	}, 0, "png", rt)
+	if err != nil || stored == "" {
+		t.Fatalf("expected valid PNG persisted, got stored=%q err=%v", stored, err)
 	}
 }

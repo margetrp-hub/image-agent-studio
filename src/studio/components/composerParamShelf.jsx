@@ -47,9 +47,12 @@ export function ComposerParamShelf({
   videoModelOptions
 }) {
   const parametersExpanded = layoutSections.composerParameters !== false;
+  const resolvedCountSuffix = Number(countValue) === 1 && typeof imageCountSuffix === 'string' && imageCountSuffix.endsWith(' images')
+    ? imageCountSuffix.slice(0, -1)
+    : imageCountSuffix;
   const compactSummary = mode === 'video'
     ? `${videoAspect} / ${videoDuration}s`
-    : `${aspect} / ${resolutionTierLabels[resolutionTier]} / ${qualityLabel(quality)} / ${countValue}${imageCountSuffix}`;
+    : `${aspect} / ${resolutionTierLabels[resolutionTier]} / ${qualityLabel(quality)} / ${countValue}${resolvedCountSuffix}`;
 
   return (
     <div className={`composerParamShelf ${parametersExpanded ? 'isExpanded' : 'isCollapsed'}`} aria-label={t('params.current', '当前参数')}>

@@ -17,7 +17,7 @@ Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 
 > 提示：桌面端支持在 `.exe` 同级新建 `data/` 文件夹或 `portable.flag` 开启绿色便携模式；运行时按 `Ctrl + Shift + D` 可随时在「本地离线工作区」与「远程服务器」之间切换。
 
-![首次启动一键预设引导](screenshots/onboarding-quickstart.png)
+![首次启动一键预设引导](screenshots/onboarding-quickstart-zh.png)
 
 ---
 
@@ -48,11 +48,13 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 如果你已有现成的网关站点，且账号与额度统一由网关管理：
 
-1. 复制根目录 `.env.example` 为 `.env`（只需改动第 1 段 Quick Start 中的 2 个参数）：
+1. 复制根目录 `.env.example` 为 `.env`（改动第 1 段 Quick Start 参数）：
 
    ```env
    AI_GATEWAY_BASE_URL=https://你的网关域名
    STUDIO_GATEWAY_TYPE=sub2api   # 或 newapi
+   # 若在本机浏览器通过 localhost:8080 访问，请同步放行本地 Origin（线上部署请填正式 HTTPS 域名）：
+   STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
    ```
 
 2. 启动：

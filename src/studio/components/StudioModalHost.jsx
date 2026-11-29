@@ -1,7 +1,10 @@
 import React from 'react';
 import { Lightbox, VideoLightbox } from './resultDisplay.jsx';
-import { AccountBillingDialog } from './accountBillingDialog.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
+
+const AccountBillingDialog = React.lazy(() => import('./accountBillingDialog.jsx').then((module) => ({
+  default: module.AccountBillingDialog
+})));
 
 const RegenerateDialog = React.lazy(() => import('./regenerateDialog.jsx').then((module) => ({
   default: module.RegenerateDialog
@@ -175,15 +178,19 @@ export function StudioAppModals({
         </StudioErrorBoundary>
       ) : null}
       {billingOpen ? (
-        <AccountBillingDialog
-          open
-          onClose={() => setBillingOpen(false)}
-          onRedeemed={(nextCredits) => setProfile((current) => ({ ...current, credits: nextCredits }))}
-          client={client}
-          credits={profile?.credits}
-          recharge={billingConfig.recharge}
-          t={t}
-        />
+        <StudioErrorBoundary scope="modal" t={t} onRetry={() => setBillingOpen(false)}>
+          <React.Suspense fallback={null}>
+            <AccountBillingDialog
+              open
+              onClose={() => setBillingOpen(false)}
+              onRedeemed={(nextCredits) => setProfile((current) => ({ ...current, credits: nextCredits }))}
+              client={client}
+              credits={profile?.credits}
+              recharge={billingConfig.recharge}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {inspirationUploadOpen ? (
         <StudioErrorBoundary scope="modal" t={t}>

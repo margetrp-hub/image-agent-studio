@@ -1,9 +1,18 @@
 import React from 'react';
 
+function sanitizeErrorDisplay(raw) {
+  return String(raw || '')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]')
+    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, 'sk-[REDACTED]')
+    .replace(/\bAIza[0-9A-Za-z_-]{12,}\b/g, 'AIza[REDACTED]')
+    .replace(/([?&](?:key|token|access_token|api_key)=)[^&\s]+/gi, '$1[REDACTED]')
+    .slice(0, 320);
+}
+
 function detectIsEnglish() {
   try {
     const lang = (typeof document !== 'undefined' && document.documentElement?.lang)
-      || (typeof localStorage !== 'undefined' && localStorage.getItem('image-sub2api-studio:language:v1'))
+      || (typeof localStorage !== 'undefined' && localStorage.getItem('image-sub2api-studio-language'))
       || 'zh-CN';
     return String(lang).toLowerCase().startsWith('en');
   } catch {
@@ -117,7 +126,7 @@ export class StudioErrorBoundary extends React.Component {
               overflow: 'auto'
             }}
           >
-            {String(error.message)}
+            {sanitizeErrorDisplay(error.message)}
           </pre>
         ) : null}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>

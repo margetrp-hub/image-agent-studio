@@ -270,7 +270,7 @@ export function FirstRunGuide({
         ) : null}
 
         {source === 'platform' && platformCatalog ? (
-          <FirstRunPlatformChoice catalogState={platformCatalog} onSelect={onSelectPlatform} t={t} />
+          <FirstRunPlatformChoice catalogState={platformCatalog} onSelect={onSelectPlatform} onSkip={onClose} t={t} />
         ) : step === 0 ? (
           <div className="firstRunBody">
             <div className="firstRunStepTitle">

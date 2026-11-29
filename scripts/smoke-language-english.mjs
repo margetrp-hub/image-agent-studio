@@ -237,7 +237,7 @@ try {
   assert(!result.queueButtonLabels.some((label) => /[\u4e00-\u9fff]/.test(label)), 'English queue buttons still expose CJK aria/title labels.', result);
   const paramLabelText = [result.params, ...result.paramButtonLabels].join('\n');
   assert(
-    paramLabelText.includes('Text to image') && paramLabelText.includes('gpt-image-2') && paramLabelText.includes('Medium') && paramLabelText.includes('1 images') && paramLabelText.includes('Generate'),
+    paramLabelText.includes('Text to image') && paramLabelText.includes('gpt-image-2') && paramLabelText.includes('Medium') && paramLabelText.includes('1 image') && paramLabelText.includes('Generate'),
     'English mode did not expose current bottom generation parameters in English.',
     result
   );

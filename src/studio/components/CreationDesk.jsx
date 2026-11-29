@@ -1,29 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Command, KeyRound, Menu, Redo2, Sparkles } from 'lucide-react';
 import {
-  loadSession
-} from '../../aiGatewayClient';
-import {
   categoryLabel,
   collectStateBlobUrls,
   connectionReady,
   imageUrlToFile,
-  providerSetupMessage,
-  revokeBlobUrls
+  providerSetupMessage
 } from '../util/studioHelpers.js';
 import { SingleGenerationWorkspace } from './SingleGenerationWorkspace.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
 import { StudioDeskOverlays } from './StudioModalHost.jsx';
+import { DeskCanvasPanels, DeskCanvasStage } from './DeskCanvasPanels.jsx';
 import { WorkbenchModeSwitch, WorkflowModeSwitch, WorkflowViewSwitch } from './workbenchSwitches.jsx';
-import { CanvasPlane } from './CanvasPlane.jsx';
 import { buildDeskPaletteCommands } from './deskCommands.js';
-import { BottomComposerPanel } from './bottomComposerPanel.jsx';
-import { ComposerPromptRow } from './composerPromptRow.jsx';
-import { ComposerParamShelf } from './composerParamShelf.jsx';
-import { ComposerThread } from './composerThread.jsx';
 import { GenerationQueueDock } from './generationQueue.jsx';
-import { ResultGrid, VideoResultGrid } from './resultDisplay.jsx';
-import { deriveSessionStateFromSnapshot, notifySessionSnapshotChange } from '../state/sessionApply.js';
+import { notifySessionSnapshotChange } from '../state/sessionApply.js';
 import {
   clampCountForProvider,
   getImageProvider,
@@ -33,8 +24,7 @@ import {
   providerParameterList
 } from '../providers/index.js';
 import { resolveProviderAdapter } from '../providers/adapters.js';
-import { assetPath, displayResultUrl, enqueueProtectedImageTask } from '../util/assets.js';
-import { ComposerLiveStatus } from './generationStatus.jsx';
+import { assetPath, displayResultUrl } from '../util/assets.js';
 import { providerLabel } from '../util/providerSettings.js';
 import { templatePreviewImage, templateReferenceFullImage, templateReferenceThumb, templateThumbnail } from '../util/templates.js';
 import { useCanvasNodes } from '../hooks/useCanvasNodes.js';
@@ -42,22 +32,17 @@ import { useCanvasView } from '../hooks/useCanvasView.js';
 import { useCanvasInteraction } from '../hooks/useCanvasInteraction.js';
 import { useGenerationQueue } from '../hooks/useGenerationQueue.js';
 import { platformModelSupports, platformPriceLabel } from '../providers/platformCatalog.js';
-import { buildCanvasContinuationPlan, composeCanvasContinuationPrompt } from '../generation/promptComposition.js';
+import { composeCanvasContinuationPrompt } from '../generation/promptComposition.js';
 import { resolveProviderRequest } from '../generation/modelSync.js';
 import { modelBillingLabel, modelBillingUnitLabel } from '../util/billing.js';
 import {
   endpointForGenerationTask,
   imageGenerationRouteForMode
 } from '../generation/executor.js';
-import { canvasEdgeLineageClass, canvasFitViewForNodes, nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
+import { canvasEdgeLineageClass, nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
 import {
-  CANVAS_NODE_HEIGHT,
-  CANVAS_NODE_HORIZONTAL_GAP,
-  CANVAS_NODE_VERTICAL_GAP,
-  CANVAS_NODE_WIDTH,
   CANVAS_PERFORMANCE_EDGE_THRESHOLD,
   CANVAS_PERFORMANCE_NODE_THRESHOLD,
-  CANVAS_PROTECTED_ASSET_RESOLVE_LIMIT,
   CANVAS_VIRTUALIZATION_MARGIN
 } from '../util/canvasConstants.js';
 import { RESOLUTION_TIER_LABELS } from '../util/resultFiles.js';
@@ -65,15 +50,11 @@ import { prepareCommunityInspirationDraft } from '../util/share.js';
 import {
   CURRENT_PROJECT_QUEUE_STATUSES,
   GENERATION_CONCURRENCY,
-  GENERATION_QUEUE_LIMIT,
-  GENERATION_STALL_NOTICE_MS,
   activeGenerationQueueCount,
-  createGenerationTaskId,
   generationErrorMessage,
   hasRestorableLocalQueueTask
 } from '../util/generationJobs.js';
-import { recipeDisplayPrompt, stripCreativeRecipePrompt } from '../util/recipes.js';
-import { clearDraft, loadDraft } from '../storage/draftStorage.js';
+import { loadDraft } from '../storage/draftStorage.js';
 import { loadWorkbenchLayout, saveWorkbenchLayout } from '../storage/workbenchLayoutStorage.js';
 import {
   ASPECT_OPTIONS,
@@ -103,13 +84,14 @@ import {
   videoSizeFromAspect
 } from '../util/videoOptions.js';
 import { IMAGE_REFERENCE_LIMIT, createReferenceItem, supportedReferenceFiles } from '../util/reference.js';
-import { createHistoryClient } from '../runtime/clients.js';
 import { useSessionAutosave } from '../hooks/useSessionAutosave.js';
 import { useDeskSessionSync } from '../hooks/useDeskSessionSync.js';
 import { useDeskReferences } from '../hooks/useDeskReferences.js';
 import { usePromptAssistant } from '../hooks/usePromptAssistant.js';
 import { useCanvasNodeActions } from '../hooks/useCanvasNodeActions.js';
 import { useDeskGenerationEngine } from '../hooks/useDeskGenerationEngine.js';
+import { useDeskSnapshotHelpers } from '../hooks/useDeskSnapshotHelpers.js';
+import { useDeskTemplateAndCaseSync } from '../hooks/useDeskTemplateAndCaseSync.js';
 import {
   DESK_MODES,
   IMAGE_MODELS,
@@ -119,20 +101,9 @@ import {
   loadCurrentSession,
   saveCurrentSession,
   serializeAssistantMessage,
-  serializeGenerationQueueItem,
   serializePromptSuggestion,
   sessionSnapshotComparePayload
 } from '../runtime/studioShared.js';
-
-const WorkflowStoryboard = React.lazy(() => import('./workflowStoryboard.jsx').then((module) => ({
-  default: module.WorkflowStoryboard
-})));
-const RightContextPanel = React.lazy(() => import('./RightContextPanel.jsx').then((module) => ({
-  default: module.RightContextPanel
-})));
-const DeskParameterDrawer = React.lazy(() => import('./DeskParameterDrawer.jsx').then((module) => ({
-  default: module.DeskParameterDrawer
-})));
 
 export function CreationDesk({
   sessionId,
@@ -189,10 +160,7 @@ export function CreationDesk({
   const initialParameters = restoredSession?.parameters || draftRef.current || {};
   const restoredMode = restoredSession?.mode || (activeWorkspace === 'video' ? 'video' : 'image');
   const generationRef = useRef({ id: 0, controller: null });
-  const handledFirstRunRequestRef = useRef('');
   const batchTaskResultsRef = useRef(new Map());
-  const resolvingCaseRef = useRef({ id: 0 });
-  const appliedCasePromptRef = useRef({ key: '', prompt: '' });
   const maskEditorRef = useRef(null);
   const composerThreadRef = useRef(null);
   const lastSessionSnapshotPayloadRef = useRef('');
@@ -225,7 +193,6 @@ export function CreationDesk({
   const [videoStyle, setVideoStyle] = useState(() => normalizeVideoStyle(initialParameters.videoStyle));
   const [videoQuality, setVideoQuality] = useState(() => normalizeVideoQuality(initialParameters.videoQuality));
   const [negativePrompt, setNegativePrompt] = useState(() => initialParameters.negativePrompt || '');
-  const [pendingFirstRunRequest, setPendingFirstRunRequest] = useState(null);
   const [videoReferenceFiles, setVideoReferenceFiles] = useState([]);
   const [videoReferencePreviews, setVideoReferencePreviews] = useState([]);
   const restoredWasGenerating = restoredSession?.status === 'loading';
@@ -338,6 +305,7 @@ export function CreationDesk({
   const workPreviewRef = useRef(null);
   const appliedRemoteSessionRef = useRef('');
   const stateBlobUrlsRef = useRef(new Set());
+  const commitCurrentSessionPatchRef = useRef(null);
   const updateLayoutSections = (patch) => {
     setLayoutSections((current) => {
       const next = { ...current, ...patch };
@@ -361,60 +329,6 @@ export function CreationDesk({
     if (nextView === workflowView) return;
     updateLayoutSections({ workflowView: nextView });
   };
-
-  useEffect(() => {
-    const requestId = String(firstRunRequest?.id || '');
-    if (!requestId || handledFirstRunRequestRef.current === requestId) return;
-    setPendingFirstRunRequest(firstRunRequest.generate === false ? null : firstRunRequest);
-    setMode(firstRunRequest.mode || 'image');
-    setPrompt(firstRunRequest.prompt || '');
-    setModel(firstRunRequest.model || providerSettings.imageGenerationModel || IMAGE_MODELS[0]);
-    if (firstRunRequest.mode === 'video') setVideoModel(firstRunRequest.model);
-    setCount(1);
-    setSelectedCanvasNodeId('');
-    updateLayoutSections({
-      flowMode: 'single',
-      bottomComposer: true,
-      composerFolded: false,
-      composerParameters: false
-    });
-    if (firstRunRequest.generate === false) {
-      handledFirstRunRequestRef.current = requestId;
-      onFirstRunRequestConsumed?.(requestId);
-    }
-  }, [firstRunRequest?.id]);
-
-  useEffect(() => {
-    const requestId = String(pendingFirstRunRequest?.id || '');
-    if (!requestId || handledFirstRunRequestRef.current === requestId) return;
-    if (workspaceFlowMode !== 'single' || mode !== 'image') return;
-    if (prompt !== pendingFirstRunRequest.prompt || model !== pendingFirstRunRequest.model) return;
-    if (!connectionReady(providerSettings, apiKey, isAuthenticated)) return;
-    handledFirstRunRequestRef.current = requestId;
-    const task = buildGenerationTask({
-      mode: 'image',
-      prompt: pendingFirstRunRequest.prompt,
-      rawPrompt: pendingFirstRunRequest.prompt,
-      model: pendingFirstRunRequest.model,
-      count: 1,
-      referenceItems: [],
-      selectedCanvasNodeId: ''
-    });
-    setPendingFirstRunRequest(null);
-    onFirstRunRequestConsumed?.(requestId);
-    enqueueIndependentImageBatch(task);
-  }, [
-    pendingFirstRunRequest?.id,
-    workspaceFlowMode,
-    mode,
-    prompt,
-    model,
-    providerSettings.providerProfileId,
-    providerSettings.manualGatewayBaseUrl,
-    providerSettings.manualApiKey,
-    apiKey?.key,
-    isAuthenticated
-  ]);
 
   useEffect(() => {
     if (status !== 'loading' && timing?.status !== 'running') return undefined;
@@ -651,41 +565,6 @@ export function CreationDesk({
     });
   }, [canvasEdges, canvasPerformanceMode, visibleCanvasNodeIds, selectedCanvasNodeId, childNodeIds, parentNodeIds]);
 
-  function addCanvasCustomLink(fromId, toId) {
-    if (!fromId || !toId || fromId === toId) return false;
-    if (!canvasNodeMap.has(fromId) || !canvasNodeMap.has(toId)) return false;
-    const toNode = canvasNodeMap.get(toId);
-    const alreadyLinked = toNode?.parentId === fromId || canvasCustomLinks.some((link) => link.fromId === fromId && link.toId === toId);
-    if (alreadyLinked) return false;
-    const visited = new Set();
-    const reachesFromTarget = (nodeId) => {
-      if (!nodeId || visited.has(nodeId)) return false;
-      if (nodeId === fromId) return true;
-      visited.add(nodeId);
-      return canvasEdges.some((edge) => edge.from.id === nodeId && reachesFromTarget(edge.to.id));
-    };
-    if (reachesFromTarget(toId)) {
-      setStatus('error');
-      setMessage(t('statusMessages.linkCycle', '这条关联会形成循环，请换一个方向连接。'));
-      window.setTimeout(() => setStatus('idle'), 1600);
-      return false;
-    }
-    setCanvasCustomLinks((current) => [
-      ...current,
-      {
-        id: `${fromId}-${toId}-${Date.now()}`,
-        fromId,
-        toId,
-        createdAt: new Date().toISOString()
-      }
-    ]);
-    setSelectedCanvasNodeId(toId);
-    setStatus('success');
-    setMessage(t('statusMessages.linkCreated', '已建立画布关联。'));
-    window.setTimeout(() => setStatus('idle'), 1200);
-    return true;
-  }
-
   function resolveCanvasEdgeLineageClass(edge) {
     return canvasEdgeLineageClass(edge, selectedCanvasNodeId, childNodeIds, parentNodeIds);
   }
@@ -714,95 +593,6 @@ export function CreationDesk({
     negativePrompt
   });
 
-  function applyGenerationTaskSnapshot(task) {
-    if (!task) return;
-    setMode(task.mode);
-    setPrompt(task.prompt);
-    setModel(task.model || IMAGE_MODELS[0]);
-    setAspect(normalizeAspect(task.aspect || task.aspectRatio, task.size));
-    setCustomSize(normalizeSize(task.customSize || task.size));
-    setQuality(normalizeQuality(task.quality));
-    setResolutionTier(normalizeResolutionTier(task.resolutionTier));
-    setOutputFormat(normalizeOutputFormat(task.outputFormat));
-    setModeration(normalizeModeration(task.moderation));
-    setCount(normalizeCount(task.batchId ? task.batchTotal : task.count));
-    setVideoModel(task.videoModel || VIDEO_MODELS[0]);
-    setVideoAspect(normalizeVideoAspect(task.videoAspect || task.videoAspectRatio));
-    setVideoDuration(normalizeVideoDuration(task.videoDuration || task.duration));
-    setVideoFps(normalizeVideoFps(task.videoFps || task.fps));
-    setVideoMotion(normalizeVideoMotion(task.videoMotion));
-    setVideoStyle(normalizeVideoStyle(task.videoStyle));
-    setVideoQuality(normalizeVideoQuality(task.videoQuality));
-    setNegativePrompt(task.negativePrompt || '');
-    setReferenceItems(Array.isArray(task.referenceItems) ? task.referenceItems : []);
-    setVideoReferenceFiles(Array.isArray(task.videoReferenceFiles) ? task.videoReferenceFiles : []);
-    setSelectedCanvasNodeId(task.selectedCanvasNodeId || '');
-    updateLayoutSections({ bottomComposer: true, references: Boolean(task.referencesOpen) });
-  }
-
-  function applySessionSnapshot(sessionSnapshot) {
-    const next = deriveSessionStateFromSnapshot(sessionSnapshot, {
-      fallbackCustomSize: customSize,
-      imageModels: IMAGE_MODELS,
-      videoModels: VIDEO_MODELS,
-      generationQueueLimit: GENERATION_QUEUE_LIMIT,
-      normalizeSize,
-      normalizeAspect,
-      normalizeQuality,
-      normalizeResolutionTier,
-      normalizeOutputFormat,
-      normalizeModeration,
-      normalizeCount,
-      normalizeVideoAspect,
-      normalizeVideoDuration,
-      normalizeVideoFps,
-      normalizeVideoMotion,
-      normalizeVideoStyle,
-      normalizeVideoQuality,
-      serializeGenerationQueueItem,
-      serializeAssistantMessage,
-      serializePromptSuggestion,
-      hasRestorableServerGeneration,
-      t
-    });
-    if (!next) return;
-    setMode(next.mode);
-    setPrompt(next.prompt);
-    setModel(next.model);
-    setAspect(next.aspect);
-    setCustomSize(next.customSize);
-    setQuality(next.quality);
-    setResolutionTier(next.resolutionTier);
-    setOutputFormat(next.outputFormat);
-    setModeration(next.moderation);
-    setCount(next.count);
-    setVideoModel(next.videoModel);
-    setVideoAspect(next.videoAspect);
-    setVideoDuration(next.videoDuration);
-    setVideoFps(next.videoFps);
-    setVideoMotion(next.videoMotion);
-    setVideoStyle(next.videoStyle);
-    setVideoQuality(next.videoQuality);
-    setNegativePrompt(next.negativePrompt);
-    setResults(next.results);
-    setVideoResults(next.videoResults);
-    setResultBatchMeta(next.resultBatchMeta);
-    setCanvasNodes(next.canvasNodes);
-    setCanvasCustomLinks(next.canvasCustomLinks);
-    generationQueueRef.current = next.generationQueue;
-    setGenerationQueue(next.generationQueue);
-    setSelectedCanvasNodeId(next.selectedCanvasNodeId);
-    setCanvasEditorNodeId(next.canvasEditorNodeId);
-    setCanvasLinkDraft(null);
-    setCanvasView(next.canvasView);
-    setAssistantMessages(next.assistantMessages);
-    setPromptSuggestion(next.promptSuggestion);
-    setStatus(next.status);
-    setMessage(next.message);
-    setProgress(next.progress);
-    setTiming(next.timing);
-  }
-
   const sessionAutosave = useSessionAutosave((pending, publish) => {
     const snapshot = saveCurrentSession(pending);
     if (currentSessionRef.current === pending) currentSessionRef.current = snapshot;
@@ -813,189 +603,42 @@ export function CreationDesk({
     });
   });
 
-  const { commitCurrentSessionPatch, commitGenerationQueue } = useDeskSessionSync({
-    sessionId,
-    activeWorkspace,
-    remoteSession,
-    selectedHistory,
-    sessionAutosave,
-    currentSessionRef,
-    appliedRemoteSessionRef,
-    lastSessionSnapshotPayloadRef,
-    generationQueueRef,
-    onSessionSnapshot,
+  const {
+    addCanvasCustomLink,
+    applyGenerationTaskSnapshot,
     applySessionSnapshot,
-    setGenerationQueue,
-    setMode,
-    setPrompt,
-    setModel,
-    setAspect,
-    setCustomSize,
-    setQuality,
-    setResolutionTier,
-    setOutputFormat,
-    setModeration,
-    setCount,
-    videoModel,
-    setVideoModel,
-    setVideoAspect,
-    setVideoDuration,
-    setVideoFps,
-    setVideoMotion,
-    setVideoStyle,
-    setVideoQuality,
-    setNegativePrompt,
-    setResults,
-    setVideoResults,
-    setResultBatchMeta,
-    setCanvasNodes,
-    setSelectedCanvasNodeId,
-    setCanvasView,
-    setStatus,
-    setPromptSuggestion,
-    setProgress,
-    setMessage
+    frameCanvasNodes,
+    appendCanvasNodes
+  } = useDeskSnapshotHelpers({
+    sessionId, currentSessionRef, sessionCreatedAtRef, sessionAutosave, isAuthenticated,
+    canvasPerformanceMode, setCanvasViewport, canvasNodes, setCanvasNodes, canvasNodesRef,
+    canvasNodeMap, canvasEdges, canvasCustomLinks, setCanvasCustomLinks, selectedCanvasNodeId,
+    setSelectedCanvasNodeId, canvasEditorNodeId, setCanvasEditorNodeId, setCanvasLinkDraft,
+    canvasView, setCanvasView, canvasViewport, workPreviewRef, results, videoResults,
+    resultBatchMeta, mode, prompt, model, aspect, customSize, quality, resolutionTier,
+    outputFormat, moderation, countValue, videoModel, videoAspect, videoDuration, videoFps,
+    videoMotion, videoStyle, videoQuality, negativePrompt, selectedCase, assistantMessages,
+    promptSuggestion, status, message, progress, timing, draftParameters, videoDraftParameters,
+    generationQueue, generationQueueRef, setGenerationQueue, commitCurrentSessionPatchRef,
+    setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier,
+    setOutputFormat, setModeration, setCount, setVideoModel, setVideoAspect, setVideoDuration,
+    setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt,
+    setReferenceItems, setVideoReferenceFiles, setResults, setVideoResults, setResultBatchMeta,
+    setAssistantMessages, setPromptSuggestion, setStatus, setMessage, setProgress, setTiming,
+    updateLayoutSections, t
   });
 
-  useEffect(() => {
-    const element = workPreviewRef.current;
-    if (!element) return undefined;
-    const updateViewport = () => {
-      const rect = element.getBoundingClientRect();
-      setCanvasViewport((current) => {
-        const width = Math.round(rect.width || current.width || 1200);
-        const height = Math.round(rect.height || current.height || 720);
-        if (current.width === width && current.height === height) return current;
-        return { width, height };
-      });
-    };
-    updateViewport();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateViewport);
-      return () => window.removeEventListener('resize', updateViewport);
-    }
-    const observer = new ResizeObserver(updateViewport);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const protectedAssetUrl = (node) => {
-      const url = String(node?.url || '');
-      const persistedUrl = String(node?.persistedUrl || '');
-      if (url.startsWith('/studio-api/history/') || url.startsWith('/studio-api/generation-jobs/')) return url;
-      return '';
-    };
-    if (canvasPerformanceMode) return;
-    const protectedNodes = canvasNodes
-      .map((node) => ({ node, assetUrl: protectedAssetUrl(node) }))
-      .filter((item) => item.assetUrl)
-      .slice(0, CANVAS_PROTECTED_ASSET_RESOLVE_LIMIT);
-    if (!protectedNodes.length || !isAuthenticated) return;
-    let cancelled = false;
-    const historyClient = createHistoryClient({ session: loadSession() });
-    Promise.all(protectedNodes.map(async ({ node, assetUrl }) => ({
-      id: node.id,
-      persistedUrl: assetUrl,
-      url: await enqueueProtectedImageTask(() => historyClient.resolveAssetUrl(assetUrl)).catch(() => assetUrl)
-    }))).then((resolved) => {
-      if (cancelled) {
-        revokeBlobUrls(resolved.map((item) => item.url));
-        return;
-      }
-      const resolvedMap = new Map(resolved
-        .filter((item) => item.url && !String(item.url).startsWith('/studio-api/'))
-        .map((item) => [item.id, item]));
-      if (!resolvedMap.size) return;
-      setCanvasNodes((current) => current.map((node) => (
-        resolvedMap.has(node.id)
-          ? { ...node, persistedUrl: node.persistedUrl || resolvedMap.get(node.id).persistedUrl, url: resolvedMap.get(node.id).url }
-          : node
-      )));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [canvasNodes, isAuthenticated, canvasPerformanceMode]);
-
-  useEffect(() => {
-    const snapshot = {
-      sessionId,
-      createdAt: currentSessionRef.current?.createdAt || sessionCreatedAtRef.current,
-      updatedAt: new Date().toISOString(),
-      mode,
-      prompt,
-      model,
-      results,
-      videoResults,
-      persistedResults: currentSessionRef.current?.persistedResults || [],
-      persistedVideoResults: currentSessionRef.current?.persistedVideoResults || [],
-      resultBatchMeta,
-      canvasNodes: canvasNodesRef.current,
-      canvasCustomLinks,
-      generationQueue: generationQueueRef.current,
-      selectedCanvasNodeId,
-      canvasEditorNodeId,
-      canvasView,
-      status,
-      message,
-      progress,
-      timing,
-      assistantMessages: assistantMessages.map(serializeAssistantMessage).filter(Boolean).slice(-24),
-      promptSuggestion: serializePromptSuggestion(promptSuggestion),
-      selectedCase: selectedCase ? {
-        id: selectedCase.id,
-        title: selectedCase.title,
-        image: selectedCase.image || selectedCase.image_url || '',
-        imageAlt: selectedCase.imageAlt,
-        promptPreview: selectedCase.promptPreview,
-        category: selectedCase.category
-      } : null,
-      parameters: {
-        ...draftParameters(),
-        ...videoDraftParameters()
-      }
-    };
-    currentSessionRef.current = snapshot;
-    sessionAutosave.schedule(snapshot);
-  }, [
-    sessionId,
-    mode,
-    prompt,
-    model,
-    results,
-    videoResults,
-    resultBatchMeta,
-    canvasNodes,
-    canvasCustomLinks,
-    generationQueue,
-    selectedCanvasNodeId,
-    canvasEditorNodeId,
-    canvasView,
-    status,
-    message,
-    progress,
-    timing,
-    assistantMessages,
-    promptSuggestion?.finalPrompt,
-    promptSuggestion?.raw,
-    selectedCase?.id,
-    aspect,
-    customSize,
-    quality,
-    resolutionTier,
-    outputFormat,
-    moderation,
-    countValue,
-    videoModel,
-    videoAspect,
-    videoDuration,
-    videoFps,
-    videoMotion,
-    videoStyle,
-    videoQuality,
-    negativePrompt
-  ]);
+  const { commitCurrentSessionPatch, commitGenerationQueue } = useDeskSessionSync({
+    sessionId, activeWorkspace, remoteSession, selectedHistory, sessionAutosave,
+    currentSessionRef, appliedRemoteSessionRef, lastSessionSnapshotPayloadRef,
+    generationQueueRef, onSessionSnapshot, applySessionSnapshot, setGenerationQueue,
+    setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier,
+    setOutputFormat, setModeration, setCount, videoModel, setVideoModel, setVideoAspect,
+    setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality,
+    setNegativePrompt, setResults, setVideoResults, setResultBatchMeta, setCanvasNodes,
+    setSelectedCanvasNodeId, setCanvasView, setStatus, setPromptSuggestion, setProgress, setMessage
+  });
+  commitCurrentSessionPatchRef.current = commitCurrentSessionPatch;
 
   useEffect(() => {
     if (restoredQueueStartedRef.current) return;
@@ -1035,74 +678,8 @@ export function CreationDesk({
     updateLayoutSections({ [key]: !layoutSections[key] });
   }
 
-  function frameCanvasNodes(nodes = canvasNodes) {
-    const canvas = workPreviewRef.current;
-    const rect = canvas?.getBoundingClientRect();
-    const composer = canvas?.closest('.creationDesk')?.querySelector('.bottomComposerBar')?.getBoundingClientRect();
-    const width = rect?.width || canvasViewport.width;
-    const height = rect?.height || canvasViewport.height;
-    const toolbar = canvas?.querySelector('.canvasViewToolbar')?.getBoundingClientRect();
-    const topInset = rect && toolbar ? Math.max(0, toolbar.bottom - rect.top + 8) : 0;
-    const bottom = rect && composer && composer.top > rect.top && composer.top < rect.bottom
-      ? Math.max(1, composer.top - rect.top - 16)
-      : height;
-    const availableHeight = Math.max(1, bottom - topInset);
-    const next = canvasFitViewForNodes(nodes, { width, height: availableHeight }, 40);
-    setCanvasView({ ...next, y: next.y + topInset + (availableHeight - height) / 2 });
-  }
-
   function focusCanvasOnNodes(nodes = canvasNodes, preferredId = selectedCanvasNodeId) {
     focusCanvasOnNodesBase(nodes, preferredId);
-  }
-
-
-  function appendCanvasNodes(urls, { kind = 'image', parentId = '', promptText = '', title = t('statusMessages.resultTitle', '生成结果'), downloadMeta, replaceBatchId = '', persistedUrls = [], workflow = null } = {}) {
-    if (!urls.length) return;
-    const activeDownloadMeta = downloadMeta || resultBatchMeta;
-    setCanvasNodes((current) => {
-      const retained = replaceBatchId
-        ? current.filter((node) => node.downloadMeta?.id !== replaceBatchId)
-        : current;
-      const siblings = parentId ? retained.filter((node) => node.parentId === parentId).length : retained.filter((node) => !node.parentId).length;
-      const parent = parentId ? retained.find((node) => node.id === parentId) : null;
-      const parentWidth = nodeWidth(parent);
-      const baseX = parent ? parent.x + parentWidth + CANVAS_NODE_HORIZONTAL_GAP : 0;
-      const baseY = parent ? parent.y + (siblings - 0.5) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) : (retained.length % 4) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) - 250;
-      const nextCanvasIndex = retained.reduce((max, node) => Math.max(max, Number(node.canvasIndex) || 0), 0) + 1;
-      const nextNodes = urls.map((url, index) => ({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${index}`,
-        parentId,
-        canvasIndex: nextCanvasIndex + index,
-        kind,
-        url,
-        persistedUrl: persistedUrls[index] || '',
-        prompt: promptText,
-        generationPrompt: promptText,
-        workflow,
-        downloadMeta: {
-          mode: kind === 'video' ? 'video' : 'image',
-          providerId: activeDownloadMeta?.providerId || '',
-          createdAt: activeDownloadMeta?.createdAt || new Date().toISOString(),
-          prompt: promptText,
-          id: activeDownloadMeta?.id || ''
-        },
-        title: urls.length > 1 ? `${title} ${index + 1}` : title,
-        x: baseX + index * 32,
-        y: baseY + index * 42,
-        width: CANVAS_NODE_WIDTH,
-        height: CANVAS_NODE_HEIGHT,
-        createdAt: new Date().toISOString()
-      }));
-      setSelectedCanvasNodeId(nextNodes[0]?.id || '');
-      const nextCanvasNodes = [...retained, ...nextNodes];
-      canvasNodesRef.current = nextCanvasNodes;
-      commitCurrentSessionPatch({
-        canvasNodes: nextCanvasNodes,
-        selectedCanvasNodeId: nextNodes[0]?.id || selectedCanvasNodeId,
-        generationQueue: generationQueueRef.current
-      });
-      return nextCanvasNodes;
-    });
   }
 
   function composedGenerationPrompt() {
@@ -1197,140 +774,6 @@ export function CreationDesk({
     t
   });
 
-  function casePromptKey(item) {
-    if (!item) return '';
-    return `${item.kind || 'case'}:${item.id ?? item.title ?? item.promptPreview ?? ''}`;
-  }
-
-  function applySelectedCasePrompt(item, nextPrompt) {
-    const key = casePromptKey(item);
-    const value = nextPrompt || '';
-    appliedCasePromptRef.current = { key, prompt: value };
-  }
-
-  useEffect(() => {
-    if (activeWorkspace === 'video') {
-      setMode('video');
-      return;
-    }
-    if (mode === 'video') setMode('image');
-  }, [activeWorkspace]);
-
-  useEffect(() => {
-    if (!selectedCase) return;
-    if (selectedCase.kind === 'video-inspiration') {
-      setMode('video');
-      setVideoAspect(normalizeVideoAspect(selectedCase.videoAspect || selectedCase.videoAspectRatio));
-      setVideoDuration(normalizeVideoDuration(selectedCase.videoDuration || selectedCase.duration));
-      setVideoFps(normalizeVideoFps(selectedCase.videoFps || selectedCase.fps));
-      setVideoMotion(normalizeVideoMotion(selectedCase.videoMotion));
-      setVideoStyle(normalizeVideoStyle(selectedCase.videoStyle));
-      setVideoQuality(normalizeVideoQuality(selectedCase.videoQuality));
-      setPromptSuggestion(null);
-      setPreviewImage(null);
-      setVideoResults([]);
-      setVideoTask(null);
-      if (!selectedCase.prompt && selectedCase.id && onResolveCase) {
-        const requestId = resolvingCaseRef.current.id + 1;
-        resolvingCaseRef.current = { id: requestId };
-        setCaseResolving(true);
-        applySelectedCasePrompt(selectedCase, '');
-        setNegativePrompt('');
-        onResolveCase(selectedCase)
-          .then((resolvedCase) => {
-            if (resolvingCaseRef.current.id !== requestId || !resolvedCase) return;
-            applySelectedCasePrompt(selectedCase, resolvedCase.prompt || '');
-            setNegativePrompt(resolvedCase.negativePrompt || '');
-            updateLayoutSections({ bottomComposer: true });
-          })
-          .catch((error) => {
-            if (resolvingCaseRef.current.id !== requestId) return;
-            setStatus('error');
-            setMessage(error?.message || t('statusMessages.videoInspirationLoadFailed', '视频灵感读取失败。'));
-          })
-          .finally(() => {
-            if (resolvingCaseRef.current.id === requestId) setCaseResolving(false);
-          });
-        return;
-      }
-      applySelectedCasePrompt(selectedCase, selectedCase.prompt || '');
-      setNegativePrompt(selectedCase.negativePrompt || '');
-      if (selectedCase.prompt) updateLayoutSections({ bottomComposer: true });
-      return;
-    }
-    if (!selectedCase.prompt && selectedCase.id && onResolveCase) {
-      const requestId = resolvingCaseRef.current.id + 1;
-      resolvingCaseRef.current = { id: requestId };
-      setCaseResolving(true);
-      applySelectedCasePrompt(selectedCase, selectedCase.promptPreview || '');
-      onResolveCase(selectedCase)
-        .then((resolvedCase) => {
-          if (resolvingCaseRef.current.id !== requestId || !resolvedCase) return;
-          applySelectedCasePrompt(selectedCase, resolvedCase.prompt || resolvedCase.promptPreview || '');
-          updateLayoutSections({
-            bottomComposer: true,
-            references: Boolean(templatePreviewImage(resolvedCase || selectedCase))
-          });
-          setPromptSuggestion(null);
-          setPreviewImage(null);
-        })
-        .catch((error) => {
-          if (resolvingCaseRef.current.id !== requestId) return;
-          setStatus('error');
-          setMessage(error?.message || t('statusMessages.templateLoadFailed', '模板详情读取失败。'));
-        })
-        .finally(() => {
-          if (resolvingCaseRef.current.id === requestId) setCaseResolving(false);
-        });
-      return;
-    }
-    if (draftRef.current?.prompt) {
-      setMode(draftRef.current.mode || 'image');
-      appliedCasePromptRef.current = { key: '', prompt: '' };
-      setPrompt(draftRef.current.prompt);
-      setModel(draftRef.current.model || IMAGE_MODELS[0]);
-      const nextSize = normalizeSize(draftRef.current.size || '1024x1024');
-      setAspect(normalizeAspect(draftRef.current.aspect || draftRef.current.aspectRatio, nextSize));
-      setCustomSize(normalizeSize(draftRef.current.customSize || nextSize));
-      setQuality(normalizeQuality(draftRef.current.quality));
-      setResolutionTier(normalizeResolutionTier(draftRef.current.resolutionTier));
-      setOutputFormat(normalizeOutputFormat(draftRef.current.outputFormat));
-      setModeration(normalizeModeration(draftRef.current.moderation));
-      setCount(normalizeCount(draftRef.current.count));
-      setVideoModel(draftRef.current.videoModel || VIDEO_MODELS[0]);
-      setVideoAspect(normalizeVideoAspect(draftRef.current.videoAspect || draftRef.current.videoAspectRatio));
-      setVideoDuration(normalizeVideoDuration(draftRef.current.videoDuration || draftRef.current.duration));
-      setVideoFps(normalizeVideoFps(draftRef.current.videoFps || draftRef.current.fps));
-      setVideoMotion(normalizeVideoMotion(draftRef.current.videoMotion));
-      setVideoStyle(normalizeVideoStyle(draftRef.current.videoStyle));
-      setVideoQuality(normalizeVideoQuality(draftRef.current.videoQuality));
-      setNegativePrompt(draftRef.current.negativePrompt || '');
-      updateLayoutSections({ bottomComposer: true });
-      draftRef.current = null;
-      clearDraft();
-      return;
-    }
-    applySelectedCasePrompt(selectedCase, selectedCase?.prompt || selectedCase?.promptPreview || '');
-    if (selectedCase?.prompt || selectedCase?.promptPreview) {
-      updateLayoutSections({
-        bottomComposer: true,
-        references: Boolean(templatePreviewImage(selectedCase))
-      });
-    }
-    setPromptSuggestion(null);
-    setPreviewImage(null);
-  }, [selectedCase]);
-
-  useEffect(() => {
-    if (!appendTemplateRequest?.prompt) return;
-    setPrompt(appendTemplateRequest.prompt.trim());
-    updateLayoutSections({ bottomComposer: true, composerFolded: false });
-    setStatus('success');
-    setMessage(t('statusMessages.templateLoaded', '已载入独立提示词，可继续编辑。'));
-    window.setTimeout(() => setStatus('idle'), 1200);
-    onAppendTemplateConsumed?.(appendTemplateRequest.id);
-  }, [appendTemplateRequest?.id]);
-
   const {
     appendReferenceImages,
     applyDetectedPngMeta,
@@ -1373,30 +816,6 @@ export function CreationDesk({
     focusCanvasOnNodes(canvasNodes, selectedCanvasNodeId);
   }, [focusSignal]);
 
-  useEffect(() => {
-    if (firstRunRequest?.generate === false && firstRunRequest.mode !== 'video' && imageModelOptions.some((item) => item.id === firstRunRequest.model)) {
-      setModel(firstRunRequest.model);
-      return;
-    }
-    if (!imageModelOptions.some((item) => item.id === model)) {
-      setModel(imageModelOptions[0]?.id || (usesPlatformProvider ? '' : IMAGE_MODELS[0]));
-    }
-  }, [modelOptions?.image, usesPlatformProvider, mode]);
-
-  useEffect(() => {
-    if (usesPlatformProvider) {
-      if (firstRunRequest?.generate === false && firstRunRequest.mode === 'video' && videoModelOptions.some((item) => item.id === firstRunRequest.model)) {
-        setVideoModel(firstRunRequest.model);
-        return;
-      }
-      if (!videoModelOptions.some((item) => item.id === videoModel)) setVideoModel(videoModelOptions[0]?.id || '');
-      return;
-    }
-    if (syncedVideoModelOptions.length && !syncedVideoModelOptions.some((item) => item.id === videoModel)) {
-      setVideoModel(syncedVideoModelOptions[0].id);
-    }
-  }, [modelOptions?.video, usesPlatformProvider]);
-
   useEffect(() => () => {
     generationRef.current.controller?.abort();
     for (const context of generationContextsRef.current.values()) {
@@ -1405,98 +824,6 @@ export function CreationDesk({
     }
     generationContextsRef.current.clear();
   }, []);
-
-  useEffect(() => {
-    if (!pendingCanvasGenerate) return;
-    if (selectedCanvasNodeId !== pendingCanvasGenerate.nodeId) return;
-    if (mode !== pendingCanvasGenerate.mode) return;
-    if (prompt !== pendingCanvasGenerate.prompt) return;
-    setPendingCanvasGenerate(null);
-    closeCanvasEditor();
-    openGenerationConfirm({
-      mode: pendingCanvasGenerate.mode,
-      prompt: pendingCanvasGenerate.prompt,
-      rawPrompt: pendingCanvasGenerate.rawPrompt,
-      workflow: pendingCanvasGenerate.workflow,
-      referenceItems: pendingCanvasGenerate.referenceItems,
-      referencesOpen: pendingCanvasGenerate.referencesOpen,
-      selectedCanvasNodeId: pendingCanvasGenerate.nodeId,
-      selectedCanvasNodeSnapshot: pendingCanvasGenerate.selectedCanvasNodeSnapshot
-    });
-  }, [pendingCanvasGenerate?.requestId, selectedCanvasNodeId, mode, prompt]);
-
-  // Fire the confirm dialog for a staged node reroll once selection, prompt,
-  // and (when the reroll changed the aspect) the size params have all synced.
-  // Gating on `size` too is what separates this from pendingCanvasGenerate:
-  // a "reroll at 16:9" must not open the confirm until setAspect/setCustomSize
-  // have propagated, otherwise the task would capture the old dimensions.
-  useEffect(() => {
-    if (!pendingCanvasReroll) return;
-    if (selectedCanvasNodeId !== pendingCanvasReroll.nodeId) return;
-    if (mode !== 'image') return;
-    if (prompt !== pendingCanvasReroll.prompt) return;
-    if (sizeFromAspect(aspect, customSize) !== pendingCanvasReroll.size) return;
-    setPendingCanvasReroll(null);
-    openGenerationConfirm({
-      mode: 'image',
-      prompt: pendingCanvasReroll.prompt,
-      rawPrompt: pendingCanvasReroll.rawPrompt,
-      workflow: pendingCanvasReroll.workflow,
-      referenceItems: [],
-      referencesOpen: false,
-      selectedCanvasNodeId: pendingCanvasReroll.nodeId,
-      selectedCanvasNodeSnapshot: pendingCanvasReroll.selectedCanvasNodeSnapshot
-    });
-  }, [pendingCanvasReroll?.requestId, selectedCanvasNodeId, mode, prompt, aspect, customSize]);
-
-  useEffect(() => {
-    if (!pendingSuggestionGenerate) return;
-    if (prompt !== pendingSuggestionGenerate.prompt) return;
-    setPendingSuggestionGenerate(null);
-    openGenerationConfirm();
-  }, [pendingSuggestionGenerate?.requestId, prompt]);
-
-  function applyCreativeRecipe(recipe) {
-    if (!recipe) return;
-    const nextSize = normalizeSize(recipe.size);
-    setAspect(normalizeAspect(recipe.aspect, nextSize));
-    setCustomSize(nextSize);
-    setQuality(normalizeQuality(recipe.quality));
-    setResolutionTier(normalizeResolutionTier(recipe.resolutionTier));
-    setActiveRecipeId(recipe.id);
-    const recipePrompt = recipeDisplayPrompt(recipe, language);
-    const recipePrefix = t('recipes.prefix', '配方增强：');
-    setPrompt((current) => {
-      const base = stripCreativeRecipePrompt(current);
-      if (!base) return recipePrompt;
-      if (base.includes(recipePrompt)) return base;
-      return `${base}\n\n${recipePrefix}${recipePrompt}`;
-    });
-    setStatus('idle');
-    setMessage('');
-  }
-
-  async function applyPromptPreset(item) {
-    if (!item?.id) return;
-    if (!isAuthenticated) {
-      onRequireLogin();
-      return;
-    }
-    setCaseResolving(true);
-    try {
-      const historyClient = createHistoryClient({ session: loadSession() });
-      const preset = await historyClient.getPromptPreset(item.id);
-      if (preset?.prompt) {
-        setPrompt(preset.prompt);
-        updateLayoutSections({ bottomComposer: true });
-      }
-    } catch (error) {
-      setStatus('error');
-      setMessage(error?.message || t('statusMessages.presetLoadFailed', '快捷提示词读取失败。'));
-    } finally {
-      setCaseResolving(false);
-    }
-  }
 
   const {
     optimizingPrompt,
@@ -2029,61 +1356,82 @@ export function CreationDesk({
     t
   });
 
-  const applyWorkflowAnchorsToPrompt = (anchorText) => {
-    const clean = String(anchorText || '').trim();
-    if (!clean) return;
-    setPrompt((current) => {
-      const existing = String(current || '').trim();
-      if (!existing) return clean;
-      if (existing.includes(clean)) return existing;
-      return `${clean}\n\n${existing}`;
-    });
-    setStatus('success');
-    setMessage(t('workflow.anchorsApplied', '已将角色/场景连贯性锚点套用到提示词。'));
-  };
-
-  const prepareWorkflowImageBatch = (anchorText = '') => {
-    setSelectedCanvasNodeId('');
-    setMode('image');
-    if (anchorText) applyWorkflowAnchorsToPrompt(anchorText);
-    setCount(clampCountForProvider(4, currentImageProvider, normalizeCount));
-    updateLayoutSections({
-      bottomComposer: true,
-      composerFolded: false,
-      composerParameters: false
-    });
-    setStatus('idle');
-    setMessage(t('workflow.imageBatchReady', '已切到批量图片设置，填写提示词后可一次生成多张关键帧。'));
-  };
-  const enqueueWorkflowVideoBatch = (nodes) => {
-    const targets = (Array.isArray(nodes) ? nodes : []).filter((node) => node?.kind !== 'video' && node?.url);
-    if (!targets.length) return;
-    const anchorPrefix = [consistencyAnchors.character, consistencyAnchors.scene, consistencyAnchors.style].map((item) => String(item || '').trim()).filter(Boolean).join(' · ');
-    const baseInstruction = t('workflow.defaultVideoInstruction', '基于这个关键帧生成连贯镜头，保持人物、场景、光线和构图一致。');
-    const instruction = anchorPrefix ? `${anchorPrefix}。${baseInstruction}` : baseInstruction;
-    const batchId = createGenerationTaskId();
-    let accepted = 0;
-    targets.forEach((node, index) => {
-      const plan = buildCanvasContinuationPlan(node, instruction, { mode: 'video' });
-      const task = buildGenerationTask({
-        mode: 'video',
-        prompt: plan.generationPrompt,
-        rawPrompt: instruction,
-        workflow: plan.workflow,
-        selectedCanvasNodeId: node.id,
-        selectedCanvasNodeSnapshot: { ...node },
-        videoReferenceFiles: [],
-        batchId,
-        batchIndex: index,
-        batchTotal: targets.length
-      });
-      if (enqueueGenerationTask(task)) accepted += 1;
-    });
-    if (accepted) {
-      setMode('video');
-      setMessage(t('workflow.batchQueued', '已提交 {count} 个图生视频任务。', { count: accepted }));
-    }
-  };
+  const {
+    applyCreativeRecipe,
+    applyPromptPreset,
+    applyWorkflowAnchorsToPrompt,
+    prepareWorkflowImageBatch,
+    enqueueWorkflowVideoBatch
+  } = useDeskTemplateAndCaseSync({
+    activeWorkspace,
+    selectedCase,
+    appendTemplateRequest,
+    onAppendTemplateConsumed,
+    firstRunRequest,
+    onFirstRunRequestConsumed,
+    onResolveCase,
+    draftRef,
+    mode,
+    setMode,
+    prompt,
+    setPrompt,
+    model,
+    setModel,
+    aspect,
+    setAspect,
+    customSize,
+    setCustomSize,
+    setQuality,
+    setResolutionTier,
+    setOutputFormat,
+    setModeration,
+    setCount,
+    videoModel,
+    setVideoModel,
+    setVideoAspect,
+    setVideoDuration,
+    setVideoFps,
+    setVideoMotion,
+    setVideoStyle,
+    setVideoQuality,
+    setNegativePrompt,
+    setSelectedCanvasNodeId,
+    selectedCanvasNodeId,
+    workspaceFlowMode,
+    providerSettings,
+    apiKey,
+    isAuthenticated,
+    modelOptions,
+    usesPlatformProvider,
+    imageModelOptions,
+    syncedVideoModelOptions,
+    videoModelOptions,
+    currentImageProvider,
+    consistencyAnchors,
+    setActiveRecipeId,
+    setCaseResolving,
+    setPromptSuggestion,
+    setPreviewImage,
+    setVideoResults,
+    setVideoTask,
+    setStatus,
+    setMessage,
+    updateLayoutSections,
+    buildGenerationTask,
+    enqueueGenerationTask,
+    enqueueIndependentImageBatch,
+    openGenerationConfirm,
+    closeCanvasEditor,
+    pendingCanvasGenerate,
+    setPendingCanvasGenerate,
+    pendingCanvasReroll,
+    setPendingCanvasReroll,
+    pendingSuggestionGenerate,
+    setPendingSuggestionGenerate,
+    onRequireLogin,
+    language,
+    t
+  });
 
   return (
     <section className={`creationDesk ${workspaceFlowMode === 'single' ? 'singleFlowMode' : `canvasFlowMode ${workflowCanvasActive ? 'workflowCanvasMode' : 'workflowBoardMode'}`} ${layoutSections.references ? 'referencesOpen' : ''} ${layoutSections.bottomComposer ? 'composerOpen' : ''} ${composerThreadHasContent ? 'composerHasThread' : ''} ${layoutSections.composerParameters === false ? 'composerParamsCollapsed' : ''} paramRailCollapsed ${composerFolded ? 'composerFolded' : ''}`}>
@@ -2143,87 +1491,45 @@ export function CreationDesk({
           </div>
         </div>
         {workspaceFlowMode === 'canvas' ? (
-          workflowCanvasActive ? (
-          <CanvasPlane
-            canvasView={canvasView}
-            canvasNodes={canvasNodes}
-            selectedCanvasNode={selectedCanvasNode}
-            setCanvasZoom={setCanvasZoom}
-            resetCanvasView={resetCanvasView}
-            frameCanvasNodes={frameCanvasNodes}
-            renderedCanvasEdges={renderedCanvasEdges}
-            canvasLinkPreview={canvasLinkPreview}
-            selectedCanvasNodeId={selectedCanvasNodeId}
-            canvasLinkDraft={canvasLinkDraft}
-            canvasPerformanceMode={canvasPerformanceMode}
-            resolveCanvasEdgeLineageClass={resolveCanvasEdgeLineageClass}
-            outputFormat={outputFormat}
-            currentDownloadMeta={currentDownloadMeta}
-            visibleCanvasNodeIds={visibleCanvasNodeIds}
-            childNodeIds={childNodeIds}
-            parentNodeIds={parentNodeIds}
-            linkedNodeIds={linkedNodeIds}
-            canvasEditorNodeId={canvasEditorNodeId}
-            canvasEditorPrompt={canvasEditorPrompt}
-            canvasEditorMode={canvasEditorMode}
-            status={status}
-            generationActionClass={generationActionClass}
-            generationActionDisabled={generationActionDisabled}
-            generationActionLabel={generationActionLabel}
-            startCanvasNodeDrag={startCanvasNodeDrag}
-            startCanvasNodeResize={startCanvasNodeResize}
-            finishCanvasLink={finishCanvasLink}
-            startCanvasLink={startCanvasLink}
-            handleCanvasNodeMediaClick={handleCanvasNodeMediaClick}
-            openCanvasEditor={openCanvasEditor}
-            closeCanvasEditor={closeCanvasEditor}
-            setCanvasEditorPrompt={setCanvasEditorPrompt}
-            changeCanvasEditorMode={changeCanvasEditorMode}
-            previewCanvasNode={previewCanvasNode}
-            handleShareResult={handleShareResult}
-            setCanvasNodeAsReference={setCanvasNodeAsReference}
-            copyCanvasNodePrompt={copyCanvasNodePrompt}
-            deleteCanvasNode={deleteCanvasNode}
-            generateFromCanvasEditor={generateFromCanvasEditor}
-            rerollCanvasNode={rerollCanvasNode}
-            imageAspectOptions={imageAspectOptions}
-            primaryVideoResult={primaryVideoResult}
-            mode={mode}
-            openBottomParamShelf={openBottomParamShelf}
-            workPreviewImage={workPreviewImage}
-            workPreviewFallback={workPreviewFallback}
-            previewAlt={previewAlt}
-            hasPrimaryResult={hasPrimaryResult}
-            selectedCase={selectedCase}
+          <DeskCanvasStage
+            workflowCanvasActive={workflowCanvasActive}
             t={t}
+            canvasPlaneProps={{
+              canvasView, canvasNodes, selectedCanvasNode, setCanvasZoom, resetCanvasView,
+              frameCanvasNodes, renderedCanvasEdges, canvasLinkPreview, selectedCanvasNodeId,
+              canvasLinkDraft, canvasPerformanceMode, resolveCanvasEdgeLineageClass, outputFormat,
+              currentDownloadMeta, visibleCanvasNodeIds, childNodeIds, parentNodeIds, linkedNodeIds,
+              canvasEditorNodeId, canvasEditorPrompt, canvasEditorMode, status,
+              generationActionClass, generationActionDisabled, generationActionLabel,
+              startCanvasNodeDrag, startCanvasNodeResize, finishCanvasLink, startCanvasLink,
+              handleCanvasNodeMediaClick, openCanvasEditor, closeCanvasEditor, setCanvasEditorPrompt,
+              changeCanvasEditorMode, previewCanvasNode, handleShareResult, setCanvasNodeAsReference,
+              copyCanvasNodePrompt, deleteCanvasNode, generateFromCanvasEditor, rerollCanvasNode,
+              imageAspectOptions, primaryVideoResult, mode, openBottomParamShelf,
+              workPreviewImage, workPreviewFallback, previewAlt, hasPrimaryResult, selectedCase
+            }}
+            storyboardProps={{
+              nodes: canvasNodes,
+              queueItems: activeGenerationQueueItems,
+              selectedNodeId: selectedCanvasNodeId,
+              videoModel,
+              videoAspect,
+              videoDuration: `${videoDuration}s`,
+              onSelect: (node) => setSelectedCanvasNodeId(node.id),
+              onPreview: previewCanvasNode,
+              onContinue: (node) => openWorkflowComposerForNode(node),
+              onPrepareVideo: (node) => openWorkflowComposerForNode(node, 'video'),
+              onStartImageBatch: prepareWorkflowImageBatch,
+              onBatchVideo: enqueueWorkflowVideoBatch,
+              consistencyAnchors,
+              onConsistencyAnchorsChange: setConsistencyAnchors,
+              onApplyAnchorsToPrompt: applyWorkflowAnchorsToPrompt
+            }}
           />
-          ) : (
-            <StudioErrorBoundary scope="panel" t={t}>
-              <React.Suspense fallback={null}>
-                <WorkflowStoryboard
-                nodes={canvasNodes}
-                queueItems={activeGenerationQueueItems}
-                selectedNodeId={selectedCanvasNodeId}
-                videoModel={videoModel}
-                videoAspect={videoAspect}
-                videoDuration={`${videoDuration}s`}
-                t={t}
-                onSelect={(node) => setSelectedCanvasNodeId(node.id)}
-                onPreview={previewCanvasNode}
-                onContinue={(node) => openWorkflowComposerForNode(node)}
-                onPrepareVideo={(node) => openWorkflowComposerForNode(node, 'video')}
-                onStartImageBatch={prepareWorkflowImageBatch}
-                onBatchVideo={enqueueWorkflowVideoBatch}
-                consistencyAnchors={consistencyAnchors}
-                onConsistencyAnchorsChange={setConsistencyAnchors}
-                onApplyAnchorsToPrompt={applyWorkflowAnchorsToPrompt}
-              />
-            </React.Suspense>
-            </StudioErrorBoundary>
-          )
         ) : (
-          <SingleGenerationWorkspace
-            t={t}
+          <StudioErrorBoundary scope="panel" t={t}>
+            <SingleGenerationWorkspace
+              t={t}
             prompt={prompt}
             setPrompt={setPrompt}
             handleComposerPromptPaste={handleComposerPromptPaste}
@@ -2332,294 +1638,71 @@ export function CreationDesk({
             compareBeforeUrl={compareBeforeUrl}
             openCompareForResult={openCompareForResult}
             handleExtendResultToCanvas={handleExtendResultToCanvas}
-          />
+            />
+          </StudioErrorBoundary>
         )}
       </div>
       {workspaceFlowMode === 'canvas' ? (
-        <>
-          <StudioErrorBoundary scope="panel" t={t}>
-            <React.Suspense fallback={null}>
-              <RightContextPanel
-                layoutSections={layoutSections}
-                toggleLayoutSection={toggleLayoutSection}
-                mode={mode}
-                referenceFiles={referenceFiles}
-                videoReferenceFiles={videoReferenceFiles}
-                referenceSideCount={referenceSideCount}
-                referenceSideLimit={referenceSideLimit}
-                sidePromptText={sidePromptText}
-                sidePromptSource={sidePromptSource}
-                maskEditorRef={maskEditorRef}
-                maskSourceFile={maskSourceFile}
-                maskSourcePreview={maskSourcePreview}
-                setReferenceItems={setReferenceItems}
-                maskExportUrl={maskExportUrl}
-                setMaskExportUrl={setMaskExportUrl}
-                setStatus={setStatus}
-                setMessage={setMessage}
-                clearReferenceImages={clearReferenceImages}
-                handleMaskExportReady={handleMaskExportReady}
-                selectedCanvasNode={selectedCanvasNode}
-                generateMaskFromPanel={generateMaskFromPanel}
-                status={status}
-                videoDropActive={videoDropActive}
-                setVideoDropActive={setVideoDropActive}
-                appendVideoReferenceImage={appendVideoReferenceImage}
-                videoReferencePasteFiles={videoReferencePasteFiles}
-                videoReferencePreviews={videoReferencePreviews}
-                setPreviewImage={setPreviewImage}
-                videoModel={videoModel}
-                model={model}
-                prompt={prompt}
-                removeVideoReferenceImage={removeVideoReferenceImage}
-                referencePreviews={referencePreviews}
-                selectedLibraryReferenceThumb={selectedLibraryReferenceThumb}
-                selectedLibraryReferenceFull={selectedLibraryReferenceFull}
-                selectedLibraryReferenceFallback={selectedLibraryReferenceFallback}
-                selectedLibraryReferenceTitle={selectedLibraryReferenceTitle}
-                selectedCase={selectedCase}
-                referenceDropActive={referenceDropActive}
-                setReferenceDropActive={setReferenceDropActive}
-                appendReferenceImages={appendReferenceImages}
-                referencePasteFiles={referencePasteFiles}
-                referenceItems={referenceItems}
-                updateReferenceRole={updateReferenceRole}
-                moveReferenceImage={moveReferenceImage}
-                removeReferenceImage={removeReferenceImage}
-                copySidePrompt={copySidePrompt}
-                promptSuggestion={promptSuggestion}
-                replaceSuggestion={replaceSuggestion}
-                useSuggestionForGenerate={useSuggestionForGenerate}
-                t={t}
-              />
-            </React.Suspense>
-          </StudioErrorBoundary>
-          <StudioErrorBoundary scope="panel" t={t}>
-            <React.Suspense fallback={null}>
-              <DeskParameterDrawer
-                activeWorkspace={activeWorkspace}
-                availableDeskModes={availableDeskModes}
-                mode={mode}
-                setMode={setMode}
-                deskModeLabel={deskModeLabel}
-                selectedCase={selectedCase}
-                categoryLabel={categoryLabel}
-                visiblePromptPresets={visiblePromptPresets}
-                applyPromptPreset={applyPromptPreset}
-                caseResolving={caseResolving}
-                activeRecipeId={activeRecipeId}
-                applyCreativeRecipe={applyCreativeRecipe}
-                layoutSections={layoutSections}
-                toggleLayoutSection={toggleLayoutSection}
-                referenceFiles={referenceFiles}
-                videoReferenceFiles={videoReferenceFiles}
-                composerRouteLabel={composerRouteLabel}
-                hasVideoModels={hasVideoModels}
-                videoModel={videoModel}
-                setVideoModel={setVideoModel}
-                videoModelOptions={videoModelOptions}
-                videoDuration={videoDuration}
-                setVideoDuration={setVideoDuration}
-                videoAspect={videoAspect}
-                setVideoAspect={setVideoAspect}
-                videoFps={videoFps}
-                setVideoFps={setVideoFps}
-                videoSize={videoSize}
-                videoMotion={videoMotion}
-                setVideoMotion={setVideoMotion}
-                videoMotionLabel={videoMotionLabel}
-                videoStyle={videoStyle}
-                setVideoStyle={setVideoStyle}
-                videoStyleLabel={videoStyleLabel}
-                videoQuality={videoQuality}
-                setVideoQuality={setVideoQuality}
-                negativePrompt={negativePrompt}
-                setNegativePrompt={setNegativePrompt}
-                model={model}
-                setModel={setModel}
-                imageModelOptions={imageModelOptions}
-                countValue={countValue}
-                setCount={setCount}
-                imageCountRange={imageCountRange}
-                currentImageProvider={currentImageProvider}
-                aspect={aspect}
-                setAspect={setAspect}
-                imageAspectOptions={imageAspectOptions}
-                aspectLabel={aspectLabel}
-                setCustomSize={setCustomSize}
-                customSize={customSize}
-                customSizeOptions={customSizeOptions}
-                customSizeLabel={customSizeLabel}
-                quality={quality}
-                setQuality={setQuality}
-                imageQualityOptions={imageQualityOptions}
-                qualityLabel={qualityLabel}
-                resolutionTier={resolutionTier}
-                setResolutionTier={setResolutionTier}
-                imageResolutionTierOptions={imageResolutionTierOptions}
-                resolutionTierLabel={resolutionTierLabel}
-                outputFormat={outputFormat}
-                setOutputFormat={setOutputFormat}
-                imageOutputFormatOptions={imageOutputFormatOptions}
-                moderation={moderation}
-                setModeration={setModeration}
-                moderationLabel={moderationLabel}
-                size={size}
-                usesPlatformProvider={usesPlatformProvider}
-                modelsStatus={modelsStatus}
-                activeVideoModelInfo={activeVideoModelInfo}
-                activeModelInfo={activeModelInfo}
-                videoTask={videoTask}
-                usageSummary={usageSummary}
-                optimizeCurrentPrompt={optimizeCurrentPrompt}
-                optimizingPrompt={optimizingPrompt}
-                handleGenerateAction={handleGenerateAction}
-                generationActionClass={generationActionClass}
-                generationActionDisabled={generationActionDisabled}
-                generationActionIcon={generationActionIcon}
-                generationActionLabel={generationActionLabel}
-                progress={progress}
-                status={status}
-                timing={timing}
-                message={message}
-                isGenerating={isGenerating}
-                stopGeneration={stopGeneration}
-                t={t}
-              />
-            </React.Suspense>
-          </StudioErrorBoundary>
-      <section className={`resultStage ${hasPrimaryResult ? 'hasResult' : ''}`}>
-        <div className="resultStageHead">
-          <strong>{mode === 'video' ? t('canvas.videoResult', '视频结果') : t('composer.resultTitle', '生成结果')}</strong>
-          <span>{hasPrimaryResult ? t('composer.resultCount', '共 {count} 张', { count: mode === 'video' ? videoResults.length : results.length }) : t('composer.pending', '待生成')}</span>
-        </div>
-        {mode === 'video' ? (
-          <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
-        ) : (
-          <ResultGrid
-            urls={results}
-            outputFormat={outputFormat}
-            downloadMeta={currentDownloadMeta}
-            generatingCount={isGenerating ? Math.max(1, countValue) : 0}
-            compareAvailable={Boolean(compareBeforeUrl)}
-            onCompare={openCompareForResult}
-            onExtendToCanvas={handleExtendResultToCanvas}
-            onPreview={(url, index) => setPreviewImage({ url, index })}
-            onShare={handleShareResult}
-            t={t}
-          />
-        )}
-      </section>
-      <BottomComposerPanel
-        composerFolded={composerFolded}
-        composerRouteLabel={workspaceFlowMode === 'single' ? composerRouteLabel : ''}
-        composerThreadHasContent={composerThreadHasContent}
-        hasLiveStatus={workspaceFlowMode === 'single' && composerGenerationVisible}
-        hasLineage={Boolean(selectedCanvasNode)}
-        hasReferences={layoutSections.references}
-        isOpen={layoutSections.bottomComposer}
-        onClose={foldComposerPanel}
-        onFoldToggle={toggleComposerFold}
-        onOpen={openComposerPanel}
-        paramsExpanded={layoutSections.composerParameters !== false}
-        selectedCanvasNode={selectedCanvasNode}
-        t={t}
-      >
-        {workspaceFlowMode === 'single' && layoutSections.bottomComposer && !composerFolded && composerGenerationVisible ? (
-          <ComposerLiveStatus
-            progress={progress}
-            status={status}
-            message={message}
-            timing={timing}
-            modelLabel={mode === 'video' ? videoModel : model}
-            routeLabel={composerRouteLabel}
-            isGenerating={isGenerating}
-            onStop={stopGeneration}
-            onRetry={openRegenerateDialog}
-            now={composerNow}
-            stallNoticeMs={GENERATION_STALL_NOTICE_MS}
-            t={t}
-          />
-        ) : null}
-        {layoutSections.bottomComposer && !composerFolded && composerThreadHasContent ? (
-          <ComposerThread
-            ref={composerThreadRef}
-            messages={assistantMessages}
-            onUseFinalPrompt={setPrompt}
-            t={t}
-          />
-        ) : null}
-        <ComposerPromptRow
-          assistantDisabled={status === 'loading' || optimizingPrompt || caseResolving}
-          generationActionClass={generationActionClass}
-          generationActionDisabled={generationActionDisabled}
-          generationActionIcon={compactGenerationActionIcon}
-          generationActionLabel={generationActionLabel}
-          isDroppingReference={referenceDropActive || videoDropActive}
-          optimizingPrompt={optimizingPrompt}
-          onAssistantAction={sendAssistantMessage}
-          onChange={(event) => setPrompt(event.target.value)}
-          onDragEnter={handleComposerReferenceDragEnter}
-          onDragLeave={handleComposerReferenceDragLeave}
-          onDragOver={handleComposerReferenceDragOver}
-          onDrop={handleComposerReferenceDrop}
-          onFocus={handleComposerPromptFocus}
-          onGenerateAction={handleGenerateAction}
-          onKeyDown={handleComposerPromptKeyDown}
-          onPaste={handleComposerPromptPaste}
-          placeholder={composerPromptPlaceholder}
-          prompt={prompt}
+        <DeskCanvasPanels
           t={t}
+          rightContextProps={{
+            layoutSections, toggleLayoutSection, mode, referenceFiles, videoReferenceFiles,
+            referenceSideCount, referenceSideLimit, sidePromptText, sidePromptSource,
+            maskEditorRef, maskSourceFile, maskSourcePreview, setReferenceItems, maskExportUrl,
+            setMaskExportUrl, setStatus, setMessage, clearReferenceImages, handleMaskExportReady,
+            selectedCanvasNode, generateMaskFromPanel, status, videoDropActive, setVideoDropActive,
+            appendVideoReferenceImage, videoReferencePasteFiles, videoReferencePreviews,
+            setPreviewImage, videoModel, model, prompt, removeVideoReferenceImage,
+            referencePreviews, selectedLibraryReferenceThumb, selectedLibraryReferenceFull,
+            selectedLibraryReferenceFallback, selectedLibraryReferenceTitle, selectedCase,
+            referenceDropActive, setReferenceDropActive, appendReferenceImages, referencePasteFiles,
+            referenceItems, updateReferenceRole, moveReferenceImage, removeReferenceImage,
+            copySidePrompt, promptSuggestion, replaceSuggestion, useSuggestionForGenerate
+          }}
+          parameterDrawerProps={{
+            activeWorkspace, availableDeskModes, mode, setMode, deskModeLabel, selectedCase,
+            categoryLabel, visiblePromptPresets, applyPromptPreset, caseResolving, activeRecipeId,
+            applyCreativeRecipe, layoutSections, toggleLayoutSection, referenceFiles,
+            videoReferenceFiles, composerRouteLabel, hasVideoModels, videoModel, setVideoModel,
+            videoModelOptions, videoDuration, setVideoDuration, videoAspect, setVideoAspect,
+            videoFps, setVideoFps, videoSize, videoMotion, setVideoMotion, videoMotionLabel,
+            videoStyle, setVideoStyle, videoStyleLabel, videoQuality, setVideoQuality,
+            negativePrompt, setNegativePrompt, model, setModel, imageModelOptions, countValue,
+            setCount, imageCountRange, currentImageProvider, aspect, setAspect,
+            imageAspectOptions, aspectLabel, setCustomSize, customSize, customSizeOptions,
+            customSizeLabel, quality, setQuality, imageQualityOptions, qualityLabel,
+            resolutionTier, setResolutionTier, imageResolutionTierOptions, resolutionTierLabel,
+            outputFormat, setOutputFormat, imageOutputFormatOptions, moderation, setModeration,
+            moderationLabel, size, usesPlatformProvider, modelsStatus, activeVideoModelInfo,
+            activeModelInfo, videoTask, usageSummary, optimizeCurrentPrompt, optimizingPrompt,
+            handleGenerateAction, generationActionClass, generationActionDisabled,
+            generationActionIcon, generationActionLabel, progress, status, timing, message,
+            isGenerating, stopGeneration
+          }}
+          composerSectionProps={{
+            workspaceFlowMode, activeWorkspace, layoutSections, toggleLayoutSection,
+            updateLayoutSections, composerFolded, foldComposerPanel, toggleComposerFold,
+            openComposerPanel, composerRouteLabel, composerThreadHasContent,
+            composerGenerationVisible, selectedCanvasNode, composerThreadRef, assistantMessages,
+            setPrompt, mode, setMode, model, setModel, videoModel, setVideoModel, prompt,
+            hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
+            setPreviewImage, handleShareResult, outputFormat, isGenerating, countValue, setCount,
+            currentImageProvider, compareBeforeUrl, openCompareForResult,
+            handleExtendResultToCanvas, progress, status, message, timing, stopGeneration,
+            openRegenerateDialog, composerNow, optimizingPrompt, caseResolving,
+            generationActionClass, generationActionDisabled, compactGenerationActionIcon,
+            generationActionLabel, referenceDropActive, videoDropActive, sendAssistantMessage,
+            handleComposerReferenceDragEnter, handleComposerReferenceDragLeave,
+            handleComposerReferenceDragOver, handleComposerReferenceDrop,
+            handleComposerPromptFocus, handleGenerateAction, handleComposerPromptKeyDown,
+            handleComposerPromptPaste, composerPromptPlaceholder, aspect, setAspect, aspectLabel,
+            deskModeLabel, availableDeskModes, hasVideoModels, imageAspectOptions, imageCountRange,
+            imageCountSuffix, imageModelOptions, imageQualityOptions, imageResolutionTierOptions,
+            providerProfiles, activeProviderProfileId, onSelectProvider, quality, setQuality,
+            qualityLabel, resolutionTier, setResolutionTier, resolutionTierLabel, setCustomSize,
+            videoAspect, setVideoAspect, videoDuration, setVideoDuration, videoModelOptions
+          }}
         />
-        {layoutSections.bottomComposer && !composerFolded ? (
-          <ComposerParamShelf
-            activeWorkspace={activeWorkspace}
-            aspect={aspect}
-            aspectLabel={aspectLabel}
-            countValue={countValue}
-            deskModeLabel={deskModeLabel}
-            deskModes={availableDeskModes}
-            hasVideoModels={hasVideoModels}
-            imageAspectOptions={imageAspectOptions}
-            imageCountRange={imageCountRange}
-            imageCountSuffix={imageCountSuffix}
-             imageModelOptions={imageModelOptions}
-             imageQualityOptions={imageQualityOptions}
-             imageResolutionTierOptions={imageResolutionTierOptions}
-             layoutSections={layoutSections}
-             mode={mode}
-             model={model}
-             providerProfiles={providerProfiles}
-             activeProviderProfileId={activeProviderProfileId}
-             onProviderChange={onSelectProvider}
-             onAspectChange={setAspect}
-            onCountChange={(value) => setCount(clampCountForProvider(value, currentImageProvider, normalizeCount))}
-            onModeChange={setMode}
-            onModelChange={setModel}
-            onQualityChange={setQuality}
-            onResolutionTierChange={setResolutionTier}
-            onVideoAspectChange={setVideoAspect}
-            onVideoDurationChange={setVideoDuration}
-            onVideoModelChange={setVideoModel}
-            quality={quality}
-            qualityLabel={qualityLabel}
-            resolutionTier={resolutionTier}
-            resolutionTierLabel={resolutionTierLabel}
-            resolutionTierLabels={RESOLUTION_TIER_LABELS}
-            setCustomSize={setCustomSize}
-            t={t}
-            toggleLayoutSection={toggleLayoutSection}
-            updateLayoutSections={updateLayoutSections}
-            videoAspect={videoAspect}
-            videoAspectOptions={VIDEO_ASPECT_OPTIONS}
-            videoDuration={videoDuration}
-            videoDurations={VIDEO_DURATIONS}
-            videoModel={videoModel}
-            videoModelOptions={videoModelOptions}
-          />
-        ) : null}
-      </BottomComposerPanel>
-        </>
       ) : null}
       <StudioDeskOverlays
         regenerateDialogOpen={regenerateDialogOpen}

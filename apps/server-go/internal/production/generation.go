@@ -555,7 +555,9 @@ func (g *GenerationManager) Cancel(auth AuthContext, jobID string) (map[string]a
 	current["updatedAt"] = nowISO
 	current["completedAt"] = nowISO
 	current["error"] = map[string]any{"code": errCode, "message": errMsg}
-	_ = g.store.WriteJobs(auth.UserDir, jobs)
+	if wErr := g.store.WriteJobs(auth.UserDir, jobs); wErr != nil {
+		slog.Warn("failed to write generation jobs", "jobId", jobID, "error", wErr)
+	}
 	g.emitStreamEvent(auth.UserKey, "job", current)
 	return current, nil
 }
@@ -574,7 +576,9 @@ func (g *GenerationManager) updateJob(auth AuthContext, jobID string, patch map[
 			}
 			j["updatedAt"] = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 			jobs[i] = j
-			_ = g.store.WriteJobs(auth.UserDir, jobs)
+			if wErr := g.store.WriteJobs(auth.UserDir, jobs); wErr != nil {
+				slog.Warn("failed to write generation jobs", "jobId", jobID, "error", wErr)
+			}
 			g.emitStreamEvent(auth.UserKey, "job", j)
 			return j
 		}
@@ -703,7 +707,9 @@ func (g *GenerationManager) finalizeSuccessJob(auth AuthContext, jobID string, b
 			}
 			j["updatedAt"] = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 			jobs[i] = j
-			_ = g.store.WriteJobs(auth.UserDir, jobs)
+			if wErr := g.store.WriteJobs(auth.UserDir, jobs); wErr != nil {
+				slog.Warn("failed to write generation jobs", "jobId", jobID, "error", wErr)
+			}
 			g.emitStreamEvent(auth.UserKey, "job", j)
 			return j
 		}

@@ -1,0 +1,49 @@
+import React from 'react';
+import { CanvasPlane } from './CanvasPlane.jsx';
+import { CanvasComposerSection } from './CanvasComposerSection.jsx';
+import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
+
+const WorkflowStoryboard = React.lazy(() => import('./workflowStoryboard.jsx').then((module) => ({
+  default: module.WorkflowStoryboard
+})));
+const RightContextPanel = React.lazy(() => import('./RightContextPanel.jsx').then((module) => ({
+  default: module.RightContextPanel
+})));
+const DeskParameterDrawer = React.lazy(() => import('./DeskParameterDrawer.jsx').then((module) => ({
+  default: module.DeskParameterDrawer
+})));
+
+export function DeskCanvasStage({ workflowCanvasActive, canvasPlaneProps, storyboardProps, t }) {
+  if (workflowCanvasActive) {
+    return (
+      <StudioErrorBoundary scope="panel" t={t}>
+        <CanvasPlane {...canvasPlaneProps} t={t} />
+      </StudioErrorBoundary>
+    );
+  }
+  return (
+    <StudioErrorBoundary scope="panel" t={t}>
+      <React.Suspense fallback={null}>
+        <WorkflowStoryboard {...storyboardProps} t={t} />
+      </React.Suspense>
+    </StudioErrorBoundary>
+  );
+}
+
+export function DeskCanvasPanels({ rightContextProps, parameterDrawerProps, composerSectionProps, t }) {
+  return (
+    <>
+      <StudioErrorBoundary scope="panel" t={t}>
+        <React.Suspense fallback={null}>
+          <RightContextPanel {...rightContextProps} t={t} />
+        </React.Suspense>
+      </StudioErrorBoundary>
+      <StudioErrorBoundary scope="panel" t={t}>
+        <React.Suspense fallback={null}>
+          <DeskParameterDrawer {...parameterDrawerProps} t={t} />
+        </React.Suspense>
+      </StudioErrorBoundary>
+      <CanvasComposerSection {...composerSectionProps} t={t} />
+    </>
+  );
+}

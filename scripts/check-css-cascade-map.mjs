@@ -70,16 +70,16 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.polish-legacy.css': {
-    lines: 4220,
-    important: 1063
+    lines: 2900,
+    important: 490
   },
   'src/styles/studio.canvas-workspace.css': {
     lines: 8,
     important: 0
   },
   'src/styles/studio.composer-workspace.css': {
-    lines: 4990,
-    important: 907
+    lines: 3840,
+    important: 760
   },
   'src/styles/studio.reference-overrides.css': {
     lines: 244,
@@ -90,8 +90,8 @@ const cssBudgets = {
     important: 54
   },
   'src/styles/studio.composer-shell.css': {
-    lines: 1900,
-    important: 1006
+    lines: 1700,
+    important: 865
   },
   'src/styles/studio.queue-progress.css': {
     lines: 529,
@@ -110,8 +110,8 @@ const cssBudgets = {
     important: 105
   },
   'src/styles/studio.composer-conversation.css': {
-    lines: 2648,
-    important: 1349
+    lines: 1990,
+    important: 915
   },
   'src/styles/studio.provider-settings.css': {
     lines: 430,
@@ -154,16 +154,16 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.composer-final.css': {
-    lines: 3830,
-    important: 1685
+    lines: 3260,
+    important: 1365
   },
   'src/styles/studio.imageforge-polish.css': {
     lines: 391,
     important: 142
   },
   'src/styles/studio.composer-codex.css': {
-    lines: 2005,
-    important: 1050
+    lines: 1950,
+    important: 1015
   },
   'src/styles/studio.workstation-shell.css': {
     lines: 976,

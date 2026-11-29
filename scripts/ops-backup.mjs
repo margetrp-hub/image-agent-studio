@@ -1,15 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fetchStudioEndpoint, loadOpsEnv } from './ops-env.mjs';
 
-const baseUrl = String(process.env.STUDIO_HISTORY_BASE_URL || process.env.STUDIO_API_BASE_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+loadOpsEnv();
 const token = process.env.STUDIO_BACKUP_TOKEN || process.env.STUDIO_API_TOKEN || process.env.STUDIO_AUTH_TOKEN || '';
 const outputDir = path.resolve(process.env.STUDIO_BACKUP_DIR || 'backups');
 
 if (!token) {
-  throw new Error('Set STUDIO_BACKUP_TOKEN before running backup.');
+  throw new Error('Set STUDIO_BACKUP_TOKEN (or define it in .env) before running backup.');
 }
 
-const response = await fetch(`${baseUrl}/studio-api/backup`, {
+const { response } = await fetchStudioEndpoint('/studio-api/backup', {
   headers: { Authorization: `Bearer ${token}` },
   signal: AbortSignal.timeout(120000)
 });

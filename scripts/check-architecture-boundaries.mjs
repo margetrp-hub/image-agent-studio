@@ -43,6 +43,12 @@ for (const dependency of Object.keys(allDependencies)) {
 
 const uiBoundaryFiles = [
   'src/studio.jsx',
+  'src/studio/components/CreationDesk.jsx',
+  'src/studio/components/DeskCanvasPanels.jsx',
+  'src/studio/components/RightContextPanel.jsx',
+  'src/studio/components/DeskParameterDrawer.jsx',
+  'src/studio/components/CanvasComposerSection.jsx',
+  'src/studio/hooks/useDeskGenerationEngine.js',
   'src/studio/components/settingsPanel.jsx',
   'src/studio/components/generationConfirmDialog.jsx',
   'src/studio/components/bottomComposerPanel.jsx'

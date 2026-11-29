@@ -3,7 +3,7 @@
 .studioLayout {
   --studio-topbar-height: 0px;
   --studio-shell-gap: 14px;
-  --studio-left-rail-width: clamp(248px, 20vw, 308px);
+  --studio-left-rail-width: clamp(278px, 21.8vw, 320px);
   --workbench-side-width: clamp(292px, 22vw, 320px);
   --workbench-side-reserved: 0px;
   --studio-radius-shell: 20px;

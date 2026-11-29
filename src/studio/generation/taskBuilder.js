@@ -50,7 +50,8 @@ export function buildGenerationTask(params, overrides = {}) {
     fallbackPrompt,
     batchId = '',
     batchIndex = 0,
-    batchTotal = 1
+    batchTotal = 1,
+    t = null
   } = params;
 
   const basePrompt = typeof overrides.prompt === 'string'
@@ -134,7 +135,7 @@ export function buildGenerationTask(params, overrides = {}) {
       style: videoStyle,
       negativePrompt
     }),
-    summary: basePrompt || fallbackPrompt || selectedCanvasNode?.prompt?.trim() || '未填写提示词'
+    summary: basePrompt || fallbackPrompt || selectedCanvasNode?.prompt?.trim() || (typeof t === 'function' ? t('statusMessages.emptyPromptSummary', '未填写提示词') : 'Untitled prompt')
   };
 }
 

@@ -1,5 +1,7 @@
 # Studio 轻量版
 
+> **使用范围提示**：本目录内的 `Dockerfile` 与 `compose.yml` 仅供 **已解压的 `image-agent-studio-lite-*.tar.gz` Release 发布包根目录** 使用（依赖发布包内附带的 `dist/` 与重定位 `Dockerfile`）。请勿在源码仓库根目录直接执行 `docker compose -f deploy/lite/compose.yml up`；源码仓部署请使用根目录 [`docker-compose.yml`](../../docker-compose.yml) 或 [`deploy/quickstart/docker-compose.go.yml`](../quickstart/docker-compose.go.yml)。
+
 本包与同一 Release 的完整版来自同一提交；保留创作、历史和任务服务，账号、模型与消费由已有 Sub2API / New API 提供。没有独立注册、充值或管理入口。
 
 1. 校验同 Release 的 `image-agent-studio-lite.sha256`，解压 `.tar.gz`。

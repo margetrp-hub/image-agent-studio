@@ -12,6 +12,10 @@
 
 ![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
+<p align="center">
+  <img src="docs/screenshots/canvas-workflow-zh.png" alt="Image Agent Studio 无限画布分支派生工作流" width="100%" />
+</p>
+
 ---
 
 ## 60 秒快速上手
@@ -23,7 +27,23 @@
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
 | **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
-| **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`），执行 `docker compose up --build -d` | [供应商与适配](./docs/PROVIDERS.md) |
+| **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
+
+### 三种运行模式对比（`local` / `gateway` / `standalone`）
+
+| 运行模式（`STUDIO_AUTH_MODE`） | 适用场景 | 账号与密钥归属 | 持久化存储 |
+| :--- | :--- | :--- | :--- |
+| **`local`**（桌面端 / 单容器快速版） | 个人创作与私密自托管 | 免登录单工作区（非回环地址自动启用 `STUDIO_LOCAL_WORKSPACE_TOKEN`） | 本地 `data/` 与 SQLite WAL |
+| **`gateway`**（标准 Compose 默认） | 已有 Sub2API / NewAPI 团队站 | 账号与额度归属上游网关；手动 API Key 仅存 `sessionStorage` | 网关凭据 + Studio 工作区 |
+| **`standalone`**（独立多用户站点） | 团队/商业积分与平台模型分发 | PBKDF2-SHA256 独立账号、AES-256-GCM 渠道密钥与积分/CDK 账本 | 纯 Go SQLite WAL（`auth.sqlite`） |
+
+**独立多用户积分站（`standalone`）3 行快速启动**（单容器含账号与积分台账）：
+
+```bash
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+printf "\nSTUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_KEY=%s\n" "$(openssl rand -hex 32)" >> deploy/quickstart/.env.quickstart
+docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
+```
 
 ---
 
@@ -36,7 +56,7 @@
 - **连通测试 & 密钥核对**：内置「测试连接」并针对 401 密钥错误 / 404 路径问题 / 跨域给出清晰中文诊断；密钥支持小眼睛切换核对，也可先点「先跳过，随便看看」。
 - **会话级密钥隔离**：手动填写真实 API Key 仅存当前标签页 `sessionStorage`，不会写入 `localStorage`、会话快照、历史记录或备份包。
 
-![首次启动一键预设引导](docs/screenshots/onboarding-quickstart.png)
+![首次启动一键预设引导](docs/screenshots/onboarding-quickstart-zh.png)
 
 ---
 

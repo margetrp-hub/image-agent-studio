@@ -1,3 +1,5 @@
+# IMPORTANT: Designed to run inside an extracted `image-agent-studio-lite-*.tar.gz` release bundle root.
+# Do NOT run directly from the source repo root (source builds require root `docker-compose.yml` or `deploy/quickstart/docker-compose.go.yml`).
 services:
   studio-web:
     build:

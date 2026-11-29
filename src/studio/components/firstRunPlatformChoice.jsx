@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { platformModelSupports, platformPriceLabel } from '../providers/platformCatalog.js';
 
-export function FirstRunPlatformChoice({ catalogState, onSelect, t = (key, fallback) => fallback || key }) {
+export function FirstRunPlatformChoice({ catalogState, onSelect, onSkip, t = (key, fallback) => fallback || key }) {
   const [providerId, setProviderId] = useState('');
   const [choiceId, setChoiceId] = useState('');
   const [error, setError] = useState('');
@@ -47,6 +47,6 @@ export function FirstRunPlatformChoice({ catalogState, onSelect, t = (key, fallb
       {selected ? <div className="firstRunConnectionSummary"><strong>{platformPriceLabel(selected.model, selected.operation, 1, t)}</strong></div> : null}
       {error ? <div className="firstRunFeedback" role="alert">{error}</div> : null}
     </div>
-    <footer className="firstRunActions"><span /><button type="button" className="firstRunPrimary" disabled={!selected || status !== 'ready' || busy} onClick={select}>{t('platform.useModel', '使用此模型')}<ArrowRight size={15} /></button></footer>
+    <footer className="firstRunActions">{onSkip ? <button type="button" className="firstRunSkip" onClick={onSkip} disabled={busy}>{t('onboarding.skipForNow', '先跳过，随便看看')}</button> : <span />}<button type="button" className="firstRunPrimary" disabled={!selected || status !== 'ready' || busy} onClick={select}>{t('platform.useModel', '使用此模型')}<ArrowRight size={15} /></button></footer>
   </>;
 }

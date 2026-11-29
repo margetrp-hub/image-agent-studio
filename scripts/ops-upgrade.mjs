@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { loadOpsEnv } from './ops-env.mjs';
+
+const opsEnv = { ...loadOpsEnv() };
 
 function run(command, args, options = {}) {
   console.log(`$ ${[command, ...args].join(' ')}`);
-  execFileSync(command, args, { stdio: 'inherit', ...options });
+  execFileSync(command, args, { stdio: 'inherit', env: opsEnv, ...options });
 }
 
 const envFile = process.env.STUDIO_ENV_FILE || (fs.existsSync('.env') ? '.env' : '');

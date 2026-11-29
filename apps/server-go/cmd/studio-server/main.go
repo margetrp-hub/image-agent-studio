@@ -104,9 +104,8 @@ func main() {
 			slog.Error("go legacy server failed", "error", err)
 			os.Exit(1)
 		}
-		select {
-		case <-shutdownDone:
-		default:
+		if ctx.Err() != nil {
+			<-shutdownDone
 		}
 		return
 	}

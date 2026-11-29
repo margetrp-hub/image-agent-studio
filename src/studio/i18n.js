@@ -858,7 +858,11 @@ export const dictionaries = {
       'sub2api-compatible': 'Sub2API 兼容网关',
       'nano-banana-compatible': 'Nano Banana / 图片网关',
       'video-compatible': '视频生成网关',
-      'gateway-account': '网关账号登录'
+      'gateway-account': '网关账号登录',
+      defaultProfileName: '我的供应商'
+    },
+    templates: {
+      defaultCategory: '模板'
     },
     categories: {
       all: '全部分类',
@@ -959,6 +963,7 @@ export const dictionaries = {
       processing: '服务端任务处理中。'
     },
     statusMessages: {
+      emptyPromptSummary: '未填写提示词',
       linkCycle: '这条关联会形成循环，请换一个方向连接。',
       linkCreated: '已建立画布关联。',
       linkTargetHint: '选择另一张图左侧圆点，或拖到目标图片上建立关联。',
@@ -2128,7 +2133,11 @@ export const dictionaries = {
       'sub2api-compatible': 'Sub2API Compatible Gateway',
       'nano-banana-compatible': 'Nano Banana / Image Gateway',
       'video-compatible': 'Video Model Gateway',
-      'gateway-account': 'Gateway Account'
+      'gateway-account': 'Gateway Account',
+      defaultProfileName: 'My Provider'
+    },
+    templates: {
+      defaultCategory: 'Template'
     },
     categories: {
       all: 'All Categories',
@@ -2229,6 +2238,7 @@ export const dictionaries = {
       processing: 'The service job is still processing.'
     },
     statusMessages: {
+      emptyPromptSummary: 'Untitled prompt',
       linkCycle: 'This link would create a loop. Connect in another direction.',
       linkCreated: 'Canvas link created.',
       linkTargetHint: 'Choose the left port on another image, or drag to a target image to link it.',

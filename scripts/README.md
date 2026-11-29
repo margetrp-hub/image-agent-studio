@@ -22,6 +22,6 @@ Scripts in this directory are organized into five categories. Prefer npm script 
 - `package-lite.mjs` & `publish-lite.mjs`: Builds and publishes gateway-only `image-agent-studio-lite-*.tar.gz` without `admin.html`.
 
 ## 5. Operations & Maintenance
-- `ops-backup.mjs`, `ops-restore.mjs`, `ops-self-check.mjs`, `ops-upgrade.mjs`: Backup, restore, health check, and Docker Compose upgrade helpers.
+- `ops-env.mjs`, `ops-backup.mjs`, `ops-restore.mjs`, `ops-self-check.mjs`, `ops-upgrade.mjs`: Shared env/endpoint probing (`.env` / `.env.quickstart`, `127.0.0.1:8080` → `8787` fallback), backup, restore, health check, and Docker Compose upgrade helpers.
 - `create-standalone-admin.mjs`: CLI bootstrapper for standalone administrator accounts.
 - `prepare-image-library.mjs`, `localize-inspiration-assets.mjs`, `generate-*.mjs`, `check-inspiration-sources.mjs`: Asset & inspiration catalog curation utilities.

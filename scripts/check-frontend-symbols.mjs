@@ -184,8 +184,11 @@ const hooks = fs.readdirSync('src/studio/hooks')
 const targets = [
   'src/studio.jsx',
   'src/aiGatewayClient.js',
+  'src/studio/generation/deskGenerationRunners.js',
   'src/studio/components/CreationDesk.jsx',
+  'src/studio/components/DeskCanvasPanels.jsx',
   'src/studio/components/CanvasPlane.jsx',
+  'src/studio/components/CanvasComposerSection.jsx',
   'src/studio/components/RightContextPanel.jsx',
   'src/studio/components/DeskParameterDrawer.jsx',
   'src/studio/components/workbenchSwitches.jsx',

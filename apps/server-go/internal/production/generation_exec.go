@@ -235,24 +235,37 @@ func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, 
 	return []string{stored}, []string{taskID}, nil, nil
 }
 
+func detectSupportedImageMIME(buf []byte) (string, bool) {
+	if len(buf) >= 8 && bytes.Equal(buf[:8], []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}) {
+		return "image/png", true
+	}
+	if len(buf) >= 3 && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff {
+		return "image/jpeg", true
+	}
+	if len(buf) >= 12 && string(buf[:4]) == "RIFF" && string(buf[8:12]) == "WEBP" {
+		return "image/webp", true
+	}
+	return "", false
+}
+
 func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthContext, recordID string, item map[string]any, index int, outputFormat string, rt jobRuntime) (string, error) {
 	if b64 := firstNonEmpty(strField(item, "b64_json"), strField(item, "image_base64")); b64 != "" {
 		clean := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "").Replace(b64)
+		if g.cfg.MaxImageBytes > 0 && int64(base64.StdEncoding.DecodedLen(len(clean))) > g.cfg.MaxImageBytes+4 {
+			return "", fmt.Errorf("IMAGE_ASSET_TOO_LARGE")
+		}
 		buf, err := base64.StdEncoding.DecodeString(clean)
 		if err != nil || len(buf) == 0 {
 			return "", fmt.Errorf("INVALID_BASE64_IMAGE")
 		}
-		mime := "image/png"
-		if outputFormat == "jpeg" {
-			mime = "image/jpeg"
-		} else if outputFormat == "webp" {
-			mime = "image/webp"
+		if g.cfg.MaxImageBytes > 0 && int64(len(buf)) > g.cfg.MaxImageBytes {
+			return "", fmt.Errorf("IMAGE_ASSET_TOO_LARGE")
 		}
-		if len(buf) >= 3 && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff {
-			mime = "image/jpeg"
-		} else if len(buf) >= 12 && string(buf[:4]) == "RIFF" && string(buf[8:12]) == "WEBP" {
-			mime = "image/webp"
+		mime, ok := detectSupportedImageMIME(buf)
+		if !ok {
+			return "", fmt.Errorf("INVALID_BASE64_IMAGE")
 		}
+		_ = outputFormat
 		return g.store.WriteAssetBuffer(auth.UserDir, recordID, buf, mime, index)
 	}
 	rawURL := firstNonEmpty(strField(item, "url"), strField(item, "image_url"))
@@ -280,8 +293,10 @@ func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthConte
 					return "", fmt.Errorf("IMAGE_ASSET_TOO_LARGE")
 				}
 				if rErr == nil && len(data) > 0 {
-					if stored, wErr := g.store.WriteAssetBuffer(auth.UserDir, recordID, data, ct, index); wErr == nil && stored != "" {
-						return stored, nil
+					if detectedMIME, ok := detectSupportedImageMIME(data); ok {
+						if stored, wErr := g.store.WriteAssetBuffer(auth.UserDir, recordID, data, detectedMIME, index); wErr == nil && stored != "" {
+							return stored, nil
+						}
 					}
 				}
 			}
@@ -337,7 +352,10 @@ func (g *GenerationManager) writeHistoryRecordForJob(auth AuthContext, job map[s
 	}
 	unlock := g.store.userLocks.Acquire(auth.UserKey)
 	defer unlock()
-	records, _ := g.store.ReadRecords(auth.UserDir)
+	records, rErr := g.store.ReadRecords(auth.UserDir)
+	if rErr != nil {
+		slog.Warn("failed to read generation history records before append", "jobId", strField(record, "id"), "error", rErr)
+	}
 	filtered := make([]map[string]any, 0, len(records)+1)
 	filtered = append(filtered, record)
 	rid := strField(record, "id")
@@ -346,7 +364,9 @@ func (g *GenerationManager) writeHistoryRecordForJob(auth AuthContext, job map[s
 			filtered = append(filtered, r)
 		}
 	}
-	_ = g.store.WriteRecords(auth.UserDir, filtered)
+	if wErr := g.store.WriteRecords(auth.UserDir, filtered); wErr != nil {
+		slog.Warn("failed to persist generation history record", "jobId", rid, "error", wErr)
+	}
 }
 
 func (g *GenerationManager) postJSON(ctx context.Context, endpoint, apiKey string, body any, clientReqID, providerType string) (map[string]any, string, error) {

@@ -1,4 +1,5 @@
 import { getImageProvider, normalizeProviderId, providerModelSlots } from '../providers/index.js';
+import { createTranslator, loadStudioLanguage } from '../i18n.js';
 
 const PROVIDER_LIBRARY_KEY = 'image-sub2api-studio:provider-library:v1';
 const PROVIDER_SECRET_PREFIX = 'image-sub2api-studio:provider-secret:v1:';
@@ -54,24 +55,26 @@ function normalizeAssistantConfig(value, profiles, fallbackProfileId = '', legac
   };
 }
 
-function inferProviderName(settings) {
+function inferProviderName(settings, t) {
   const provider = getImageProvider(settings?.providerId, settings?.apiKeySource);
+  const translate = typeof t === 'function' ? t : createTranslator(loadStudioLanguage());
+  const defaultName = translate('providers.defaultProfileName', '我的供应商');
   const url = trim(settings?.manualGatewayBaseUrl);
   if (url) {
     try {
-      return new URL(url).hostname || provider?.label || '我的供应商';
+      return new URL(url).hostname || provider?.label || defaultName;
     } catch {
-      return url.replace(/^https?:\/\//i, '').split('/')[0] || provider?.label || '我的供应商';
+      return url.replace(/^https?:\/\//i, '').split('/')[0] || provider?.label || defaultName;
     }
   }
-  return provider?.label || '我的供应商';
+  return provider?.label || defaultName;
 }
 
 export function providerProfileFromSettings(settings = {}, options = {}) {
   const id = trim(options.id || settings.providerProfileId) || newProviderId();
   return {
     id,
-    name: trim(options.name || settings.providerName) || inferProviderName(settings),
+    name: trim(options.name || settings.providerName) || inferProviderName(settings, options.t),
     providerId: normalizeProviderId(settings.providerId, settings.apiKeySource),
     apiKeySource: settings.apiKeySource === 'linked' ? 'linked' : settings.apiKeySource === 'manual' ? 'manual' : 'gateway',
     route: trim(settings.route) || 'auto',

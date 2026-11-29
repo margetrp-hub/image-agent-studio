@@ -1,4 +1,7 @@
-const baseUrl = String(process.env.STUDIO_PUBLIC_BASE_URL || process.env.STUDIO_BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
+import { loadOpsEnv } from './ops-env.mjs';
+
+loadOpsEnv();
+const baseUrl = String(process.env.STUDIO_PUBLIC_BASE_URL || process.env.STUDIO_BASE_URL || `http://127.0.0.1:${process.env.STUDIO_PORT || '8080'}`).replace(/\/+$/, '');
 const historyBaseUrl = String(process.env.STUDIO_HISTORY_BASE_URL || `${baseUrl}`).replace(/\/+$/, '');
 
 async function assertFetch(url, matcher, label) {

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 )
@@ -189,5 +190,99 @@ func TestFailureLimiterDoesNotLeakOrderAndPingWorks(t *testing.T) {
 	_ = s.Close()
 	if err := s.Ping(context.Background()); err == nil {
 		t.Fatalf("expected Ping on closed db to fail")
+	}
+}
+
+func TestConcurrentCreditReservationAndIdempotentRefund(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(StoreOptions{
+		DatabasePath:       filepath.Join(dir, "concurrent_credits.sqlite"),
+		PasswordIterations: 100_000,
+		BillingDefaults:    BillingSettings{CreditsEnabled: true, RegistrationBonusCredits: 100},
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer s.Close()
+
+	user, err := s.Register("ledger@example.com", "ledger", "StrongLedgerPass123")
+	if err != nil {
+		t.Fatalf("Register failed: %v", err)
+	}
+	if user.Credits == nil || user.Credits.Balance != 100 {
+		t.Fatalf("expected 100 initial credits, got %+v", user.Credits)
+	}
+
+	const totalWorkers = 24
+	const costPerJob = int64(10)
+	const unitCost = int64(5)
+	var mu sync.Mutex
+	var succeeded []string
+	var wg sync.WaitGroup
+	for i := 0; i < totalWorkers; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			jobID := fmt.Sprintf("job-conc-%02d", idx)
+			meta := map[string]any{"source": "platform", "unit": unitCost}
+			_, rErr := s.ReserveCredits(user.ID, costPerJob, "generation:"+jobID, meta, false)
+			if rErr == nil {
+				mu.Lock()
+				succeeded = append(succeeded, jobID)
+				mu.Unlock()
+			}
+		}(i)
+	}
+	wg.Wait()
+
+	if len(succeeded) != 10 {
+		t.Fatalf("expected exactly 10 successful reservations on 100 balance, got %d", len(succeeded))
+	}
+	afterReserve, err := s.GetCreditSummary(user.ID)
+	if err != nil || afterReserve.Balance != 0 {
+		t.Fatalf("expected 0 balance after 10x10 reserve, got %+v err=%v", afterReserve, err)
+	}
+
+	// Settle first 5 jobs, and concurrently trigger partial output + duplicate idempotent refunds on the last 5 jobs.
+	var settleWG sync.WaitGroup
+	for i, jobID := range succeeded {
+		settleWG.Add(1)
+		go func(idx int, id string) {
+			defer settleWG.Done()
+			if idx < 5 {
+				if err := s.RecordGenerationOutput(user.ID, id, "0.png"); err != nil {
+					t.Errorf("RecordGenerationOutput(%s) error: %v", id, err)
+				}
+				if err := s.SettleGenerationCharge(user.ID, id); err != nil {
+					t.Errorf("SettleGenerationCharge(%s) error: %v", id, err)
+				}
+				return
+			}
+			// Only 1 unit delivered (5 credits), so 5 credits should be refunded once even under duplicate refund calls.
+			if err := s.RecordGenerationOutput(user.ID, id, "0.png"); err != nil {
+				t.Errorf("RecordGenerationOutput(%s) error: %v", id, err)
+			}
+			var refundWG sync.WaitGroup
+			for r := 0; r < 2; r++ {
+				refundWG.Add(1)
+				go func() {
+					defer refundWG.Done()
+					if _, rErr := s.RefundCredits(user.ID, costPerJob, "generation_refund:"+id, "generation:"+id, nil); rErr != nil {
+						t.Errorf("RefundCredits(%s) error: %v", id, rErr)
+					}
+				}()
+			}
+			refundWG.Wait()
+		}(i, jobID)
+	}
+	settleWG.Wait()
+
+	finalSummary, err := s.GetCreditSummary(user.ID)
+	if err != nil {
+		t.Fatalf("GetCreditSummary failed: %v", err)
+	}
+	// 5 settled * 10 = 50 spent; 5 partial (1 output * 5 unit) = 25 spent, 25 refunded => balance = 25.
+	if finalSummary.Balance != 25 || finalSummary.Balance < 0 {
+		t.Fatalf("expected final conserved balance 25, got %+v", finalSummary)
 	}
 }

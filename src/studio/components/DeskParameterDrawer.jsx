@@ -122,7 +122,7 @@ export function DeskParameterDrawer({
         <div className="caseMeta">
           <span>{typeof selectedCase.id === 'number' ? `#${selectedCase.id}` : t('gallery.external', '外部')}</span>
           <h2>{selectedCase.title}</h2>
-          <p>{[categoryLabel(selectedCase.category || selectedCase.section || '模板', t), caseCardMeta(selectedCase)].filter(Boolean).join(' · ')}</p>
+          <p>{[categoryLabel(selectedCase.category || selectedCase.section || t('templates.defaultCategory', '模板'), t), caseCardMeta(selectedCase)].filter(Boolean).join(' · ')}</p>
           {Array.isArray(selectedCase.riskTags) && selectedCase.riskTags.length ? (
             <div className="riskStrip">
               {selectedCase.riskTags.map((item) => <span key={item}>{riskLabel(item, t)}</span>)}

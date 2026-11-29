@@ -543,9 +543,15 @@ func (s *Store) AttachGenerationTask(userID, jobID, taskID string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	ref := id + ":generation:" + jobID
 	var metaRaw string
-	if err := s.db.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
+	if err := tx.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
 		return newAuthError("PLATFORM_RESERVATION_INVALID", "Platform generation reservation is invalid.", http.StatusConflict)
 	}
 	meta := map[string]any{}
@@ -555,8 +561,10 @@ func (s *Store) AttachGenerationTask(userID, jobID, taskID string) error {
 	}
 	meta["upstreamTaskId"] = taskID
 	encoded, _ := json.Marshal(meta)
-	_, err = s.db.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref)
-	return err
+	if _, err := tx.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Store) RecordGenerationOutput(userID, jobID, output string) error {
@@ -566,9 +574,15 @@ func (s *Store) RecordGenerationOutput(userID, jobID, output string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	ref := id + ":generation:" + jobID
 	var metaRaw string
-	if err := s.db.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
+	if err := tx.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
 		return newAuthError("PLATFORM_RESERVATION_INVALID", "Platform generation reservation is invalid.", http.StatusConflict)
 	}
 	meta := map[string]any{}
@@ -591,8 +605,10 @@ func (s *Store) RecordGenerationOutput(userID, jobID, output string) error {
 	}
 	meta["deliveredOutputs"] = delivered
 	encoded, _ := json.Marshal(meta)
-	_, err = s.db.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref)
-	return err
+	if _, err := tx.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Store) AdjustCredits(userID string, amount int64, reason, referenceID string) (CreditSummary, error) {

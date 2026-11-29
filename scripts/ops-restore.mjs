@@ -1,21 +1,22 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fetchStudioEndpoint, loadOpsEnv } from './ops-env.mjs';
 
+loadOpsEnv();
 const backupPath = process.argv[2] ? path.resolve(process.argv[2]) : '';
-const baseUrl = String(process.env.STUDIO_HISTORY_BASE_URL || process.env.STUDIO_API_BASE_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
 const token = process.env.STUDIO_BACKUP_TOKEN || process.env.STUDIO_API_TOKEN || process.env.STUDIO_AUTH_TOKEN || '';
 
 if (!backupPath) {
   throw new Error('Usage: npm run ops:restore -- path/to/backup.json');
 }
 if (!token) {
-  throw new Error('Set STUDIO_BACKUP_TOKEN before running restore.');
+  throw new Error('Set STUDIO_BACKUP_TOKEN (or define it in .env) before running restore.');
 }
 
 const raw = await fs.readFile(backupPath, 'utf8');
 JSON.parse(raw);
 
-const response = await fetch(`${baseUrl}/studio-api/backup/restore`, {
+const { response } = await fetchStudioEndpoint('/studio-api/backup/restore', {
   method: 'POST',
   headers: {
     Authorization: `Bearer ${token}`,

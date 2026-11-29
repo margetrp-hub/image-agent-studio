@@ -62,6 +62,29 @@ This starts the local Go server (`http://127.0.0.1:8787`, automatically falling 
 
 ---
 
+## Option 4: Existing Sub2API / NewAPI Gateway (Lite Docker Compose)
+
+If you already operate a Sub2API or NewAPI relay managing user accounts and balances:
+
+1. Copy `.env.example` to `.env` and update the Quick Start section:
+
+   ```env
+   AI_GATEWAY_BASE_URL=https://your-gateway.example
+   STUDIO_GATEWAY_TYPE=sub2api   # or newapi
+   # For local Docker Compose testing on :8080, allow local browser origins (use HTTPS origin in production):
+   STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+   ```
+
+2. Launch with Docker Compose:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Open `http://localhost:8080/studio/` and sign in with your gateway API key. To deploy without building frontend assets locally, download `image-agent-studio-lite-<version>.tar.gz` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
+
+---
+
 ## Quick Provider Reference
 
 | Preset | Example Base URL | Default Image Model |
