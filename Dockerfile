@@ -62,7 +62,7 @@ ENV VITE_BUILD_ADMIN_HTML=true
 ENV VITE_STUDIO_GATEWAY_PROXY=true
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 
 COPY deploy/docker-nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
