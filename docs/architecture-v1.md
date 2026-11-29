@@ -12,7 +12,7 @@ Image Agent Canvas is a separate Codex plugin and a separate repository. This re
 
 ## Current Delivery Status
 
-Since `v1.0.33`, the Go server core and pure-Go Windows desktop client have reached production parity while preserving compatibility paths for upgrades:
+Since `v1.0.34`, the Go server core and pure-Go Windows desktop client have reached production parity while preserving compatibility paths for upgrades:
 
 ### Production Go server & compatibility runtime
 

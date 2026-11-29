@@ -1,20 +1,21 @@
-# 部署指南
+# 部署指南（`v1.0.34`）
 
-这份指南面向 Image Agent Studio 自托管部署。新安装推荐使用 [Docker 轻量接入](./DOCKER.zh-CN.md)：配置 Sub2API 或 New API 的地址，使用者填入自己的 API Key 即可进入工作台。默认不构建管理后台，不启用 Studio 注册、充值或账号数据库；任务、历史和资产持久化服务仍保留。
+这份指南面向 **Image Agent Studio** 自托管部署。自 `v1.0.34` 起，主线运行引擎为 **纯 Go 服务端（`apps/server-go`，内置 `modernc.org/sqlite` WAL）**，无需外部数据库；同时保留 Node 历史服务兼容路径供既有网关/VPS 站点平滑升级。
 
-仓库提供三块能力：
+根据部署规模选择最合适的方式：
 
-- 静态创作工作台：`studio.html` 和前端资源。
-- 网关接入：服务端校验凭据、同步模型、调用图片/视频生成与提示词助手。账号、额度和扣费由网关管理；可选账号令牌模式用于保持跨 Key 的用户身份。
-- 历史/会话服务：保存历史图库、当前画布会话、队列任务和生成结果资产。
+- **单容器 Go 极简一体版（个人/小团队推荐）**：使用 [deploy/quickstart/docker-compose.go.yml](../deploy/quickstart/docker-compose.go.yml)，一条命令同时拉起前端、`studio-server` Go 二进制与 SQLite WAL 持久化（详见 [Docker 生产部署](./DOCKER.zh-CN.md)）。
+- **独立纯 Go 二进制 VPS 部署**：直接从 GitHub Releases 下载 `image-agent-studio-server-go-v*-linux-{amd64,arm64}.tar.gz`，配合 `STUDIO_RUNTIME_MODE=production` 与 Nginx 反代运行。
+- **网关轻量 Compose（Sub2API / New API）**：使用根目录 `docker-compose.yml`（默认 `STUDIO_AUTH_MODE=gateway`），不构建管理后台，不启用注册与积分数据库，账号与额度由上游网关托管。
 
-生产环境建议启用 Node 历史/会话服务。请把 `STUDIO_DATA_DIR` 指到持久目录，例如 `/var/lib/image-agent-studio`。如果这个目录放在临时目录或容器内部，刷新恢复、跨浏览器恢复和历史图库都会在重建后丢失。
+无论使用哪种模式，都请把 `STUDIO_DATA_DIR` 指到持久目录（如 `/var/lib/image-agent-studio` 或命名 Docker Volume），避免容器或服务重建后丢失会话、历史图库与资产。
 
 ## 1. 准备环境
 
-- Node.js 22.12 或更高版本；以下源码运行方式需要自行维护 Node，Docker 则使用镜像中的运行时。
-- 一个可访问的图片生成接口：官方 OpenAI 风格 API、NewAPI 兼容部署、Sub2API 兼容部署、自定义 OpenAI 兼容网关，或其他后续适配器。
-- 可选：Nginx、Docker 或其他静态站点托管方式。
+- **Go 1.26+**（如需从源码编译 `apps/server-go` 或 `apps/desktop-go`，支持 `CGO_ENABLED=0`）。
+- **Node.js 22.12+**（构建前端 Vite 资源、运行本地校验脚本，或启用 Node 兼容服务）。
+- **Docker**（可选，用于单容器快速启动或网关 Compose 编排）。
+- 一个可访问的生成接口：OpenAI 官方、Google Gemini、xAI Grok、OpenRouter、NewAPI 或 Sub2API。
 
 ```bash
 npm ci
@@ -27,18 +28,15 @@ Windows PowerShell：
 Copy-Item .env.example .env.local
 ```
 
-## 2. 本地运行
-
-先在 `.env.local` 中填写前端开关（示例默认已启用同源服务），然后在一个终端启动持久化服务：
+## 2. 本地运行（1 条命令推荐）
 
 ```bash
-STUDIO_AUTH_MODE=gateway STUDIO_GATEWAY_TYPE=sub2api STUDIO_GATEWAY_AUTH=api-key \
-  AI_GATEWAY_BASE_URL=https://gateway.example.com npm run history:service
+npm run dev:local
 ```
 
-PowerShell 中分别设置上述 `$env:变量名` 后运行 `npm run history:service`。New API 将 `STUDIO_GATEWAY_TYPE` 改为 `newapi`。Node 服务的运行变量使用进程环境，不会自动读取 Vite 的 `.env.local`。
+脚本会自动编译/拉起本地纯 Go 后端（`127.0.0.1:8787`，若未安装 Go 则回退至 Node 历史兼容服务）与 Vite 前端（`127.0.0.1:5173`），直接打开 `http://127.0.0.1:5173/studio.html` 即可（Vite 自动代理 `/studio-api`）。
 
-另一个终端运行 `npm run dev:studio`，打开 `/studio.html`。Vite 默认把 `/studio-api` 代理到本地8787端口；浏览器不需要跨域访问网关。旧直连调试才使用 `VITE_DEV_AI_GATEWAY_PROXY_TARGET`。
+> 如需单独运行 Node 网关兼容后端：`STUDIO_AUTH_MODE=gateway STUDIO_GATEWAY_TYPE=sub2api STUDIO_GATEWAY_AUTH=api-key AI_GATEWAY_BASE_URL=https://gateway.example.com npm run history:service`。
 
 ## 3. 生产构建
 

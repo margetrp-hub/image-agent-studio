@@ -159,7 +159,7 @@ func TestProductionServerImageEditVideoSSEAndBackup(t *testing.T) {
 		VideoPollInterval:            50 * time.Millisecond,
 		VideoPollMaxTransientFailure: 3,
 		StartedAt:                    time.Now(),
-		Version:                      "1.0.33-test",
+		Version:                      "1.0.34-test",
 		MaxBodyBytes:                 16 << 20,
 		MaxImageBytes:                8 << 20,
 		MaxVideoBytes:                32 << 20,
@@ -361,7 +361,7 @@ store.close();
 		AuthLoginMaxFailures: 5, AuthLoginFailureWindow: 15 * time.Minute,
 		AuthGlobalLoginMaxAttempts: 50, AuthLoginMaxConcurrency: 4, AuthLoginMaxBodyBytes: 16384,
 		MasterKey: masterKey, AllowPrivateProviderURLs: true, HistoryLimit: 50,
-		StartedAt: time.Now(), Version: "1.0.33", MaxBodyBytes: 8 << 20,
+		StartedAt: time.Now(), Version: "1.0.34", MaxBodyBytes: 8 << 20,
 	})
 	if srv.StartupError() != nil {
 		t.Fatalf("go server startup failed on Node DB: %v", srv.StartupError())

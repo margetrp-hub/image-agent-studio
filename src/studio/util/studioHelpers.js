@@ -30,6 +30,26 @@ export const CATEGORY_LABELS = {
   'UI & Interfaces': '界面交互'
 };
 
+export const CATEGORY_I18N_KEYS = {
+  'My Highlights': 'categories.myHighlights',
+  'Architecture & Spaces': 'categories.architectureSpaces',
+  'Brand & Logos': 'categories.brandLogos',
+  'Characters & People': 'categories.charactersPeople',
+  'Charts & Infographics': 'categories.chartsInfographics',
+  'Community Prompts': 'categories.communityPrompts',
+  'Documents & Publishing': 'categories.documentsPublishing',
+  'Fashion & Beauty': 'categories.fashionBeauty',
+  'Games & Entertainment': 'categories.gamesEntertainment',
+  'History & Classical Themes': 'categories.historyClassical',
+  'Illustration & Art': 'categories.illustrationArt',
+  'Other Use Cases': 'categories.otherUseCases',
+  'Photography & Realism': 'categories.photographyRealism',
+  'Posters & Typography': 'categories.postersTypography',
+  'Products & E-commerce': 'categories.productsEcommerce',
+  'Scenes & Storytelling': 'categories.scenesStorytelling',
+  'UI & Interfaces': 'categories.uiInterfaces'
+};
+
 export const REFERENCE_ROLES = [
   { value: 'identity', label: '主体' },
   { value: 'style', label: '风格' },
@@ -77,8 +97,9 @@ export async function imageUrlToFile(url, filename = 'canvas-reference.png') {
   return new File([blob], `${cleanName}.${imageMimeExtension(type)}`, { type });
 }
 
-export function referenceRoleLabel(value) {
-  return REFERENCE_ROLES.find((item) => item.value === value)?.label || REFERENCE_ROLES[0].label;
+export function referenceRoleLabel(value, t) {
+  const item = REFERENCE_ROLES.find((entry) => entry.value === value) || REFERENCE_ROLES[0];
+  return t ? t(`references.roles.${item.value}`, item.label) : item.label;
 }
 
 export function collectStateBlobUrls({ results = [], videoResults = [], canvasNodes = [], previewImage = null, previewVideo = null } = {}) {
@@ -113,9 +134,12 @@ export function readFileAsDataUrl(file) {
   });
 }
 
-export function categoryLabel(value) {
-  if (value === 'All') return '全部分类';
-  return CATEGORY_LABELS[value] || value || '未分类';
+export function categoryLabel(value, t) {
+  if (value === 'All') return t ? t('categories.all', '全部分类') : '全部分类';
+  const fallback = CATEGORY_LABELS[value] || value || (t ? t('categories.uncategorized', '未分类') : '未分类');
+  if (!t) return fallback;
+  const i18nKey = CATEGORY_I18N_KEYS[value];
+  return i18nKey ? t(i18nKey, fallback) : fallback;
 }
 
 export function categoryCover(value, variant = 'thumb') {
@@ -137,7 +161,7 @@ export function handleImageFallback(event, fallback) {
   image.closest('.categoryThumbs, .caseMedia')?.classList.add('imageMissing');
 }
 
-export function buildCategoryGroups(cases) {
+export function buildCategoryGroups(cases, t) {
   const groups = new Map();
   const protectedAssets = (cases || []).some((item) => String(item?.thumbnail || item?.image || item?.image_url || '').startsWith('/studio-api/'));
   for (const item of orderTemplates(cases || [])) {
@@ -145,7 +169,7 @@ export function buildCategoryGroups(cases) {
     if (!groups.has(key)) {
       groups.set(key, {
         id: key,
-        label: categoryLabel(key),
+        label: categoryLabel(key, t),
         count: 0,
         cover: categoryCover(key, protectedAssets ? 'protected' : 'thumb'),
         coverFallback: categoryCover(key, protectedAssets ? 'protected' : 'thumb'),
@@ -184,6 +208,7 @@ export function providerSetupMessage(settings, providerRequest, t) {
   return t('statusMessages.accountPreparing', '账号连接还在准备中。');
 }
 
-export function workspaceLabel(value) {
-  return WORKSPACES.find((item) => item.value === value)?.label || WORKSPACES[0].label;
+export function workspaceLabel(value, t) {
+  const item = WORKSPACES.find((entry) => entry.value === value) || WORKSPACES[0];
+  return t ? t(`workspace.${item.value}`, item.label) : item.label;
 }

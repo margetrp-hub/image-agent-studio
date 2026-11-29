@@ -4,7 +4,9 @@ package gui
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -35,7 +37,7 @@ func ShowError(title, body string) {
 	_, _, _ = procMessageBoxW.Call(0, uintptr(unsafe.Pointer(bPtr)), uintptr(unsafe.Pointer(tPtr)), mbOKIconError)
 }
 
-func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), version string) error {
+func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), stopLocal func(), version string) error {
 	enableDPIAwareness()
 
 	hostNonce, err := generateHostNonce()
@@ -80,13 +82,22 @@ func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), v
 		version,
 		hostNonce,
 		ensureLocal,
+		stopLocal,
 		func(targetURL string) {
 			w.Dispatch(func() {
 				w.Navigate(targetURL)
 			})
 		},
 		func(dir string) {
-			_ = exec.Command("explorer.exe", dir).Start()
+			abs, absErr := filepath.Abs(dir)
+			if absErr != nil {
+				return
+			}
+			info, statErr := os.Stat(abs)
+			if statErr != nil || !info.IsDir() {
+				return
+			}
+			_ = exec.Command("explorer.exe", abs).Start()
 		},
 	)
 

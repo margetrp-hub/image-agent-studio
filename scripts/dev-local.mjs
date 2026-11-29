@@ -106,7 +106,7 @@ backendProc.on('exit', (code) => {
 
 async function waitForHealth() {
   const url = `http://${backendHost}:${backendPort}/studio-api/health`;
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
     try {
       const resp = await fetch(url);
@@ -134,7 +134,13 @@ try {
     }
     const viteProc = spawn(process.execPath, [viteBin, '--host', '127.0.0.1', '--port', vitePort], {
       cwd: root,
-      env: { ...process.env, STUDIO_DEV_LOCAL: 'true', STUDIO_HISTORY_BASE_URL: `http://${backendHost}:${backendPort}` },
+      env: {
+        ...process.env,
+        STUDIO_DEV_LOCAL: 'true',
+        STUDIO_HISTORY_BASE_URL: `http://${backendHost}:${backendPort}`,
+        VITE_STUDIO_GATEWAY_PROXY: 'false',
+        VITE_STUDIO_STANDALONE: 'false'
+      },
       stdio: 'inherit'
     });
     children.push(viteProc);

@@ -28,6 +28,11 @@ func TestIsBlockedIP(t *testing.T) {
 		"10.0.0.1",
 		"fc00::1",
 		"fe80::1",
+		"64:ff9b::169.254.169.254",
+		"64:ff9b:1::10.0.0.1",
+		"::ffff:0:127.0.0.1",
+		"2002:7f00:0001::",
+		"2001::1",
 	}
 	for _, raw := range blocked {
 		addr, err := netip.ParseAddr(raw)

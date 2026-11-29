@@ -10,7 +10,7 @@ Image Agent Studio supports two official Docker layouts:
 ## 1. All-in-One Go Quickstart (Recommended for Personal / Small Teams)
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
 - Default URL: `http://localhost:8080/studio/`
@@ -18,10 +18,11 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 - Persistent Storage: Docker volume `studio-go-data` mounted at `/data`.
 - **Security hardening baked in**: non-root `studio` user, `read_only: true` root filesystem with `/tmp` `tmpfs`, `no-new-privileges:true`, `cap_drop: [ALL]`, memory/PID limits, `127.0.0.1` loopback binding by default (`STUDIO_BIND_HOST`), and native `/usr/local/bin/studio-server -healthcheck` without requiring `wget`.
 
-To override defaults cleanly without modifying the compose file, create `deploy/quickstart/.env.quickstart` and recreate the container:
+To override defaults cleanly without modifying the compose file, copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart` and recreate the container:
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---
@@ -48,7 +49,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=1.0.33
+STUDIO_VERSION=1.0.34
 ```
 
 ### Reverse Proxy Subpaths & Trusted Proxies

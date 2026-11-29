@@ -66,7 +66,7 @@ export STUDIO_BACKUP_TOKEN='<user-or-admin-session-token>'
 npm run ops:upgrade
 ```
 
-`ops:upgrade` backs up current data, pulls/builds containers, restarts services, and verifies `/studio/` + `/studio-api/health` (`npm run ops:self-check`).
+`ops:upgrade` backs up current data, pulls/builds containers, restarts services, and verifies `/studio/` + `/studio-api/health` (`npm run ops:self-check`). For pure-Go standalone binary deployments, verify the binary version via `studio-server -version` and copy both `STUDIO_DATA_DIR/auth.sqlite` (and `-wal`/`-shm` when quiescent) and `STUDIO_MASTER_KEY` securely off-host.
 
 ---
 

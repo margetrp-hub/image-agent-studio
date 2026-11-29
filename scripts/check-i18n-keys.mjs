@@ -98,6 +98,43 @@ for (const { key, file } of [...literalKeys, ...dynamicRequiredKeys]) {
   }
 }
 
+const zhAllowEnglishKeys = new Set([
+  'app.title',
+  'app.brand',
+  'language.switchTo',
+  'mode.mask',
+  'accountBilling.kicker',
+  'presets.openai',
+  'presets.gemini',
+  'presets.xai',
+  'presets.openrouter',
+  'presets.newapi',
+  'presets.sub2api',
+  'rail.brand',
+  'rail.serverManaged',
+  'composer.videoModelDefault',
+  'settings.videoGatewayPlaceholder',
+  'errors.forbidden',
+  'errors.unauthorized',
+  'errors.notFound',
+  'errors.timeout',
+  'errors.rateLimited'
+]);
+
+function getNestedValue(obj, dottedKey) {
+  return dottedKey.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj);
+}
+
+for (const key of flattenedByLanguage.get('zh-CN') || []) {
+  if (zhAllowEnglishKeys.has(key)) continue;
+  const val = getNestedValue(dictionaries['zh-CN'], key);
+  if (typeof val !== 'string') continue;
+  const stripped = val.replace(/\{[a-zA-Z0-9_]+\}/g, '').trim();
+  if (stripped && /^[\x00-\x7F]+$/.test(stripped) && /[A-Za-z]{3,}/.test(stripped)) {
+    problems.push(`zh-CN value for '${key}' appears to be untranslated English: ${JSON.stringify(val)}`);
+  }
+}
+
 if (problems.length) {
   console.error(`i18n key check failed with ${problems.length} problem(s):`);
   for (const problem of problems) {

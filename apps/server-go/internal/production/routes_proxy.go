@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"regexp"
 	"strings"
@@ -249,7 +250,7 @@ func (s *Server) gatewayRequestMethod(ctx context.Context, method, ep, token, ba
 		return nil, errAPI(resp.StatusCode, code, "")
 	}
 	var payload map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&payload); err != nil {
 		return nil, errAPI(http.StatusBadGateway, "GATEWAY_RESPONSE_INVALID", "")
 	}
 	if payload["success"] == false {

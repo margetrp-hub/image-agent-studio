@@ -1,6 +1,6 @@
 # Windows 原生桌面端（Go + Edge WebView2）
 
-Image Agent Studio 从 `v1.0.33` 起采用纯 Go（`CGO_ENABLED=0`）原生 Windows 桌面应用，基于系统内置 Microsoft Edge WebView2（`go-webview2`）与内嵌 Go 生产引擎（`//go:embed all:dist`），不再依赖 Electron 或 Node 运行时。
+Image Agent Studio 从 `v1.0.34` 起采用纯 Go（`CGO_ENABLED=0`）原生 Windows 桌面应用，基于系统内置 Microsoft Edge WebView2（`go-webview2`）与内嵌 Go 生产引擎（`//go:embed all:dist`），不再依赖 Electron 或 Node 运行时。
 
 ## 它包含什么
 
@@ -37,6 +37,7 @@ npm run package:desktop:go
 release/desktop-go/
   image-agent-studio-desktop-go-v<版本>-windows-amd64.zip
   image-agent-studio-server-go-v<版本>-linux-amd64.tar.gz
+  image-agent-studio-server-go-v<版本>-linux-arm64.tar.gz
 ```
 
 `package:desktop:go` 会自动编译生产版前端并嵌入二进制、运行 `go vet` / `go test`、交叉编译后执行 `--headless-check` 自检（实测 `/studio-api/health`、`/studio-api/library` 与 `/studio-api/session` 401/200 令牌门禁），并生成 `.sha256` 校验文件。请勿将打包产物提交到 Git。

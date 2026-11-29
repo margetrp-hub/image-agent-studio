@@ -1,6 +1,6 @@
 # Documentation Index / 文档索引
 
-Welcome to **Image Agent Studio** (`v1.0.33+`). Pick your path below:
+Welcome to **Image Agent Studio** (`v1.0.34+`). Pick your path below:
 
 ## Getting Started / 快速开始
 
@@ -9,7 +9,7 @@ Welcome to **Image Agent Studio** (`v1.0.33+`). Pick your path below:
 | **3-Minute Quick Start** | [QUICKSTART.md](./QUICKSTART.md) | [QUICKSTART.zh-CN.md](./QUICKSTART.zh-CN.md) |
 | **Docker Self-Hosting** | [DOCKER.md](./DOCKER.md) | [DOCKER.zh-CN.md](./DOCKER.zh-CN.md) |
 | **Windows Pure-Go Desktop** | [WINDOWS-DESKTOP.md](./WINDOWS-DESKTOP.md) | [WINDOWS-DESKTOP.zh-CN.md](./WINDOWS-DESKTOP.zh-CN.md) |
-| **Deployment & VPS Systemd** | [DEPLOY.md](./DEPLOY.md) | [DEPLOY.zh-CN.md](./DEPLOY.zh-CN.md) / [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md) |
+| **Deployment & VPS Systemd** | [DEPLOY.md](./DEPLOY.md) / [VPS-GIT-SYNC.md](./VPS-GIT-SYNC.md) | [DEPLOY.zh-CN.md](./DEPLOY.zh-CN.md) / [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md) |
 
 ## Architecture & Core / 架构与核心
 

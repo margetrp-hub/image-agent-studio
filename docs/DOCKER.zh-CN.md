@@ -10,7 +10,7 @@ Image Agent Studio 提供两种官方 Docker 部署形态，覆盖极简个人�
 ## 1. 单容器 Go 极简一体版（推荐个人与小团队）
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
 - **默认访问地址**：`http://localhost:8080/studio/`
@@ -19,10 +19,11 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 - **内置运行时加固**：非 root 用户 `studio`（UID 1000）、`read_only: true` 根文件系统 + `/tmp` `tmpfs`、`no-new-privileges:true`、`cap_drop: [ALL]`、`mem_limit`/`pids_limit` 资源约束，内置 `/usr/local/bin/studio-server -healthcheck` 自探活。
 - **回环绑定**：默认绑定 `127.0.0.1:${STUDIO_PORT:-8080}`（可通过 `.env` 或环境中 `STUDIO_BIND_HOST=0.0.0.0` 对反代或局域网开放）。
 
-如需覆盖端口、切换模式（`gateway` / `standalone`）或设置 `STUDIO_BASE_PATH`，请创建 `deploy/quickstart/.env.quickstart` 后执行：
+如需覆盖端口、切换模式（`gateway` / `standalone`）或设置 `STUDIO_BASE_PATH`，请先复制 `deploy/quickstart/.env.quickstart.example` 为 `deploy/quickstart/.env.quickstart` 后执行：
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---
@@ -51,7 +52,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=1.0.33
+STUDIO_VERSION=1.0.34
 ```
 
 ### 反向代理子路径、Trusted Proxies 与访问宿主机网关

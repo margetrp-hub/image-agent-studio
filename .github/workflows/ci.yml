@@ -60,10 +60,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.checkout_ref || github.sha }}
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: apps/server-go/go.mod
           cache: false
+      - run: go mod verify
       - run: go test -race ./...
       - run: go vet ./...
       - run: go build ./cmd/studio-server
@@ -78,10 +79,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.checkout_ref || github.sha }}
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: apps/desktop-go/go.mod
           cache: false
+      - run: go mod verify
       - run: go test -race ./...
       - run: go vet ./...
       - run: GOOS=windows GOARCH=amd64 go build -o /tmp/studio-desktop-ci.exe ./cmd/studio-desktop
@@ -97,13 +99,18 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: apps/desktop-go/go.mod
           cache: false
       - run: npm ci --no-audit --no-fund
+      - name: Verify Go module checksums
+        shell: pwsh
+        run: |
+          Push-Location apps/server-go; go mod verify; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Pop-Location
+          Push-Location apps/desktop-go; go mod verify; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Pop-Location
       - run: npm run check:desktop
-      - run: npm run package:desktop:go
+      - run: npm run package:desktop:go -- --windows-only
       - name: Verify packaged Windows executable archive via --headless-check
         shell: pwsh
         run: |
@@ -134,12 +141,18 @@ jobs:
         run: npm run smoke:docker
       - name: Build optional Go runtime image
         run: docker build --target server-go --tag image-agent-studio-server-go:ci .
-      - name: Build and verify all-in-one Go quickstart container
+      - name: Build and verify all-in-one Go quickstart container with restart persistence
         run: |
+          docker volume create studio-ci-data >/dev/null
           docker build --target studio-go-allinone --tag image-agent-studio-allinone:ci .
-          docker run -d --name allinone-ci -p 18080:8080 image-agent-studio-allinone:ci
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio-api/health >/dev/null
+          docker run -d --name allinone-ci -v studio-ci-data:/data -p 18080:8080 image-agent-studio-allinone:ci
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio-api/health >/dev/null
           curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio/ >/dev/null
-      - name: Clean up all-in-one verification container
+          docker restart allinone-ci
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio-api/health >/dev/null
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio/ >/dev/null
+      - name: Clean up all-in-one verification container and volume
         if: always()
-        run: docker rm -f allinone-ci || true
+        run: |
+          docker rm -f allinone-ci || true
+          docker volume rm -f studio-ci-data || true

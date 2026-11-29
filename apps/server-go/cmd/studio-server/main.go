@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -17,6 +18,8 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/production"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 )
+
+var version = "1.0.34"
 
 func runHealthcheck(targetURL string) int {
 	if strings.TrimSpace(targetURL) == "" {
@@ -49,9 +52,14 @@ func runHealthcheck(targetURL string) int {
 }
 
 func main() {
+	versionFlag := flag.Bool("version", false, "Print studio-server version and exit")
 	healthcheckFlag := flag.Bool("healthcheck", false, "Probe local /studio-api/health and exit")
 	healthcheckURLFlag := flag.String("healthcheck-url", "", "Override healthcheck target URL")
 	flag.Parse()
+	if *versionFlag {
+		fmt.Println(version)
+		os.Exit(0)
+	}
 	if *healthcheckFlag {
 		os.Exit(runHealthcheck(*healthcheckURLFlag))
 	}
@@ -104,6 +112,9 @@ func main() {
 	}
 
 	prodCfg := production.LoadConfig()
+	if strings.TrimSpace(os.Getenv("STUDIO_VERSION")) == "" && strings.TrimSpace(os.Getenv("npm_package_version")) == "" && strings.TrimSpace(version) != "" {
+		prodCfg.Version = version
+	}
 	prodSrv := production.NewServer(prodCfg)
 	if err := prodSrv.StartupError(); err != nil {
 		slog.Error("go production server initialization failed", "error", err)

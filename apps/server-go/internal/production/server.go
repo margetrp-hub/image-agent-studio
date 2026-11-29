@@ -102,6 +102,7 @@ func (s *Server) applySecurityHeaders(w http.ResponseWriter) {
 	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Permitted-Cross-Domain-Policies", "none")
+	w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {

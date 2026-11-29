@@ -1,6 +1,6 @@
 # 3 分钟新手极简上手指南
 
-Image Agent Studio 从 `v1.0.33` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。根据你的使用方式任选其一即可，最快 **30 秒** 启动：
+Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。根据你的使用方式任选其一即可，最快 **30 秒** 启动：
 
 ---
 
@@ -26,7 +26,7 @@ Image Agent Studio 从 `v1.0.33` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 只需 1 个轻量容器，同时托管前端静态页面、API 与 SQLite 数据卷，无需手写 Nginx 配置：
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
 打开浏览器访问：
@@ -35,10 +35,11 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 http://localhost:8080/studio/
 ```
 
-如需自定义端口、开放局域网绑定（`STUDIO_BIND_HOST=0.0.0.0`）、切换网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），请在 `deploy/quickstart/.env.quickstart` 中填写对应变量后，**务必重建容器**使配置生效：
+如需自定义端口、开放局域网绑定（`STUDIO_BIND_HOST=0.0.0.0`）、切换网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），请复制 `deploy/quickstart/.env.quickstart.example` 为 `deploy/quickstart/.env.quickstart` 并编辑后**务必重建容器**使配置生效：
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---

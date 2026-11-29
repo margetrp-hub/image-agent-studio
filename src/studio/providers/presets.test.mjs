@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from './presets.js';
+import { findImageProvider } from './registry.js';
 import { dictionaries } from '../i18n.js';
 
 test('quick provider presets are unique, balanced, and have matching i18n keys', () => {
@@ -12,6 +13,7 @@ test('quick provider presets are unique, balanced, and have matching i18n keys',
     ids.add(preset.id);
     assert.equal(Boolean(preset.labelKey?.startsWith('presets.')), true);
     assert.equal(Boolean(preset.providerId), true);
+    assert.ok(findImageProvider(preset.providerId), `Preset ${preset.id} providerId ${preset.providerId} must exist in IMAGE_PROVIDER_REGISTRY`);
     const keyPart = preset.labelKey.split('.')[1];
     assert.equal(typeof dictionaries['zh-CN']?.presets?.[keyPart], 'string');
     assert.equal(typeof dictionaries.en?.presets?.[keyPart], 'string');

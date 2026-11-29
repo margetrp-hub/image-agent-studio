@@ -13,10 +13,10 @@ services:
         condition: service_healthy
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,mode=1777
-      - /etc/nginx/conf.d:rw,noexec,nosuid,uid=101,gid=101,mode=0755
-      - /var/cache/nginx:rw,noexec,nosuid,uid=101,gid=101,mode=0755
-      - /var/run:rw,noexec,nosuid,uid=101,gid=101,mode=0755
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
+      - /etc/nginx/conf.d:rw,noexec,nosuid,uid=101,gid=101,mode=0755,size=64m
+      - /var/cache/nginx:rw,noexec,nosuid,uid=101,gid=101,mode=0755,size=64m
+      - /var/run:rw,noexec,nosuid,uid=101,gid=101,mode=0755,size=64m
     mem_limit: 256m
     pids_limit: 128
     security_opt:
@@ -39,7 +39,7 @@ services:
       - studio-data:/data
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,mode=1777
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     mem_limit: 1g
     pids_limit: 256
     security_opt:

@@ -356,12 +356,14 @@ body:has(.singleGenerationWorkspace),
 
 .singleGenerationWorkspace .singleAdvancedToggle {
   width: 100%;
-  min-height: 30px;
-  padding: 2px 2px;
+  min-height: 34px;
+  margin-top: 2px;
+  padding: 8px 6px;
   display: flex;
   align-items: center;
   gap: 8px;
   border: 0;
+  border-top: 1px solid var(--studio-border);
   border-radius: 6px;
   background: transparent;
   color: var(--studio-text) !important;
@@ -448,8 +450,9 @@ body:has(.singleGenerationWorkspace),
   display: grid;
   grid-template-columns: minmax(0, 0.56fr) minmax(0, 1fr);
   gap: 9px;
-  padding: 10px 0 12px;
-  background: linear-gradient(180deg, transparent, var(--studio-surface-strong) 18px);
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--studio-border);
+  background: var(--studio-surface-strong);
 }
 
 .singleActionBar button:first-child {
@@ -613,7 +616,7 @@ body:has(.singleGenerationWorkspace),
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, #fff 78%, var(--studio-border));
+  border: 1px solid var(--studio-border-strong);
   border-radius: 999px;
   background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
   color: var(--studio-text-strong);
@@ -651,7 +654,7 @@ body:has(.singleGenerationWorkspace),
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid color-mix(in srgb, #fff 76%, var(--studio-border));
+  border: 1px solid var(--studio-border-strong);
   border-radius: 999px;
   background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
   color: var(--studio-text-strong);
@@ -767,10 +770,10 @@ body:has(.singleGenerationWorkspace),
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, #fff 78%, var(--studio-border));
+  border: 1px solid var(--studio-border-strong);
   border-radius: 999px;
   background: color-mix(in srgb, var(--studio-text-strong) 74%, transparent);
-  color: #fff;
+  color: var(--studio-on-dark, #fff);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
 }
 
@@ -903,7 +906,7 @@ body:has(.singleGenerationWorkspace),
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.68);
-  color: #fff;
+  color: var(--studio-on-dark, #fff);
   cursor: pointer;
 }
 .resultSkeletonCard {

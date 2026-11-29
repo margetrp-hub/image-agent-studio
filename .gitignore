@@ -9,7 +9,7 @@ node_modules/
 .env
 .env.*
 !.env.example
-!deploy/quickstart/.env.quickstart
+!deploy/quickstart/.env.quickstart.example
 .ohlaoo-studio-data/
 .image-sub2api-studio-data/
 .tmp-history-test/

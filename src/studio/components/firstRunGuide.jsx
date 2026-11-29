@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
 import '../../styles/studio.first-run.css';
 
@@ -43,11 +43,24 @@ export function FirstRunGuide({
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [imageModel, setImageModel] = useState(initialModels.imageGenerationModel);
+  const [testedModels, setTestedModels] = useState([]);
   const [prompt, setPrompt] = useState('');
   const [endpointNotice, setEndpointNotice] = useState('');
   const [feedback, setFeedback] = useState({ type: 'error', text: '' });
   const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && !busy) {
+        event.preventDefault();
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, busy, onClose]);
 
   if (!open) return null;
 
@@ -69,6 +82,7 @@ export function FirstRunGuide({
     const defaults = providerDefaults(nextProviderId);
     setProviderId(nextProviderId);
     setImageModel(defaults.imageGenerationModel);
+    setTestedModels([]);
     setSelectedPresetId('');
     setEndpointNotice('');
     setFeedback({ type: 'error', text: '' });
@@ -81,6 +95,7 @@ export function FirstRunGuide({
     setProviderId(target?.id || preset.providerId);
     setBaseUrl(preset.baseUrl || '');
     setImageModel(preset.imageGenerationModel || defaults.imageGenerationModel);
+    setTestedModels([]);
     setEndpointNotice('');
     setFeedback({ type: 'error', text: '' });
   };
@@ -118,11 +133,15 @@ export function FirstRunGuide({
         baseUrl: cleanUrl,
         apiKey: apiKey.trim()
       });
+      const discovered = Array.isArray(result?.models)
+        ? [...new Set(result.models.map((item) => String(item?.id || item || '').trim()).filter(Boolean))]
+        : [];
+      setTestedModels(discovered);
       setFeedback({
         type: 'success',
         text: t('onboarding.testSuccess', '连通正常 · {latency}ms · {count} 个可用模型', {
           latency: Number(result?.latencyMs || 0),
-          count: Number(result?.modelCount || 0)
+          count: Number(result?.modelCount || discovered.length || 0)
         })
       });
     } catch (error) {
@@ -175,7 +194,15 @@ export function FirstRunGuide({
   };
 
   return (
-    <div className="firstRunBackdrop" role="presentation">
+    <div
+      className="firstRunBackdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !busy) {
+          onClose?.();
+        }
+      }}
+    >
       <section className="firstRunDialog" role="dialog" aria-modal="true" aria-label={t('onboarding.title', '创建第一张图片')}>
         <header className="firstRunHeader">
           <div className="firstRunBrand">
@@ -267,7 +294,24 @@ export function FirstRunGuide({
               </label>
               <label className="firstRunWideField">
                 <span>{t('settings.imageGenerationModel', '生图模型')}</span>
-                <input value={imageModel} onChange={(event) => setImageModel(event.target.value)} placeholder="gpt-image-2" />
+                <input
+                  list={testedModels.length ? 'first-run-model-options' : undefined}
+                  value={imageModel}
+                  onChange={(event) => setImageModel(event.target.value)}
+                  placeholder="gpt-image-2"
+                />
+                {testedModels.length ? (
+                  <>
+                    <datalist id="first-run-model-options">
+                      {testedModels.slice(0, 80).map((modelId) => (
+                        <option key={modelId} value={modelId} />
+                      ))}
+                    </datalist>
+                    <small className="firstRunModelHint">
+                      {t('onboarding.modelSuggestions', '已获取 {count} 个可用模型，可从输入框下拉候选直接选择。', { count: testedModels.length })}
+                    </small>
+                  </>
+                ) : null}
               </label>
             </div>
             {endpointNotice ? <div className="firstRunEndpointHint">{endpointNotice}</div> : null}

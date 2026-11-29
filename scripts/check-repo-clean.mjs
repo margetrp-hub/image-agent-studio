@@ -82,7 +82,13 @@ for (const ignoreFile of ['.gitignore', '.dockerignore']) {
   }
 }
 
-const secretPattern = /\bsk-[A-Za-z0-9_-]{20,}\b/g;
+const secretPatterns = [
+  /\bsk-[A-Za-z0-9_-]{20,}\b/g,
+  /\bAIza[0-9A-Za-z_-]{35}\b/g,
+  /\bgh[pousr]_[A-Za-z0-9_]{36,}\b/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/g
+];
 const secretAllowList = new Set([
   'README.md',
   'README.zh-CN.md',
@@ -100,7 +106,7 @@ for (const file of trackedFiles) {
   } catch {
     continue;
   }
-  const hits = [...body.matchAll(secretPattern)].map((match) => match[0]);
+  const hits = secretPatterns.flatMap((pattern) => [...body.matchAll(pattern)].map((match) => match[0]));
   if (hits.length) {
     secretHits.push({ file, hits: [...new Set(hits)] });
   }
@@ -111,7 +117,6 @@ if (secretHits.length) {
 }
 
 const domainLeakAllowList = new Set([
-  'RELEASE_NOTES.md',
   'docs/NAMING-LINES.md',
   'scripts/smoke-public-studio-route.mjs',
   'scripts/check-repo-clean.mjs'

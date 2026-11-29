@@ -1,34 +1,28 @@
-# Go Studio Server
+# Go Studio Server (`v1.0.34+`)
 
-`apps/server-go` is the gradual Go control and data core for Image Agent Studio. It runs independently from any provider gateway and keeps provider-specific behavior behind adapters.
+`apps/server-go` is the pure-Go backend core (`CGO_ENABLED=0`, `modernc.org/sqlite` WAL) for Image Agent Studio. It runs independently from any provider gateway and enforces SSRF/DNS-pinning protection (`internal/netguard`) across every outbound route.
 
-The existing Node Studio service remains the production compatibility runtime while Go reaches full queue, video/edit, migration, backup, and operational parity. Go includes an explicit opt-in image execution path, but it is not the default production worker.
+Legacy Node runtime scripts remain preserved for backward-compatible upgrades of existing Docker/VPS installs without altering user data layouts.
 
 ## Implemented Boundary
 
 The current Go server includes:
 
-- first-party users, sessions, registration, login, logout, and admin user management;
+- first-party users, sessions, registration, login, logout, credits/CDK ledgers, and admin user management backed by SQLite WAL (`internal/sqliteauth`);
 - per-user project aggregates with story, scene, shot, prompt-constraint, and lifecycle validation;
-- session, history, and generation-job compatibility endpoints;
+- full session, history, backup/restore, community prompt, and generation-job endpoints (`internal/production`);
 - durable queued job records, cancellation, sanitized dispatch plans, and continuation plans;
 - authenticated SSE job streams with an initial snapshot, sequence replay, and heartbeat events;
-- authenticated content-addressed asset upload, listing, and reads;
+- authenticated content-addressed asset upload, listing, SVG CSP sandbox headers, and reads;
 - shared admin provider links that refer to server environment secrets;
-- per-user provider connections with encrypted API-key or access-token envelopes;
-- server-side model synchronization for configured provider links and connections;
-- native Gemini image dispatch through `gemini-compatible`, including `/v1beta/models` discovery and `generateContent` image responses.
-- an opt-in OpenAI-compatible image executor with bounded responses, durable job transitions, SSE state events, cancellation, and base64 result persistence.
+- per-user provider connections with encrypted AES-256-GCM API-key or access-token envelopes;
+- server-side model synchronization and execution across OpenAI-compatible, `/images/edits` (masks), native Gemini (`/v1beta`), xAI async video polling, and chat prompt reverse adapters;
+- embedded `studioengine` powering `apps/desktop-go` (`go-webview2`) and single-container `studio-go-allinone` Docker deployments.
 
-Still pending:
+Explicitly out of scope:
 
-- video and image-edit execution in Go;
-- production queue workers, provider retries, uncertain-outcome recovery, and full terminal-result parity;
-- import and ownership reconciliation for all Node-managed sessions, history, jobs, and assets (the dry-run/apply asset importer is available, but does not guess user links);
-- repository implementations backed by SQLite and PostgreSQL;
-- durable SSE event storage and replay across process restarts;
-- v1 desktop, Mini Program, and Android client integration;
-- production cutover and rollback validation.
+- clustered multi-instance PostgreSQL repositories and distributed queue brokers;
+- Mini Program and Android native client builds.
 
 ## Run
 
@@ -167,7 +161,7 @@ Execution is available only when `STUDIO_GO_EXECUTION_ENABLED=true`. It supports
 
 This is a controlled migration path, not a production queue worker. It does not add retries, video, image edits, restart recovery, or numeric upstream progress.
 
-## Production Runtime (`v1.0.33+`)
+## Production Runtime (`v1.0.34+`)
 
 When `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` (`standalone` / `gateway` / `local`) is configured, `cmd/studio-server` boots `internal/production` with `internal/sqliteauth` (`modernc.org/sqlite` WAL, `CGO_ENABLED=0`):
 

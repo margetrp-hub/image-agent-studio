@@ -65,7 +65,26 @@ const files = [
   'docs/GO-SERVER-CORE.md'
 ];
 
+const productionFiles = [
+  'apps/server-go/internal/production/config.go',
+  'apps/server-go/internal/production/server.go',
+  'apps/server-go/internal/production/storage.go',
+  'apps/server-go/internal/production/storage_sanitize.go',
+  'apps/server-go/internal/production/storage_backup.go',
+  'apps/server-go/internal/production/storage_community.go',
+  'apps/server-go/internal/production/generation.go',
+  'apps/server-go/internal/production/generation_exec.go',
+  'apps/server-go/internal/production/routes_jobs.go',
+  'apps/server-go/internal/production/routes_proxy.go',
+  'apps/server-go/internal/production/routes_static.go',
+  'apps/server-go/internal/production/hardening_test.go',
+  'apps/server-go/internal/sqliteauth/store.go',
+  'apps/server-go/internal/netguard/outbound.go',
+  'apps/server-go/internal/netguard/outbound_test.go'
+];
+
 for (const file of files) mustExist(file);
+for (const file of productionFiles) mustExist(file);
 
 mustInclude('apps/server-go/go.mod', 'module github.com/margetrp-hub/image-agent-studio/apps/server-go', 'Go module should be scoped to the repo');
 mustInclude('apps/server-go/internal/httpapi/server.go', '/studio-api/auth/bootstrap', 'Go server must expose admin bootstrap');
@@ -158,6 +177,16 @@ mustInclude('package.json', 'npm run check:server-go', 'local checks must includ
 mustInclude('.env.example', 'STUDIO_GO_ADMIN_BOOTSTRAP_TOKEN=', 'example env must document Go admin bootstrap');
 mustInclude('.env.example', 'STUDIO_SHARED_NEWAPI_API_KEY=', 'example env must document shared NewAPI secret env');
 mustInclude('.env.example', 'STUDIO_SHARED_SUB2API_API_KEY=', 'example env must document shared Sub2API secret env');
+mustInclude('apps/server-go/internal/netguard/outbound.go', 'ValidateOutboundURL', 'netguard must expose SSRF outbound URL validator');
+mustInclude('apps/server-go/internal/production/routes_proxy.go', 'netguard.ValidateOutboundURL', 'production proxy routes must validate outbound URLs via netguard');
+mustInclude('apps/server-go/internal/production/generation_exec.go', 'netguard.ValidateOutboundURL', 'production generation executor must validate outbound URLs via netguard');
+mustInclude('apps/server-go/internal/production/routes_static.go', 'Content-Security-Policy', 'production static routes must enforce CSP headers');
+mustInclude('apps/server-go/internal/production/server.go', 'Permissions-Policy', 'production server must enforce Permissions-Policy headers');
+mustInclude('apps/server-go/internal/production/config.go', 'TrustedProxies', 'production config must support TrustedProxies allowlist');
+mustInclude('apps/server-go/internal/sqliteauth/store.go', 'pbkdf2-sha256', 'SQLite auth store must hash passwords with PBKDF2-SHA256');
+mustInclude('apps/server-go/internal/secrets/vault.go', 'cipher.NewGCM', 'secrets vault must use authenticated AES-GCM encryption');
+mustInclude('apps/server-go/internal/production/hardening_test.go', 'TestHTMLSecurityHeadersCSPAndPermissionsPolicy', 'production hardening tests must cover CSP and Permissions-Policy');
+mustInclude('apps/server-go/internal/production/hardening_test.go', 'TestLocalAuthModeCORSBlocksExternalOrigins', 'production hardening tests must cover local auth CORS isolation');
 
 const goFiles = files.filter((file) => file.endsWith('.go'));
 for (const file of goFiles) {

@@ -549,3 +549,137 @@ func TestReadLibraryStaticCacheAndInvalidation(t *testing.T) {
 		t.Fatalf("expected 1 public + 2 static cases for user-b without leaking private prompt, got %d", len(userBCases))
 	}
 }
+
+func TestHTMLSecurityHeadersCSPAndPermissionsPolicy(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	staticDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(staticDir, "studio.html"), []byte("<!doctype html><html><head></head><body>ok</body></html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg.StaticDir = staticDir
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	req := httptest.NewRequest(http.MethodGet, "/studio/", nil)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 for /studio/, got %d", rec.Code)
+	}
+	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "default-src 'self'") || !strings.Contains(csp, "frame-ancestors 'none'") {
+		t.Fatalf("missing strict CSP header: %q", csp)
+	}
+	if pp := rec.Header().Get("Permissions-Policy"); !strings.Contains(pp, "camera=()") {
+		t.Fatalf("missing Permissions-Policy header: %q", pp)
+	}
+	if xfo := rec.Header().Get("X-Frame-Options"); xfo != "DENY" {
+		t.Fatalf("expected X-Frame-Options DENY, got %q", xfo)
+	}
+	if xcto := rec.Header().Get("X-Content-Type-Options"); xcto != "nosniff" {
+		t.Fatalf("expected X-Content-Type-Options nosniff, got %q", xcto)
+	}
+}
+
+func TestSanitizeSessionEnforcesMessageLimit(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "limit-test")
+	msgs := make([]any, 0, 15)
+	for i := 0; i < 15; i++ {
+		msgs = append(msgs, map[string]any{
+			"role":    "user",
+			"content": string(rune('a' + i)),
+			"api_key": "sk-" + "secret-value-1234567890",
+		})
+	}
+	sanitized, err := store.SanitizeSession(AuthContext{UserDir: userDir}, map[string]any{
+		"sessionId":         "desk-limit-1",
+		"assistantMessages": msgs,
+	})
+	if err != nil {
+		t.Fatalf("SanitizeSession failed: %v", err)
+	}
+	gotMsgs, ok := sanitized["assistantMessages"].([]any)
+	if !ok {
+		t.Fatalf("expected assistantMessages slice, got %T", sanitized["assistantMessages"])
+	}
+	if len(gotMsgs) != cfg.SessionMessageLimit {
+		t.Fatalf("expected %d trimmed messages, got %d", cfg.SessionMessageLimit, len(gotMsgs))
+	}
+	first, _ := gotMsgs[0].(map[string]any)
+	if first["content"] != "f" {
+		t.Fatalf("expected oldest retained message 'f', got %v", first["content"])
+	}
+	if _, leaked := first["api_key"]; leaked {
+		t.Fatalf("expected api_key to be stripped inside assistantMessages")
+	}
+}
+
+func TestSanitizeSnakeCaseSecretsAndCommunityPrompt(t *testing.T) {
+	raw := map[string]any{
+		"api_key":        "sk-1",
+		"access_token":   "tok-1",
+		"refresh_token":  "ref-1",
+		"client_secret":  "sec-1",
+		"x-goog-api-key": "goog-1",
+		"token":          "tok-2",
+		"safeField":      "keep-me",
+	}
+	cleaned := sanitizeMapSecrets(raw)
+	for _, k := range []string{"api_key", "access_token", "refresh_token", "client_secret", "x-goog-api-key", "token"} {
+		if _, exists := cleaned[k]; exists {
+			t.Fatalf("expected sensitive key %q to be stripped", k)
+		}
+	}
+	if cleaned["safeField"] != "keep-me" {
+		t.Fatalf("expected safeField preserved, got %v", cleaned["safeField"])
+	}
+
+	promptItem := SanitizeCommunityPrompt(map[string]any{
+		"title":  "Demo",
+		"prompt": "sunlit ceramic vase",
+		"generation": map[string]any{
+			"model":        "gpt-image-2",
+			"api_key":      "sk-nested-leak",
+			"access_token": "tok-nested-leak",
+		},
+	})
+	gen, _ := promptItem["generation"].(map[string]any)
+	if gen["model"] != "gpt-image-2" {
+		t.Fatalf("expected safe generation.model preserved, got %v", gen)
+	}
+	if _, leaked := gen["api_key"]; leaked {
+		t.Fatalf("expected nested generation.api_key stripped")
+	}
+	if _, leaked := gen["access_token"]; leaked {
+		t.Fatalf("expected nested generation.access_token stripped")
+	}
+}
+
+func TestLocalAuthModeCORSBlocksExternalOrigins(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.AllowedOrigins = []string{"https://trusted.example.com"}
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// Simulated DNS Rebinding: Host matches Origin, but external non-loopback host must be blocked in local mode.
+	rebindReq := httptest.NewRequest(http.MethodPost, "/studio-api/session", bytes.NewReader([]byte(`{}`)))
+	rebindReq.Host = "evil-rebind.example.com:8787"
+	rebindReq.Header.Set("Origin", "http://evil-rebind.example.com:8787")
+	rebindRec := httptest.NewRecorder()
+	srv.ServeHTTP(rebindRec, rebindReq)
+	if rebindRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for non-loopback DNS rebinding origin in local mode, got %d", rebindRec.Code)
+	}
+
+	// Loopback origin must be allowed.
+	localReq := httptest.NewRequest(http.MethodOptions, "/studio-api/session", nil)
+	localReq.Host = "127.0.0.1:8787"
+	localReq.Header.Set("Origin", "http://127.0.0.1:8787")
+	localRec := httptest.NewRecorder()
+	srv.ServeHTTP(localRec, localReq)
+	if localRec.Code != http.StatusNoContent {
+		t.Fatalf("expected 204 for loopback preflight in local mode, got %d", localRec.Code)
+	}
+}

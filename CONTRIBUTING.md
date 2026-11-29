@@ -20,6 +20,18 @@ npm run dev:local
 Then open `http://127.0.0.1:5173/studio.html`.
 If Go is not installed on your machine, `npm run dev:local` automatically falls back to the Node compatibility service.
 
+## Codebase Map
+
+| Path | Responsibility |
+| :--- | :--- |
+| `src/` | Root React workstation UI (`studio.jsx`, `CreationDesk.jsx`, `CanvasPlane.jsx`, `firstRunGuide.jsx`), `i18n.js`, CSS tokens & layers |
+| `src/studio/api/` & `src/gateway/` | Gateway client helpers, auth/session storage, asset cache, and OpenAI / Gemini / xAI / NewAPI / Sub2API request adapters |
+| `apps/server-go/` | Pure-Go (`CGO_ENABLED=0`) production HTTP/SSE server (`internal/production`), SQLite WAL store (`internal/sqliteauth`), SSRF guard (`internal/netguard`), and `studioengine` |
+| `apps/desktop-go/` | Pure-Go Edge WebView2 (`go-webview2`) Windows desktop launcher embedding `dist/` via `//go:embed` |
+| `packages/` | Shared contracts (`packages/contracts`) and semantic theme tokens (`packages/theme`) |
+| `deploy/` & `scripts/` | Docker/Nginx/systemd templates, release packaging (`package-desktop-go.mjs`, `package-lite.mjs`), and verification suites |
+| `docs/` | Bilingual user & operator guides (`QUICKSTART*`, `DOCKER*`, `DEPLOY*`, `OPERATIONS*`, `WINDOWS-DESKTOP*`, `adapters/`) |
+
 ## Running Checks & Tests
 
 Before submitting a Pull Request, verify your changes locally. For rapid iteration, start with the **fast checks (no Chromium required)**:

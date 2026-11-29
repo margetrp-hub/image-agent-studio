@@ -1,6 +1,6 @@
 # 3-Minute Quick Start
 
-Starting with `v1.0.33`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
+Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
 
 Pick the setup that fits you best (takes 30 seconds to 3 minutes):
 
@@ -22,7 +22,7 @@ Ideal for creators running locally without Docker or terminal setup:
 
 > Shortcut: Press `Ctrl + Shift + D` anytime in the Desktop app to switch between the local embedded Go engine and a remote Studio server.
 
-![Onboarding quickstart presets](./screenshots/onboarding-quickstart.png)
+![Onboarding quickstart presets](./screenshots/onboarding-quickstart-en.png)
 
 ---
 
@@ -31,7 +31,7 @@ Ideal for creators running locally without Docker or terminal setup:
 One lightweight container (`studio-go-allinone`) bundling the compiled frontend, Go server, and persistent SQLite volume — no Nginx configuration required:
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
 Open in your browser:
@@ -40,10 +40,11 @@ Open in your browser:
 http://localhost:8080/studio/
 ```
 
-To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), or configure a proxy base path, create `deploy/quickstart/.env.quickstart` and force container recreation so environment changes take effect cleanly:
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), or configure a proxy base path, copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and force container recreation so environment changes take effect cleanly:
 
 ```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---

@@ -1278,7 +1278,9 @@ func toISO(ms int64) string {
 
 func randomBytes(n int) []byte {
 	b := make([]byte, n)
-	_, _ = rand.Read(b)
+	if _, err := rand.Read(b); err != nil {
+		panic(fmt.Errorf("crypto/rand unavailable: %w", err))
+	}
 	return b
 }
 

@@ -32,7 +32,7 @@ services:
       - studio-go-data:/data
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,mode=1777
+      - /tmp:rw,noexec,nosuid,mode=1777,size=64m
     mem_limit: 1g
     pids_limit: 256
     security_opt:

@@ -8,7 +8,7 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 - **`STUDIO_AUTH_MODE=gateway`** *(default for split Compose)*: Delegates user identity, quota, and billing to an external Sub2API / New API gateway.
 - **`STUDIO_AUTH_MODE=standalone`**: Multi-user Go + SQLite WAL deployment with PBKDF2-SHA256 password hashing (600,000 iterations), AES-256-GCM encrypted provider connection envelopes (`STUDIO_MASTER_KEY`), and optional credit/CDK ledgers.
 
-## Built-in Security Controls (`v1.0.33+`)
+## Built-in Security Controls (`v1.0.34+`)
 
 1. **Full-Stack Outbound SSRF Protection (`apps/server-go/internal/netguard`)**:
    - Every server-side outbound request (`gatewayRequestMethod`, `fetchGatewayModels`, `resolveStandaloneProvider`, `handlePromptRoute`, and `sqliteauth` provider binding/verification) validates URLs via `netguard.ValidateOutboundURL` and uses `netguard.NewSafeHTTPClient`.
@@ -38,7 +38,7 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
 | `1.0.x` (Pure-Go Core & Web UI) | Yes | Active security patches and CI verification |
-| `< 1.0` (Retired Node/Electron prototypes) | No | Upgrade to `1.0.33+` |
+| `< 1.0` (Retired Node/Electron prototypes) | No | Upgrade to `1.0.34+` |
 
 ## Reporting a Vulnerability & SLA
 

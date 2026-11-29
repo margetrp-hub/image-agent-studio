@@ -64,6 +64,10 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 				}
 			}
 		}
+		nextJobs := append([]map[string]any{job}, jobs...)
+		if err := s.store.WriteJobs(auth.UserDir, nextJobs); err != nil {
+			return true, err
+		}
 		if s.cfg.AuthMode == "standalone" && s.authStore != nil && auth.User != nil {
 			cost := rt.CostAmount
 			unit := rt.CostUnit
@@ -83,6 +87,7 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 				}
 				resv, err := s.authStore.ReserveCredits(auth.User.ID, cost, "generation:"+jid, meta, false)
 				if err != nil {
+					_ = s.store.WriteJobs(auth.UserDir, jobs)
 					return true, err
 				}
 				job["billing"] = map[string]any{
@@ -91,14 +96,12 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 					"status": "reserved", "chargeReference": "generation:" + jid,
 					"refundReference": "generation-refund:" + jid, "balanceAfter": resv.Balance,
 				}
+				if wErr := s.store.WriteJobs(auth.UserDir, nextJobs); wErr != nil {
+					_, _ = s.authStore.RefundCredits(auth.User.ID, cost, "generation-refund:"+jid, "generation:"+jid, nil)
+					_ = s.store.WriteJobs(auth.UserDir, jobs)
+					return true, wErr
+				}
 			}
-		}
-		nextJobs := append([]map[string]any{job}, jobs...)
-		if err := s.store.WriteJobs(auth.UserDir, nextJobs); err != nil {
-			if billing, ok := job["billing"].(map[string]any); ok && s.authStore != nil && auth.User != nil {
-				_, _ = s.authStore.RefundCredits(auth.User.ID, int64(intField(billing, "amount", 0)), "generation-refund:"+jid, "generation:"+jid, nil)
-			}
-			return true, err
 		}
 		s.gen.emitStreamEvent(auth.UserKey, "job", job)
 		s.gen.Enqueue(auth, job, rt, "")

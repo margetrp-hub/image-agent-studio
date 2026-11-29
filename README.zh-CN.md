@@ -8,7 +8,7 @@
 
 **[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
 
-开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.33` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
+开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.34` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
 
 ![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
@@ -21,7 +21,7 @@
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`），执行 `docker compose up --build -d` | [供应商与适配](./docs/PROVIDERS.md) |
 
@@ -40,7 +40,7 @@
 
 ---
 
-## 核心特性与架构（`v1.0.33+`）
+## 核心特性与架构（`v1.0.34+`）
 
 - **多协议智能路由**：
   - 文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词优化与以图反推提示词走 `POST /v1/chat/completions`，异步视频轮询支持 `xai-compatible` / `video-compatible`，原生支持 Google Gemini `/v1beta/models/{model}:generateContent`。
@@ -73,7 +73,7 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 
 - **VPS Git 同步部署**：标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
 - **版本构建与离线升级包**：
-  - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux 服务端 tar.gz（附 `.sha256`）。
+  - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux `amd64` / `arm64` 服务端 tar.gz（附 `.sha256`）。
   - `npm run package:release`：生成离线升级包 `image-agent-studio-core-update-*.zip` 与 `image-agent-studio-service-update-*.zip`。
   - `node scripts/package-lite.mjs`：生成无后台管理页面的网关轻量版 `image-agent-studio-lite-*.tar.gz`（详见 [Lite 发布说明](./docs/LITE-RELEASE.md)）。
 

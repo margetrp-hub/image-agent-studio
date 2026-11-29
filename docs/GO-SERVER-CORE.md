@@ -1,30 +1,23 @@
-# Go Server Core
+# Go Server Core (`v1.0.34+`)
 
-`apps/server-go` is the partial Go service core for Image Agent Studio. The root web application and Node Studio service remain the production-compatible runtime until Go has verified generation execution, migration, operations, and rollback parity.
+`apps/server-go` is the production Go service core for Image Agent Studio (`CGO_ENABLED=0`, embedded `modernc.org/sqlite` WAL, and SSRF-hardened `netguard`). Existing Node runtime scripts remain preserved for compatibility upgrades without breaking persisted user workspaces.
 
 ## Current Scope
 
-Implemented in Go:
+Implemented in Go (`internal/production` + `internal/sqliteauth` + `internal/netguard` + `internal/httpapi`):
 
-- first-party users, registration, login, logout, bearer sessions, bootstrap admin, roles, and user administration;
-- user-scoped sessions, history, projects, generation jobs, personal provider connections, and asset references;
+- first-party users, registration, login, logout, bearer sessions, bootstrap admin, roles, credits/CDK ledgers, and user administration;
+- SQLite WAL persistence (`auth.sqlite`) alongside user-scoped sessions, history, projects, generation jobs, encrypted personal & platform provider connections (AES-256-GCM), and asset references;
 - project aggregates with story, scenes, image/video shots, prompt constraints, validation, and archive lifecycle;
-- generation-job creation, listing, lookup, cancellation, dispatch planning, and continuation planning;
-- authenticated generation-job SSE with snapshot, bounded in-memory replay, and heartbeat;
-- shared admin provider links and server-side model sync;
-- personal provider connections with AES-256-GCM credential envelopes and server-side model sync;
-- explicit opt-in OpenAI-compatible image execution with durable state transitions and cancellation;
-- private persistence of base64 image results in the authenticated user's content-addressed asset store;
-- SHA-256 content-addressed asset objects, manifests, variants, thumbnails, and per-user read authorization.
+- generation-job creation, listing, lookup, cancellation, dispatch planning, continuation planning, and full OpenAI/Gemini/xAI/video/edits execution;
+- authenticated generation-job SSE with snapshot, bounded replay, and heartbeat;
+- SHA-256 content-addressed asset objects, manifests, variants, thumbnails, SVG CSP sandbox headers, and per-user read authorization;
+- standalone static bundle serving (`StaticDir` / `StaticFS`) powering `studio-go-allinone` Docker containers and `apps/desktop-go` (`studioengine`).
 
-Not implemented:
+Explicitly outside current server-go scope:
 
-- image edits and video provider dispatch from Go generation jobs;
-- durable queue workers, retries, restart recovery, remote-result ingestion, and upstream progress ingestion;
-- durable event history across Go process restarts;
-- SQLite or PostgreSQL repositories;
-- complete import of Node-managed data, backup/restore parity, production cutover, and rollback validation;
-- v1 desktop/Go integration or complete Mini Program and Android clients.
+- external PostgreSQL multi-node distributed storage and clustered job queues;
+- Mini Program or Android native client endpoints.
 
 ## API Surface
 
@@ -199,9 +192,9 @@ The intended repository split keeps domain and HTTP contracts stable while addin
 - filesystem or object storage for large content-addressed binaries;
 - explicit import and verification from the JSON layout before cutover.
 
-## Full Production Runtime & Desktop Engine (`v1.0.33+`)
+## Full Production Runtime & Desktop Engine (`v1.0.34+`)
 
-Starting in `v1.0.33`, `apps/server-go` also ships the full production-parity runtime (`internal/production` and `internal/sqliteauth`, re-exported via `studioengine`) activated when `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` is set (`standalone`, `gateway`, or `local`):
+Starting in `v1.0.33` and consolidated in `v1.0.34`, `apps/server-go` ships the default production-parity runtime (`internal/production` and `internal/sqliteauth`, re-exported via `studioengine`) activated whenever `STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE` is configured (`standalone`, `gateway`, or `local`):
 
 - Uses pure-Go `modernc.org/sqlite` (`CGO_ENABLED=0`) in WAL mode with full schema and credential compatibility (`pbkdf2-sha256` user hashes and AES-256-GCM provider envelopes) alongside existing `users/<uuid>` workspaces.
 - Serves standalone billing/CDK/admin APIs, personal & platform provider model sync, community prompts, SSE generation job streams, OpenAI/edits/Gemini/xAI/async-video workers, and optional static web bundles (`StaticDir` / `StaticFS`).

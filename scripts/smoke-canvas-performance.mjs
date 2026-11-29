@@ -109,7 +109,20 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
     }, TOTAL_NODES);
 
     await page.getByRole('button', { name: '显示全部图片', exact: true }).click();
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => {
+      const viewport = document.querySelector('.infiniteCanvas')?.getBoundingClientRect();
+      const composer = document.querySelector('.bottomComposerBar')?.getBoundingClientRect();
+      if (!viewport) return false;
+      const bottom = composer?.top > viewport.top ? Math.min(viewport.bottom, composer.top) : viewport.bottom;
+      const nodes = [...document.querySelectorAll('.graphNode')].map((node) => node.getBoundingClientRect());
+      return nodes.length > 0 && nodes.every((node) => (
+        node.left >= viewport.left - 1
+        && node.right <= viewport.right + 1
+        && node.top >= viewport.top - 1
+        && node.bottom <= bottom + 1
+      ));
+    }, null, { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(150);
     const fit = await page.evaluate(() => {
       const viewport = document.querySelector('.infiniteCanvas').getBoundingClientRect();
       const composer = document.querySelector('.bottomComposerBar')?.getBoundingClientRect();

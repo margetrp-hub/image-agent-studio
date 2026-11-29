@@ -1,6 +1,6 @@
 # Windows Desktop Client (Pure Go + Edge WebView2)
 
-Since `v1.0.33`, the Windows desktop application (`apps/desktop-go`) is built with pure Go (`CGO_ENABLED=0`), Microsoft Edge WebView2 (`go-webview2`), and an embedded Go workstation engine (`//go:embed all:dist`). No Electron or Node.js runtime is required on the end user's machine.
+Since `v1.0.34`, the Windows desktop application (`apps/desktop-go`) is built with pure Go (`CGO_ENABLED=0`), Microsoft Edge WebView2 (`go-webview2`), and an embedded Go workstation engine (`//go:embed all:dist`). No Electron or Node.js runtime is required on the end user's machine.
 
 ## Key Capabilities
 
@@ -18,12 +18,16 @@ npm ci
 npm run check:desktop
 npm run check:desktop:go
 
-# Build release archives (Windows desktop zip + Linux server tarball + SHA256)
+# Build release archives (Windows desktop zip + Linux amd64/arm64 server tarballs + SHA256)
 npm run package:desktop:go
+# Optional split targets for CI / cross-builds:
+# node scripts/package-desktop-go.mjs --windows-only
+# node scripts/package-desktop-go.mjs --skip-windows
 ```
 
 Artifacts are written to `release/desktop-go/`:
 - `image-agent-studio-desktop-go-v<version>-windows-amd64.zip`
 - `image-agent-studio-server-go-v<version>-linux-amd64.tar.gz`
+- `image-agent-studio-server-go-v<version>-linux-arm64.tar.gz`
 
 Before packaging, `package:desktop:go` builds the production UI bundle, embeds it via `//go:embed all:dist`, runs `go test`/`go vet`, and executes `--headless-check` against the built binary to verify `/studio-api/health`, `/studio-api/library`, `/studio-api/session` (both unauthenticated 401 and token-authorized 200), and `/studio.html`.

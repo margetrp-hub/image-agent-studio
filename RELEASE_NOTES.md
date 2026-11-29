@@ -1,5 +1,28 @@
 ﻿# Release Notes
 
+## 1.0.34
+
+This convergence release completes modular frontend architecture cleanup, Go production security test coverage, deterministic GitHub Actions supply-chain pinning, multi-architecture Go server packaging (`linux/amd64` + `linux/arm64`), and streamlined onboarding/documentation for self-hosters and open-source contributors.
+
+### Choose Your Release Package
+
+| Target Scenario | Recommended Asset | Notes |
+| :--- | :--- | :--- |
+| **Windows Desktop (Zero Config)** | `image-agent-studio-desktop-go-v1.0.34-windows-amd64.zip` | Pure-Go Edge WebView2 executable + embedded SQLite WAL (`--headless-check` verified on Windows runners) |
+| **Linux Server (Pure-Go Binary)** | `image-agent-studio-server-go-v1.0.34-linux-amd64.tar.gz` / `linux-arm64.tar.gz` | Static `CGO_ENABLED=0` `studio-server` (`-version` & `-healthcheck` included) |
+| **Gateway Deployment (No Admin UI)** | `image-agent-studio-lite-v1.0.34.tar.gz` | Stripped static build + Compose manifest for Sub2API / NewAPI relays |
+| **Frontend Static Patch (VPS/Nginx)** | `image-agent-studio-core-update-*.zip` | Drop-in `/studio/` frontend assets (`dist/`) |
+| **Node Compatibility Service Patch** | `image-agent-studio-service-update-*.zip` | Minimal service wrapper & systemd/Nginx templates for existing Node VPS installs |
+
+### What Changed Since 1.0.33
+
+- **Architecture & UX Convergence**: Extracted modular gateway helpers (`src/studio/api/*`) and studio components (`CreationDesk`, `CanvasPlane`, `RightContextPanel`, `DeskParameterDrawer`), eliminated `language`/`t` TDZ initialization traps, added Escape/backdrop close and tested-model `<datalist>` completions to `FirstRunGuide`, completed symmetric `zh-CN`/`en` localization (28 unit tests + strict English UI guard), and fixed dark-mode WCAG contrast tokens.
+- **Pure-Go & Container Hardening**: Added Go production security tests covering HTML CSP/`Permissions-Policy`, recursive secret scrubbing, message limits, and strict local CORS isolation; added `studio-server -version`; upgraded Alpine image security packages (`apk upgrade --no-cache`); added `size=64m` bounds to Compose `tmpfs` mounts; fixed Nginx `Host $http_host` port preservation; replaced tracked `.env.quickstart` with `.env.quickstart.example`.
+- **Reproducible Supply-Chain & Release Pipeline**: Pinned Actions SHAs (`setup-go`, `upload-artifact`, `download-artifact`), added `go mod verify` and `studio-go-allinone` volume-restart persistence verification in CI, prevented redundant Windows cross-builds on Linux by reusing Windows-verified archives, added `linux/arm64` server builds, chained `publish-lite.yml`, and expanded repository secret scanning (`AIza`, `gh*`, `AKIA`, PEM private keys).
+- **Bilingual Docs & Contributor Onboarding**: Aligned deployment and server-core docs to `v1.0.34`, added English `docs/VPS-GIT-SYNC.md`, Codebase Map in `CONTRIBUTING.md`, Dependabot config, Provider Adapter request template, and updated bilingual screenshots.
+
+Verification covers full Go `vet` and unit tests across `server-go` and `desktop-go`, 28 frontend unit tests, static security/CSS/i18n/contract/cleanliness gates, Playwright smoke suites, Docker Compose checks, and headless Windows desktop execution. Real upstream image/video generation depends on user-provided API credentials.
+
 ## 1.0.33
 
 This release completes the Studio workstation UI unification, introduces a full production-parity Go server runtime keeping WAL SQLite compatibility, and ships a native zero-Electron Go Windows desktop GUI.
@@ -45,7 +68,7 @@ This security release updates the provider HTTP runtime and makes the VPS harden
 - Undici is pinned to 7.29.1 in both the full workspace and minimal service runtime.
 - The systemd service runs with no new privileges, private temporary and device namespaces, a read-only filesystem outside the Studio data directory, an empty capability set, and kernel/control-group protections.
 - The standalone Nginx guidance includes HSTS.
-- Production documentation and smoke-test defaults use `studio.ohlao.cfd`; the retired `studio.ohlaoo.com` origin is no longer allowed by default.
+- Production documentation and smoke-test defaults use configured public host examples; legacy origins are no longer allowed by default.
 
 Verification covers the complete local check suite, production-only dependency audits, deployment contracts, and public Studio health. Real paid image and video generation remains dependent on user-provided provider credentials.
 

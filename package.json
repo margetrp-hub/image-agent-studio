@@ -1,7 +1,7 @@
 {
   "name": "image-agent-studio",
   "private": true,
-  "version": "1.0.33",
+  "version": "1.0.34",
   "type": "module",
   "scripts": {
     "check:deploy": "node scripts/check-deploy-config.mjs",
@@ -43,7 +43,7 @@
     "audit:readiness": "node scripts/audit-release-readiness.mjs",
     "check:studio-base": "node scripts/check-studio-build-base.mjs",
     "check:studio-build": "npm run build:studio && npm run check:studio-base",
-    "check:unit": "node --test src/studio/util/pngMetadata.test.mjs src/studio/util/zipExport.test.mjs src/studio/util/urlNormalize.test.mjs src/studio/util/firstRun.test.mjs src/studio/providers/presets.test.mjs src/studio/providerSettings.test.mjs",
+    "check:unit": "node --test src/studio/util/pngMetadata.test.mjs src/studio/util/zipExport.test.mjs src/studio/util/urlNormalize.test.mjs src/studio/util/firstRun.test.mjs src/studio/util/canvasGeometry.test.mjs src/studio/util/studioHelpers.test.mjs src/studio/auth/authorizedLaunch.test.mjs src/studio/api/authStorage.test.mjs src/studio/api/assetCache.test.mjs src/studio/api/historyClient.test.mjs src/studio/providers/presets.test.mjs src/studio/providerSettings.test.mjs",
     "check:gateway": "node scripts/check-ai-gateway-contract.mjs",
     "check:sub2api": "node scripts/check-sub2api-contract.mjs",
     "check:local": "npm run build && npm run check:studio-build && npm run check:providers && npm run check:provider-protocols && npm run check:xai && npm run check:model-sync && npm run check:generation-executor && npm run check:service-config && npm run check:deploy && npm run check:docker && npm run check:desktop && npm run check:boundaries && npm run check:naming && npm run check:theme && npm run check:ui && npm run check:workflow && npm run check:contracts && npm run check:server-go && npm run check:docs && npm run check:html && npm run check:source && npm run check:i18n && npm run check:env && npm run check:public-data && npm run check:repo && npm run check:unit && npm run smoke:persistence && npm run smoke:gateway:auth && npm run smoke:history && npm run smoke:history:idb && npm run smoke:projects && npm run smoke:history:queue && npm run smoke:generation:dedupe && npm run smoke:image:route && npm run smoke:newapi:route && npm run smoke:image:edit-route && npm run smoke:video:route && npm run smoke:xai:route && npm run smoke:session:modes && npm run smoke:references && npm run smoke:provider:security && npm run smoke:composer:layout && npm run smoke:canvas:performance && npm run smoke:canvas:blob-cleanup && npm run smoke:canvas:link && npm run smoke:workflow && npm run smoke:history:windowing && npm run smoke:inspiration:windowing && npm run smoke:inspiration:reference-flow && npm run smoke:template:windowing && npm run smoke:language:en && npm run check:hardening",
@@ -131,11 +131,19 @@
   },
   "keywords": [
     "ai-image",
+    "ai-video",
     "image-generation",
     "image-agent",
     "openai-compatible",
+    "gemini",
+    "sub2api",
+    "newapi",
     "gpt-image-2",
     "prompt-workflow",
+    "infinite-canvas",
+    "sqlite-wal",
+    "webview2",
+    "golang",
     "self-hosted"
   ],
   "author": "margetrp-hub",

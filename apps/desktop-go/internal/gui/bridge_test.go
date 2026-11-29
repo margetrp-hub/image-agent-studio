@@ -37,15 +37,19 @@ func TestHostBridgeNonceIsolationRemoteRedactionAndLazyLocalSwitch(t *testing.T)
 		DataDir:   "/tmp/secret-desktop-data",
 	}
 
+	stopped := 0
 	b := newHostBridge(
 		cfg,
 		"",
 		"",
-		"1.0.33-test",
+		"1.0.34-test",
 		nonce,
 		func() (string, string, error) {
 			lazyCalls++
 			return "http://127.0.0.1:29876", "desktop-local-secret-token", nil
+		},
+		func() {
+			stopped++
 		},
 		func(targetURL string) {
 			navigated = append(navigated, targetURL)
@@ -96,6 +100,15 @@ func TestHostBridgeNonceIsolationRemoteRedactionAndLazyLocalSwitch(t *testing.T)
 	if res := b.HandleHostCall(nonce, "openDataDir", `{"origin":"http://127.0.0.1:29876"}`); !strings.Contains(res, `"ok":true`) || len(opened) != 1 {
 		t.Fatalf("expected openDataDir succeed for local origin, got %s opened=%v", res, opened)
 	}
+
+	// 6. Switch back to remote stops local engine and redacts local info
+	remSwitch := b.HandleHostCall(nonce, "switchMode", `{"mode":"remote","remoteUrl":"https://studio.example.com/studio/"}`)
+	if !strings.Contains(remSwitch, `"ok":true`) || stopped != 1 {
+		t.Fatalf("expected switch to remote stop local engine once, got %s stopped=%d", remSwitch, stopped)
+	}
+	if res := b.HandleHostCall(nonce, "getWorkspaceToken", `{"origin":"http://127.0.0.1:29876"}`); !strings.Contains(res, "WORKSPACE_TOKEN_UNAVAILABLE") {
+		t.Fatalf("expected local token cleared after switch to remote, got %s", res)
+	}
 }
 
 func TestHostBridgeSwitchToLocalFailureStaysInRemoteMode(t *testing.T) {
@@ -109,11 +122,12 @@ func TestHostBridgeSwitchToLocalFailureStaysInRemoteMode(t *testing.T) {
 		cfg,
 		"",
 		"",
-		"1.0.33-test",
+		"1.0.34-test",
 		nonce,
 		func() (string, string, error) {
 			return "", "", fmt.Errorf("port unavailable")
 		},
+		nil,
 		nil,
 		nil,
 	)
@@ -130,7 +144,7 @@ func TestHostBridgeSwitchToLocalFailureStaysInRemoteMode(t *testing.T) {
 }
 
 func TestBridgeInitScriptHidesSwitchModeAndPassesNonceLocally(t *testing.T) {
-	script := buildBridgeInitScript(config.DefaultConfig(), "1.0.33-test", "deadbeefnonce")
+	script := buildBridgeInitScript(config.DefaultConfig(), "1.0.34-test", "deadbeefnonce")
 	if strings.Contains(script, "switchMode:") {
 		t.Fatalf("window.studioDesktop must not expose switchMode directly")
 	}
@@ -142,5 +156,8 @@ func TestBridgeInitScriptHidesSwitchModeAndPassesNonceLocally(t *testing.T) {
 	}
 	if !strings.Contains(script, "切换本机模式失败") {
 		t.Fatalf("expected error alert guard on localBtn switch failure")
+	}
+	if !strings.Contains(script, "Object.freeze") || !strings.Contains(script, "Object.defineProperty") {
+		t.Fatalf("expected frozen non-configurable studioDesktop bridge")
 	}
 }

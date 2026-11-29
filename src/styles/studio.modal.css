@@ -6,7 +6,7 @@
   place-items: center !important;
   padding: 16px !important;
   overflow: auto;
-  background: var(--ias-overlay-scrim, rgba(18, 18, 16, 0.34)) !important;
+  background: var(--studio-overlay-scrim, rgba(18, 18, 16, 0.34)) !important;
   backdrop-filter: blur(10px);
 }
 .studioModalOverlay.inspirationUploadOverlay { z-index: 1010 !important; }

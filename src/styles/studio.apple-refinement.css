@@ -1,4 +1,3 @@
-/* Atelier Slate product skin: warm gallery paper, darkroom slate, quiet hierarchy, and content-first craft. */
 :root {
   color-scheme: light;
   --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -28,7 +27,7 @@
   --studio-on-dark: #ffffff;
   --studio-stage-bg: #efeee9;
   --studio-shadow: 0 20px 50px rgba(18, 18, 16, 0.11);
-  --studio-shadow-soft: 0 4px 16px rgba(18, 18, 16, 0.06);
+  --studio-shadow-soft: 0 4px 16px rgba(18, 18, 16, 0.06); --studio-overlay-scrim: rgba(12, 16, 18, 0.38); --studio-ease: cubic-bezier(0.2, 0.8, 0.2, 1); --studio-focus: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 18%, transparent);
 }
 
 :root[data-theme="dark"] {
@@ -57,7 +56,7 @@
   --studio-danger: #f27c78;
   --studio-stage-bg: #141619;
   --studio-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
-  --studio-shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --studio-shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.28); --studio-overlay-scrim: rgba(4, 7, 9, 0.64);
 }
 
 html, body { background: var(--studio-bg) !important; color: var(--studio-text); }
@@ -129,7 +128,7 @@ html, body { background: var(--studio-bg) !important; color: var(--studio-text);
 .sideProjectItem { padding: 3px !important; border: 1px solid transparent !important; border-radius: 10px !important; background: transparent !important; }
 .sideProjectItem:hover { background: color-mix(in srgb, var(--studio-surface-soft) 72%, transparent) !important; }
 .sideProjectItem.active { border-color: color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)) !important; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)) !important; }
-.sideProjectDelete { opacity: 0.36 !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+.sideProjectDelete { opacity: 0.68 !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
 .sideProjectItem:hover .sideProjectDelete, .sideProjectItem:focus-within .sideProjectDelete { opacity: 0.92 !important; }
 .railAccountCard { border: 1px solid var(--studio-border) !important; border-radius: 10px !important; background: var(--studio-surface-soft) !important; box-shadow: none !important; }
 .railAccountCard:hover { border-color: var(--studio-border-strong) !important; background: var(--studio-surface-hover) !important; }
@@ -267,7 +266,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 
 .composerLiveErrorText > span,
 .canvasQueueErrorSummary em {
-  color: #b22732 !important;
+  color: var(--studio-danger) !important;
   font-size: 10px !important;
   font-style: normal !important;
   font-weight: 900 !important;

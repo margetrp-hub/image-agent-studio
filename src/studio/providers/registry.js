@@ -298,6 +298,36 @@ export const IMAGE_PROVIDER_REGISTRY = Object.freeze([
     })
   }),
   Object.freeze({
+    id: 'sub2api-compatible',
+    label: 'Sub2API Compatible Gateway',
+    authMode: PROVIDER_AUTH_MODES.MANUAL,
+    adapterType: PROVIDER_ADAPTER_TYPES.OPENAI_COMPATIBLE_HTTP,
+    routes: Object.freeze({
+      ...OPENAI_COMPATIBLE_ROUTES,
+      ...VIDEO_TASK_ROUTES
+    }),
+    capabilities: Object.freeze({
+      ...OPENAI_IMAGE_CAPABILITIES,
+      modelSync: true,
+      videoGeneration: true
+    }),
+    parameters: Object.freeze({
+      ...OPENAI_IMAGE_PARAMETERS,
+      videoTransport: PROVIDER_VIDEO_TRANSPORTS.TASK_JSON,
+      defaultVideoModel: 'veo3'
+    }),
+    descriptor: providerDescriptor({
+      authFields: MANUAL_AUTH_FIELDS,
+      baseUrlExample: 'https://sub2api.example.com/v1',
+      modelSync: true,
+      accountBindingTypes: [PROVIDER_CONNECTION_TYPES.SUB2API],
+      workspaces: [PROVIDER_WORKSPACES.IMAGE, PROVIDER_WORKSPACES.VIDEO, PROVIDER_WORKSPACES.ASSISTANT],
+      modelSlots: freezeModelSlots([...OPENAI_IMAGE_MODEL_SLOTS, TASK_VIDEO_MODEL_SLOT]),
+      setupHint: 'Enter your Sub2API gateway URL or /v1 endpoint. The studio syncs models and calls compatible image and video endpoints.',
+      notes: ['Sub2API-compatible aggregation gateway supporting OpenAI image and task video workflows.']
+    })
+  }),
+  Object.freeze({
     id: 'nano-banana-compatible',
     label: 'Nano Banana / Image Gateway',
     authMode: PROVIDER_AUTH_MODES.MANUAL,
@@ -397,6 +427,7 @@ const PROVIDER_DISPLAY_ORDER = Object.freeze([
   'xai-compatible',
   'gemini-compatible',
   'newapi-compatible',
+  'sub2api-compatible',
   'gateway-account',
   'nano-banana-compatible',
   'video-compatible'
@@ -469,9 +500,9 @@ export function providerConnectionTypeLabel(providerType) {
 }
 
 export function providerForConnectionType(providerType) {
-  return providerType === PROVIDER_CONNECTION_TYPES.NEWAPI
-    ? findImageProvider('newapi-compatible')
-    : findImageProvider(DEFAULT_MANUAL_IMAGE_PROVIDER_ID);
+  if (providerType === PROVIDER_CONNECTION_TYPES.NEWAPI) return findImageProvider('newapi-compatible');
+  if (providerType === PROVIDER_CONNECTION_TYPES.SUB2API) return findImageProvider('sub2api-compatible');
+  return findImageProvider(DEFAULT_MANUAL_IMAGE_PROVIDER_ID);
 }
 
 export function providerModelSlots(providerOrId) {

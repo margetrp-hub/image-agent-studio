@@ -21,7 +21,7 @@ Pick the deployment path that matches your workflow — no database setup or ext
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
 | **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
 | **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`), `docker compose up --build -d` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
@@ -36,11 +36,11 @@ Open the studio and finish setup in under a minute using the built-in onboarding
 - **Instant Connection Test & Key Reveal**: Verify connectivity, latency, and discovered model count before saving; inspect your pasted key with a toggle or click **Skip for now** to explore first.
 - **Session-Only Secret Safety**: Manually entered provider API keys stay in `sessionStorage` for the current browser tab only and are stripped recursively from `localStorage`, session snapshots, records, and backups.
 
-![Onboarding quickstart dialog](docs/screenshots/onboarding-quickstart.png)
+![Onboarding quickstart dialog](docs/screenshots/onboarding-quickstart-en.png)
 
 ---
 
-## Key Capabilities & Runtime Architecture (`v1.0.33+`)
+## Key Capabilities & Runtime Architecture (`v1.0.34+`)
 
 - **Protocol-Aware Multi-Model Routing**:
   - Text-to-image (`POST /v1/images/generations`), Reference & Mask inpainting (`POST /v1/images/edits`), Video generation & async polling (`xai-compatible` / `video-compatible`), Prompt optimization & multimodal reverse prompt inference (`POST /v1/chat/completions`), plus explicit `/v1/responses` compatibility.
@@ -72,9 +72,9 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ## Deployment & Release Options
 
-- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.zh-CN.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
+- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
 - **Release Archives**:
-  - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux Server Go tarball + `.sha256` checksums (verified via `--headless-check`).
+  - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux `amd64`/`arm64` Server Go tarballs + `.sha256` checksums (verified via `--headless-check`).
   - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
   - `node scripts/package-lite.mjs` builds `image-agent-studio-lite-*.tar.gz` for gateway deployments without admin UI (see [Lite Release Guide](./docs/LITE-RELEASE.md)).
 

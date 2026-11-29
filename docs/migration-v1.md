@@ -1,6 +1,6 @@
 # Image Agent Studio Migration Status
 
-Since `v1.0.33`, Image Agent Studio runs primarily on the production-parity Go core (`apps/server-go` with pure-Go SQLite WAL) and pure-Go Edge WebView2 desktop client (`apps/desktop-go`), serving the single root Web workstation (`src/`). Legacy Node service scripts remain as upgrade compatibility wrappers, while earlier `apps/web` / Electron / mobile prototype directories have been retired.
+Since `v1.0.34`, Image Agent Studio runs primarily on the production-parity Go core (`apps/server-go` with pure-Go SQLite WAL) and pure-Go Edge WebView2 desktop client (`apps/desktop-go`), serving the single root Web workstation (`src/`). Legacy Node service scripts remain as upgrade compatibility wrappers, while earlier `apps/web` / Electron / mobile prototype directories have been retired.
 
 Architecture definitions belong in [`architecture-v1.md`](./architecture-v1.md). This document records migration rules, completed phases, verification, and rollback boundaries.
 
@@ -15,7 +15,7 @@ Architecture definitions belong in [`architecture-v1.md`](./architecture-v1.md).
 
 ## Current Baseline
 
-The active release baseline (`v1.0.33+`) runs on:
+The active release baseline (`v1.0.34+`) runs on:
 
 - root `src/` workstation (`studio.html`, `login.html`, `admin.html`) with shared domain contracts under `packages/contracts`;
 - pure-Go `apps/server-go` (`internal/production`, `internal/sqliteauth`, `internal/netguard`, `internal/httpapi`) backed by `modernc.org/sqlite` WAL, serving as the primary runtime (`studio-go-allinone`, `apps/desktop-go`, and `cmd/studio-server`);
@@ -83,4 +83,4 @@ Compatibility names are not allowed to become new product identities. See [`NAMI
 
 ## Explicit Non-Commitments
 
-This migration does not claim a complete Mini Program or Android client. It also does not claim full Go generation parity, multi-instance PostgreSQL readiness, or a production cutover in the current revision.
+This baseline (`v1.0.34+`) does not claim a Mini Program or Android native client, nor clustered multi-instance PostgreSQL failover. Multi-node deployments should retain explicit reverse-proxy sticky routing or backup snapshots before upgrades.

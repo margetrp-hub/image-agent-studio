@@ -29,7 +29,7 @@ func TestDefaultConfigAndLocalEngineLifecycle(t *testing.T) {
 		t.Fatalf("unexpected default window dimensions: %dx%d", cfg.WindowWidth, cfg.WindowHeight)
 	}
 
-	eng, err := Start(t.TempDir(), 0, "1.0.33-test")
+	eng, err := Start(t.TempDir(), 0, "1.0.34-test")
 	if err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}
@@ -56,8 +56,8 @@ func TestDefaultConfigAndLocalEngineLifecycle(t *testing.T) {
 	if rt, _ := health["runtime"].(string); rt != "go" {
 		t.Fatalf("expected health.runtime=go, got %q", rt)
 	}
-	if ver, _ := health["version"].(string); ver != "1.0.33-test" {
-		t.Fatalf("expected health.version=1.0.33-test, got %q", ver)
+	if ver, _ := health["version"].(string); ver != "1.0.34-test" {
+		t.Fatalf("expected health.version=1.0.34-test, got %q", ver)
 	}
 
 	// 2. Embedded static FS serving
@@ -146,7 +146,7 @@ func TestDefaultConfigAndLocalEngineLifecycle(t *testing.T) {
 func TestTokenPersistenceAndPreferredPortFallback(t *testing.T) {
 	dataDir := t.TempDir()
 
-	eng1, err := Start(dataDir, 19871, "1.0.33-test")
+	eng1, err := Start(dataDir, 19871, "1.0.34-test")
 	if err != nil {
 		t.Fatalf("Start eng1 failed: %v", err)
 	}
@@ -155,7 +155,7 @@ func TestTokenPersistenceAndPreferredPortFallback(t *testing.T) {
 
 	// Starting a second engine while preferred port 19871 is busy should reuse the same persisted token
 	// and step to the next loopback port instead of failing.
-	eng2, err := Start(dataDir, 19871, "1.0.33-test")
+	eng2, err := Start(dataDir, 19871, "1.0.34-test")
 	if err != nil {
 		eng1.Close()
 		t.Fatalf("Start eng2 failed: %v", err)
@@ -172,7 +172,7 @@ func TestTokenPersistenceAndPreferredPortFallback(t *testing.T) {
 }
 
 func TestLocalEngineTokenAndOriginEnforcement(t *testing.T) {
-	eng, err := Start(t.TempDir(), 0, "1.0.33-test")
+	eng, err := Start(t.TempDir(), 0, "1.0.34-test")
 	if err != nil {
 		t.Fatalf("Start failed: %v", err)
 	}

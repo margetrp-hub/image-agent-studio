@@ -17,7 +17,7 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/gui"
 )
 
-var version = "1.0.33"
+var version = "1.0.34"
 
 func flagPassed(name string) bool {
 	found := false
@@ -76,7 +76,7 @@ func main() {
 		activeEng = started
 		return activeEng.BaseURL, activeEng.Token, nil
 	}
-	defer func() {
+	stopLocalEngine := func() {
 		engMu.Lock()
 		eng := activeEng
 		activeEng = nil
@@ -84,7 +84,8 @@ func main() {
 		if eng != nil {
 			eng.Close()
 		}
-	}()
+	}
+	defer stopLocalEngine()
 
 	if *headlessCheck {
 		if _, _, err := ensureLocalEngine(); err != nil {
@@ -113,7 +114,7 @@ func main() {
 		}
 	}
 
-	if err := gui.Run(cfg, ensureLocalEngine, version); err != nil {
+	if err := gui.Run(cfg, ensureLocalEngine, stopLocalEngine, version); err != nil {
 		fmt.Fprintf(os.Stderr, "desktop GUI error: %v\n", err)
 		gui.ShowError("Image Agent Studio - 桌面端错误", fmt.Sprintf("桌面端界面异常退出：\n%v", err))
 		os.Exit(1)

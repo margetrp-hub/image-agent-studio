@@ -29,6 +29,7 @@ const expectedCssImports = [
 ];
 const lazyCssImports = [
   './styles/studio.provider-settings.css',
+  './styles/studio.provider-library.css',
   './styles/studio.gallery-cards.css',
   './styles/studio.gallery-filters.css',
   './styles/studio.prompt-lightbox.css',
@@ -36,9 +37,21 @@ const lazyCssImports = [
   './styles/studio.inspiration-share.css',
   './styles/studio.regenerate-dialog.css',
   './styles/studio.generation-confirm-dialog.css',
-  './styles/studio.workflow-board.css'
+  './styles/studio.workflow-board.css',
+  './styles/studio.first-run.css',
+  './styles/studio.single-flow.css'
 ];
-const cssFiles = [...expectedCssImports, ...lazyCssImports, './styles/studio.canvas-view-toolbar.css', './styles/studio.canvas-composer-mobile.css'].map((importPath) => (
+const expandedSubCssImports = [
+  './styles/studio.canvas-workspace-core.css',
+  './styles/studio.canvas-workspace-creator.css',
+  './styles/studio.canvas-workspace-shell.css',
+  './styles/studio.composer-state-core.css',
+  './styles/studio.composer-state-responsive.css',
+  './styles/studio.composer-final-tooling-locks.css',
+  './styles/studio.aceternity-polish.css',
+  './styles/studio.queue-interaction.css'
+];
+const cssFiles = [...expectedCssImports, ...expandedSubCssImports, ...lazyCssImports, './styles/studio.canvas-view-toolbar.css', './styles/studio.canvas-composer-mobile.css'].map((importPath) => (
   importPath === './studio.css'
     ? 'src/studio.css'
     : `src/${importPath.slice(2)}`
@@ -175,7 +188,18 @@ const cssBudgets = {
   'src/styles/studio.typography.css': {
     lines: 40,
     important: 0
-  }
+  },
+  'src/styles/studio.canvas-workspace-core.css': { lines: 1200, important: 0 },
+  'src/styles/studio.canvas-workspace-creator.css': { lines: 455, important: 4 },
+  'src/styles/studio.canvas-workspace-shell.css': { lines: 665, important: 25 },
+  'src/styles/studio.composer-state-core.css': { lines: 305, important: 170 },
+  'src/styles/studio.composer-state-responsive.css': { lines: 120, important: 52 },
+  'src/styles/studio.composer-final-tooling-locks.css': { lines: 85, important: 55 },
+  'src/styles/studio.aceternity-polish.css': { lines: 155, important: 15 },
+  'src/styles/studio.queue-interaction.css': { lines: 70, important: 20 },
+  'src/styles/studio.single-flow.css': { lines: 960, important: 18 },
+  'src/styles/studio.first-run.css': { lines: 465, important: 56 },
+  'src/styles/studio.provider-library.css': { lines: 575, important: 83 }
 };
 const selectorOwnership = [
   {

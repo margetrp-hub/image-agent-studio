@@ -139,7 +139,9 @@ npm run ops:self-check
 
 - `/studio/` 能返回工作站页面
 - `/studio-api/health` 正常返回
-- health payload 带有服务名、版本号和启动时间
+- health payload 带有服务名、版本号和启动时间（纯 Go 二进制还可通过 `studio-server -version` 核验当前版本号）
+
+> 纯 Go 单机/Docker 一体版恢复提示：全量灾备除导出个人 JSON 快照外，请同步冷备份 `STUDIO_DATA_DIR`（含 `auth.sqlite` 与用户目录）及环境变量中的 `STUDIO_MASTER_KEY`；缺少主密钥时加密的供应商密钥将无法解密。
 
 ## 统一错误字典
 

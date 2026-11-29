@@ -96,11 +96,12 @@ COPY apps/server-go/go.mod apps/server-go/go.sum ./
 RUN go mod download
 
 COPY apps/server-go ./
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/studio-server ./cmd/studio-server
+ARG STUDIO_VERSION=1.0.34
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X main.version=${STUDIO_VERSION}" -o /out/studio-server ./cmd/studio-server
 
 FROM alpine:3.21 AS server-go
 
-RUN apk add --no-cache ca-certificates \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
   && addgroup -S -g 1000 studio \
   && adduser -S -D -H -u 1000 -G studio studio \
   && mkdir -p /data/server-go \
@@ -124,7 +125,7 @@ CMD ["/usr/local/bin/studio-server"]
 
 FROM alpine:3.21 AS studio-go-allinone
 
-RUN apk add --no-cache ca-certificates \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
   && addgroup -S -g 1000 studio \
   && adduser -S -D -H -u 1000 -G studio studio \
   && mkdir -p /data /app/www /app/library/image-library \

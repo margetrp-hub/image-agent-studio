@@ -14,7 +14,7 @@ func ShowError(title, body string) {
 	fmt.Fprintf(os.Stderr, "%s: %s\n", title, body)
 }
 
-func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), version string) error {
+func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), stopLocal func(), version string) error {
 	target := cfg.RemoteURL
 	if cfg.Mode != config.ModeRemote || target == "" {
 		if ensureLocal != nil {

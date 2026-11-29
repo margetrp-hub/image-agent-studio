@@ -37,6 +37,7 @@ type hostBridge struct {
 	version      string
 	hostNonce    string
 	ensureLocal  func() (string, string, error)
+	stopLocal    func()
 	saveConfig   func(config.DesktopConfig) error
 	navigate     func(targetURL string)
 	openDir      func(dir string)
@@ -49,6 +50,7 @@ func newHostBridge(
 	version string,
 	hostNonce string,
 	ensureLocal func() (string, string, error),
+	stopLocal func(),
 	navigate func(targetURL string),
 	openDir func(dir string),
 ) *hostBridge {
@@ -59,6 +61,7 @@ func newHostBridge(
 		version:      version,
 		hostNonce:    hostNonce,
 		ensureLocal:  ensureLocal,
+		stopLocal:    stopLocal,
 		saveConfig:   config.Save,
 		navigate:     navigate,
 		openDir:      openDir,
@@ -151,12 +154,18 @@ func (b *hostBridge) HandleHostCall(nonce, action, payloadJSON string) string {
 			b.mu.Lock()
 			b.cfg.Mode = config.ModeRemote
 			b.cfg.RemoteURL = validURL
+			b.localBaseURL = ""
+			b.localToken = ""
 			saveFn := b.saveConfig
 			cfgCopy := b.cfg
 			navFn := b.navigate
+			stopFn := b.stopLocal
 			b.mu.Unlock()
 			if saveFn != nil {
 				_ = saveFn(cfgCopy)
+			}
+			if stopFn != nil {
+				stopFn()
 			}
 			if navFn != nil {
 				navFn(validURL)
@@ -221,26 +230,40 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
   if (window.studioDesktop) return;
   var initial = %s;
   var hostNonce = %s;
+  var _freeze = Object.freeze;
+  var _defineProperty = Object.defineProperty;
+  var _stringify = JSON.stringify;
+  var _parse = JSON.parse;
+  var _resolve = Promise.resolve.bind(Promise);
+  var _hostCall = window.studioDesktopHost;
   function isLoopbackPage() {
     var h = window.location.hostname;
     return (window.location.protocol === "http:" || window.location.protocol === "https:") && (h === "127.0.0.1" || h === "localhost");
   }
   function callHost(action, payload) {
-    return window.studioDesktopHost(hostNonce, action, payload ? JSON.stringify(payload) : "").then(JSON.parse);
+    return _hostCall.call(window, hostNonce, action, payload ? _stringify(payload) : "").then(function(raw) {
+      return _parse(raw);
+    });
   }
-  window.studioDesktop = {
-    getVersion: function() { return initial.version; },
-    getConfig: function() { return callHost("getInfo", null); },
-    getMode: function() { return initial.mode; },
-    getWorkspaceToken: function() {
-      if (!isLoopbackPage()) return Promise.resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
+  var desktopAPI = _freeze({
+    getVersion: _freeze(function() { return initial.version; }),
+    getConfig: _freeze(function() { return callHost("getInfo", null); }),
+    getMode: _freeze(function() { return initial.mode; }),
+    getWorkspaceToken: _freeze(function() {
+      if (!isLoopbackPage()) return _resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
       return callHost("getWorkspaceToken", { origin: window.location.origin });
-    },
-    openDataDir: function() {
-      if (!isLoopbackPage()) return Promise.resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
+    }),
+    openDataDir: _freeze(function() {
+      if (!isLoopbackPage()) return _resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
       return callHost("openDataDir", { origin: window.location.origin });
-    }
-  };
+    })
+  });
+  _defineProperty(window, "studioDesktop", {
+    value: desktopAPI,
+    writable: false,
+    configurable: false,
+    enumerable: true
+  });
   function el(tag, style, text) {
     var node = document.createElement(tag);
     if (style) node.style.cssText = style;

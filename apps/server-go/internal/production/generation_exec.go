@@ -1,0 +1,660 @@
+package production
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/textproto"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
+)
+
+func (g *GenerationManager) executeImage(ctx context.Context, auth AuthContext, job map[string]any, rt jobRuntime) ([]string, []string, any, error) {
+	plan := rt.Plan
+	count := max(1, intField(job, "count", 1))
+	total := count
+	if strField(job, "route") == "edits" && plan.PayloadFormat == "multipart" {
+		g.updateJob(auth, strField(job, "id"), map[string]any{
+			"status":            "gateway",
+			"stage":             "gateway",
+			"endpoint":          publicEndpoint(plan.Endpoint),
+			"invocationAdapter": plan.Adapter,
+		})
+		endpoint := joinGatewayEndpoint(rt.GatewayBaseURL, plan.Endpoint)
+		payload, reqID, err := g.postMultipart(ctx, endpoint, rt, plan.Body, strField(job, "clientRequestId"), false)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		items := normalizeImageItems(plan.Adapter, payload)
+		if len(items) == 0 {
+			return nil, nil, nil, fmt.Errorf("IMAGES_EDITS_RETURNED_NO_IMAGES")
+		}
+		g.updateJob(auth, strField(job, "id"), map[string]any{"status": "saving", "stage": "saving"})
+		var urls []string
+		for _, item := range items {
+			stored, err := g.persistImageItem(ctx, auth, strField(job, "id"), item, len(urls), strField(job, "outputFormat"), rt)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			if stored != "" {
+				urls = append(urls, stored)
+				if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
+					_ = g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored)
+				}
+			}
+		}
+		return urls, compactNonEmpty(reqID), payload["usage"], nil
+	}
+
+	var resultURLs []string
+	var requestIDs []string
+	var usage any
+	for i := 0; i < total; i++ {
+		clientReqID := fmt.Sprintf("%s-%d", strField(job, "clientRequestId"), i+1)
+		g.updateJob(auth, strField(job, "id"), map[string]any{
+			"status":            "gateway",
+			"stage":             "gateway",
+			"completed":         len(resultURLs),
+			"total":             total,
+			"endpoint":          publicEndpoint(plan.Endpoint),
+			"invocationAdapter": plan.Adapter,
+		})
+		endpoint := joinGatewayEndpoint(rt.GatewayBaseURL, plan.Endpoint)
+		payload, reqID, err := g.postJSON(ctx, endpoint, rt.APIKey, plan.Body, clientReqID, rt.ProviderType)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		items := normalizeImageItems(plan.Adapter, payload)
+		if len(items) == 0 {
+			return nil, nil, nil, fmt.Errorf("IMAGES_GENERATIONS_RETURNED_NO_IMAGES")
+		}
+		if reqID != "" {
+			requestIDs = append(requestIDs, reqID)
+		}
+		for _, item := range items {
+			stored, err := g.persistImageItem(ctx, auth, strField(job, "id"), item, len(resultURLs), strField(job, "outputFormat"), rt)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			if stored != "" {
+				resultURLs = append(resultURLs, stored)
+				if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
+					_ = g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored)
+				}
+			}
+		}
+		if payload["usage"] != nil {
+			usage = payload["usage"]
+		}
+	}
+	return resultURLs, requestIDs, usage, nil
+}
+
+func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, job map[string]any, rt jobRuntime, resumeTaskID string) ([]string, []string, any, error) {
+	plan := rt.Plan
+	jobID := strField(job, "id")
+	clientReqID := strField(job, "clientRequestId")
+
+	var taskID, taskStatus, videoURL, taskErr string
+	if resumeTaskID != "" {
+		taskID = resumeTaskID
+		taskStatus = "in_progress"
+	} else {
+		g.updateJob(auth, jobID, map[string]any{
+			"status":            "gateway",
+			"stage":             "gateway",
+			"endpoint":          publicEndpoint(plan.Endpoint),
+			"invocationAdapter": plan.Adapter,
+		})
+		createURL := joinGatewayEndpoint(rt.GatewayBaseURL, plan.Endpoint)
+		var payload map[string]any
+		var err error
+		if plan.PayloadFormat == "multipart" {
+			payload, _, err = g.postMultipart(ctx, createURL, rt, plan.Body, clientReqID, true)
+		} else {
+			payload, _, err = g.postJSON(ctx, createURL, rt.APIKey, plan.Body, clientReqID, rt.ProviderType)
+		}
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		taskID, taskStatus, videoURL, taskErr = extractVideoTask(payload)
+	}
+
+	if taskID == "" {
+		return nil, nil, nil, fmt.Errorf("VIDEO_TASK_ID_MISSING")
+	}
+	if rt.APIKeySource == "platform" && resumeTaskID == "" && g.authStore != nil && auth.User != nil {
+		_ = g.authStore.AttachGenerationTask(auth.User.ID, jobID, taskID)
+	}
+	g.updateJob(auth, jobID, map[string]any{
+		"status":         chooseIf(taskStatus == "completed", "saving", "upstream"),
+		"stage":          chooseIf(taskStatus == "completed", "saving", "upstream"),
+		"requestIds":     []string{taskID},
+		"upstreamTaskId": taskID,
+	})
+
+	transientFailures := 0
+	for taskStatus != "completed" && taskStatus != "failed" {
+		select {
+		case <-ctx.Done():
+			return nil, nil, nil, ctx.Err()
+		case <-time.After(g.cfg.VideoPollInterval):
+		}
+		retrieveURL := joinGatewayEndpoint(rt.GatewayBaseURL, strings.ReplaceAll(plan.RetrieveEndpoint, "{id}", url.PathEscape(taskID)))
+		payload, statusCode, err := g.getJSON(ctx, retrieveURL, rt.APIKey, clientReqID)
+		if err != nil {
+			transientFailures++
+			isNotFoundOK := statusCode == http.StatusNotFound && transientFailures <= VideoPollNotFoundMaxRetry
+			if !isNotFoundOK && (!isTransientHTTP(statusCode) || transientFailures > g.cfg.VideoPollMaxTransientFailure) {
+				return nil, nil, nil, err
+			}
+			continue
+		}
+		transientFailures = 0
+		nID, nStatus, nURL, nErr := extractVideoTask(payload)
+		if nID != "" {
+			taskID = nID
+		}
+		taskStatus = nStatus
+		if nURL != "" {
+			videoURL = nURL
+		}
+		if nErr != "" {
+			taskErr = nErr
+		}
+		g.updateJob(auth, jobID, map[string]any{
+			"status": chooseIf(taskStatus == "completed", "saving", chooseIf(taskStatus == "failed", "failed", "upstream")),
+			"stage":  chooseIf(taskStatus == "completed", "saving", chooseIf(taskStatus == "failed", "failed", "upstream")),
+		})
+	}
+	if taskStatus == "failed" {
+		if taskErr == "" {
+			taskErr = "VIDEO_GENERATION_FAILED"
+		}
+		return nil, nil, nil, fmt.Errorf("%s", taskErr)
+	}
+	if videoURL == "" && plan.ContentEndpoint != "" {
+		videoURL = joinGatewayEndpoint(rt.GatewayBaseURL, strings.ReplaceAll(plan.ContentEndpoint, "{id}", url.PathEscape(taskID)))
+	}
+	if videoURL == "" {
+		return nil, nil, nil, fmt.Errorf("VIDEO_GENERATION_RETURNED_NO_VIDEO")
+	}
+
+	resolved, err := resolveRelativeURL(rt.GatewayBaseURL, videoURL)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	if err := netguard.ValidateOutboundURL(resolved, g.cfg.AllowPrivateProviderURLs, true); err != nil {
+		return nil, nil, nil, fmt.Errorf("VIDEO_URL_NOT_ALLOWED")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, resolved, nil)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	if sameHTTPOrigin(resolved, rt.GatewayBaseURL) {
+		req.Header.Set("Authorization", "Bearer "+rt.APIKey)
+		if clientReqID != "" {
+			req.Header.Set("X-Client-Request-ID", clientReqID)
+		}
+	}
+	resp, err := g.httpClient.Do(req)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, nil, nil, fmt.Errorf("VIDEO_DOWNLOAD_HTTP_%d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, g.cfg.MaxVideoBytes+1))
+	if err != nil || int64(len(data)) > g.cfg.MaxVideoBytes {
+		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_TOO_LARGE")
+	}
+	stored, err := g.store.WriteAssetBuffer(auth.UserDir, jobID, data, "video/mp4", 0)
+	if err != nil || stored == "" {
+		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_SAVE_FAILED")
+	}
+	if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
+		_ = g.authStore.RecordGenerationOutput(auth.User.ID, jobID, stored)
+	}
+	return []string{stored}, []string{taskID}, nil, nil
+}
+
+func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthContext, recordID string, item map[string]any, index int, outputFormat string, rt jobRuntime) (string, error) {
+	if b64 := firstNonEmpty(strField(item, "b64_json"), strField(item, "image_base64")); b64 != "" {
+		clean := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "").Replace(b64)
+		buf, err := base64.StdEncoding.DecodeString(clean)
+		if err != nil || len(buf) == 0 {
+			return "", fmt.Errorf("INVALID_BASE64_IMAGE")
+		}
+		mime := "image/png"
+		if outputFormat == "jpeg" {
+			mime = "image/jpeg"
+		} else if outputFormat == "webp" {
+			mime = "image/webp"
+		}
+		if len(buf) >= 3 && buf[0] == 0xff && buf[1] == 0xd8 && buf[2] == 0xff {
+			mime = "image/jpeg"
+		} else if len(buf) >= 12 && string(buf[:4]) == "RIFF" && string(buf[8:12]) == "WEBP" {
+			mime = "image/webp"
+		}
+		return g.store.WriteAssetBuffer(auth.UserDir, recordID, buf, mime, index)
+	}
+	rawURL := firstNonEmpty(strField(item, "url"), strField(item, "image_url"))
+	if strings.HasPrefix(rawURL, "data:") {
+		return g.store.StoreResultURL(auth.UserDir, recordID, rawURL, index)
+	}
+	if strings.HasPrefix(rawURL, "http://") || strings.HasPrefix(rawURL, "https://") {
+		if err := netguard.ValidateOutboundURL(rawURL, g.cfg.AllowPrivateProviderURLs, true); err != nil {
+			return "", fmt.Errorf("IMAGE_URL_NOT_ALLOWED")
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+		if err != nil {
+			return "", fmt.Errorf("IMAGE_FETCH_FAILED")
+		}
+		resp, err := g.httpClient.Do(req)
+		if err != nil {
+			return "", fmt.Errorf("IMAGE_FETCH_FAILED")
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			ct := strings.ToLower(strings.TrimSpace(strings.Split(resp.Header.Get("Content-Type"), ";")[0]))
+			if ct == "image/png" || ct == "image/jpeg" || ct == "image/webp" {
+				if data, err := io.ReadAll(io.LimitReader(resp.Body, g.cfg.MaxImageBytes)); err == nil && len(data) > 0 {
+					if stored, wErr := g.store.WriteAssetBuffer(auth.UserDir, recordID, data, ct, index); wErr == nil && stored != "" {
+						return stored, nil
+					}
+				}
+			}
+		}
+		return "", fmt.Errorf("IMAGE_PERSIST_FAILED")
+	}
+	return "", nil
+}
+
+func (g *GenerationManager) writeHistoryRecordForJob(auth AuthContext, job map[string]any) {
+	urls, _ := job["resultUrls"].([]string)
+	if len(urls) == 0 {
+		return
+	}
+	record := map[string]any{
+		"id":                 job["id"],
+		"sessionId":          job["sessionId"],
+		"createdAt":          job["createdAt"],
+		"mode":               job["mode"],
+		"providerId":         job["providerId"],
+		"providerFamily":     job["providerFamily"],
+		"apiKeySource":       job["apiKeySource"],
+		"platformProviderId": strField(job, "platformProviderId"),
+		"providerLabel":      job["providerLabel"],
+		"prompt":             job["prompt"],
+		"generationPrompt":   firstNonEmpty(strField(job, "generationPrompt"), strField(job, "prompt")),
+		"workflow":           job["workflow"],
+		"model":              job["model"],
+		"size":               job["size"],
+		"quality":            job["quality"],
+		"outputFormat":       job["outputFormat"],
+		"moderation":         job["moderation"],
+		"aspect":             job["aspectRatio"],
+		"aspectRatio":        job["aspectRatio"],
+		"resolutionTier":     job["resolutionTier"],
+		"videoAspect":        job["aspectRatio"],
+		"videoAspectRatio":   job["aspectRatio"],
+		"duration":           job["duration"],
+		"videoDuration":      job["duration"],
+		"width":              job["width"],
+		"height":             job["height"],
+		"fps":                job["fps"],
+		"videoFps":           job["fps"],
+		"videoMotion":        job["motion"],
+		"videoStyle":         job["videoStyle"],
+		"videoQuality":       job["videoQuality"],
+		"negativePrompt":     job["negativePrompt"],
+		"count":              job["count"],
+		"resultUrls":         urls,
+		"requestIds":         job["requestIds"],
+		"timing":             job["timing"],
+		"case":               nil,
+	}
+	unlock := g.store.userLocks.Acquire(auth.UserKey)
+	defer unlock()
+	records, _ := g.store.ReadRecords(auth.UserDir)
+	filtered := make([]map[string]any, 0, len(records)+1)
+	filtered = append(filtered, record)
+	rid := strField(record, "id")
+	for _, r := range records {
+		if strField(r, "id") != rid {
+			filtered = append(filtered, r)
+		}
+	}
+	_ = g.store.WriteRecords(auth.UserDir, filtered)
+}
+
+func (g *GenerationManager) postJSON(ctx context.Context, endpoint, apiKey string, body any, clientReqID, providerType string) (map[string]any, string, error) {
+	rawBody, err := json.Marshal(body)
+	if err != nil {
+		return nil, "", err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(rawBody))
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header.Set("Authorization", "Bearer "+apiKey)
+	if providerType == "gemini-compatible" {
+		req.Header.Set("X-Goog-Api-Key", apiKey)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if clientReqID != "" {
+		req.Header.Set("X-Client-Request-ID", clientReqID)
+		req.Header.Set("X-Request-ID", clientReqID)
+	}
+	resp, err := g.httpClient.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	return readGatewayJSON(resp, apiKey)
+}
+
+func (g *GenerationManager) postMultipart(ctx context.Context, endpoint string, rt jobRuntime, fields map[string]any, clientReqID string, videoRef bool) (map[string]any, string, error) {
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	for k, v := range fields {
+		if v == nil {
+			continue
+		}
+		_ = writer.WriteField(k, fmt.Sprint(v))
+	}
+	if videoRef && len(rt.Images) > 0 {
+		img := rt.Images[0]
+		writeMultipartFile(writer, "input_reference", img.Name, img.Mime, img.Buffer)
+	} else {
+		for _, img := range rt.Images {
+			writeMultipartFile(writer, "image", img.Name, img.Mime, img.Buffer)
+		}
+		if rt.Mask != nil {
+			writeMultipartFile(writer, "mask", rt.Mask.Name, rt.Mask.Mime, rt.Mask.Buffer)
+		}
+	}
+	_ = writer.Close()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, &body)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header.Set("Authorization", "Bearer "+rt.APIKey)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	if clientReqID != "" {
+		req.Header.Set("X-Client-Request-ID", clientReqID)
+		req.Header.Set("X-Request-ID", clientReqID)
+	}
+	resp, err := g.httpClient.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	return readGatewayJSON(resp, rt.APIKey)
+}
+
+func (g *GenerationManager) getJSON(ctx context.Context, endpoint, apiKey, clientReqID string) (map[string]any, int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, 0, err
+	}
+	req.Header.Set("Authorization", "Bearer "+apiKey)
+	req.Header.Set("Accept", "application/json")
+	if clientReqID != "" {
+		req.Header.Set("X-Client-Request-ID", clientReqID)
+	}
+	resp, err := g.httpClient.Do(req)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer resp.Body.Close()
+	payload, _, rErr := readGatewayJSON(resp, apiKey)
+	return payload, resp.StatusCode, rErr
+}
+
+func writeMultipartFile(w *multipart.Writer, field, filename, mime string, data []byte) {
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="%s"`, field, filename))
+	h.Set("Content-Type", mime)
+	part, err := w.CreatePart(h)
+	if err == nil {
+		_, _ = part.Write(data)
+	}
+}
+
+func readGatewayJSON(resp *http.Response, apiKey string) (map[string]any, string, error) {
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+	var payload map[string]any
+	unmarshalErr := json.Unmarshal(raw, &payload)
+	if unmarshalErr != nil {
+		snippet := raw
+		if len(snippet) > 8192 {
+			snippet = snippet[:8192]
+		}
+		clean := sanitizeErrorText(string(snippet), apiKey)
+		payload = map[string]any{"message": limitText(clean, 1200)}
+	}
+	reqID := firstNonEmpty(
+		strField(payload, "request_id"),
+		strField(payload, "id"),
+		resp.Header.Get("x-request-id"),
+		resp.Header.Get("openai-request-id"),
+	)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		msg := strField(payload, "message")
+		if errObj, ok := payload["error"].(map[string]any); ok {
+			msg = firstNonEmpty(strField(errObj, "message"), msg)
+		}
+		msg = limitText(redactSecret(sanitizeErrorText(msg, apiKey)), 320)
+		if msg == "" || strings.HasPrefix(strings.ToLower(msg), "<html") || strings.HasPrefix(strings.ToLower(msg), "<!doctype") {
+			msg = fmt.Sprintf("GATEWAY_HTTP_%d", resp.StatusCode)
+		}
+		return payload, reqID, errAPI(resp.StatusCode, msg, msg)
+	}
+	return payload, reqID, nil
+}
+
+func normalizeImageItems(adapter string, payload map[string]any) []map[string]any {
+	if adapter == provider.AdapterGeminiImages {
+		var items []map[string]any
+		cands, _ := payload["candidates"].([]any)
+		for _, c := range cands {
+			cm, _ := c.(map[string]any)
+			content, _ := cm["content"].(map[string]any)
+			parts, _ := content["parts"].([]any)
+			for _, p := range parts {
+				pm, _ := p.(map[string]any)
+				inline, _ := pm["inlineData"].(map[string]any)
+				if inline == nil {
+					inline, _ = pm["inline_data"].(map[string]any)
+				}
+				if b64 := strField(inline, "data"); b64 != "" {
+					items = append(items, map[string]any{"b64_json": b64})
+				}
+			}
+		}
+		return items
+	}
+	if adapter != provider.AdapterOpenAIChatImage {
+		arr, _ := payload["data"].([]any)
+		var items []map[string]any
+		for _, v := range arr {
+			if m, ok := v.(map[string]any); ok {
+				items = append(items, m)
+			}
+		}
+		return items
+	}
+	var items []map[string]any
+	choices, _ := payload["choices"].([]any)
+	if len(choices) == 0 {
+		return items
+	}
+	c0, _ := choices[0].(map[string]any)
+	msg, _ := c0["message"].(map[string]any)
+	content := msg["content"]
+	var parts []any
+	if arr, ok := content.([]any); ok {
+		parts = arr
+	} else {
+		parts = []any{content}
+	}
+	for _, p := range parts {
+		if str, ok := p.(string); ok {
+			for _, m := range mdImagePattern.FindAllStringSubmatch(str, -1) {
+				if strings.HasPrefix(m[1], "data:") {
+					if idx := strings.Index(m[1], ","); idx > 0 {
+						items = append(items, map[string]any{"b64_json": m[1][idx+1:]})
+					}
+				} else {
+					items = append(items, map[string]any{"url": m[1]})
+				}
+			}
+			continue
+		}
+		pm, _ := p.(map[string]any)
+		if txt := strField(pm, "text"); txt != "" {
+			for _, m := range mdImagePattern.FindAllStringSubmatch(txt, -1) {
+				if strings.HasPrefix(m[1], "data:") {
+					if idx := strings.Index(m[1], ","); idx > 0 {
+						items = append(items, map[string]any{"b64_json": m[1][idx+1:]})
+					}
+				} else {
+					items = append(items, map[string]any{"url": m[1]})
+				}
+			}
+		}
+		if iu, ok := pm["image_url"].(map[string]any); ok {
+			if u := strField(iu, "url"); u != "" {
+				items = append(items, map[string]any{"url": u})
+			}
+		} else if u := strField(pm, "url"); u != "" {
+			items = append(items, map[string]any{"url": u})
+		}
+		inline, _ := pm["inline_data"].(map[string]any)
+		if inline == nil {
+			inline, _ = pm["inlineData"].(map[string]any)
+		}
+		if b64 := strField(inline, "data"); b64 != "" {
+			items = append(items, map[string]any{"b64_json": b64})
+		}
+	}
+	return items
+}
+
+func extractVideoTask(payload map[string]any) (id, status, videoURL, errMsg string) {
+	src := payload
+	if nested, ok := payload["data"].(map[string]any); ok {
+		src = nested
+	}
+	id = firstNonEmpty(
+		strField(src, "request_id"), strField(src, "requestId"),
+		strField(src, "task_id"), strField(src, "taskId"),
+		strField(src, "id"), strField(src, "video_id"), strField(src, "videoId"),
+	)
+	rawSt := strings.ToLower(firstNonEmpty(strField(src, "status"), strField(payload, "status")))
+	switch rawSt {
+	case "completed", "succeeded", "success", "done", "finished":
+		status = "completed"
+	case "failed", "fail", "error", "canceled", "cancelled":
+		status = "failed"
+	case "processing", "running", "generating", "in_progress", "in-progress":
+		status = "in_progress"
+	case "":
+		status = "queued"
+	default:
+		status = rawSt
+	}
+	videoObj, _ := src["video"].(map[string]any)
+	resObj, _ := src["result"].(map[string]any)
+	videoURL = firstNonEmpty(
+		strField(src, "url"), strField(src, "video_url"), strField(src, "videoUrl"),
+		strField(src, "output_url"), strField(src, "outputUrl"),
+		strField(videoObj, "url"), strField(videoObj, "video_url"),
+		strField(resObj, "url"), strField(resObj, "video_url"),
+	)
+	if s, ok := src["error"].(string); ok {
+		errMsg = s
+	} else if em, ok := src["error"].(map[string]any); ok {
+		errMsg = firstNonEmpty(strField(em, "message"), strField(em, "error"), strField(em, "code"))
+	}
+	return
+}
+
+func joinGatewayEndpoint(base, ep string) string {
+	ep = strings.TrimSpace(ep)
+	if strings.HasPrefix(ep, "http://") || strings.HasPrefix(ep, "https://") {
+		return ep
+	}
+	return strings.TrimRight(base, "/") + "/" + strings.TrimLeft(ep, "/")
+}
+
+func publicEndpoint(ep string) string {
+	if strings.HasPrefix(ep, "/v1/") || strings.HasPrefix(ep, "/v1beta/") {
+		return ep
+	}
+	return "/v1/" + strings.TrimLeft(ep, "/")
+}
+
+func resolveRelativeURL(base, target string) (string, error) {
+	bu, err := url.Parse(base)
+	if err != nil {
+		return "", err
+	}
+	tu, err := url.Parse(target)
+	if err != nil {
+		return "", err
+	}
+	res := bu.ResolveReference(tu)
+	return res.String(), nil
+}
+
+func sameHTTPOrigin(a, b string) bool {
+	ua, errA := url.Parse(a)
+	ub, errB := url.Parse(b)
+	return errA == nil && errB == nil && strings.EqualFold(ua.Scheme, ub.Scheme) && strings.EqualFold(ua.Host, ub.Host)
+}
+
+func isTransientHTTP(status int) bool {
+	switch status {
+	case 408, 409, 425, 429, 500, 502, 503, 504:
+		return true
+	default:
+		return false
+	}
+}
+
+func sanitizeErrorText(text, secret string) string {
+	if secret != "" {
+		text = strings.ReplaceAll(text, secret, "[REDACTED]")
+	}
+	return redactSecret(text)
+}
+
+func compactNonEmpty(items ...string) []string {
+	var out []string
+	for _, it := range items {
+		if it != "" {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+func chooseIf(cond bool, a, b string) string {
+	if cond {
+		return a
+	}
+	return b
+}

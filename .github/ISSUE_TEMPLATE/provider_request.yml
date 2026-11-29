@@ -1,0 +1,45 @@
+name: Provider Adapter Request
+description: Request support for a new AI image/video API provider or relay compatibility profile
+title: "[Provider]: "
+labels: ["provider", "enhancement"]
+body:
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider / Gateway Name
+      placeholder: e.g., Fal, Replicate, Flux API, Custom Gateway
+    validations:
+      required: true
+  - type: input
+    id: docs_url
+    attributes:
+      label: Official API Documentation URL
+      placeholder: https://docs.example.com/api
+    validations:
+      required: true
+  - type: dropdown
+    id: auth_type
+    attributes:
+      label: Authentication Mechanism
+      options:
+        - Bearer API Key (Authorization: Bearer ...)
+        - Custom HTTP Header (e.g., x-api-key, x-goog-api-key)
+        - Query Parameter
+        - OAuth / Session Token
+    validations:
+      required: true
+  - type: checkboxes
+    id: capabilities
+    attributes:
+      label: Supported Operations
+      options:
+        - label: Text-to-image generation
+        - label: Image-to-image reference / Mask edit
+        - label: Video generation & async polling
+        - label: Model listing endpoint (/models)
+        - label: Prompt optimization / Vision chat completions
+  - type: textarea
+    id: notes
+    attributes:
+      label: Request / Response Quirks or Error Formats
+      description: Mention any non-standard size fields, polling paths, or response payload keys.
