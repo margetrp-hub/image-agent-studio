@@ -177,10 +177,10 @@ export function LeftRail({
                 : item.title || (isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compactRailText(item.prompt, 24) || t('rail.unnamedSession', '未命名会话'));
               const count = urls.length;
               const thumb = safeImageCandidate(urls[0] || item.case?.image || item.case?.thumbnail || '');
-              const bottomMeta = [
-                formatHistoryTime(item.createdAt, currentLanguage?.value),
-                compactRailText(item.model || item.providerId || '', 16)
-              ].filter(Boolean).join(' · ');
+              const fullTime = formatHistoryTime(item.createdAt, currentLanguage?.value);
+              const modelTag = compactRailText(item.model || item.providerId || '', 24);
+              const bottomMeta = modelTag || fullTime;
+              const bottomTitle = [fullTime, modelTag].filter(Boolean).join(' · ');
               const resultLabel = item.canvasCount
                 ? (item.canvasCount === 1
                   ? t('rail.nodeCountOne', '1 节点')
@@ -230,7 +230,7 @@ export function LeftRail({
                         <strong title={title}>{title}</strong>
                         {resultLabel ? <b>{resultLabel}</b> : null}
                       </span>
-                      <em title={bottomMeta}>{bottomMeta}</em>
+                      <em title={bottomTitle}>{bottomMeta}</em>
                     </span>
                   </button>
                   <button

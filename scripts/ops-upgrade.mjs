@@ -2,17 +2,21 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { loadOpsEnv } from './ops-env.mjs';
 
+const cliArgs = new Set(process.argv.slice(2));
+const useQuickstart = cliArgs.has('--quickstart');
+const hasRootEnv = fs.existsSync('.env');
+const quickstartEnv = fs.existsSync('deploy/quickstart/.env.quickstart') ? 'deploy/quickstart/.env.quickstart' : '';
+
+if (useQuickstart && !process.env.STUDIO_ENV_FILE && quickstartEnv) {
+  process.env.STUDIO_ENV_FILE = quickstartEnv;
+}
+
 const opsEnv = { ...loadOpsEnv() };
 
 function run(command, args, options = {}) {
   console.log(`$ ${[command, ...args].join(' ')}`);
   execFileSync(command, args, { stdio: 'inherit', env: opsEnv, ...options });
 }
-
-const cliArgs = new Set(process.argv.slice(2));
-const useQuickstart = cliArgs.has('--quickstart');
-const hasRootEnv = fs.existsSync('.env');
-const quickstartEnv = fs.existsSync('deploy/quickstart/.env.quickstart') ? 'deploy/quickstart/.env.quickstart' : '';
 
 const composeFile = process.env.STUDIO_COMPOSE_FILE
   || (useQuickstart || (!hasRootEnv && quickstartEnv) ? 'deploy/quickstart/docker-compose.go.yml' : '');

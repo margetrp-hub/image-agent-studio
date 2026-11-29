@@ -135,32 +135,43 @@ for (const key of flattenedByLanguage.get('zh-CN') || []) {
   }
 }
 
+const bareChineseDictionaryAndParserAllowlist = new Set([
+  'src/studio/i18n.js',
+  'src/studio/providers/presets.js',
+  'src/studio/generation/modelSync.js',
+  'src/studio/errors/catalog.js',
+  'src/studio/errors/translations.js',
+  'src/studio/util/billing.js',
+  'src/studio/util/recipes.js',
+  'src/studio/util/share.js',
+  'src/studio/util/studioHelpers.js',
+  'src/studio/util/templates.js',
+  'src/studio/util/videoOptions.js',
+  'src/studio/util/imageOptions.js',
+  'src/studio/util/library.js',
+  'src/studio/util/resultFiles.js',
+  'src/studio/util/historyView.js',
+  'src/studio/util/generationJobs.js',
+  'src/studio/api/promptAssistantMethods.js',
+  'src/studio/providers/platformCatalog.js',
+  'src/studio/runtime/studioShared.js',
+  'src/studio/components/inspirationUploadDialog.jsx',
+  'src/studio/components/promptTools.jsx'
+]);
+
+function collectStudioJsFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    const rel = path.join(dir, entry.name).replaceAll(path.sep, '/');
+    if (entry.isDirectory()) collectStudioJsFiles(rel, out);
+    else if (/\.(js|jsx)$/.test(entry.name) && !/\.(test|contract)\./.test(entry.name)) out.push(rel);
+  }
+  return out;
+}
+
 const bareChineseGuardFiles = [
   'src/studioLogin.js',
-  'src/studio/auth/gatewayLogin.js',
-  'src/studio/components/SingleGenerationWorkspace.jsx',
-  'src/studio/components/StudioErrorBoundary.jsx',
-  'src/studio/components/DeskParameterDrawer.jsx',
-  'src/studio/components/CanvasComposerSection.jsx',
-  'src/studio/components/DeskCanvasPanels.jsx',
-  'src/studio/components/leftRail.jsx',
-  'src/studio/components/topbar.jsx',
-  'src/studio/components/workbenchSwitches.jsx',
-  'src/studio/components/firstRunPlatformChoice.jsx',
-  'src/studio/components/platformProviderPicker.jsx',
-  'src/studio/components/resultDisplay.jsx',
-  'src/studio/generation/taskBuilder.js',
-  'src/studio/generation/deskGenerationRunners.js',
-  'src/studio/hooks/usePromptAssistant.js',
-  'src/studio/hooks/useCanvasNodeActions.js',
-  'src/studio/hooks/useDeskGenerationEngine.js',
-  'src/studio/hooks/useDeskTemplateAndCaseSync.js',
-  'src/studio/hooks/useDeskSnapshotHelpers.js',
-  'src/studio/hooks/useCreationDeskState.js',
-  'src/studio/hooks/useDeskViewModels.js',
-  'src/studio/state/sessionApply.js',
-  'src/studio/util/providerLibrary.js',
-  'src/studio.jsx'
+  'src/studio.jsx',
+  ...collectStudioJsFiles('src/studio').filter((rel) => !bareChineseDictionaryAndParserAllowlist.has(rel)).sort()
 ];
 
 for (const relativeFile of bareChineseGuardFiles) {
@@ -186,4 +197,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log(`i18n key check passed: ${languageNames.join(', ')} dictionaries cover ${literalKeys.length} literal t() calls and ${dynamicRequiredKeys.length} dynamic preset/provider keys.`);
+console.log(`i18n key check passed: ${languageNames.join(', ')} dictionaries cover ${literalKeys.length} literal t() calls, ${dynamicRequiredKeys.length} dynamic preset/provider keys, and ${bareChineseGuardFiles.length} bare-Chinese-guarded files.`);

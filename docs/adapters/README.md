@@ -20,7 +20,7 @@ Two adjacent boundaries protect the adapter layer:
 
 ## Current Adapter Families
 
-All 8 registered UI provider IDs (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`) map to these documented adapters:
+All **9** registered UI provider IDs (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `sub2api-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`) map to these documented adapters:
 
 - [Upstream isolation rules](./upstream-isolation.md)
 - [Compatibility profiles](./compatibility-profiles.md)
@@ -40,6 +40,6 @@ All 8 registered UI provider IDs (`official-openai`, `openai-compatible`, `xai-c
 
 ## How to Add a New Provider Adapter (3-Step Developer Guide)
 
-1. **Register preset & protocol defaults**: Add a preset entry in `src/studio/providers/presets.js` and document its request/response shape in `docs/adapters/compatibility-profiles.md` (and `src/studio/providers/` if introducing a dedicated UI provider ID).
-2. **Map request/response & preserve server boundaries**: Wire the request normalization and response parser in `src/gateway/` (and `apps/server-go/internal/production/generation_exec.go` for server-side execution). Outbound Go requests **must** use `netguard.NewSafeHTTPClient` / `ValidateOutboundURL`, and API keys must never be persisted to snapshots, records, or backups.
-3. **Add contract & security tests**: Cover the preset and protocol edge cases in `src/studio/providers/presets.test.mjs`, `scripts/check-provider-protocol-contract.mjs`, and `apps/server-go/internal/production/hardening_test.go`, then run `npm run check:fast && npm run check:providers && npm run check:provider-protocols`.
+1. **Register preset, UI metadata & i18n copy**: Add the preset definition in `src/studio/providers/presets.js`, register UI capability metadata in `src/studio/providers/registry.js`, add localized display strings in `src/studio/i18n.js`, and document its request/response shape in `docs/adapters/compatibility-profiles.md`.
+2. **Map request/response & enforce server boundaries**: Wire browser request normalization and response parsing in `src/gateway/imageAdapters.js`, update protocol detection and dispatch in Go (`apps/server-go/internal/provider/model_protocol.go`, `apps/server-go/internal/provider/dispatch.go`), and wire async execution in `apps/server-go/internal/production/generation_exec.go`. Outbound Go requests **must** use `netguard.NewSafeHTTPClient` / `ValidateOutboundURL`, and API keys must never be persisted to snapshots, records, or backups.
+3. **Add contract & security tests**: Cover preset, protocol, and boundary edge cases in `src/studio/providers/presets.test.mjs`, `scripts/check-provider-protocol-contract.mjs`, and `apps/server-go/internal/production/hardening_test.go`, then run `npm run check:fast && npm run check:providers && npm run check:provider-protocols`.

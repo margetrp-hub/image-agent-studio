@@ -43,6 +43,8 @@ for (const dependency of Object.keys(allDependencies)) {
 
 const uiBoundaryFiles = [
   'src/studio.jsx',
+  'src/studio/hooks/useStudioAuthAndProviders.js',
+  'src/studio/hooks/useStudioLibraryAndHistory.js',
   'src/studio/components/CreationDesk.jsx',
   'src/studio/hooks/useCreationDeskState.js',
   'src/studio/hooks/useDeskViewModels.js',

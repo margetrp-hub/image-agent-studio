@@ -3,7 +3,6 @@
 
 :root {
   color-scheme: light;
-  font-family: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   background: var(--ias-bg);
   color: var(--ias-ink);
 }
@@ -19,7 +18,6 @@ button, input { font: inherit; }
   overflow: hidden;
   padding: 32px 20px;
   position: relative;
-  background: #eef2f0;
 }
 
 .studioLoginShell::before {
@@ -27,7 +25,6 @@ button, input { font: inherit; }
   background-size: 36px 36px;
   content: "";
   inset: 0;
-  opacity: 0.42;
   pointer-events: none;
   position: absolute;
 }
@@ -36,22 +33,17 @@ button, input { font: inherit; }
   animation: iasReveal 420ms var(--ias-ease) both;
   background: var(--ias-surface);
   border: 1px solid var(--ias-line-strong);
-  border-radius: 22px;
-  box-shadow: 0 24px 64px rgba(16, 32, 39, 0.13), 0 2px 8px rgba(16, 32, 39, 0.05);
   display: grid;
   grid-template-columns: minmax(245px, .83fr) minmax(340px, 1.17fr);
   overflow: hidden;
   position: relative;
-  width: min(100%, 820px);
   z-index: 1;
 }
 
 .studioLoginAside {
-  background: var(--ias-ink);
   color: #f8fbfa;
   display: flex;
   flex-direction: column;
-  min-height: 520px;
   padding: 34px;
   position: relative;
 }
@@ -83,7 +75,7 @@ button, input { font: inherit; }
 .studioLoginMode[hidden], .studioLoginRecoveryHeading[hidden], .studioLoginField[hidden], .studioLoginReward[hidden], .studioLoginRecoveryLink[hidden] { display: none; }
 .studioLoginMode button { background: transparent; border: 0; border-radius: 7px; color: var(--ias-copy); cursor: pointer; font-size: 13px; font-weight: 750; min-height: 36px; }
 .studioLoginMode button:hover { color: var(--ias-ink); }
-.studioLoginMode button.is-active { background: var(--ias-surface); box-shadow: var(--ias-shadow-soft); color: var(--ias-ink); }
+.studioLoginMode button.is-active { background: var(--ias-surface); color: var(--ias-ink); }
 .studioLoginRecoveryHeading { display: grid; gap: 7px; margin-bottom: 25px; }
 .studioLoginRecoveryHeading h2 { font-size: 24px; letter-spacing: -.02em; margin: 0; }
 .studioLoginRecoveryHeading p { color: var(--ias-copy); font-size: 13px; line-height: 1.5; margin: 0; }

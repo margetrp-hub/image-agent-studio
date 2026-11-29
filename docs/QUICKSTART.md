@@ -44,7 +44,7 @@ Open in your browser:
 http://localhost:8080/studio/
 ```
 
-To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), or configure a proxy base path, copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and force container recreation so environment changes take effect cleanly:
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and force container recreation so environment changes take effect cleanly:
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart

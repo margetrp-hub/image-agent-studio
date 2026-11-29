@@ -80,7 +80,7 @@ function isUserSubmittedCase(item) {
       || item?.userSubmitted
       || id.startsWith('share-')
       || sourceName === 'user shared'
-      || sourceName === '用户分享'
+      || sourceName === '\u7528\u6237\u5206\u4eab'
   );
 }
 

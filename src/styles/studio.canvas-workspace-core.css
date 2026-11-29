@@ -423,12 +423,16 @@
   transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
-.canvasNodeContinue:hover,
-.graphNode.selected .canvasNodeContinue,
-.graphNode.editing .canvasNodeContinue {
+.canvasNodeContinue:hover {
   background: var(--studio-primary);
   color: #fff;
   transform: translateY(-1px);
+}
+
+.graphNode.selected .canvasNodeContinue,
+.graphNode.editing .canvasNodeContinue {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .canvasNodeToolbar button,

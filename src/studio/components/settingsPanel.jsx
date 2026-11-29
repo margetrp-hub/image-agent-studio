@@ -230,13 +230,16 @@ export function SettingsPanel({
         : modelsStatus === 'empty'
           ? t('settings.modelsEmpty', '上游返回了空模型列表')
           : t('settings.modelsIdle', '填写接口和密钥后自动同步模型');
-  const modelSyncMeta = t(STUDIO_STANDALONE ? 'settings.studioModelsSyncMeta' : 'settings.modelsSyncMeta', STUDIO_STANDALONE
-    ? '图片 {image} · 提示词 {responses}'
-    : '图片 {image} · 对话 {responses} · 视频 {video}', {
-    image: selectedModels.image?.length || 0,
-    responses: selectedModels.responses?.length || 0,
-    video: selectedModels.video?.length || 0
-  });
+  const modelSyncMeta = STUDIO_STANDALONE
+    ? t('settings.studioModelsSyncMeta', '图片 {image} · 提示词 {responses}', {
+      image: selectedModels.image?.length || 0,
+      responses: selectedModels.responses?.length || 0
+    })
+    : t('settings.modelsSyncMeta', '图片 {image} · 对话 {responses} · 视频 {video}', {
+      image: selectedModels.image?.length || 0,
+      responses: selectedModels.responses?.length || 0,
+      video: selectedModels.video?.length || 0
+    });
   const modelSyncErrorLabel = modelSyncError
     ? t(`settings.modelSyncErrors.${modelSyncError.code || 'unknown'}`, t('settings.modelSyncErrors.unknown', '模型同步失败'))
     : '';

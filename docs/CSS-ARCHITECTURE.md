@@ -17,8 +17,9 @@ Image Agent Studio organizes styles across three explicit layers:
 - **Bundle Budget Gate (`scripts/check-studio-build-base.mjs`)**: Locks production entry CSS (`<= 820 KB`) and verifies lazy modal/gallery selectors never leak into the entry stylesheet.
 - **Cascade & Debt Ceiling Gate (`scripts/check-css-cascade-map.mjs`)**: Enforces exact import ordering in `src/studio.jsx`, selector ownership boundaries, and per-file line / `!important` debt ceilings.
 
-## Contribution Rules
+## Contribution & `v1.1.x` Evolution Rules
 
 - Add new component styles to a feature-owned CSS file rather than appending overrides to legacy composer sheets.
 - Never use `!important` for routine spacing or typography tuning; prefer specific component class scopes or tokens.
+- For `v1.1.x`, incrementally fold legacy `.composer-*` override sheets into explicit CSS `@layer` buckets (`tokens`, `base`, `components`, `overrides`) while driving `!important` counts monotonically down via `check-css-cascade-map.mjs`.
 - Run `npm run check:css && npm run check:studio-build` after every stylesheet edit.

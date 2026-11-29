@@ -2,9 +2,6 @@
 /* Workstation shell: final layout boundaries for canvas, references, and composer. */
 .studioLayout {
   --studio-topbar-height: 0px;
-  --studio-shell-gap: 14px;
-  --studio-left-rail-width: clamp(278px, 21.8vw, 320px);
-  --workbench-side-width: clamp(292px, 22vw, 320px);
   --workbench-side-reserved: 0px;
   --studio-radius-shell: 20px;
   --studio-radius-panel: 16px;
@@ -15,10 +12,6 @@
   height: calc(100dvh - var(--studio-topbar-height)) !important;
   display: grid !important;
   overflow: hidden !important;
-}
-
-.studioLayout.railCollapsed {
-  --studio-left-rail-width: 72px;
 }
 
 .studioLayout .templateRail {
@@ -97,9 +90,6 @@
   right: 0 !important;
   bottom: 0 !important;
   left: auto !important;
-  width: var(--workbench-side-width) !important;
-  min-width: var(--workbench-side-width) !important;
-  max-width: var(--workbench-side-width) !important;
   height: calc(100dvh - 52px) !important;
   min-height: 0 !important;
   max-height: none !important;
@@ -219,7 +209,6 @@
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton {
   min-height: 112px !important;
   aspect-ratio: 16 / 10 !important;
-  border-radius: var(--studio-radius-card) !important;
   overflow: hidden !important;
   background:
     linear-gradient(45deg, color-mix(in srgb, var(--studio-border) 32%, transparent) 25%, transparent 25%),
@@ -234,7 +223,6 @@
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: contain !important;
   border-radius: var(--studio-radius-control) !important;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease !important;
 }
@@ -257,7 +245,6 @@
   position: absolute !important;
   left: 22px !important;
   right: calc(var(--workbench-side-reserved) + 22px) !important;
-  bottom: 18px !important;
   width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
@@ -470,7 +457,6 @@
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction:hover:not(:disabled),
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerAssistantAction:hover:not(:disabled) {
-  transform: translateY(-1px) !important;
   filter: saturate(1.06) brightness(1.02) !important;
 }
 
@@ -574,7 +560,6 @@
   border-radius: var(--studio-radius-control) !important;
   border-color: color-mix(in srgb, var(--studio-border) 48%, transparent) !important;
   background: color-mix(in srgb, var(--studio-surface) 68%, transparent) !important;
-  box-shadow: none !important;
   white-space: nowrap !important;
 }
 
@@ -771,7 +756,7 @@
   .studioLayout .creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed,
   .studioLayout .creationDesk.composerOpen .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed {
     width: 34px !important; min-width: 34px !important; max-width: 34px !important;
-    height: auto !important; min-height: 118px !important; max-height: 168px !important;
+    height: auto !important; min-height: 118px !important; max-height: 240px !important;
   }
   .studioLayout .creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed,
   .studioLayout .creationDesk.composerOpen .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed {
@@ -783,7 +768,8 @@
   .studioLayout.railCollapsed .creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed span,
   .studioLayout .creationDesk.referencesOpen .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed span,
   .studioLayout .creationDesk.composerOpen .referenceSidePanel.referenceSidePanel.isCollapsed .referenceSideCollapsed span {
-    display: block !important; writing-mode: vertical-rl; text-orientation: mixed;
+    display: block !important; max-height: none !important; overflow: visible !important;
+    writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap;
     font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--studio-text);
   }
 }

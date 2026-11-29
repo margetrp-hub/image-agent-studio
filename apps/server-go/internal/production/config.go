@@ -658,11 +658,11 @@ func intField(m map[string]any, key string, fallback int) int {
 }
 
 var (
-	secretBearerPattern    = regexp.MustCompile(`(?i)\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}`)
+	secretBearerPattern    = regexp.MustCompile(`(?i)\b((?:Bearer|Basic)\s+)[A-Za-z0-9._~+/=-]{8,}`)
 	secretSkPattern        = regexp.MustCompile(`\b(sk|rk|pk)-[A-Za-z0-9_-]{8,}`)
 	secretGoogleKeyPattern = regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{12,}`)
 	secretGoogHdrPattern   = regexp.MustCompile(`(?i)(x-goog-api-key\s*[:=]\s*)[^\s,;"]+`)
-	secretQueryPattern     = regexp.MustCompile(`(?i)([?&](?:key|api_key|apikey|token|access_token|secret)=)[^&\s"'<>]+`)
+	secretQueryPattern     = regexp.MustCompile(`(?i)((?:[?&]key=|(?:api[_-]?key|apikey|token|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)=))[^&\s"'<>]+`)
 )
 
 func redactSecret(value string) string {

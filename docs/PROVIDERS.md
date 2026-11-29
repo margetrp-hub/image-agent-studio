@@ -1,6 +1,6 @@
 ﻿# Provider and Gateway Notes
 
-Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **8 UI provider families** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
+Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **9 UI provider families** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `sub2api-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
 
 Adapter-level notes live under [`docs/adapters/`](./adapters/README.md):
 
@@ -56,16 +56,16 @@ Both paths support server-side `/models` synchronization without returning the r
 
 Personal model sync and execution block localhost and private-network targets by default, including names that resolve to private, loopback, link-local, multicast-link-local, or unspecified addresses. `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` is an explicit operator override for controlled private Provider endpoints.
 
-This Go boundary does not replace the browser-direct and Node compatibility behavior described below. Production generation remains on the compatibility runtime until the Go queue worker, dispatch, result saving, migration, and rollback checks are complete.
+In `v1.0.34`, `apps/server-go/internal/production` natively executes image generation, edits, Gemini native dispatch, xAI/task-style video polling, SSE job streaming, billing settlement, and result storage across `local`, `gateway`, and `standalone` modes, while `docker-compose.yml` preserves the Node compatibility service for gradual migration.
 
 ## Provider Families
 
-The Go migration core has two server-side ownership models in addition to the established browser-compatible path:
+The Go production core supports two server-side ownership models alongside browser-direct manual sessions:
 
 - shared admin Provider Links refer to server environment secrets and are filtered by Studio role;
-- per-user Provider Connections encrypt API keys or access tokens with `STUDIO_MASTER_KEY` and support server-side model synchronization, sanitized dispatch planning, and opt-in image execution.
+- per-user Provider Connections encrypt API keys or access tokens with `STUDIO_MASTER_KEY` and support server-side model synchronization, sanitized dispatch planning, and multi-protocol generation execution.
 
-The Go `dispatch-plan` can use either ownership model and never calls an upstream. The separate opt-in executor can use either model for OpenAI-compatible image generation, while production queue execution remains on the compatibility runtime. See [`architecture-v1.md`](./architecture-v1.md) for the canonical status.
+Both models share the unified `netguard` SSRF boundary (`dispatch-plan` dry-run inspection plus production execution workers). See [`architecture-v1.md`](./architecture-v1.md) for details.
 
 `openai-compatible`
 
@@ -179,9 +179,7 @@ Older browser settings that stored `apiKeySource: "sub2api"` are normalized to `
 - Default image and assistant model hints.
 - Size, quality, output-format, and count ranges.
 
-The current release dispatches through `src/aiGatewayClient.js`, an OpenAI-compatible gateway client. The registry is the first step toward separating provider capability, parameter validation, and request dispatch.
-
-`src/studio/providers/adapters.js` now provides the first runtime adapter boundary. Today it still builds OpenAI-compatible request plans, but the client consumes those plans instead of deciding routes directly. This keeps the current behavior stable while leaving a clear place for future provider-specific transforms.
+`src/gateway/imageAdapters.js` and `src/studio/providers/adapters.js` isolate protocol-specific request planning and response parsing from the workstation UI (`src/aiGatewayClient.js`), leaving a clean extension point for both browser-direct compatible calls and server-side adapters.
 
 ## Compatibility Names
 

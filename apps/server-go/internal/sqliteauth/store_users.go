@@ -501,37 +501,59 @@ func (s *Store) GetUserWithBilling(userID string) (PublicUser, error) {
 
 func (s *Store) ListUsersWithBilling(includeDisabled bool) ([]PublicUser, error) {
 	s.mu.Lock()
-	query := `SELECT id, email, username, role, active, created_at, updated_at, disabled_at FROM users ORDER BY created_at ASC, id ASC`
+	defer s.mu.Unlock()
+	query := `
+		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at,
+		       COALESCE(ca.balance, 0), COALESCE(ca.lifetime_earned, 0), COALESCE(ca.lifetime_spent, 0),
+		       COALESCE(ca.updated_at, u.updated_at)
+		FROM users u
+		LEFT JOIN credit_accounts ca ON ca.user_id = u.id
+		ORDER BY u.created_at ASC, u.id ASC`
 	if !includeDisabled {
-		query = `SELECT id, email, username, role, active, created_at, updated_at, disabled_at FROM users WHERE active = 1 ORDER BY created_at ASC, id ASC`
+		query = `
+		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at,
+		       COALESCE(ca.balance, 0), COALESCE(ca.lifetime_earned, 0), COALESCE(ca.lifetime_spent, 0),
+		       COALESCE(ca.updated_at, u.updated_at)
+		FROM users u
+		LEFT JOIN credit_accounts ca ON ca.user_id = u.id
+		WHERE u.active = 1
+		ORDER BY u.created_at ASC, u.id ASC`
 	}
 	rows, err := s.db.Query(query)
 	if err != nil {
-		s.mu.Unlock()
 		return nil, err
 	}
-	var users []PublicUser
+	defer rows.Close()
+	users := []PublicUser{}
 	for rows.Next() {
-		u, scanErr := scanPublicUser(rows)
-		if scanErr != nil {
-			_ = rows.Close()
-			s.mu.Unlock()
+		var u PublicUser
+		var activeInt int
+		var createdAt, updatedAt int64
+		var disabledAt sql.NullInt64
+		var balance, earned, spent, caUpdatedAt int64
+		if scanErr := rows.Scan(
+			&u.ID, &u.Email, &u.Username, &u.Role, &activeInt, &createdAt, &updatedAt, &disabledAt,
+			&balance, &earned, &spent, &caUpdatedAt,
+		); scanErr != nil {
 			return nil, scanErr
+		}
+		u.Active = activeInt != 0
+		u.CreatedAt = toISO(createdAt)
+		u.UpdatedAt = toISO(updatedAt)
+		if disabledAt.Valid {
+			v := toISO(disabledAt.Int64)
+			u.DisabledAt = &v
+		}
+		u.Credits = &CreditSummary{
+			Balance:        balance,
+			LifetimeEarned: earned,
+			LifetimeSpent:  spent,
+			UpdatedAt:      toISO(caUpdatedAt),
 		}
 		users = append(users, u)
 	}
-	_ = rows.Close()
-	s.mu.Unlock()
-
-	for i := range users {
-		summary, err := s.GetCreditSummary(users[i].ID)
-		if err != nil {
-			return nil, err
-		}
-		users[i].Credits = &summary
-	}
-	if users == nil {
-		users = []PublicUser{}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return users, nil
 }

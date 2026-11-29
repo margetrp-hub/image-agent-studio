@@ -25,7 +25,7 @@
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；开放局域网/公网访问请设 `STUDIO_BIND_HOST=0.0.0.0` 并配置对应 `STUDIO_ALLOWED_ORIGINS`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
 

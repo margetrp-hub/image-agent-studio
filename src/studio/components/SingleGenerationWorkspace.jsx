@@ -174,7 +174,7 @@ export function SingleGenerationWorkspace({
               <div className="singleBlockTitle">
                 <span>{t('references.title', '参考图')}</span>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  {(singleReferenceCount > 0 || selectedCanvasNode?.url) ? (
+                  {singleReferenceCount > 0 ? (
                     <button
                       type="button"
                       className="singleHeadGhostBtn"
@@ -404,11 +404,10 @@ export function SingleGenerationWorkspace({
                   </label>
                   <div className="singleField">
                     <span>{t('params.imageCount', '图片数量')}</span>
-                    <div className="singleCountStepper" style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) 32px', gap: 6, alignItems: 'center' }}>
+                    <div className="singleCountStepper">
                       <button
                         type="button"
-                        className="singleHeadGhostBtn"
-                        style={{ minHeight: 34, padding: 0, justifyContent: 'center' }}
+                        className="singleCountBtn"
                         disabled={countValue <= imageCountRange.min}
                         onClick={() => setCount(clampCountForProvider(countValue - 1, currentImageProvider, normalizeCount))}
                         aria-label={`${t('params.imageCount', '图片数量')} -`}
@@ -419,13 +418,11 @@ export function SingleGenerationWorkspace({
                         min={imageCountRange.min}
                         max={imageCountRange.max}
                         value={countValue}
-                        style={{ textAlign: 'center' }}
                         onChange={(event) => setCount(clampCountForProvider(event.target.value, currentImageProvider, normalizeCount))}
                       />
                       <button
                         type="button"
-                        className="singleHeadGhostBtn"
-                        style={{ minHeight: 34, padding: 0, justifyContent: 'center' }}
+                        className="singleCountBtn"
                         disabled={countValue >= imageCountRange.max}
                         onClick={() => setCount(clampCountForProvider(countValue + 1, currentImageProvider, normalizeCount))}
                         aria-label={`${t('params.imageCount', '图片数量')} +`}

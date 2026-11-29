@@ -234,13 +234,13 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok": true,
 			"registration": map[string]any{
-				"enabled": s.cfg.AuthRegistrationMode == "open" && settings.RegistrationEnabled,
+				"enabled":      s.cfg.AuthRegistrationMode == "open" && settings.RegistrationEnabled,
 				"bonusCredits": bonus, "passwordMinLength": s.cfg.AuthPasswordMinLength,
 			},
 			"credits":  map[string]any{"enabled": settings.CreditsEnabled},
 			"recharge": map[string]any{"enabled": settings.CreditsEnabled && settings.RechargeEnabled, "creditCodeEnabled": settings.CreditsEnabled && settings.CreditCodeEnabled, "shopUrl": settings.RechargeShopURL},
 			"providerConnections": map[string]any{
-				"enabled": settings.ProviderBindingEnabled && s.authStore.MasterKeyConfigured(),
+				"enabled":   settings.ProviderBindingEnabled && s.authStore.MasterKeyConfigured(),
 				"providers": []string{"sub2api-compatible", "newapi-compatible"},
 			},
 		})

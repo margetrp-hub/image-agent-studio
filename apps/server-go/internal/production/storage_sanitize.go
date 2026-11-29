@@ -446,7 +446,7 @@ func decodeImageDataURL(raw string, maxBytes int64) (string, []byte, bool) {
 		return "", nil, false
 	}
 	detectedMIME, ok := detectSupportedImageMIME(buf)
-	if !ok {
+	if !ok || detectedMIME != mime {
 		return "", nil, false
 	}
 	return detectedMIME, buf, true

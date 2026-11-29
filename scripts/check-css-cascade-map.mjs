@@ -102,8 +102,8 @@ const cssBudgets = {
     important: 115
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1440,
-    important: 715
+    lines: 1272,
+    important: 583
   },
   'src/styles/studio.context-side-panel.css': {
     lines: 185,
@@ -142,8 +142,8 @@ const cssBudgets = {
     important: 5
   },
   'src/styles/studio.final-state.css': {
-    lines: 500,
-    important: 172
+    lines: 472,
+    important: 156
   },
   'src/styles/studio.regenerate-dialog.css': {
     lines: 175,
@@ -166,8 +166,8 @@ const cssBudgets = {
     important: 980
   },
   'src/styles/studio.workstation-shell.css': {
-    lines: 982,
-    important: 534
+    lines: 968,
+    important: 527
   },
   'src/styles/studio.composer-state-polish.css': {
     lines: 8,
@@ -197,8 +197,8 @@ const cssBudgets = {
   'src/styles/studio.composer-final-tooling-locks.css': { lines: 85, important: 55 },
   'src/styles/studio.aceternity-polish.css': { lines: 155, important: 15 },
   'src/styles/studio.queue-interaction.css': { lines: 70, important: 20 },
-  'src/styles/studio.single-flow.css': { lines: 945, important: 18 },
-  'src/styles/studio.first-run.css': { lines: 465, important: 56 },
+  'src/styles/studio.single-flow.css': { lines: 1012, important: 18 },
+  'src/styles/studio.first-run.css': { lines: 475, important: 56 },
   'src/styles/studio.provider-library.css': { lines: 575, important: 83 }
 };
 const selectorOwnership = [

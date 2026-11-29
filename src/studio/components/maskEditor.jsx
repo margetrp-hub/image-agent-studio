@@ -117,7 +117,7 @@ export const MaskEditor = forwardRef(function MaskEditor({
       const next = pushHistory({
         ...createMaskState(),
         imageUrl: imagePreview,
-        imageName: imageFile.name || '参考图',
+        imageName: imageFile.name || t('references.title', '参考图'),
         imageSize,
         zoom: imageSize.width > 1400 ? 0.5 : imageSize.width > 900 ? 0.7 : 1
       });

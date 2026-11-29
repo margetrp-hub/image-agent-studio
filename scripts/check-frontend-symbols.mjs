@@ -104,6 +104,7 @@ function checkFile(relPath) {
       return;
     }
     if (node.type === 'ImportDeclaration' || node.type === 'BreakStatement' || node.type === 'ContinueStatement' || node.type === 'JSXClosingElement') return;
+    if (node.type === 'LabeledStatement') { walk(node.body, node); return; }
     if (node.type === 'ExportNamedDeclaration' && node.source) return;
     if (node.type === 'ClassProperty') {
       if (node.computed) walk(node.key, node);

@@ -248,7 +248,10 @@ func detectSupportedVideoMIME(buf []byte) (string, bool) {
 		return "video/mp4", true
 	}
 	if len(buf) >= 4 && bytes.Equal(buf[:4], []byte{0x1A, 0x45, 0xDF, 0xA3}) {
-		return "video/webm", true
+		headerEnd := min(len(buf), 64)
+		if bytes.Contains(bytes.ToLower(buf[:headerEnd]), []byte("webm")) {
+			return "video/webm", true
+		}
 	}
 	return "", false
 }

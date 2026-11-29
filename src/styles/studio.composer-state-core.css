@@ -1,7 +1,7 @@
 
 /* Final compact composer state. Keep this small: it ships in the entry CSS. */
 .studioLayout {
-  --studio-left-rail-width: 224px !important;
+  --studio-left-rail-width: 244px !important;
   grid-template-columns: var(--studio-left-rail-width) minmax(0, 1fr) !important;
 }
 
@@ -10,9 +10,9 @@
 }
 
 .studioLayout .templateRail:not(.collapsed) {
-  width: 224px !important;
-  min-width: 224px !important;
-  max-width: 224px !important;
+  width: 244px !important;
+  min-width: 244px !important;
+  max-width: 244px !important;
 }
 
 .studioLayout .creationDesk .workPreview.infiniteCanvas {

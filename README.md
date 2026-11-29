@@ -25,7 +25,7 @@ Pick the deployment path that matches your workflow — no database setup or ext
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
 | **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` _(binds loopback `127.0.0.1`; for LAN/public access set `STUDIO_BIND_HOST=0.0.0.0` + matching `STUDIO_ALLOWED_ORIGINS`)_ | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
 | **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`; for local test set `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
@@ -132,4 +132,5 @@ Contributions, bug reports, and provider adapter suggestions are welcome!
 - Share ideas, showcase creations, or ask questions in **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)**.
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md), our [3-Step Provider Adapter Guide](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide), [CSS Architecture](./docs/CSS-ARCHITECTURE.md), and [Code of Conduct](./CODE_OF_CONDUCT.md).
 - Report security issues privately via [GitHub Security Advisories](./SECURITY.md).
+- Chinese-speaking creators can also join our community QQ group: `260789529`.
 - Licensed under the [MIT License](./LICENSE).

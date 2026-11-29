@@ -878,6 +878,12 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		t.Fatalf("expected StoreResultURL to reject HTML disguised as data:image/png, got %q", out)
 	}
 
+	// Mismatched declared vs magic MIME in data: URL should also be rejected
+	mismatchDataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte{0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 'J', 'F', 'I', 'F'})
+	if out, err := store.StoreResultURL(userDir, "rec_mismatch_dataurl", mismatchDataURL, 0); err == nil && out != "" {
+		t.Fatalf("expected StoreResultURL to reject JPEG bytes labeled as data:image/png, got %q", out)
+	}
+
 	// Oversized data: URL rejected before allocation/persistence
 	hugeDataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{'A'}, 5000))
 	if out, err := store.StoreResultURL(userDir, "rec_huge_dataurl", hugeDataURL, 0); err == nil && out != "" {
@@ -903,6 +909,12 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		case "/spoof.mp4":
 			w.Header().Set("Content-Type", "video/mp4")
 			_, _ = w.Write([]byte("<html>not actually video</html>"))
+		case "/matroska.webm":
+			w.Header().Set("Content-Type", "video/webm")
+			_, _ = w.Write([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x88, 'm', 'a', 't', 'r', 'o', 's', 'k', 'a'})
+		case "/valid.webm":
+			w.Header().Set("Content-Type", "video/webm")
+			_, _ = w.Write([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x84, 'w', 'e', 'b', 'm'})
 		case "/valid.mp4":
 			w.Header().Set("Content-Type", "video/mp4")
 			_, _ = w.Write([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0x00, 0x00, 0x02, 0x00})
@@ -932,8 +944,26 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		t.Fatalf("expected INVALID_VIDEO_MEDIA for spoofed video payload, got %v", err)
 	}
 
+	if _, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_spoof_mkv", "task1b", srv.URL+"/matroska.webm", "", jobRuntime{GatewayBaseURL: srv.URL}); err == nil || !strings.Contains(err.Error(), "INVALID_VIDEO_MEDIA") {
+		t.Fatalf("expected INVALID_VIDEO_MEDIA for matroska container labeled webm, got %v", err)
+	}
+
+	webmURLs, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_valid_webm", "task1c", srv.URL+"/valid.webm", "", jobRuntime{GatewayBaseURL: srv.URL})
+	if err != nil || len(webmURLs) != 1 || !strings.HasSuffix(webmURLs[0], ".webm") {
+		t.Fatalf("expected valid WebM persisted, got urls=%v err=%v", webmURLs, err)
+	}
+
 	urls, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_valid_video", "task2", srv.URL+"/valid.mp4", "", jobRuntime{GatewayBaseURL: srv.URL})
 	if err != nil || len(urls) != 1 || !strings.HasSuffix(urls[0], ".mp4") {
 		t.Fatalf("expected valid MP4 persisted, got urls=%v err=%v", urls, err)
+	}
+
+	// Verify server-side redactSecret covers parity patterns with frontend sanitizeErrorDisplay
+	raw := "Bearer tok.abc== Basic dXNlcjpwYXNz== sk-secret123456 AIzaSyD1234567890abcdef x-goog-api-key: goog-val https://e.co/v1?key=q1&refresh_token=rt1&client_secret=cs1&password=pw1"
+	redacted := redactSecret(raw)
+	for _, leaked := range []string{"tok.abc", "dXNlcjpwYXNz", "==", "sk-secret123456", "AIzaSyD", "goog-val", "q1", "rt1", "cs1", "pw1"} {
+		if strings.Contains(redacted, leaked) {
+			t.Fatalf("expected %q redacted from %q", leaked, redacted)
+		}
 	}
 }

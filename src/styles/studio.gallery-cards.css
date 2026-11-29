@@ -186,7 +186,6 @@
 .inspirationWorkspace .caseTileActions .appendMiniButton {
   width: auto;
   padding: 0 10px;
-  color: var(--studio-primary);
   font-weight: 600;
 }
 .inspirationWorkspace .caseTileActions button:hover,

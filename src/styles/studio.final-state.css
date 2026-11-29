@@ -71,11 +71,6 @@
   grid-template-rows: 44px 70px minmax(0, 1fr) 104px 44px !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded),
-.studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) {
-  grid-template-rows: 44px 70px minmax(0, 1fr) 104px 96px !important;
-}
-
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread,
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread,
@@ -261,15 +256,6 @@
   grid-template-rows: 50px minmax(0, 1fr) 124px 138px !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isCollapsed {
-  height: auto !important;
-  min-height: 124px !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded {
   padding: 0 !important;
   display: grid !important;
@@ -282,19 +268,6 @@
   align-items: stretch !important;
   overflow: visible !important;
   white-space: normal !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.primary,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.secondary {
-  min-width: 0 !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-  height: auto !important;
-  min-height: 40px !important;
-  max-height: none !important;
-  align-content: flex-start !important;
-  overflow: visible !important;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.primary {

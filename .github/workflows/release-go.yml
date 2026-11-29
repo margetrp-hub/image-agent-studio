@@ -65,6 +65,8 @@ jobs:
       TARGET_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref || (inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha) }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: 24
@@ -154,7 +156,7 @@ jobs:
           retention-days: 7
 
   publish-ghcr:
-    needs: [ci-gate, verify-windows]
+    needs: [build-and-publish]
     if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
     permissions:
       contents: read
@@ -196,6 +198,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: ${{ steps.meta.outputs.build_args }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   publish-lite:
     needs: build-and-publish

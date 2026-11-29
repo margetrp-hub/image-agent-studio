@@ -375,7 +375,7 @@ func (s *Server) handleAgentContext(w http.ResponseWriter, r *http.Request, auth
 		recentJobs = append(recentJobs, map[string]any{
 			"id": j["id"], "sessionId": strField(j, "sessionId"), "status": j["status"],
 			"stage": firstNonEmpty(strField(j, "stage"), strField(j, "status")),
-			"mode": firstNonEmpty(strField(j, "mode"), "image"), "model": strField(j, "model"),
+			"mode":  firstNonEmpty(strField(j, "mode"), "image"), "model": strField(j, "model"),
 			"prompt": limitText(strField(j, "prompt"), 500), "resultCount": rc,
 			"createdAt": strField(j, "createdAt"), "updatedAt": strField(j, "updatedAt"),
 		})
@@ -552,7 +552,7 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 			"generationPrompt": firstNonEmpty(strField(body, "generationPrompt"), prompt),
 			"promptPreview":    firstNonEmpty(strField(body, "promptPreview"), prompt),
 			"category":         firstNonEmpty(strField(body, "category"), "Community Prompts"),
-			"note": body["note"], "image": img, "imageAlt": body["imageAlt"],
+			"note":             body["note"], "image": img, "imageAlt": body["imageAlt"],
 			"generation": body["generation"], "tags": body["tags"],
 			"visibility": vis, "createdAt": nowISO, "updatedAt": nowISO, "sourceName": "User shared",
 		})

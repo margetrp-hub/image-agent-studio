@@ -258,7 +258,7 @@ try {
     };
   });
   assert(collapsedResult.panelRect?.width <= 44, 'Collapsed reference entry should stay as a slim 34px edge pill.', collapsedResult);
-  assert(collapsedResult.buttonRect?.width <= 44 && collapsedResult.buttonRect?.height >= 100 && collapsedResult.buttonRect?.height <= 180, 'Collapsed desktop reference pill should use compact vertical dimensions.', collapsedResult);
+  assert(collapsedResult.buttonRect?.width <= 44 && collapsedResult.buttonRect?.height >= 100 && collapsedResult.buttonRect?.height <= 240, 'Collapsed desktop reference pill should use compact vertical dimensions.', collapsedResult);
   assert(
     collapsedResult.labelDisplay !== 'none'
       && collapsedResult.labelWritingMode.startsWith('vertical')

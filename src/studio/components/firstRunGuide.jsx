@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
 import '../../styles/studio.first-run.css';
 
 import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
@@ -335,12 +335,15 @@ export function FirstRunGuide({
               </label>
               <label className="firstRunWideField">
                 <span>{t('settings.imageGenerationModel', '生图模型')}</span>
-                <input
-                  list={testedModels.length ? 'first-run-model-options' : undefined}
-                  value={imageModel}
-                  onChange={(event) => { setImageModel(event.target.value); setSelectedPresetId(''); }}
-                  placeholder="gpt-image-2"
-                />
+                <div className={testedModels.length ? 'firstRunModelField hasSuggestions' : 'firstRunModelField'}>
+                  <input
+                    list={testedModels.length ? 'first-run-model-options' : undefined}
+                    value={imageModel}
+                    onChange={(event) => { setImageModel(event.target.value); setSelectedPresetId(''); }}
+                    placeholder="gpt-image-2"
+                  />
+                  {testedModels.length ? <ChevronDown size={15} className="firstRunModelChevron" aria-hidden="true" /> : null}
+                </div>
                 {testedModels.length ? (
                   <>
                     <datalist id="first-run-model-options">

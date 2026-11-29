@@ -11,17 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Bilingual Canvas Showcase, Runtime Mode Matrix & Developer Guides**: Added real infinite-canvas multi-node branching screenshots (`canvas-workflow-en.png` / `canvas-workflow-zh.png`), runtime mode comparison (`local` / `gateway` / `standalone`), a 3-line standalone quickstart, prebuilt GHCR multi-arch container instructions, `docs/CSS-ARCHITECTURE.md`, and the 3-step provider adapter guide in `docs/adapters/README.md`.
-- **Modular Generation, Canvas & Go Stores**: Extracted `useCreationDeskState.js` (415 lines), `useDeskViewModels.js` (671 lines), `deskGenerationRunners.js`, `useDeskTemplateAndCaseSync.js`, `useDeskSnapshotHelpers.js`, `CanvasComposerSection.jsx`, `DeskCanvasPanels.jsx`, `useDeskGenerationEngine.js`, and `useCanvasNodeActions.js`, plus three-layer `StudioErrorBoundary` isolation (using `src/studio/util/errorSanitize.js`), while splitting Go `internal/sqliteauth` (7 files) and `internal/httpapi` (4 files).
-- **Operations Env Helper, Packaging & Hardening Tests**: Added `scripts/ops-env.mjs` and quickstart auto-detection in `scripts/ops-upgrade.mjs`, `npm test` / `npm run check:fast` / `npm run help` / `npm run package:lite` / `scripts/README.md`, **35** frontend unit tests, `TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects` (covering spoofed `data:` URLs, HTTP MIME mismatches, redirects, and video magic headers), and 24-goroutine `TestConcurrentCreditReservationAndIdempotentRefund` ledger conservation tests.
+- **Modular Root Shell, Canvas & Go Stores**: Extracted `useStudioAuthAndProviders.js`, `useStudioLibraryAndHistory.js`, `useCreationDeskState.js` (**421 lines**), `useDeskViewModels.js` (**672 lines**), `deskGenerationRunners.js`, `useDeskTemplateAndCaseSync.js`, `useDeskSnapshotHelpers.js`, `CanvasComposerSection.jsx`, `DeskCanvasPanels.jsx`, `useDeskGenerationEngine.js`, and `useCanvasNodeActions.js`, plus three-layer `StudioErrorBoundary` isolation (using `src/studio/util/errorSanitize.js`), while modularizing Go `internal/sqliteauth` (**7 files**) and `internal/httpapi` (**5 files**).
+- **Operations Env Helper, Packaging & Hardening Tests**: Added `scripts/ops-env.mjs` and quickstart auto-detection in `scripts/ops-upgrade.mjs`, `npm test` / `npm run check:fast` / `npm run help` / `npm run package:lite` / `scripts/README.md`, **35** frontend unit tests, `TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects` (covering spoofed `data:` URLs, declared-vs-detected MIME mismatches, redirects, MP4/WebM DocType headers), `redactSecret` parity tests, and 24-goroutine `TestConcurrentCreditReservationAndIdempotentRefund` ledger conservation tests.
 ### Changed
-- **Deep Frontend Decoupling & Entry Asset Slimming**: Reduced `src/studio/components/CreationDesk.jsx` to **437 lines** and `useDeskGenerationEngine.js` `generate()` to ~150 lines; expanded `check:symbols` recursive AST validation across all **149** `src/**/*.{js,jsx}` files (0 issues); pruned **896** cross-layer shadowed CSS declarations (**452** redundant `!important` flags, **113** empty rules) alongside PostCSS + LightningCSS AST dedupe, keeping production entry CSS at **763.3 KB** (`820 KB` gate) and entry JS at **285.7 KB** (`380 KB` gate).
-- **Multi-Arch Docker, GHCR Publishing & Dynamic 3-Mode Switching**: Added `$BUILDPLATFORM` + `linux/amd64,linux/arm64` cross-compilation in `Dockerfile`, dynamic `<meta name="studio-auth-mode">` injection, Go caching + restart session/token verification + multi-arch buildx validation in `ci.yml`, a `publish-ghcr` multi-arch job in `release-go.yml`, SHA-pinned GitHub Actions, and `bareChineseGuardFiles` expansion to **25 files** in `check:i18n`.
+- **Deep Frontend Decoupling & Entry Asset Slimming**: Reduced root `src/studio.jsx` to **391 lines** and `src/studio/components/CreationDesk.jsx` to **438 lines**; expanded `check:symbols` recursive AST validation (including `LabeledStatement`) across **151** `src/**/*.{js,jsx}` files (`0 issues`); expanded `check:i18n` auto-discovered bare-Chinese guards across **113** `src/studio/**` files (`1,314` `t()` calls); pruned cross-layer and same-file shadowed CSS declarations alongside PostCSS + LightningCSS AST dedupe, keeping production entry CSS at **764.8 KB** (`820 KB` gate) and entry JS at **289.6 KB** (`380 KB` gate).
+- **Multi-Arch Docker, GHCR Publishing & Dynamic 3-Mode Switching**: Added `$BUILDPLATFORM` + `linux/amd64,linux/arm64` cross-compilation in `Dockerfile`, dynamic `<meta name="studio-auth-mode">` injection, Go caching + restart session/token verification + multi-arch buildx validation in `ci.yml`, `publish-ghcr` gated behind `build-and-publish` version checks with GHA Buildx cache in `release-go.yml`, SHA-pinned GitHub Actions, and `stop_grace_period: 20s` across Compose services.
 ### Fixed
 - **Windows Desktop Single-Instance Precision & Lifecycle (`apps/desktop-go`)**: Added `.desktop-instance.pid` (`0600`) with `EnumWindows` PID + `"image agent studio"` window-title verification (`DataDir`-scoped Win32 Mutex `Local\ImageAgentStudio_<hash16>`), atomic `config.Save()`, clean `os.Exit(run())` shutdown, explicit Win32 confirmation before remote-to-local fallback, and actionable WebView2 vs `DataDir`-lock guidance.
 - **Workstation UI, Canvas & Onboarding Polish**: Compressed empty composer dead-space (`~218px`), moved `.canvasNodeToolbar` above selected cards (`--node-ui-scale` compensated) for zero image occlusion, switched left-rail thumbnails to `42x42` rounded squares with compact timestamps, upgraded generation count input to a `- / +` stepper, arranged the 7 onboarding presets into a balanced `4+3` grid with explicit `'API Key'` English label, and added a 34px vertical collapsed reference pill on desktop.
 
 ### Security
-- **Server-Go & Frontend Boundary Hardening**: Enforced pre-decode size bounds + PNG/JPEG/WebP magic-header verification in `decodeImageDataURL` and HTTP image downloads, added MP4 (`ftyp`) / WebM magic-header verification (`detectSupportedVideoMIME`) in `generation_exec.go`, upgraded `atomicWriteFile` to `0o600` + `f.Sync()`, wrapped SQLite mutations in transactions (`SetMaxOpenConns(1)` + `Ping(ctx)`), ensured production shutdown drains `<-shutdownDone`, capped SSE writes (`10s`), enforced SSRF `netguard` + `TrustedProxies` `O(1)` rate limiting, and aligned frontend/backend secret redaction (`errorSanitize.js`).
+- **Server-Go, SQLite & Frontend Boundary Hardening**: Enforced pre-decode size bounds + PNG/JPEG/WebP magic-header & strict declared-vs-detected MIME equality in `decodeImageDataURL` and HTTP downloads, added MP4 (`ftyp`) + WebM `webm` DocType header verification (`detectSupportedVideoMIME`) in `generation_exec.go`, upgraded `atomicWriteFile` to `0o600` + `f.Sync()`, wrapped SQLite mutations in transactions (`SetMaxOpenConns(1)` + `Ping(ctx)`), rewrote `ListUsersWithBilling` to a single `LEFT JOIN` query without `O(N)` lock/write amplification, ensured production shutdown drains `<-shutdownDone`, capped SSE writes (`10s`), enforced SSRF `netguard` + `TrustedProxies` `O(1)` rate limiting, and achieved 100% frontend/backend secret redaction parity (`errorSanitize.js` / `redactSecret`).
 
 ### Upgrade, Migration & Rollback Notes
 - **Before Upgrading**: Always back up your SQLite database, config, and generated assets with `npm run ops:backup` (or archive `STUDIO_DATA_DIR`). Never run `docker compose down -v` when upgrading Docker volumes.
@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Windows Desktop Upgrade**: Extract the new zip and keep your existing `data/` folder next to `Image-Agent-Studio-Desktop.exe` (or in `%APPDATA%`); existing sessions, history, and SQLite WAL data remain intact.
 - **Rollback to `v1.0.33`**: Stop the running service, restore your pre-upgrade `ops:backup` snapshot if needed, check out `v1.0.33` (or re-run the `v1.0.33` binary/container image), and verify with `npm run ops:self-check`.
 
-## 1.0.33 - 2026-11-29
+## [1.0.33] - 2026-11-29
 
 - Refactored the Studio workstation UI hierarchy: unified the 52px single-row topbar across desktop and 390px mobile, redesigned the single-flow prompt-first sticky-footer composer, improved dark-theme contrast (`generationTimingPanel` semantic tokens, unified single-row rail controls), prevented canvas/storyboard control collisions, improved Gallery/History card alignment, and delivered a crisp `login.html` sign-in card.
 - Upgraded the zero-config onboarding experience (`FirstRunGuide`): expanded to 7 one-click presets (including OpenRouter & Sub2API), added smart URL normalization (`urlNormalize.js`), API key visibility toggle, live connection latency/model-count test with categorized error hints, skip option, full `zh-CN`/`en` i18n coverage, and auto-trigger for clean `local` Go containers and Desktop launches.
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened the pure-Go Windows desktop client (`apps/desktop-go`, `CGO_ENABLED=0` Edge WebView2): removed private defaults, added portable mode (`data/` or `portable.flag`), preferred loopback port persistence (`18787..18799`), persisted workspace token, native startup error dialogs, and origin-checked pure-DOM `Ctrl+Shift+D` switcher.
 - Added `npm run dev:local`, upgraded Docker images (`golang:1.26-alpine`, `nginxinc/nginx-unprivileged:1.27-alpine`, `no-new-privileges:true`, `cap_drop: [ALL]`), fixed quickstart `env_file` precedence, added CI checks for `desktop-go` and `studio-go-allinone`, and added `release-go.yml` automation.
 
-## 1.0.32 - 2026-11-28
+## [1.0.32] - 2026-11-28
 
 - Unified the workstation visual language under the Atelier Slate tokens across composer, canvas, gallery, modals, login, and left-rail controls, while trimming redundant entry CSS and adding a PWA web manifest (`manifest.webmanifest`).
 - Added a lazy-loaded `Ctrl/Cmd+K` Command Palette, workspace switching hotkeys (`Ctrl/Cmd+Shift+L`, `Alt+1/2`), and an interactive A/B `CompareOverlay` (split slider, side-by-side, and original toggle).
@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added single-run session confirmation skip control, dynamic queue concurrency selection (`1/2/3/5`), completed queue cleanup, result-to-canvas continuation, storyboard consistency anchors, and live gateway connection latency testing.
 - Added server-side generation job SSE streaming (`/studio-api/generation-jobs/stream` without holding user data locks), multimodal image-to-prompt reverse inference (`/studio-api/prompt/reverse`), optional `/studio-api/library` filtering/pagination, and the read-only `/studio-api/agent/context` bridge (`docs/AGENT-BRIDGE.md`).
 
-## 1.0.31 - 2026-10-16
+## [1.0.31] - 2026-10-16
 
 - Split administration into seven pages with desktop navigation, a mobile drawer, and independently saved configuration drafts.
 - Added encrypted platform suppliers, model synchronization, publication, per-operation credit pricing, and an explicit platform-model onboarding choice.
@@ -55,14 +55,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Platform suppliers require administrator configuration and publication. This release does not establish recovery of external Grok video providers returning HTTP 502.
 
-## 1.0.30 - 2026-10-03
+## [1.0.30] - 2026-10-03
 
 - Updated the production Undici runtime to 7.29.1 to address the published security advisories affecting provider requests.
 - Hardened the systemd service with filesystem, device, capability, kernel, and privilege restrictions while preserving the configured data directory.
 - Added HSTS to the standalone Nginx guidance and updated public route smoke examples to use placeholder production URLs.
 - Removed legacy public origin references from deployment defaults.
 
-## 1.0.29 - 2026-10-01
+## [1.0.29] - 2026-10-01
 
 - Added protocol-aware Gemini image routing while preserving OpenAI-, NewAPI-, Sub2API-, and xAI-compatible provider paths.
 - Persisted provider model capabilities during synchronization so generation uses the selected model's declared protocol.
@@ -70,17 +70,17 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added durable Go job lifecycle transitions and recovery coverage for workflow execution.
 - Expanded provider, workflow, reference, and canvas regression checks.
 
-## 1.0.28 - 2026-09-18
+## [1.0.28] - 2026-09-18
 
 - Consolidated deployment presets, Nginx subpath routing under `/studio/`, and systemd hardening documentation for VPS installations.
 - Refined history backup/restore validation and reference-image upload safeguards across desktop and server runtimes.
 
-## 1.0.27 - 2026-09-10
+## [1.0.27] - 2026-09-10
 
 - Improved multi-image reference selection, mask editor stability, and responsive prompt composer ergonomics across desktop and mobile viewports.
 - Expanded automated UI regression coverage for gallery inspection, session switching, and provider error reporting.
 
-## 1.0.26 - 2026-09-05
+## [1.0.26] - 2026-09-05
 
 - Keep each history result tied to its own prompt, model, size, and download/share metadata.
 - Use independent, keyboard-accessible dialogs for image/video previews, full prompts, sharing, and queue errors.
@@ -89,7 +89,9 @@ Platform suppliers require administrator configuration and publication. This rel
 - Preserve video type and generation settings when sharing to the inspiration library.
 - Add browser coverage for nested dialogs, per-result metadata, mobile geometry, prompt use, and native video controls.
 
-## 1.0.14 - 2026-08-16
+> Note: Internal pre-release iterations `1.0.15`–`1.0.25` were consolidated into `1.0.26`.
+
+## [1.0.14] - 2026-08-16
 
 - Made the assistant route visibly independent from individual provider editors;
   the library now chooses a saved provider first and then its assistant model.
@@ -97,7 +99,7 @@ Platform suppliers require administrator configuration and publication. This rel
   update request, pre-upgrade data backup, tag/version checks, and rollback to
   the previous deployed commit. No timer or silent background upgrade is enabled.
 
-## 1.0.13 - 2026-08-16
+## [1.0.13] - 2026-08-16
 
 - Split the history service into a one-package runtime manifest so VPS, Docker,
   and service zip installs no longer include frontend or desktop build tools.
@@ -112,7 +114,7 @@ Platform suppliers require administrator configuration and publication. This rel
   recovery-test requirements for route explanation text already covered by
   request-level route tests.
 
-## 1.0.12 - 2026-08-16
+## [1.0.12] - 2026-08-16
 
 - Moved prompt-assistant selection out of provider profiles and into one
   provider-library route that selects an assistant provider and model.
@@ -125,7 +127,7 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added browser regressions for assistant routing, first-run generation, secret
   storage, provider deletion fallback, and mobile overflow.
 
-## 1.0.11 - 2026-08-16
+## [1.0.11] - 2026-08-16
 
 - Removed the blank footer below the idle single-generation workspace by making
   both columns fill the available viewport height.
@@ -136,7 +138,7 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added desktop layout, provider workflow, and standalone authentication-mode
   browser regressions.
 
-## 1.0.10 - 2026-08-16
+## [1.0.10] - 2026-08-16
 
 - Compacted the single-generation control column so the form and status panels
   fill the available width without an unused vertical gutter.
@@ -145,7 +147,7 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added visual regression checks for panel alignment, batch-count persistence,
   and independent four-image generation jobs.
 
-## 1.0.9 - 2026-08-16
+## [1.0.9] - 2026-08-16
 
 - Added a redesigned standalone login and account-recovery flow with one-time
   admin reset codes and a shorter 8-character minimum password policy.
@@ -156,7 +158,7 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added frontend and executor regression coverage for password recovery and
   independent batch requests.
 
-## 1.0.8 - 2026-08-16
+## [1.0.8] - 2026-08-16
 
 - Made the saved provider library list-first in the standalone settings panel.
 - Added a server-side credit recharge foundation with configurable shop links,
@@ -167,28 +169,28 @@ Platform suppliers require administrator configuration and publication. This rel
 - Reduced the default standalone password minimum to 8 characters without
   changing PBKDF2 hashing or login rate limits.
 
-## 1.0.7 - 2026-08-01
+## [1.0.7] - 2026-08-01
 
 - Forwarded the original `X-Client-Request-ID` through xAI-compatible video creation, polling, and protected content download requests.
 - Added an affinity-sensitive regression test that rejects polling or content requests when the client request ID changes or is missing.
 - Extended the bounded transient video-poll window to 450 failures by default (about thirty minutes at the default interval), covering provider-pool long tails that return temporary `404` responses while a task is still being scheduled.
 
-## 1.0.6 - 2026-08-01
+## [1.0.6] - 2026-08-01
 
 - Added bounded retries for transient `404`, rate-limit, and upstream `5xx` responses while polling asynchronous xAI-compatible video tasks.
 - Added a regression test covering an account-pool miss followed by temporary unavailability and successful completion.
 
-## 1.0.5 - 2026-08-01
+## [1.0.5] - 2026-08-01
 
 - Detected PNG, JPEG, and WebP from returned image bytes before persisting xAI-compatible base64 results.
 - Added a standalone regression test for JPEG bytes returned while the requested output format is PNG.
 
-## 1.0.4 - 2026-08-01
+## [1.0.4] - 2026-08-01
 
 - Requested `b64_json` output for xAI-compatible image generation so standalone history can persist image bytes without fetching temporary provider CDN URLs.
 - Added browser and service regression checks for the durable xAI image response path.
 
-## 1.0.3 - 2026-08-01
+## [1.0.3] - 2026-08-01
 
 - Added an `xai-compatible` provider adapter for Grok Imagine-style image and asynchronous video routes.
 - Normalized `request_id`, `status: done`, nested `video.url`, protected video content downloads, and HTTP-relative media URLs.
@@ -196,7 +198,7 @@ Platform suppliers require administrator configuration and publication. This rel
 - Enabled standalone video jobs through the persistent service queue and added model selection from saved provider settings.
 - Added Git-sync configuration for `STUDIO_PROVIDER_TYPE` and `STUDIO_PROVIDER_BASE_URL`, plus Go dispatch coverage and browser/service smoke tests.
 
-## 1.0.2 - 2026-07-28
+## [1.0.2] - 2026-07-28
 
 - Added standalone self-registration so users can create Image Agent Studio accounts without admin-created credentials.
 - Added `STUDIO_AUTH_REGISTRATION_MODE=open|disabled`, defaulting to open for independent multi-user deployments.
@@ -211,13 +213,13 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added an independent collapsed state for the bottom parameter dock so the canvas/composer can gain vertical space while keeping a one-line parameter summary visible.
 - Polished the parameter dock interaction with clearer hover/focus states, touch-friendly horizontal scrolling, scroll cues, and stable control sizing to reduce overlap risk.
 
-## 0.8.1 - 2026-06-01
+## [0.8.1] - 2026-06-01
 
 - Expanded the English UI pass across the canvas node controls, reference panel, bottom creation conversation, and parameter rail.
 - Fixed current-session recovery for old cached `blob:` URLs by falling back to the persisted `/studio-api/history/.../assets/...` URL before rendering.
 - Added browser verification for language switching and persisted asset recovery.
 
-## 0.8.0 - 2026-05-30
+## [0.8.0] - 2026-05-30
 
 - Added `SECURITY.md` to clarify supported scope, out-of-scope responsibilities, key handling, stored data, production hardening, and known limits.
 - Added `RELEASE_NOTES.md` with the 0.8 persistence upgrade, deployment impact, verification checklist, and license/security notes.
@@ -233,14 +235,14 @@ Platform suppliers require administrator configuration and publication. This rel
 - Refined the bottom conversation UI, compact assistant action, parameter rail behavior, and project cards.
 - Updated README screenshots, release story, deployment notes, and VPS update wording for the 0.8 release.
 
-## 0.6.0 - 2026-05-28
+## [0.6.0] - 2026-05-28
 
 - Added `/studio-api/session` for authenticated current-session persistence.
 - The active canvas, selected node, prompt context, generation status, parameters, and recent result URLs can restore after refresh.
 - Session image data URLs are converted into private user-scoped service assets instead of staying only in browser storage.
 - The frontend fetches the remote session after login and debounces server-side session snapshots while editing or generating.
 
-## 0.5.0 - 2026-05-28
+## [0.5.0] - 2026-05-28
 
 - Stabilized image generation around direct image-model endpoints; current releases use `/v1/images/generations` for text-to-image, while `/v1/responses` is kept only for explicit compatibility testing.
 - Routed reference-image editing and Mask redraw through `/v1/images/edits`.
@@ -253,3 +255,26 @@ Platform suppliers require administrator configuration and publication. This rel
 [1.0.34]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.33...v1.0.34
 [1.0.33]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.32...v1.0.33
 [1.0.32]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.31...v1.0.32
+[1.0.31]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.30...v1.0.31
+[1.0.30]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.29...v1.0.30
+[1.0.29]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.28...v1.0.29
+[1.0.28]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.27...v1.0.28
+[1.0.27]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.26...v1.0.27
+[1.0.26]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.14...v1.0.26
+[1.0.14]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.13...v1.0.14
+[1.0.13]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.12...v1.0.13
+[1.0.12]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.11...v1.0.12
+[1.0.11]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.10...v1.0.11
+[1.0.10]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.9...v1.0.10
+[1.0.9]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.8...v1.0.9
+[1.0.8]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.7...v1.0.8
+[1.0.7]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.6...v1.0.7
+[1.0.6]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.5...v1.0.6
+[1.0.5]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.4...v1.0.5
+[1.0.4]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.3...v1.0.4
+[1.0.3]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/margetrp-hub/image-agent-studio/compare/v0.8.1...v1.0.2
+[0.8.1]: https://github.com/margetrp-hub/image-agent-studio/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/margetrp-hub/image-agent-studio/compare/v0.6.0...v0.8.0
+[0.6.0]: https://github.com/margetrp-hub/image-agent-studio/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/margetrp-hub/image-agent-studio/releases/tag/v0.5.0

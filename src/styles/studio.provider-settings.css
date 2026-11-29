@@ -8,8 +8,6 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.46);
-  backdrop-filter: blur(8px);
 }
 
 .settingsDialog {
@@ -130,8 +128,6 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 .settingsDialog .manualFields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 10px 0;
 }
 
 .settingsDialog .manualFields {
