@@ -9,17 +9,30 @@ function run(command, args, options = {}) {
   execFileSync(command, args, { stdio: 'inherit', env: opsEnv, ...options });
 }
 
-const envFile = process.env.STUDIO_ENV_FILE || (fs.existsSync('.env') ? '.env' : '');
+const cliArgs = new Set(process.argv.slice(2));
+const useQuickstart = cliArgs.has('--quickstart');
+const hasRootEnv = fs.existsSync('.env');
+const quickstartEnv = fs.existsSync('deploy/quickstart/.env.quickstart') ? 'deploy/quickstart/.env.quickstart' : '';
+
+const composeFile = process.env.STUDIO_COMPOSE_FILE
+  || (useQuickstart || (!hasRootEnv && quickstartEnv) ? 'deploy/quickstart/docker-compose.go.yml' : '');
+const envFile = process.env.STUDIO_ENV_FILE
+  || (composeFile === 'deploy/quickstart/docker-compose.go.yml' ? quickstartEnv : (hasRootEnv ? '.env' : ''));
 const composeArgs = [
   'compose',
-  ...(process.env.STUDIO_COMPOSE_FILE ? ['-f', process.env.STUDIO_COMPOSE_FILE] : []),
+  ...(composeFile ? ['-f', composeFile] : []),
   ...(envFile ? ['--env-file', envFile] : [])
 ];
-const shouldBackup = process.env.STUDIO_SKIP_BACKUP !== 'true';
-const shouldPull = process.env.STUDIO_SKIP_PULL !== 'true';
+const shouldBackup = process.env.STUDIO_SKIP_BACKUP !== 'true' && !cliArgs.has('--skip-backup');
+const shouldPull = process.env.STUDIO_SKIP_PULL !== 'true' && !cliArgs.has('--skip-pull');
+const backupToken = opsEnv.STUDIO_BACKUP_TOKEN || opsEnv.STUDIO_API_TOKEN || opsEnv.STUDIO_AUTH_TOKEN || '';
 
 if (shouldBackup) {
-  run(process.execPath, ['scripts/ops-backup.mjs']);
+  if (!backupToken) {
+    console.log('Skipping remote ops:backup (no STUDIO_BACKUP_TOKEN configured; back up your Docker volume or STUDIO_DATA_DIR manually before upgrading).');
+  } else {
+    run(process.execPath, ['scripts/ops-backup.mjs']);
+  }
 }
 
 if (shouldPull) {

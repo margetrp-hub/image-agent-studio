@@ -276,49 +276,49 @@ export function useDeskSnapshotHelpers({
   function appendCanvasNodes(urls, { kind = 'image', parentId = '', promptText = '', title = t('statusMessages.resultTitle', '生成结果'), downloadMeta, replaceBatchId = '', persistedUrls = [], workflow = null } = {}) {
     if (!urls.length) return;
     const activeDownloadMeta = downloadMeta || resultBatchMeta;
-    setCanvasNodes((current) => {
-      const retained = replaceBatchId
-        ? current.filter((node) => node.downloadMeta?.id !== replaceBatchId)
-        : current;
-      const siblings = parentId ? retained.filter((node) => node.parentId === parentId).length : retained.filter((node) => !node.parentId).length;
-      const parent = parentId ? retained.find((node) => node.id === parentId) : null;
-      const parentWidth = nodeWidth(parent);
-      const baseX = parent ? parent.x + parentWidth + CANVAS_NODE_HORIZONTAL_GAP : 0;
-      const baseY = parent ? parent.y + (siblings - 0.5) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) : (retained.length % 4) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) - 250;
-      const nextCanvasIndex = retained.reduce((max, node) => Math.max(max, Number(node.canvasIndex) || 0), 0) + 1;
-      const nextNodes = urls.map((url, index) => ({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${index}`,
-        parentId,
-        canvasIndex: nextCanvasIndex + index,
-        kind,
-        url,
-        persistedUrl: persistedUrls[index] || '',
+    const current = Array.isArray(canvasNodesRef.current) ? canvasNodesRef.current : canvasNodes;
+    const retained = replaceBatchId
+      ? current.filter((node) => node.downloadMeta?.id !== replaceBatchId)
+      : current;
+    const siblings = parentId ? retained.filter((node) => node.parentId === parentId).length : retained.filter((node) => !node.parentId).length;
+    const parent = parentId ? retained.find((node) => node.id === parentId) : null;
+    const parentWidth = nodeWidth(parent);
+    const baseX = parent ? parent.x + parentWidth + CANVAS_NODE_HORIZONTAL_GAP : 0;
+    const baseY = parent ? parent.y + (siblings - 0.5) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) : (retained.length % 4) * (CANVAS_NODE_HEIGHT + CANVAS_NODE_VERTICAL_GAP) - 250;
+    const nextCanvasIndex = retained.reduce((max, node) => Math.max(max, Number(node.canvasIndex) || 0), 0) + 1;
+    const nextNodes = urls.map((url, index) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${index}`,
+      parentId,
+      canvasIndex: nextCanvasIndex + index,
+      kind,
+      url,
+      persistedUrl: persistedUrls[index] || '',
+      prompt: promptText,
+      generationPrompt: promptText,
+      workflow,
+      downloadMeta: {
+        mode: kind === 'video' ? 'video' : 'image',
+        providerId: activeDownloadMeta?.providerId || '',
+        createdAt: activeDownloadMeta?.createdAt || new Date().toISOString(),
         prompt: promptText,
-        generationPrompt: promptText,
-        workflow,
-        downloadMeta: {
-          mode: kind === 'video' ? 'video' : 'image',
-          providerId: activeDownloadMeta?.providerId || '',
-          createdAt: activeDownloadMeta?.createdAt || new Date().toISOString(),
-          prompt: promptText,
-          id: activeDownloadMeta?.id || ''
-        },
-        title: urls.length > 1 ? `${title} ${index + 1}` : title,
-        x: baseX + index * 32,
-        y: baseY + index * 42,
-        width: CANVAS_NODE_WIDTH,
-        height: CANVAS_NODE_HEIGHT,
-        createdAt: new Date().toISOString()
-      }));
-      setSelectedCanvasNodeId(nextNodes[0]?.id || '');
-      const nextCanvasNodes = [...retained, ...nextNodes];
-      canvasNodesRef.current = nextCanvasNodes;
-      commitCurrentSessionPatchRef.current?.({
-        canvasNodes: nextCanvasNodes,
-        selectedCanvasNodeId: nextNodes[0]?.id || selectedCanvasNodeId,
-        generationQueue: generationQueueRef.current
-      });
-      return nextCanvasNodes;
+        id: activeDownloadMeta?.id || ''
+      },
+      title: urls.length > 1 ? `${title} ${index + 1}` : title,
+      x: baseX + index * 32,
+      y: baseY + index * 42,
+      width: CANVAS_NODE_WIDTH,
+      height: CANVAS_NODE_HEIGHT,
+      createdAt: new Date().toISOString()
+    }));
+    const nextSelectedId = nextNodes[0]?.id || '';
+    const nextCanvasNodes = [...retained, ...nextNodes];
+    canvasNodesRef.current = nextCanvasNodes;
+    setCanvasNodes(nextCanvasNodes);
+    setSelectedCanvasNodeId(nextSelectedId);
+    commitCurrentSessionPatchRef.current?.({
+      canvasNodes: nextCanvasNodes,
+      selectedCanvasNodeId: nextSelectedId || selectedCanvasNodeId,
+      generationQueue: generationQueueRef.current
     });
   }
 

@@ -11,20 +11,9 @@
 .paramRail {
   align-self: start;
   justify-self: center;
-  width: 64px;
   min-height: auto;
   margin-top: 48px;
-  margin-right: 10px;
-  padding: 8px 6px 10px;
   border-radius: 10px;
-}
-
-.paramRailHead {
-  min-height: 28px !important;
-}
-
-.creationDesk .paramRail button {
-  min-height: 46px;
 }
 
 .bottomComposerToggle {
@@ -33,17 +22,6 @@
   min-height: 74px;
   margin: 0 8px 0 0;
   border-radius: 8px;
-}
-
-.creationDesk:not(.composerOpen) .bottomComposerToggle {
-  width: 104px;
-  min-height: 48px;
-  margin: 0 0 0 12px;
-  justify-self: start;
-}
-
-.creationDesk.composerOpen .bottomComposerToggle {
-  width: 56px;
 }
 
 .creationDesk .statusLine {
@@ -193,32 +171,15 @@
 }
 
 /* Bottom chat collapse keeps the composer usable as a one-line input. */
-.creationDesk:not(.composerOpen) {
-  grid-template-rows: minmax(460px, 1fr) 54px;
-}
 
 .creationDesk:not(.composerOpen) .bottomComposerBar {
-  display: grid !important;
   grid-column: 1;
   grid-row: 2;
-  min-height: 48px;
-  height: 48px;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  gap: 8px;
   align-self: end;
-  align-items: center;
   margin: 0 0 0 12px;
-  padding: 6px 8px 6px 12px;
 }
 
 .creationDesk:not(.composerOpen) .bottomComposerInput textarea {
-  min-height: 34px;
-  height: 34px;
-  max-height: 34px;
-  padding: 7px 12px;
-  resize: none;
-  overflow: hidden;
-  border-radius: 999px;
   line-height: 1.35;
 }
 
@@ -242,29 +203,12 @@
 .creationDesk:not(.composerOpen) .bottomComposerToggle {
   grid-column: 1;
   grid-row: auto;
-  width: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  height: 34px;
   margin: 0;
   justify-self: start;
   align-self: center;
 }
 
-.creationDesk.composerOpen .bottomComposerToggle {
-  height: 64px;
-  min-height: 64px;
-}
-
 /* Conversation composer and generation controls are separate: chat on bottom, render on right. */
-.creationDesk .bottomComposerBar {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  transition: grid-template-columns 180ms ease, height 180ms ease, min-height 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-}
-
-.creationDesk .bottomComposerBar.hasLineage {
-  grid-template-columns: 40px minmax(0, 1fr) auto auto;
-}
 
 .creationDesk .bottomComposerToggle {
   grid-column: 1;
@@ -279,13 +223,6 @@
   align-self: center;
   justify-self: start;
   color: var(--studio-muted);
-}
-
-.creationDesk.composerOpen .bottomComposerInput textarea {
-  min-height: 64px;
-  height: 64px;
-  max-height: 64px;
-  resize: none;
 }
 
 .bottomComposerToggle::before,
@@ -526,12 +463,6 @@
   line-height: 1.2;
 }
 
-.railPreferenceRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
 .railLanguageButton {
   gap: 4px;
   font-size: 10px;
@@ -595,11 +526,6 @@
   padding: 7px 5px 8px;
   gap: 12px;
   transition: width 190ms ease, margin 190ms ease, padding 190ms ease, border-radius 190ms ease, box-shadow 190ms ease, background 190ms ease;
-}
-
-.creationDesk .paramRail button {
-  min-height: 42px;
-  font-size: 11px;
 }
 
 .paramRailHead {

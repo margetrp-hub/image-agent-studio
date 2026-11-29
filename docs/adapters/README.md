@@ -37,3 +37,9 @@ All 8 registered UI provider IDs (`official-openai`, `openai-compatible`, `xai-c
 - Keep `/v1/images/generations` and `/v1/images/edits` as the default image paths for compatible providers.
 - Treat `/v1/responses` image generation as an explicit compatibility mode only.
 - Keep provider-specific model names, route transforms, headers, and retry semantics inside adapters.
+
+## How to Add a New Provider Adapter (3-Step Developer Guide)
+
+1. **Register preset & protocol defaults**: Add a preset entry in `src/studio/providers/presets.js` and document its request/response shape in `docs/adapters/compatibility-profiles.md` (and `src/studio/providers/` if introducing a dedicated UI provider ID).
+2. **Map request/response & preserve server boundaries**: Wire the request normalization and response parser in `src/gateway/` (and `apps/server-go/internal/production/generation_exec.go` for server-side execution). Outbound Go requests **must** use `netguard.NewSafeHTTPClient` / `ValidateOutboundURL`, and API keys must never be persisted to snapshots, records, or backups.
+3. **Add contract & security tests**: Cover the preset and protocol edge cases in `src/studio/providers/presets.test.mjs`, `scripts/check-provider-protocol-contract.mjs`, and `apps/server-go/internal/production/hardening_test.go`, then run `npm run check:fast && npm run check:providers && npm run check:provider-protocols`.

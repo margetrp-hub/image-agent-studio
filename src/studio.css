@@ -1,12 +1,7 @@
 :root {
-  color-scheme: light;
-  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
   line-height: 1.5;
   color: #17211b;
   background: #f3f0e8;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -146,13 +141,8 @@ select:disabled {
   position: sticky;
   top: 0;
   z-index: 10;
-  height: 64px;
-  display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
-  background: rgba(255, 252, 244, 0.86);
-  border-bottom: 1px solid rgba(34, 51, 43, 0.12);
   backdrop-filter: blur(16px);
 }
 
@@ -166,17 +156,12 @@ select:disabled {
 
 .brandLockup {
   gap: 10px;
-  color: #17211b;
   font-weight: 900;
   text-decoration: none;
 }
 
 .brandBackIcon {
   color: #b22732;
-}
-
-.topbarActions {
-  gap: 10px;
 }
 
 .balancePill,
@@ -206,13 +191,6 @@ select:disabled {
   padding: 0;
 }
 
-.studioLayout {
-  padding: 18px 24px 32px;
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 18px;
-}
-
 .templateRail,
 .deskPanel,
 .resultGrid,
@@ -223,45 +201,23 @@ select:disabled {
 }
 
 .templateRail {
-  height: calc(100vh - 122px);
-  position: sticky;
-  top: 82px;
   display: flex;
   flex-direction: column;
-  padding: 14px;
-  overflow: hidden;
-}
-
-.templateRail.collapsed {
-  align-items: center;
-  gap: 10px;
 }
 
 .railAccountCard {
   width: 100%;
   margin-top: auto;
-  min-height: 58px;
-  padding: 8px 10px;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 8px;
   align-items: center;
-  border: 1px solid rgba(34, 51, 43, 0.13);
-  border-radius: 8px;
-  background: rgba(255, 252, 244, 0.9);
   color: var(--studio-text-strong);
   text-align: left;
 }
 
 .railAvatar {
-  width: 32px;
-  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: linear-gradient(135deg, #1f7268, #e7bd67);
-  color: #fff8ed;
-  font-size: 13px;
   font-weight: 900;
 }
 
@@ -273,13 +229,8 @@ select:disabled {
   white-space: nowrap;
 }
 
-.railAccountCard strong {
-  font-size: 13px;
-}
-
 .railAccountCard em {
   color: #5a675f;
-  font-size: 11px;
   font-style: normal;
   font-weight: 800;
 }
@@ -310,7 +261,6 @@ select:disabled {
 
 .licenseNotice strong {
   display: block;
-  color: #17211b;
   font-size: 12px;
 }
 
@@ -321,15 +271,12 @@ select:disabled {
 }
 
 .licenseNotice a {
-  color: #1f7268;
   font-size: 11px;
   font-weight: 900;
   text-decoration: none;
 }
 
 .categoryThumbs {
-  min-height: 92px;
-  overflow: hidden;
   border-radius: 6px;
   display: grid;
   place-items: center;
@@ -354,7 +301,6 @@ select:disabled {
   min-height: 86px;
   padding: 8px 44px 8px 8px;
   display: grid;
-  grid-template-columns: 72px 42px 1fr;
   align-items: center;
   gap: 10px;
   background: transparent;
@@ -371,7 +317,6 @@ select:disabled {
   width: 72px;
   height: 72px;
   object-fit: cover;
-  border-radius: 6px;
 }
 
 .caseTile span {
@@ -401,8 +346,6 @@ select:disabled {
 
 .caseTileActions {
   position: absolute;
-  top: 8px;
-  right: 8px;
   display: flex;
   gap: 5px;
 }
@@ -587,10 +530,6 @@ select:disabled {
 
 .creationDesk {
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(280px, 0.78fr) minmax(360px, 1fr);
-  gap: 18px;
-  align-items: start;
 }
 
 .workbenchSectionToggle button,
@@ -628,12 +567,8 @@ select:disabled {
 }
 
 .workPreview {
-  position: sticky;
   top: 98px;
-  min-height: 520px;
   border-radius: 8px;
-  overflow: hidden;
-  background: #17211b;
 }
 
 .workPreview img,
@@ -678,10 +613,6 @@ select:disabled {
   text-decoration: none;
   pointer-events: auto;
   backdrop-filter: blur(12px);
-}
-
-.deskPanel {
-  padding: 16px;
 }
 
 .modeTabs {
@@ -840,10 +771,6 @@ select:disabled {
 }
 
 .promptTools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: end;
   margin: 12px 0;
 }
 
@@ -874,14 +801,12 @@ select:disabled {
 
 .uploadDrop {
   position: relative;
-  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   border: 1px dashed rgba(34, 51, 43, 0.24);
   border-radius: 8px;
-  background: #f7f3ea;
   color: #25332c;
   cursor: pointer;
 }
@@ -896,7 +821,6 @@ select:disabled {
 
 .uploadDrop span {
   color: #25332c;
-  font-size: 14px;
   text-align: center;
 }
 
@@ -905,12 +829,6 @@ select:disabled {
   inset: 0;
   opacity: 0;
   cursor: pointer;
-}
-
-.referenceThumbs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
 }
 
 .referenceThumbs figure {
@@ -923,7 +841,6 @@ select:disabled {
 
 .referenceThumbs img {
   width: 100%;
-  aspect-ratio: 1;
   object-fit: cover;
   border-radius: 8px;
   background: #17211b;
@@ -956,7 +873,6 @@ select:disabled {
 }
 
 .referenceThumbs figcaption {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
   align-items: center;
@@ -1013,14 +929,7 @@ select:disabled {
   cursor: pointer;
 }
 
-.maskToolGroup button.active {
-  background: #17211b;
-  color: #fff8ed;
-}
-
 .maskToolGroup .maskGenerateButton {
-  background: var(--studio-text);
-  color: var(--studio-bg);
   font-weight: 950;
 }
 
@@ -1050,7 +959,6 @@ select:disabled {
   min-width: 0;
   display: grid;
   gap: 5px;
-  color: #5a675f;
   font-size: 11px;
   font-weight: 900;
 }
@@ -1074,8 +982,6 @@ select:disabled {
     linear-gradient(45deg, transparent 75%, rgba(15, 23, 42, 0.04) 75%),
     linear-gradient(-45deg, transparent 75%, rgba(15, 23, 42, 0.04) 75%),
     #f7f3ea;
-  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-  background-size: 20px 20px;
   touch-action: none;
 }
 
@@ -1116,10 +1022,6 @@ select:disabled {
   color: #6a766e;
 }
 
-.maskCanvasEmpty strong {
-  color: #17211b;
-}
-
 .maskCanvasEmpty span,
 .maskMetaLine {
   color: #6a766e;
@@ -1141,8 +1043,6 @@ select:disabled {
   padding: 8px;
   border: 1px solid rgba(34, 51, 43, 0.12);
   border-radius: 8px;
-  background: #f7f3ea;
-  color: #5a675f;
   font-size: 12px;
   font-weight: 900;
 }
@@ -1187,8 +1087,6 @@ select:disabled {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #17211b;
-  color: #fff8ed;
   font-size: 12px;
 }
 
@@ -1343,7 +1241,6 @@ select:disabled {
 
 .deskActions {
   display: flex;
-  justify-content: flex-end;
   gap: 10px;
   margin-top: 14px;
 }
@@ -1362,20 +1259,7 @@ select:disabled {
   font-size: 14px;
 }
 
-.statusLine.success {
-  color: #0f6a44;
-}
-
-.bottomComposerToggle {
-  grid-column: 1 / -1;
-  width: fit-content;
-  justify-self: end;
-}
-
 .bottomComposerBar {
-  grid-column: 1 / -1;
-  min-height: 62px;
-  padding: 10px 12px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
@@ -1402,7 +1286,6 @@ select:disabled {
 .generationProgress {
   margin-top: 12px;
   display: grid;
-  gap: 7px;
 }
 
 .generationProgress > div:first-child {
@@ -1518,21 +1401,12 @@ select:disabled {
 }
 
 .resultStage {
-  grid-column: 1 / -1;
-  display: grid;
   gap: 10px;
 }
 
 .resultStageHead {
-  min-height: 44px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  border: 1px solid rgba(34, 51, 43, 0.13);
   border-radius: 8px;
-  background: rgba(255, 252, 244, 0.88);
 }
 
 .resultStageHead strong {
@@ -1540,8 +1414,6 @@ select:disabled {
 }
 
 .resultStageHead span {
-  color: #5a675f;
-  font-size: 12px;
   font-weight: 800;
 }
 
@@ -1567,8 +1439,6 @@ select:disabled {
   margin: 0;
   position: relative;
   overflow: hidden;
-  border-radius: 8px;
-  background: #17211b;
 }
 
 .resultPreviewButton {
@@ -1628,23 +1498,15 @@ select:disabled {
 .lightboxOverlay {
   position: fixed;
   inset: 0;
-  z-index: 30;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(23, 33, 27, 0.76);
 }
 
 .lightboxPanel {
-  position: relative;
-  width: min(1040px, 100%);
   max-height: calc(100vh - 48px);
   margin: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
-  border-radius: 8px;
-  background: #fffdf7;
 }
 
 .lightboxPanel .iconButton {
@@ -2052,8 +1914,6 @@ select:disabled {
   }
 
   .templateRail {
-    position: static;
-    height: auto;
     max-height: 520px;
   }
 }

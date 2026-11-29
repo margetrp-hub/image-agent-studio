@@ -104,6 +104,12 @@ function checkFile(relPath) {
       return;
     }
     if (node.type === 'ImportDeclaration' || node.type === 'BreakStatement' || node.type === 'ContinueStatement' || node.type === 'JSXClosingElement') return;
+    if (node.type === 'ExportNamedDeclaration' && node.source) return;
+    if (node.type === 'ClassProperty') {
+      if (node.computed) walk(node.key, node);
+      walk(node.value, node);
+      return;
+    }
     if (node.type === 'ExportSpecifier') {
       usedNames.add(node.local.name);
       if (!isDeclared(node.local.name)) unresolved.set(node.local.name, node.loc?.start.line);
@@ -127,8 +133,20 @@ function checkFile(relPath) {
       scopes.pop();
       return;
     }
-    if (node.type === 'VariableDeclarator') { walk(node.init, node); return; }
-    if (node.type === 'AssignmentPattern') { walk(node.right, node); return; }
+    function walkPattern(pat) {
+      if (!pat) return;
+      if (pat.type === 'AssignmentPattern') { walkPattern(pat.left); walk(pat.right, pat); }
+      else if (pat.type === 'RestElement') walkPattern(pat.argument);
+      else if (pat.type === 'ArrayPattern') pat.elements.forEach(walkPattern);
+      else if (pat.type === 'ObjectPattern') {
+        pat.properties.forEach((p) => {
+          if (p.type === 'RestElement') walkPattern(p.argument);
+          else { if (p.computed) walk(p.key, p); walkPattern(p.value); }
+        });
+      }
+    }
+    if (node.type === 'VariableDeclarator') { walkPattern(node.id); walk(node.init, node); return; }
+    if (node.type === 'ObjectPattern' || node.type === 'ArrayPattern' || node.type === 'AssignmentPattern') { walkPattern(node); return; }
     if (node.type === 'JSXOpeningElement') {
       if (node.name.type === 'JSXIdentifier' && /^[A-Z]/.test(node.name.name)) {
         usedNames.add(node.name.name);
@@ -177,24 +195,19 @@ function checkFile(relPath) {
   return issues;
 }
 
-const hooks = fs.readdirSync('src/studio/hooks')
-  .filter((f) => f.endsWith('.js'))
-  .map((f) => `src/studio/hooks/${f}`);
+function collectTargets(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectTargets(fullPath, out);
+    } else if (/\.(js|jsx)$/.test(entry.name) && !/\.(test|contract)\./.test(entry.name)) {
+      out.push(path.relative(process.cwd(), fullPath).replaceAll(path.sep, '/'));
+    }
+  }
+  return out;
+}
 
-const targets = [
-  'src/studio.jsx',
-  'src/aiGatewayClient.js',
-  'src/studio/generation/deskGenerationRunners.js',
-  'src/studio/components/CreationDesk.jsx',
-  'src/studio/components/DeskCanvasPanels.jsx',
-  'src/studio/components/CanvasPlane.jsx',
-  'src/studio/components/CanvasComposerSection.jsx',
-  'src/studio/components/RightContextPanel.jsx',
-  'src/studio/components/DeskParameterDrawer.jsx',
-  'src/studio/components/workbenchSwitches.jsx',
-  'src/studio/components/firstRunGuide.jsx',
-  ...hooks
-];
+const targets = collectTargets('src').sort();
 
 const allIssues = targets.flatMap(checkFile);
 if (allIssues.length) {

@@ -22,6 +22,7 @@ var (
 	procEnumWindows          = user32Desktop.NewProc("EnumWindows")
 	procGetWindowThreadPID   = user32Desktop.NewProc("GetWindowThreadProcessId")
 	procIsWindowVisible      = user32Desktop.NewProc("IsWindowVisible")
+	procGetWindowTextW       = user32Desktop.NewProc("GetWindowTextW")
 	procFindWindowW          = user32Desktop.NewProc("FindWindowW")
 	procShowWindow           = user32Desktop.NewProc("ShowWindow")
 	procSetForegroundWin     = user32Desktop.NewProc("SetForegroundWindow")
@@ -57,8 +58,10 @@ func acquireSingleInstance(dataDir string) (release func(), alreadyRunning bool)
 		return func() {}, true
 	}
 	if pidPath != "" {
-		if mkErr := os.MkdirAll(dataDir, 0o700); mkErr == nil {
-			_ = os.WriteFile(pidPath, []byte(strconv.Itoa(os.Getpid())), 0o600)
+		if mkErr := os.MkdirAll(dataDir, 0o700); mkErr != nil {
+			fmt.Fprintf(os.Stderr, "[studio-desktop] warning: create dataDir failed: %v\n", mkErr)
+		} else if wErr := os.WriteFile(pidPath, []byte(strconv.Itoa(os.Getpid())), 0o600); wErr != nil {
+			fmt.Fprintf(os.Stderr, "[studio-desktop] warning: write pid file failed: %v\n", wErr)
 		}
 	}
 	return func() {
@@ -91,8 +94,13 @@ func focusWindowByPIDFile(pidPath string) bool {
 		var winPID uint32
 		_, _, _ = procGetWindowThreadPID.Call(hwnd, uintptr(unsafe.Pointer(&winPID)))
 		if winPID == targetPID {
-			foundHWND = hwnd
-			return 0
+			var titleBuf [256]uint16
+			n, _, _ := procGetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(&titleBuf[0])), uintptr(len(titleBuf)))
+			title := syscall.UTF16ToString(titleBuf[:n])
+			if strings.Contains(strings.ToLower(title), "image agent studio") {
+				foundHWND = hwnd
+				return 0
+			}
 		}
 		return 1
 	})

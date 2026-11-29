@@ -25,7 +25,7 @@
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
 
@@ -91,11 +91,11 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 
 ## 部署与发布资产
 
-- **VPS Git 同步部署**：标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
+- **多架构容器与 VPS 部署**：支持拉取 `ghcr.io/margetrp-hub/image-agent-studio:latest`（`linux/amd64` + `linux/arm64` 免编译即跑）或源码自建；VPS Git 同步标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
 - **版本构建与离线升级包**：
   - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux `amd64` / `arm64` 服务端 tar.gz（附 `.sha256`）。
   - `npm run package:release`：生成离线升级包 `image-agent-studio-core-update-*.zip` 与 `image-agent-studio-service-update-*.zip`。
-  - `node scripts/package-lite.mjs`：生成无后台管理页面的网关轻量版 `image-agent-studio-lite-*.tar.gz`（详见 [Lite 发布说明](./docs/LITE-RELEASE.md)）。
+  - `npm run package:lite`：生成无后台管理页面的网关轻量版 `image-agent-studio-lite-*.tar.gz`（详见 [Lite 发布说明](./docs/LITE-RELEASE.md)）。
 
 ---
 
@@ -125,6 +125,6 @@ npm run check:local
 ```
 
 - 欢迎前往 **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)** 交流提问、展示作品或提议新服务商适配。
-- 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
+- 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)、[3 步新增服务商适配器指南](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide)、[CSS 样式层治理规范](./docs/CSS-ARCHITECTURE.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
 - 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](./SECURITY.md) 私密提交。
 - 欢迎加入社区交流 QQ 群：`260789529`。采用 [MIT License](./LICENSE) 开源。

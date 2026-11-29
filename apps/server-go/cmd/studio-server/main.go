@@ -158,8 +158,7 @@ func main() {
 		slog.Error("go server failed", "error", err)
 		os.Exit(1)
 	}
-	select {
-	case <-shutdownDone:
-	case <-time.After(2 * time.Second):
+	if ctx.Err() != nil {
+		<-shutdownDone
 	}
 }

@@ -29,8 +29,8 @@ If Go is not installed on your machine, `npm run dev:local` automatically falls 
 | `apps/server-go/` | Pure-Go (`CGO_ENABLED=0`) production HTTP/SSE server (`internal/production`), SQLite WAL store (`internal/sqliteauth`), SSRF guard (`internal/netguard`), and `studioengine` |
 | `apps/desktop-go/` | Pure-Go Edge WebView2 (`go-webview2`) Windows desktop launcher embedding `dist/` via `//go:embed` |
 | `packages/` | Shared contracts (`packages/contracts`) and semantic theme tokens (`packages/theme`) |
-| `deploy/` & `scripts/` | Docker/Nginx/systemd templates, release packaging (`package-desktop-go.mjs`, `package-lite.mjs`), and verification suites |
-| `docs/` | Bilingual user & operator guides (`QUICKSTART*`, `DOCKER*`, `DEPLOY*`, `OPERATIONS*`, `WINDOWS-DESKTOP*`, `adapters/`) |
+| `deploy/` & `scripts/` | Docker/Nginx/systemd templates, release packaging (`package-desktop-go.mjs`, `npm run package:lite`), and verification suites |
+| `docs/` | Bilingual user & operator guides (`QUICKSTART*`, `DOCKER*`, `DEPLOY*`, `OPERATIONS*`, `WINDOWS-DESKTOP*`, `CSS-ARCHITECTURE.md`, `adapters/`) |
 
 ## Running Checks & Tests
 
@@ -61,7 +61,7 @@ npm run check:local
    - Outbound provider requests in `apps/server-go` must go through `netguard` (`ValidateOutboundURL` + `NewSafeHTTPClient`). Never re-introduce unvalidated `http.DefaultClient` calls or fallback proxies.
    - Never persist raw API keys or tokens into `localStorage`, `records.json`, `session.json`, `jobs.json`, or backups.
    - Never commit real credentials, private deployment domains, `.env`, `data/`, or built executables.
-3. **Architecture boundaries & provider adapters**: Read [docs/architecture-v1.md](./docs/architecture-v1.md), [docs/NAMING-LINES.md](./docs/NAMING-LINES.md), and [docs/adapters/README.md](./docs/adapters/README.md) before altering provider adapters or public copy.
+3. **Architecture boundaries, CSS & provider adapters**: Read [docs/architecture-v1.md](./docs/architecture-v1.md), [docs/CSS-ARCHITECTURE.md](./docs/CSS-ARCHITECTURE.md), [docs/NAMING-LINES.md](./docs/NAMING-LINES.md), and the 3-step developer guide in [docs/adapters/README.md](./docs/adapters/README.md) before altering CSS layers, provider adapters, or public copy. Use `npm run package:lite` to verify gateway-only Lite builds.
 
 ## Pull Request Process
 

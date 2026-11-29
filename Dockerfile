@@ -1,4 +1,4 @@
-FROM node:22-alpine AS frontend-base
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-base
 
 WORKDIR /app
 
@@ -100,8 +100,10 @@ EXPOSE 8787
 
 CMD ["node", "scripts/image-agent-studio-history-service.mjs"]
 
-FROM golang:1.26-alpine AS server-go-builder
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS server-go-builder
 
+ARG TARGETOS=linux
+ARG TARGETARCH
 ENV GOTOOLCHAIN=auto
 
 WORKDIR /src/apps/server-go
@@ -111,7 +113,7 @@ RUN go mod download
 
 COPY apps/server-go ./
 ARG STUDIO_VERSION=1.0.34
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X main.version=${STUDIO_VERSION}" -o /out/studio-server ./cmd/studio-server
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -trimpath -ldflags="-s -w -X main.version=${STUDIO_VERSION}" -o /out/studio-server ./cmd/studio-server
 
 FROM alpine:3.21 AS server-go
 
@@ -153,7 +155,7 @@ ENV STUDIO_RUNTIME_MODE=production
 ENV STUDIO_AUTH_MODE=local
 ENV STUDIO_GATEWAY_TYPE=sub2api
 ENV STUDIO_GATEWAY_AUTH=api-key
-ENV STUDIO_BASE_PATH=/studio
+ENV STUDIO_BASE_PATH=/studio/
 ENV STUDIO_STATIC_DIR=/app/www
 ENV STUDIO_HISTORY_HOST=0.0.0.0
 ENV STUDIO_HISTORY_PORT=8080

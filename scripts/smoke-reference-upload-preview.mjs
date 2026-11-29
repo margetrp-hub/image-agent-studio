@@ -256,9 +256,9 @@ try {
       viewport: { width: window.innerWidth, height: window.innerHeight }
     };
   });
-  assert(collapsedResult.panelRect?.width <= 62, 'Collapsed reference entry should stay as a compact icon button.', collapsedResult);
-  assert(collapsedResult.buttonRect?.width <= 52 && collapsedResult.buttonRect?.height <= 52, 'Collapsed reference button should be compact.', collapsedResult);
-  assert(collapsedResult.labelDisplay === 'none' || collapsedResult.labelRect?.width === 0, 'Collapsed reference entry should not show vertical title text.', collapsedResult);
+  assert(collapsedResult.panelRect?.width <= 44, 'Collapsed reference entry should stay as a slim 34px edge pill.', collapsedResult);
+  assert(collapsedResult.buttonRect?.width <= 44 && collapsedResult.buttonRect?.height >= 100 && collapsedResult.buttonRect?.height <= 180, 'Collapsed desktop reference pill should use compact vertical dimensions.', collapsedResult);
+  assert(collapsedResult.labelDisplay !== 'none' && collapsedResult.labelRect?.height >= 40 && collapsedResult.text.includes('创作上下文'), 'Collapsed desktop reference pill should display readable vertical context label.', collapsedResult);
   assert(collapsedResult.panelRect?.right >= collapsedResult.viewport.width - 1, 'Collapsed reference entry should stay attached to the right edge.', collapsedResult);
 
   console.log(JSON.stringify({

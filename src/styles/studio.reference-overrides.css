@@ -1,13 +1,6 @@
 /* Reference rail polish: once images exist, make them the primary object. */
-.referenceSideBody.hasReferenceItems {
-  display: grid;
-  grid-template-rows: 48px minmax(0, 1fr);
-  gap: 10px;
-}
 
 .referenceSideBody.hasReferenceItems .sideUploadDrop {
-  min-height: 48px !important;
-  height: 48px !important;
   padding: 0 12px !important;
   display: flex !important;
   align-items: center;
@@ -28,23 +21,13 @@
 
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
   align-content: start;
-  gap: 10px !important;
 }
 
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-  aspect-ratio: 0.92 !important;
-  min-height: 116px !important;
-  border-radius: 16px !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--studio-border) 46%, transparent);
 }
 
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs img {
-  padding: 4px;
-  object-fit: contain !important;
-}
-
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs figcaption {
-  min-height: 28px !important;
   padding: 4px 5px !important;
 }
 
@@ -59,11 +42,6 @@
   min-width: min(220px, 100%) !important;
   max-width: min(680px, calc(100% - 42px)) !important;
   box-sizing: border-box;
-}
-
-.creationDesk.composerOpen .composerMessage.user {
-  min-width: min(220px, 78%) !important;
-  max-width: min(640px, calc(100% - 42px)) !important;
 }
 
 .creationDesk.composerOpen .composerMessage p,
@@ -150,12 +128,10 @@
 }
 
 .referenceSideBody.hasReferenceItems .referencePreviewButton {
-  min-height: 0;
   display: grid;
   place-items: center;
 }
 
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs img {
   max-width: 100%;
-  max-height: 100%;
 }

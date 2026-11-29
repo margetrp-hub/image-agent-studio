@@ -66,52 +66,52 @@ const cssBudgets = {
     important: 0
   },
   'src/studio.css': {
-    lines: 2456,
+    lines: 1930,
     important: 0
   },
   'src/styles/studio.polish-legacy.css': {
-    lines: 2900,
-    important: 490
+    lines: 2325,
+    important: 425
   },
   'src/styles/studio.canvas-workspace.css': {
     lines: 8,
     important: 0
   },
   'src/styles/studio.composer-workspace.css': {
-    lines: 3840,
-    important: 760
+    lines: 3385,
+    important: 670
   },
   'src/styles/studio.reference-overrides.css': {
-    lines: 244,
-    important: 56
+    lines: 145,
+    important: 36
   },
   'src/styles/studio.left-rail.css': {
     lines: 99,
     important: 54
   },
   'src/styles/studio.composer-shell.css': {
-    lines: 1700,
-    important: 865
+    lines: 1525,
+    important: 740
   },
   'src/styles/studio.queue-progress.css': {
-    lines: 529,
-    important: 228
+    lines: 425,
+    important: 165
   },
   'src/styles/studio.composer-layout.css': {
     lines: 245,
-    important: 117
+    important: 115
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1627,
-    important: 845
+    lines: 1440,
+    important: 715
   },
   'src/styles/studio.context-side-panel.css': {
-    lines: 183,
+    lines: 185,
     important: 105
   },
   'src/styles/studio.composer-conversation.css': {
-    lines: 1990,
-    important: 915
+    lines: 1975,
+    important: 910
   },
   'src/styles/studio.provider-settings.css': {
     lines: 430,
@@ -142,8 +142,8 @@ const cssBudgets = {
     important: 5
   },
   'src/styles/studio.final-state.css': {
-    lines: 570,
-    important: 209
+    lines: 500,
+    important: 172
   },
   'src/styles/studio.regenerate-dialog.css': {
     lines: 175,
@@ -154,20 +154,20 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.composer-final.css': {
-    lines: 3260,
-    important: 1365
+    lines: 3245,
+    important: 1356
   },
   'src/styles/studio.imageforge-polish.css': {
     lines: 391,
     important: 142
   },
   'src/styles/studio.composer-codex.css': {
-    lines: 1950,
-    important: 1015
+    lines: 1910,
+    important: 980
   },
   'src/styles/studio.workstation-shell.css': {
-    lines: 976,
-    important: 533
+    lines: 982,
+    important: 534
   },
   'src/styles/studio.composer-state-polish.css': {
     lines: 8,
@@ -178,8 +178,8 @@ const cssBudgets = {
     important: 60
   },
   'src/styles/studio.apple-refinement.css': {
-    lines: 570,
-    important: 355
+    lines: 565,
+    important: 350
   },
   'src/styles/studio.workflow-board.css': {
     lines: 528,
@@ -189,15 +189,15 @@ const cssBudgets = {
     lines: 40,
     important: 0
   },
-  'src/styles/studio.canvas-workspace-core.css': { lines: 1200, important: 0 },
-  'src/styles/studio.canvas-workspace-creator.css': { lines: 455, important: 4 },
-  'src/styles/studio.canvas-workspace-shell.css': { lines: 665, important: 25 },
-  'src/styles/studio.composer-state-core.css': { lines: 305, important: 170 },
+  'src/styles/studio.canvas-workspace-core.css': { lines: 1140, important: 0 },
+  'src/styles/studio.canvas-workspace-creator.css': { lines: 418, important: 4 },
+  'src/styles/studio.canvas-workspace-shell.css': { lines: 590, important: 24 },
+  'src/styles/studio.composer-state-core.css': { lines: 295, important: 166 },
   'src/styles/studio.composer-state-responsive.css': { lines: 120, important: 52 },
   'src/styles/studio.composer-final-tooling-locks.css': { lines: 85, important: 55 },
   'src/styles/studio.aceternity-polish.css': { lines: 155, important: 15 },
   'src/styles/studio.queue-interaction.css': { lines: 70, important: 20 },
-  'src/styles/studio.single-flow.css': { lines: 960, important: 18 },
+  'src/styles/studio.single-flow.css': { lines: 945, important: 18 },
   'src/styles/studio.first-run.css': { lines: 465, important: 56 },
   'src/styles/studio.provider-library.css': { lines: 575, important: 83 }
 };

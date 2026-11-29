@@ -194,6 +194,10 @@ func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, 
 		return nil, nil, nil, fmt.Errorf("VIDEO_GENERATION_RETURNED_NO_VIDEO")
 	}
 
+	return g.persistVideoResult(ctx, auth, jobID, taskID, videoURL, clientReqID, rt)
+}
+
+func (g *GenerationManager) persistVideoResult(ctx context.Context, auth AuthContext, jobID, taskID, videoURL, clientReqID string, rt jobRuntime) ([]string, []string, any, error) {
 	resolved, err := resolveRelativeURL(rt.GatewayBaseURL, videoURL)
 	if err != nil {
 		return nil, nil, nil, err
@@ -223,7 +227,11 @@ func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, 
 	if err != nil || int64(len(data)) > g.cfg.MaxVideoBytes {
 		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_TOO_LARGE")
 	}
-	stored, err := g.store.WriteAssetBuffer(auth.UserDir, jobID, data, "video/mp4", 0)
+	videoMIME, ok := detectSupportedVideoMIME(data)
+	if !ok {
+		return nil, nil, nil, fmt.Errorf("INVALID_VIDEO_MEDIA")
+	}
+	stored, err := g.store.WriteAssetBuffer(auth.UserDir, jobID, data, videoMIME, 0)
 	if err != nil || stored == "" {
 		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_SAVE_FAILED")
 	}
@@ -233,6 +241,16 @@ func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, 
 		}
 	}
 	return []string{stored}, []string{taskID}, nil, nil
+}
+
+func detectSupportedVideoMIME(buf []byte) (string, bool) {
+	if len(buf) >= 12 && string(buf[4:8]) == "ftyp" {
+		return "video/mp4", true
+	}
+	if len(buf) >= 4 && bytes.Equal(buf[:4], []byte{0x1A, 0x45, 0xDF, 0xA3}) {
+		return "video/webm", true
+	}
+	return "", false
 }
 
 func detectSupportedImageMIME(buf []byte) (string, bool) {

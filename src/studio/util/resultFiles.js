@@ -110,16 +110,9 @@ export function resultExtension(url, fallback = 'png') {
   return fallback === 'jpeg' ? 'jpg' : fallback;
 }
 
-export function formatHistoryTime(value, language = '') {
+export function formatHistoryTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  const resolvedLang = String(language || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || 'zh-CN');
-  const locale = resolvedLang.toLowerCase().startsWith('en') ? 'en-US' : 'zh-CN';
-  return date.toLocaleString(locale, {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  });
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

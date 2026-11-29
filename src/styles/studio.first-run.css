@@ -408,8 +408,8 @@
 }
 
 .firstRunPresets {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -422,7 +422,7 @@
 .firstRunPresetChip,
 .firstRunStarterChip {
   min-height: 34px !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   justify-content: center;
   text-align: center;
   white-space: nowrap;
@@ -434,7 +434,7 @@
   font-weight: 600 !important;
 }
 
-.firstRunPresetChip { flex: 1 0 auto; }
+.firstRunPresetChip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .firstRunStarterChip { overflow: hidden; text-overflow: ellipsis; }
 
 .firstRunPresetChip:hover,

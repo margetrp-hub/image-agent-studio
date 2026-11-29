@@ -156,6 +156,8 @@ const bareChineseGuardFiles = [
   'src/studio/hooks/useDeskGenerationEngine.js',
   'src/studio/hooks/useDeskTemplateAndCaseSync.js',
   'src/studio/hooks/useDeskSnapshotHelpers.js',
+  'src/studio/hooks/useCreationDeskState.js',
+  'src/studio/hooks/useDeskViewModels.js',
   'src/studio/state/sessionApply.js',
   'src/studio/util/providerLibrary.js',
   'src/studio.jsx'

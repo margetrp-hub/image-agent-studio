@@ -23,7 +23,7 @@ const sections = [
       ['npm run audit:readiness', 'Run Go tests + full release readiness checks'],
       ['npm run package:desktop:go', 'Build Windows Desktop Go zip & Linux amd64/arm64 server tarballs'],
       ['npm run package:release', 'Build static core & service update zip archives with verification'],
-      ['node scripts/package-lite.mjs', 'Build gateway-only Lite release tarball (without admin.html)']
+      ['npm run package:lite', 'Build gateway-only Lite release tarball (without admin.html)']
     ]
   },
   {

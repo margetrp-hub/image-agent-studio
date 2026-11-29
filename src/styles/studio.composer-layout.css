@@ -177,7 +177,6 @@
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-    width: 100% !important;
     max-height: min(198px, 31dvh) !important;
   }
 
@@ -188,7 +187,6 @@
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 0 !important;
-    padding: 5px 0 !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText b,
@@ -207,7 +205,6 @@
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow {
-    height: 94px !important;
     min-height: 94px !important;
     max-height: 94px !important;
   }

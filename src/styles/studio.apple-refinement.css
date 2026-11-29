@@ -70,8 +70,6 @@ html, body { background: var(--studio-bg) !important; color: var(--studio-text);
 .workbenchTopUtilityBtn:hover, .mobileMenuButton:hover { background: var(--studio-surface-soft) !important; color: var(--studio-text-strong) !important; }
 .mobileMenuButton { display: none !important; width: 34px !important; padding: 0 !important; justify-content: center !important; }
 .mobileRailBackdrop { display: none; }
-
-.sideProjectItem { border: 0 !important; }
 .graphNode:not(.selected):not(:hover) .canvasNodeContinue { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) {
   .mobileMenuButton { display: inline-flex !important; }
@@ -347,18 +345,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 @media (min-width: 861px) {
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer {
-    height: min(340px, calc(100dvh - 80px)) !important;
-    min-height: min(300px, calc(100dvh - 80px)) !important;
-    max-height: min(340px, calc(100dvh - 80px)) !important;
-    grid-template-rows: 42px minmax(168px, 1fr) 46px !important;
+    height: auto !important;
+    min-height: 218px !important;
+    max-height: min(236px, calc(100dvh - 80px)) !important;
+    grid-template-rows: 42px 108px 46px !important;
   }
 
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread.paramsExpanded:has(.composerParamShelf.isExpanded),
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
-    height: min(440px, calc(100dvh - 68px)) !important;
-    min-height: min(380px, calc(100dvh - 68px)) !important;
-    max-height: min(440px, calc(100dvh - 68px)) !important;
-    grid-template-rows: 42px minmax(168px, 1fr) minmax(118px, auto) !important;
+    height: auto !important;
+    min-height: 304px !important;
+    max-height: min(380px, calc(100dvh - 68px)) !important;
+    grid-template-rows: 42px 108px minmax(118px, auto) !important;
   }
 }
 
@@ -370,18 +368,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer {
-    height: min(360px, calc(100dvh - 28px)) !important;
-    min-height: min(320px, calc(100dvh - 28px)) !important;
-    max-height: min(360px, calc(100dvh - 28px)) !important;
-    grid-template-rows: 42px minmax(150px, 1fr) minmax(46px, auto) !important;
+    height: auto !important;
+    min-height: 214px !important;
+    max-height: min(244px, calc(100dvh - 28px)) !important;
+    grid-template-rows: 42px 108px minmax(46px, auto) !important;
   }
 
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread.paramsExpanded:has(.composerParamShelf.isExpanded),
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
-    height: min(430px, calc(100dvh - 20px)) !important;
-    min-height: min(380px, calc(100dvh - 20px)) !important;
-    max-height: min(430px, calc(100dvh - 20px)) !important;
-    grid-template-rows: 42px minmax(150px, 1fr) minmax(118px, auto) !important;
+    height: auto !important;
+    min-height: 296px !important;
+    max-height: min(380px, calc(100dvh - 20px)) !important;
+    grid-template-rows: 42px 108px minmax(118px, auto) !important;
   }
 
   .studioLayout .creationDesk .workbenchTopControls {

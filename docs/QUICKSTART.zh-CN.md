@@ -26,6 +26,10 @@ Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 只需 1 个轻量容器，同时托管前端静态页面、API 与 SQLite 数据卷，无需手写 Nginx 配置：
 
 ```bash
+# 方式 A：直接拉取 GHCR 官方多架构预构建镜像（免本地编译，最快启动）
+docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest
+
+# 方式 B：使用源码 Compose 构建并启动
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
@@ -44,7 +48,18 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ---
 
-## 方式三：已有 Sub2API / New API 网关（无管理后台轻量部署）
+## 方式三：本地源码一键启动（开发者推荐）
+
+```bash
+npm ci
+npm run dev:local
+```
+
+脚本会自动并行拉起 Go 本地后端（`127.0.0.1:8787`，无 Go 环境时自动回退至 Node 历史服务）与 Vite 前端开发服务，浏览器打开 `http://127.0.0.1:5173/studio.html` 即可开始调试。
+
+---
+
+## 方式四：已有 Sub2API / New API 网关（无管理后台轻量部署）
 
 如果你已有现成的网关站点，且账号与额度统一由网关管理：
 
@@ -77,15 +92,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 | **OpenRouter** | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash-image-preview` |
 | **NewAPI / 聚合站** | `https://你的中转站域名`（可省略或保留 `/v1`） | `gpt-image-2` |
 | **Sub2API** | `https://你的网关域名` | `gpt-image-2` |
-
-## 方式四：本地源码一键启动（开发者推荐）
-
-```bash
-npm ci
-npm run dev:local
-```
-
-脚本会自动并行拉起 Go 本地后端（`127.0.0.1:8787`，无 Go 环境时自动回退至 Node 历史服务）与 Vite 前端开发服务，浏览器打开 `http://127.0.0.1:5173/studio.html` 即可开始调试。
+| **自定义兼容接口** | 任意兼容 HTTP(S) 接口地址 | `gpt-image-2` |
 
 ---
 

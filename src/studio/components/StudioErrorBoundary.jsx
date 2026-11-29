@@ -1,13 +1,5 @@
 import React from 'react';
-
-function sanitizeErrorDisplay(raw) {
-  return String(raw || '')
-    .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]')
-    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, 'sk-[REDACTED]')
-    .replace(/\bAIza[0-9A-Za-z_-]{12,}\b/g, 'AIza[REDACTED]')
-    .replace(/([?&](?:key|token|access_token|api_key)=)[^&\s]+/gi, '$1[REDACTED]')
-    .slice(0, 320);
-}
+import { sanitizeErrorDisplay } from '../util/errorSanitize.js';
 
 function detectIsEnglish() {
   try {

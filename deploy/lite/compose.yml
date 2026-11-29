@@ -41,7 +41,7 @@ services:
       STUDIO_GATEWAY_TYPE: ${STUDIO_GATEWAY_TYPE:-sub2api}
       STUDIO_GATEWAY_AUTH: ${STUDIO_GATEWAY_AUTH:-api-key}
       STUDIO_EMBED_ORIGINS: ${STUDIO_EMBED_ORIGINS:-}
-      STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://127.0.0.1:8080}
+      STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
     volumes:
       - studio-data:/data
     read_only: true

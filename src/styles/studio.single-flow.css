@@ -121,7 +121,6 @@ body:has(.singleGenerationWorkspace),
   display: block;
   color: var(--studio-text-strong);
   font-size: 15.5px;
-  font-weight: 650;
 }
 
 .singleGenerationHead span,
@@ -553,8 +552,6 @@ body:has(.singleGenerationWorkspace),
 
 .singleGenerationWorkspace .singleStatusPanel {
   display: grid;
-  gap: 10px;
-  padding: 10px 12px;
 }
 
 /* A single result is the work surface in this mode, not a thumbnail card. */

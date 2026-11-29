@@ -14,7 +14,7 @@ Ideal for creators running locally without Docker or terminal setup:
 2. Extract and double-click `Image-Agent-Studio-Desktop.exe`.
    - **Portable mode tip**: Create a `data/` folder or an empty `portable.flag` file next to the `.exe` to keep all workspace data and WebView2 state inside the portable folder.
 3. In the **Create your first image** onboarding dialog:
-   - Click any of the **7 quick provider presets** (`Official OpenAI`, `Google Gemini`, `xAI Grok`, `OpenRouter`, `NewAPI / Aggregator`, `Sub2API`, or `Custom OpenAI-compatible`).
+   - Click any of the **7 quick provider presets** (`Official OpenAI`, `Google Gemini`, `xAI Grok`, `OpenRouter`, `NewAPI / Aggregator`, `Sub2API`, or `Custom OpenAI`).
    - Paste your API key (click the eye icon if you want to verify it), click **Test connection** if desired, then click **Next**.
    - Even if you accidentally paste a full endpoint such as `https://api.openai.com/v1/images/generations` or omit `https://`, the Studio automatically normalizes it for you.
    - Type a prompt or click one of the **starter prompt chips**, then click **Generate first image**.
@@ -31,6 +31,10 @@ Ideal for creators running locally without Docker or terminal setup:
 One lightweight container (`studio-go-allinone`) bundling the compiled frontend, Go server, and persistent SQLite volume — no Nginx configuration required:
 
 ```bash
+# Option A: Pull prebuilt multi-arch image from GHCR (zero local build)
+docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest
+
+# Option B: Build & run locally with Docker Compose
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 

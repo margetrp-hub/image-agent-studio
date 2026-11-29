@@ -2,7 +2,7 @@
 
 `apps/server-go` is the pure-Go backend core (`CGO_ENABLED=0`, `modernc.org/sqlite` WAL) for Image Agent Studio. It runs independently from any provider gateway and enforces SSRF/DNS-pinning protection (`internal/netguard`) across every outbound route.
 
-Legacy Node runtime scripts remain preserved for backward-compatible upgrades of existing Docker/VPS installs without altering user data layouts.
+Legacy Node runtime scripts remain preserved for backward-compatible upgrades of existing Docker/VPS installs without altering user data layouts. Likewise, `internal/httpapi` (`STUDIO_RUNTIME_MODE=legacy-httpapi`) is feature-frozen for contract backward compatibility and scheduled for retirement in `v1.1.0` once all targets standardize on `internal/production`.
 
 ## Implemented Boundary
 

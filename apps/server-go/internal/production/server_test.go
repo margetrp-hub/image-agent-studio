@@ -117,7 +117,7 @@ func TestProductionServerImageEditVideoSSEAndBackup(t *testing.T) {
 			})
 		case r.URL.Path == "/v1/videos/vid-task-1/content" && r.Method == http.MethodGet:
 			w.Header().Set("Content-Type", "video/mp4")
-			_, _ = w.Write([]byte("fake-mp4-stream-payload"))
+			_, _ = w.Write([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0x00, 0x00, 0x02, 0x00})
 		case r.URL.Path == "/v1/chat/completions":
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"choices": []map[string]any{{"message": map[string]any{"content": "Refined golden ceramic lamp in warm sunlight."}}},
@@ -274,7 +274,7 @@ func TestProductionServerImageEditVideoSSEAndBackup(t *testing.T) {
 
 	// Verify asset download works including HTTP Range for video
 	assetResp := doReq(t, srv, http.MethodGet, "/studio-api/history/job-vid-1003/assets/0.mp4", token, nil)
-	if assetResp.Code != 200 || assetResp.Body.String() != "fake-mp4-stream-payload" {
+	if assetResp.Code != 200 || !strings.Contains(assetResp.Body.String(), "ftypisom") {
 		t.Fatalf("video asset fetch failed: %d %q", assetResp.Code, assetResp.Body.String())
 	}
 

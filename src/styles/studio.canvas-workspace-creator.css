@@ -4,14 +4,9 @@
   grid-template-columns: 122px minmax(0, 1fr);
 }
 
-.studioLayout.railCollapsed {
-  grid-template-columns: 64px minmax(0, 1fr);
-}
-
 .sideLibraryDrawer {
   left: 134px;
   top: 58px;
-  width: min(460px, calc(100vw - 164px));
   height: min(780px, calc(100vh - 96px));
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
 }
@@ -30,10 +25,6 @@
   font-size: 11px;
   font-weight: 850;
   line-height: 1.45;
-}
-
-.sideLibraryDrawerList .caseTileMain {
-  padding-right: 84px;
 }
 
 .caseTileActions {
@@ -125,7 +116,6 @@
 .referenceBox {
   grid-column: 1;
   grid-row: 1;
-  width: min(360px, calc(100vw - 240px));
   pointer-events: auto;
 }
 
@@ -134,29 +124,10 @@
   grid-column: 2;
   grid-row: 2;
   width: 56px;
-  min-height: 44px;
-  align-self: stretch;
-  justify-self: stretch;
-}
-
-.creationDesk:not(.composerOpen) {
-  grid-template-rows: minmax(460px, 1fr) 48px;
-}
-
-.creationDesk:not(.composerOpen) .bottomComposerToggle {
-  grid-column: 1;
-  grid-row: 2;
-  width: 104px;
-  justify-self: start;
 }
 
 .creationDesk .bottomComposerBar {
-  grid-column: 1;
-  grid-row: 2;
   min-height: 74px;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 10px;
-  align-items: center;
   padding: 10px 12px;
 }
 
@@ -256,16 +227,9 @@
 }
 
 .composerQuotaHint {
-  min-height: 0;
-  max-width: 160px;
-  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--studio-muted);
-  font-size: 10px;
   font-weight: 800;
-  line-height: 1.15;
-  text-align: center;
   white-space: nowrap;
 }
 
@@ -443,5 +407,4 @@
 
 .creationDesk .bottomComposerBar {
   align-self: end;
-  margin: 0 0 0 12px;
 }

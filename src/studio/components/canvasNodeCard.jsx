@@ -9,7 +9,7 @@ import { Copy, Download, ImageIcon, Ratio, Redo2, Search, Share2, Shuffle, Spark
 
 import { ProtectedStudioImage } from './media.jsx';
 import { displayResultUrl } from '../util/assets.js';
-import { compact } from '../util/formatters.js';
+import { clamp, compact } from '../util/formatters.js';
 import { buildStudioDownloadFilename, resultExtension, resultVideoExtension } from '../util/resultFiles.js';
 import { nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
 import { buildCanvasContinuationPlan } from '../generation/promptComposition.js';
@@ -88,9 +88,11 @@ export function CanvasNodeCard(props) {
 
   // Project global selection/visibility sets into scalars. Unrelated camera,
   // editor and progress changes can then skip the expensive card subtree.
+  const nodeUiScale = clamp(1 / (canvasZoom || 1), 1, 1.38).toFixed(3);
   return <MemoizedCanvasNodeCard
     {...actions}
     node={node}
+    nodeUiScale={nodeUiScale}
     nodeDownloadName={nodeDownloadName}
     nodeIsVirtualized={props.canvasPerformanceMode && !props.visibleCanvasNodeIds.has(node.id)}
     mediaIsPlaceholder={canvasZoom < 0.2 && !selected && !editing}
@@ -116,6 +118,7 @@ export function CanvasNodeCard(props) {
 
 const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
   node,
+  nodeUiScale = '1',
   nodeDownloadName,
   nodeIsVirtualized,
   mediaIsPlaceholder,
@@ -166,7 +169,8 @@ const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
         left: `calc(50% + ${node.x}px)`,
         top: `calc(50% + ${node.y}px)`,
         width: currentNodeWidth,
-        height: currentNodeHeight
+        height: currentNodeHeight,
+        '--node-ui-scale': nodeUiScale
       }}
       data-node-id={node.id}
       onPointerDown={(event) => onStartNodeDrag(event, node)}

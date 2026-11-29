@@ -1,22 +1,27 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project are documented in this file.
 
-## 1.0.34 - 2026-11-30
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.34] - 2026-11-30
 
 ### Added
-- **Bilingual Canvas Showcase, Runtime Mode Matrix & Standalone Quickstart**: Added real infinite-canvas multi-node branching screenshots (`canvas-workflow-en.png` / `canvas-workflow-zh.png`), runtime mode comparison (`local` / `gateway` / `standalone`), and a 3-line standalone multi-user quickstart to `README.md`, `README.zh-CN.md`, and `docs/QUICKSTART.zh-CN.md`.
-- **Modular Generation & Canvas Modules**: Extracted `src/studio/generation/deskGenerationRunners.js`, `src/studio/hooks/useDeskTemplateAndCaseSync.js`, `src/studio/hooks/useDeskSnapshotHelpers.js`, `src/studio/components/CanvasComposerSection.jsx`, `src/studio/components/DeskCanvasPanels.jsx`, `useDeskGenerationEngine.js`, and `useCanvasNodeActions.js`, plus three-layer `StudioErrorBoundary` isolation (root, workspace/canvas panels, modals including lazy `AccountBillingDialog`).
-- **Operations Env Helper & Hardening Tests**: Added `scripts/ops-env.mjs` (auto-loading `.env` / `.env.quickstart` with `127.0.0.1:8080` to `127.0.0.1:8787` health fallback) across `ops-*.mjs` scripts, `npm test` / `npm run check:fast` / `npm run help` / `scripts/README.md`, 33 frontend unit tests, `TestPersistImageItemEnforcesMaxImageBytesAndMagicHeader`, and 24-goroutine `TestConcurrentCreditReservationAndIdempotentRefund` ledger conservation tests.
+- **Bilingual Canvas Showcase, Runtime Mode Matrix & Developer Guides**: Added real infinite-canvas multi-node branching screenshots (`canvas-workflow-en.png` / `canvas-workflow-zh.png`), runtime mode comparison (`local` / `gateway` / `standalone`), a 3-line standalone quickstart, prebuilt GHCR multi-arch container instructions, `docs/CSS-ARCHITECTURE.md`, and the 3-step provider adapter guide in `docs/adapters/README.md`.
+- **Modular Generation, Canvas & Go Stores**: Extracted `useCreationDeskState.js` (415 lines), `useDeskViewModels.js` (671 lines), `deskGenerationRunners.js`, `useDeskTemplateAndCaseSync.js`, `useDeskSnapshotHelpers.js`, `CanvasComposerSection.jsx`, `DeskCanvasPanels.jsx`, `useDeskGenerationEngine.js`, and `useCanvasNodeActions.js`, plus three-layer `StudioErrorBoundary` isolation (using `src/studio/util/errorSanitize.js`), while splitting Go `internal/sqliteauth` (7 files) and `internal/httpapi` (4 files).
+- **Operations Env Helper, Packaging & Hardening Tests**: Added `scripts/ops-env.mjs` and quickstart auto-detection in `scripts/ops-upgrade.mjs`, `npm test` / `npm run check:fast` / `npm run help` / `npm run package:lite` / `scripts/README.md`, **35** frontend unit tests, `TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects` (covering spoofed `data:` URLs, HTTP MIME mismatches, redirects, and video magic headers), and 24-goroutine `TestConcurrentCreditReservationAndIdempotentRefund` ledger conservation tests.
 ### Changed
-- **Deep Frontend Decoupling & Entry Asset Slimming**: Reduced `src/studio/components/CreationDesk.jsx` to **1,788 lines** and `useDeskGenerationEngine.js` `generate()` to ~150 lines; eliminated forward-shadowed CSS declarations via PostCSS + LightningCSS AST (`studioCssShadowDedupe()`), cutting production entry CSS from 887.9 KB to **761.9 KB** (locking `maxStudioEntryCssBytes` at `820 KB`) and keeping entry JS at **273.7 KB**; widened `check-architecture-boundaries.mjs` and `check-frontend-symbols.mjs` (22 modules).
-- **Docker Build Deduplication & Dynamic 3-Mode Switching**: Extracted a shared `frontend-base` stage in `Dockerfile` (eliminating duplicate Vite builds across targets), injected dynamic `<meta name="studio-auth-mode">` in `apps/server-go` for `local`/`gateway`/`standalone` switching inside one container, enabled Go caching and `ci-gate` in GitHub Actions, eliminated `publish-lite` dual-trigger race, locked release versions across manifests, and expanded `check:i18n` `bareChineseGuardFiles` to **23 files**.
+- **Deep Frontend Decoupling & Entry Asset Slimming**: Reduced `src/studio/components/CreationDesk.jsx` to **437 lines** and `useDeskGenerationEngine.js` `generate()` to ~150 lines; expanded `check:symbols` recursive AST validation across all **149** `src/**/*.{js,jsx}` files (0 issues); pruned **896** cross-layer shadowed CSS declarations (**452** redundant `!important` flags, **113** empty rules) alongside PostCSS + LightningCSS AST dedupe, keeping production entry CSS at **763.3 KB** (`820 KB` gate) and entry JS at **285.7 KB** (`380 KB` gate).
+- **Multi-Arch Docker, GHCR Publishing & Dynamic 3-Mode Switching**: Added `$BUILDPLATFORM` + `linux/amd64,linux/arm64` cross-compilation in `Dockerfile`, dynamic `<meta name="studio-auth-mode">` injection, Go caching + restart session/token verification + multi-arch buildx validation in `ci.yml`, a `publish-ghcr` multi-arch job in `release-go.yml`, SHA-pinned GitHub Actions, and `bareChineseGuardFiles` expansion to **25 files** in `check:i18n`.
 ### Fixed
-- **Windows Desktop Single-Instance Precision & Lifecycle (`apps/desktop-go`)**: Added `.desktop-instance.pid` (`0600`) with `EnumWindows` PID-exact focus activation (`DataDir`-scoped Win32 Mutex `Local\ImageAgentStudio_<hash16>`), atomic `config.Save()`, clean `os.Exit(run())` shutdown, explicit Win32 confirmation before remote-to-local fallback, and actionable WebView2 vs `DataDir`-lock guidance.
-- **Workstation UI & Onboarding Symmetry**: Widened left rail to prevent English `"Current session"` truncation, added symmetric Skip button to `FirstRunPlatformChoice`, fixed garbled CSS `content` escape sequences in `studio.composer-workspace.css` and `studio.polish-legacy.css`, and unified localized `formatQualityLabel` & AI assistant language following.
+- **Windows Desktop Single-Instance Precision & Lifecycle (`apps/desktop-go`)**: Added `.desktop-instance.pid` (`0600`) with `EnumWindows` PID + `"image agent studio"` window-title verification (`DataDir`-scoped Win32 Mutex `Local\ImageAgentStudio_<hash16>`), atomic `config.Save()`, clean `os.Exit(run())` shutdown, explicit Win32 confirmation before remote-to-local fallback, and actionable WebView2 vs `DataDir`-lock guidance.
+- **Workstation UI, Canvas & Onboarding Polish**: Compressed empty composer dead-space (`~218px`), moved `.canvasNodeToolbar` above selected cards (`--node-ui-scale` compensated) for zero image occlusion, switched left-rail thumbnails to `42x42` rounded squares with compact timestamps, upgraded generation count input to a `- / +` stepper, arranged the 7 onboarding presets into a balanced `4+3` grid with explicit `'API Key'` English label, and added a 34px vertical collapsed reference pill on desktop.
 
 ### Security
-- **Server-Go Hardening (`apps/server-go`)**: Enforced `MaxImageBytes` + PNG/JPEG/WebP magic-header verification in both `b64_json` and HTTP download paths (`persistImageItem`), upgraded `atomicWriteFile` to `0o600` + `f.Sync()`, wrapped `AttachGenerationTask` and `RecordGenerationOutput` (plus `Register` and `SettleGenerationCharge`) in explicit SQLite transactions with `SetMaxOpenConns(1)` and `Ping(ctx)` health checks, added `legacy-httpapi` `<-shutdownDone` drain and `GenerationManager.BeginShutdown()` `WaitGroup` drain, capped SSE streams with `SetWriteDeadline(10s)`, enforced SSRF `netguard` + `TrustedProxies` `O(1)` rate limiting, added orphan asset reclamation and bounded backup restores, and redacted secrets in `StudioErrorBoundary` & WebView2 `initScript` (`postMessage` freeze + trusted origin gate).
+- **Server-Go & Frontend Boundary Hardening**: Enforced pre-decode size bounds + PNG/JPEG/WebP magic-header verification in `decodeImageDataURL` and HTTP image downloads, added MP4 (`ftyp`) / WebM magic-header verification (`detectSupportedVideoMIME`) in `generation_exec.go`, upgraded `atomicWriteFile` to `0o600` + `f.Sync()`, wrapped SQLite mutations in transactions (`SetMaxOpenConns(1)` + `Ping(ctx)`), ensured production shutdown drains `<-shutdownDone`, capped SSE writes (`10s`), enforced SSRF `netguard` + `TrustedProxies` `O(1)` rate limiting, and aligned frontend/backend secret redaction (`errorSanitize.js`).
 
 ### Upgrade, Migration & Rollback Notes
 - **Before Upgrading**: Always back up your SQLite database, config, and generated assets with `npm run ops:backup` (or archive `STUDIO_DATA_DIR`). Never run `docker compose down -v` when upgrading Docker volumes.
@@ -243,3 +248,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Masked user keys in the UI.
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
+
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...HEAD
+[1.0.34]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.33...v1.0.34
+[1.0.33]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.32...v1.0.33
+[1.0.32]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.31...v1.0.32

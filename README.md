@@ -25,7 +25,7 @@ Pick the deployment path that matches your workflow — no database setup or ext
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
 | **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
 | **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`; for local test set `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
@@ -51,7 +51,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 Open the studio and finish setup in under a minute using the built-in onboarding dialog:
 
-- **7 One-Click Presets**: **Official OpenAI**, **Google Gemini**, **xAI Grok**, **OpenRouter**, **NewAPI / Aggregator**, **Sub2API**, and **Custom OpenAI-compatible** — automatically populating endpoint defaults and starter models.
+- **7 One-Click Presets**: **Official OpenAI**, **Google Gemini**, **xAI Grok**, **OpenRouter**, **NewAPI / Aggregator**, **Sub2API**, and **Custom OpenAI** — automatically populating endpoint defaults and starter models.
 - **Smart URL Normalization**: Accidentally pasting a full path like `https://api.openai.com/v1/images/generations` or omitting `https://` is normalized automatically.
 - **Instant Connection Test & Key Reveal**: Verify connectivity, latency, and discovered model count before saving; inspect your pasted key with a toggle or click **Skip for now** to explore first.
 - **Session-Only Secret Safety**: Manually entered provider API keys stay in `sessionStorage` for the current browser tab only and are stripped recursively from `localStorage`, session snapshots, records, and backups.
@@ -92,11 +92,11 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ## Deployment & Release Options
 
-- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
+- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md) (including prebuilt multi-arch `ghcr.io/margetrp-hub/image-agent-studio:latest` for `linux/amd64` + `linux/arm64`), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
 - **Release Archives**:
   - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux `amd64`/`arm64` Server Go tarballs + `.sha256` checksums (verified via `--headless-check`).
   - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
-  - `node scripts/package-lite.mjs` builds `image-agent-studio-lite-*.tar.gz` for gateway deployments without admin UI (see [Lite Release Guide](./docs/LITE-RELEASE.md)).
+  - `npm run package:lite` builds `image-agent-studio-lite-*.tar.gz` for gateway deployments without admin UI (see [Lite Release Guide](./docs/LITE-RELEASE.md)).
 
 ---
 
@@ -130,6 +130,6 @@ npm run check:local
 Contributions, bug reports, and provider adapter suggestions are welcome!
 
 - Share ideas, showcase creations, or ask questions in **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)**.
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md), our [3-Step Provider Adapter Guide](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide), [CSS Architecture](./docs/CSS-ARCHITECTURE.md), and [Code of Conduct](./CODE_OF_CONDUCT.md).
 - Report security issues privately via [GitHub Security Advisories](./SECURITY.md).
 - Licensed under the [MIT License](./LICENSE).

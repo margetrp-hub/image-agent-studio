@@ -36,26 +36,17 @@
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody:not(.hasReferenceItems) .sideUploadDrop {
-  min-height: 156px !important;
-  border-radius: 20px !important;
-  border-style: dashed !important;
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 58%),
     color-mix(in srgb, var(--studio-surface-soft) 76%, transparent) !important;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-  gap: 12px !important;
   padding-right: 2px !important;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-  border-radius: 18px !important;
   background: color-mix(in srgb, var(--studio-surface-strong) 90%, transparent) !important;
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease,
-    border-color 180ms ease !important;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure:hover,
@@ -66,8 +57,6 @@
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton {
-  overflow: hidden !important;
-  border-radius: 16px !important;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 6%, transparent), transparent 48%),
     color-mix(in srgb, var(--studio-surface-soft) 72%, transparent) !important;
@@ -78,8 +67,6 @@
   object-fit: cover !important;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-
-
 
 @media (max-width: 760px) {
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
@@ -110,11 +97,6 @@
   .creationDesk.composerOpen .composerThread {
     padding-top: 2px !important;
     padding-bottom: 10px !important;
-    max-height: none !important;
-  }
-
-  .creationDesk.composerOpen .composerMessage.user > p {
-    min-width: min(184px, 100%) !important;
   }
 
   .creationDesk.composerOpen .composerParamShelf,
@@ -130,15 +112,8 @@
 
 /* Canvas edit clarity lock: inline editing should not visually blur nearby nodes. */
 
-
-
-
-
-
-
 /* === merged from studio.polish-concept-composer.css === */
 ﻿/* Concept fidelity final lock: keep the approved wide bottom composer as the last cascade winner. */
-
 
 .creationDesk.composerOpen .bottomComposerBar,
 .creationDesk.referencesOpen.composerOpen .bottomComposerBar,
@@ -188,10 +163,6 @@
     box-shadow 180ms ease !important;
 }
 
-
-
-
-
 .creationDesk.composerOpen .composerSessionIdentity,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerSessionIdentity {
   min-width: 0 !important;
@@ -201,22 +172,6 @@
   align-items: center !important;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .creationDesk.composerOpen .composerHeaderPill:hover,
 .creationDesk.composerOpen .composerIconPill:hover {
   border-color: color-mix(in srgb, var(--studio-primary) 28%, var(--studio-border)) !important;
@@ -224,86 +179,6 @@
   color: var(--studio-primary) !important;
   transform: translateY(-1px) !important;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @media (max-width: 1080px) {
 
@@ -452,12 +327,6 @@
   color: var(--studio-primary) !important;
 }
 
-
-
-
-
-
-
 .composerHeaderActions {
   min-width: 0 !important;
   display: flex !important;
@@ -505,26 +374,6 @@
   justify-self: end !important;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .creationDesk.composerOpen .composerMessage button {
   justify-self: start !important;
   min-height: 26px !important;
@@ -534,8 +383,6 @@
   color: var(--studio-primary) !important;
   font-size: 11px !important;
 }
-
-
 
 .creationDesk.composerOpen .composerPromptRow,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
@@ -623,12 +470,7 @@
 .creationDesk.composerOpen .composerAssistantAction {
   border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
   background: color-mix(in srgb, var(--studio-surface-soft) 76%, transparent) !important;
-  color: var(--studio-text) !important;
 }
-
-
-
-
 
 .creationDesk.composerOpen .composerParamShelf,
 .creationDesk.composerOpen .composerParamShelf.isCollapsed,
@@ -671,8 +513,6 @@
   background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent) !important;
 }
 
-
-
 .creationDesk.composerOpen .composerParamLane.primary {
   grid-column: 2 !important;
 }
@@ -695,10 +535,6 @@
   color: var(--studio-text) !important;
   box-shadow: none !important;
 }
-
-
-
-
 
 .creationDesk.composerOpen .composerModeSegment,
 .creationDesk.composerOpen .composerMiniSegment {
@@ -778,20 +614,11 @@
 }
 
 .referenceSidePanel {
-  z-index: 28 !important;
-  top: 18px !important;
-  right: 14px !important;
-  width: min(332px, calc(100% - 104px)) !important;
-  min-height: 360px !important;
-  max-height: calc(100% - 152px) !important;
-  padding: 14px !important;
   border: 1px solid color-mix(in srgb, var(--studio-border) 74%, transparent) !important;
-  border-radius: 20px !important;
   background: color-mix(in srgb, var(--studio-surface-strong) 96%, transparent) !important;
   box-shadow:
     0 24px 64px rgba(15, 23, 42, 0.14),
     0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset !important;
-  backdrop-filter: blur(16px) !important;
 }
 
 .referenceSideHead {
@@ -819,10 +646,6 @@
   padding-top: 12px !important;
 }
 
-.referenceSideBody:not(.hasReferenceItems) {
-  min-height: 250px !important;
-}
-
 .referenceSideBody .sideUploadDrop,
 .referenceSideBody.hasReferenceItems .sideUploadDrop {
   min-height: 52px !important;
@@ -830,53 +653,18 @@
   border-radius: 14px !important;
 }
 
-.referenceSideBody.hasReferenceItems {
-  min-height: 288px !important;
-  display: grid !important;
-  grid-template-rows: 52px minmax(0, 1fr) !important;
-  gap: 12px !important;
-  overflow: hidden !important;
-}
-
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-  min-height: 0 !important;
-  max-height: none !important;
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 12px !important;
-  overflow: auto !important;
-  padding: 1px 2px 12px !important;
-}
-
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-  min-height: 92px !important;
-  padding: 0 !important;
-  display: grid !important;
   grid-template-columns: 118px minmax(0, 1fr) 28px !important;
-  grid-template-rows: auto auto !important;
-  gap: 7px 10px !important;
   align-items: center !important;
   border: 1px solid color-mix(in srgb, var(--studio-border) 66%, transparent) !important;
-  border-radius: 14px !important;
   background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent) !important;
 }
 
 .referenceSideBody.hasReferenceItems .referencePreviewButton {
   grid-row: 1 / 3 !important;
-  width: 118px !important;
   height: 78px !important;
-  min-height: 78px !important;
   margin-left: 7px !important;
-  overflow: hidden !important;
-  border-radius: 10px !important;
   background: var(--studio-surface-strong) !important;
-}
-
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs img {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  object-fit: contain !important;
 }
 
 .referenceSideBody.hasReferenceItems .sideReferenceThumbs figcaption {
@@ -1085,19 +873,8 @@
     display: none !important;
   }
 
-  .referenceSidePanel {
-    top: 12px !important;
-    right: 10px !important;
-    width: min(286px, calc(100% - 84px)) !important;
-    min-height: 228px !important;
-    max-height: 312px !important;
-    padding: 10px !important;
-    border-radius: 18px !important;
-  }
-
   .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
     grid-template-columns: 88px minmax(0, 1fr) 26px !important;
-    min-height: 82px !important;
   }
 
   .referenceSideBody.hasReferenceItems .referencePreviewButton {
@@ -1109,32 +886,9 @@
 
 /* Prompt suggestion final lock: keep it as an inline assistant section, not a card inside a card. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* 1.0 beta chat readability lock: user messages stay right-aligned without collapsing into vertical text. */
 .creationDesk.composerOpen .composerMessage.user {
-  width: fit-content !important;
-  min-width: min(260px, calc(100% - 16px)) !important;
-  max-width: min(680px, calc(100% - 24px)) !important;
   margin-left: auto !important;
-  align-self: flex-end !important;
   grid-template-columns: minmax(0, 1fr) 22px !important;
 }
 
@@ -1155,13 +909,6 @@
 
 .creationDesk.composerOpen .composerMessage.assistant {
   align-self: flex-start !important;
-}
-
-@media (max-width: 760px) {
-  .creationDesk.composerOpen .composerMessage.user {
-    min-width: min(210px, calc(100% - 8px)) !important;
-    max-width: calc(100% - 8px) !important;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1216,11 +963,7 @@
 ﻿/* Studio modern console skin (legacy palette & base overrides superseded by studio.apple-refinement.css) */
 
 .studioTopbar {
-  height: 66px;
-  padding: 0 22px;
-  background: color-mix(in srgb, var(--studio-surface) 88%, transparent);
   border-bottom-color: var(--studio-border);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .topbarBrandGroup {
@@ -1320,8 +1063,6 @@
   color: var(--studio-primary);
 }
 
-
-
 .keyPill span,
 .connectionPill span,
 .balancePill span {
@@ -1333,8 +1074,6 @@
 .themeButton svg {
   color: var(--studio-primary);
 }
-
-
 
 .libraryLockNotice {
   padding: 0 12px;
@@ -1366,10 +1105,6 @@
 .templateRail.collapsed {
   overflow: visible;
 }
-
-
-
-
 
 .railTabs button,
 .clearHistoryButton,
@@ -1444,12 +1179,6 @@ label span,
   background: var(--studio-text-strong);
   color: var(--studio-on-dark);
 }
-
-
-
-
-
-
 
 .categoryTile,
 .caseTile,
@@ -1526,8 +1255,6 @@ label span,
   background: var(--studio-surface-soft);
   color: var(--studio-muted);
 }
-
-
 
 .categoryTile:hover,
 .categoryTile.selected,
@@ -1633,11 +1360,7 @@ label span,
 @media (max-width: 760px) {
 
   .templateRail.collapsed {
-    height: auto;
     min-height: 58px;
-    flex-direction: row;
-    justify-content: flex-start;
-    position: static;
   }
 }
 
@@ -1702,19 +1425,14 @@ label span,
   min-height: 0;
 }
 
-
-
 .railAccountCard {
   flex-shrink: 0;
   border-color: var(--studio-border);
-  box-shadow: none;
 }
 
 .creationDesk {
   align-items: start;
 }
-
-
 
 .workbenchSectionToggle button,
 .collapsedWorkbenchBlock,
@@ -1748,7 +1466,6 @@ label span,
 
 .resultStage { min-width: 0; }
 .resultStage, .bottomComposerBar { grid-column: 1 / -1; }
-.bottomComposerToggle { justify-self: end; }
 
 @media (max-width: 760px) {
 
@@ -1837,21 +1554,9 @@ label span,
   top: 0;
   height: 100vh;
   border-width: 0 1px 0 0;
-  box-shadow: none;
-  background: color-mix(in srgb, var(--studio-surface-strong) 86%, transparent);
-}
-
-.sideBrand {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 4px;
 }
 
 .sideBrandMark {
-  width: 24px;
-  height: 24px;
   border-radius: 7px;
   display: grid;
   place-items: center;
@@ -1865,14 +1570,10 @@ label span,
 }
 
 .sideBrand strong {
-  color: var(--studio-text-strong);
-  font-size: 13px;
   font-weight: 950;
 }
 
 .sideCollapseButton {
-  width: 28px;
-  height: 28px;
   margin-left: auto;
   display: grid;
   place-items: center;
@@ -1890,21 +1591,16 @@ label span,
 
 .sidePrimaryNav {
   display: grid;
-  gap: 8px;
 }
 
 .sidePrimaryNav button {
   width: 100%;
-  min-height: 38px;
-  padding: 0 8px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--studio-muted);
-  font-size: 12px;
   font-weight: 900;
   text-align: left;
 }
@@ -1915,82 +1611,12 @@ label span,
   box-shadow: var(--studio-shadow-soft);
 }
 
-
-
 .sideSectionLabel {
   padding: 0 8px;
   color: var(--studio-muted);
   font-size: 11px;
   font-weight: 850;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .railHead,
 .searchField,
@@ -2002,28 +1628,14 @@ label span,
   display: none;
 }
 
-
-
-
-
-
-
 .railBottomBar {
   margin-top: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
   align-items: center;
 }
 
-.railAccountCard {
-  border: 0;
-  background: transparent;
-}
-
 .railAvatar {
-  width: 28px;
-  height: 28px;
   background: var(--studio-surface-soft);
   color: var(--studio-text-strong);
   font-size: 11px;
@@ -2041,13 +1653,9 @@ label span,
 }
 
 .creationDesk {
-  min-height: 100vh;
   display: grid;
   position: relative;
-  grid-template-columns: minmax(0, 1fr) 72px;
-  grid-template-rows: minmax(0, 1fr) 68px;
   gap: 12px;
-  padding: 14px 14px 14px 18px;
   background:
     linear-gradient(var(--studio-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
@@ -2070,15 +1678,10 @@ label span,
   grid-column: 1;
   grid-row: 1;
   position: absolute;
-  inset: 16px auto auto 18px;
   z-index: 7;
-  width: min(520px, calc(100% - 120px));
   pointer-events: none;
   max-height: none;
   padding: 0;
-  display: grid;
-  grid-template-columns: minmax(340px, 1.13fr) minmax(300px, 0.87fr);
-  gap: 12px;
   overflow: visible;
   background: transparent;
   border: 0;
@@ -2116,7 +1719,6 @@ label span,
 }
 
 .promptTools {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 10px;
@@ -2141,42 +1743,7 @@ html[lang="en"] .promptTools::before {
   content: "Prompt";
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .uploadDrop {
-  min-height: 98px;
   margin-top: 8px;
   border-style: dashed;
   background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent);
@@ -2212,7 +1779,6 @@ html[lang="en"] .promptTools::before {
   margin: 0;
   align-self: start;
   pointer-events: auto;
-  transform: translateY(48px);
   background: var(--studio-surface);
   box-shadow: var(--studio-shadow-soft);
 }
@@ -2275,19 +1841,12 @@ html[lang="en"] .promptTools::before {
   min-height: 318px;
 }
 
-.resultGrid figure {
-  border-radius: 7px;
-}
-
 .resultGrid img,
 .resultGrid video {
   aspect-ratio: 1;
 }
 
 .workPreview {
-  grid-column: 2;
-  grid-row: 2;
-  position: static;
   min-height: 0;
   overflow: hidden;
   align-self: stretch;
@@ -2298,14 +1857,6 @@ html[lang="en"] .promptTools::before {
 .workPreview video {
   min-height: 0;
   height: 100%;
-}
-
-
-
-
-
-.bottomComposerToggle {
-  display: none;
 }
 
 .bottomComposerBar {
@@ -2374,15 +1925,10 @@ html[lang="en"] .bottomComposerBar::before {
 }
 
 .paramRail {
-  grid-column: 2;
-  grid-row: 1 / 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 12px 7px;
   border: 1px solid var(--studio-border);
-  border-radius: 8px;
   background: var(--studio-surface);
   box-shadow: var(--studio-shadow-soft);
 }
@@ -2402,7 +1948,6 @@ html[lang="en"] .bottomComposerBar::before {
 }
 
 .paramRailHead {
-  min-height: 24px !important;
   grid-template-columns: auto auto;
   display: inline-grid !important;
   place-items: center;
@@ -2410,22 +1955,12 @@ html[lang="en"] .bottomComposerBar::before {
   color: var(--studio-text-strong) !important;
 }
 
-
-
 /* Final prompt-first fidelity pass for the approved reference composition. */
 .creationDesk .bottomComposerBar {
-  min-height: 58px;
-  padding: 7px 12px 7px 16px;
   display: grid;
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  gap: 12px;
-  align-items: center;
 }
 
 .creationDesk .bottomComposerBar::before {
-  content: "AI \4F18\5316";
   white-space: nowrap;
 }
 
@@ -2446,7 +1981,6 @@ html[lang="en"] .bottomComposerBar::before {
   grid-row: 1;
   align-self: end;
   justify-self: stretch;
-  display: flex;
   justify-content: space-between;
   gap: 8px;
   z-index: 4;
@@ -2477,15 +2011,6 @@ html[lang="en"] .bottomComposerBar::before {
   overflow: visible;
 }
 
-.creationDesk .paramRail {
-  gap: 19px;
-  padding: 14px 7px;
-}
-
-.creationDesk .paramRail button {
-  min-height: 50px;
-}
-
 .creationDesk .paramRail button.active {
   color: var(--studio-primary);
 }
@@ -2501,43 +2026,15 @@ html[lang="en"] .bottomComposerBar::before {
   grid-row: 1 / 3;
   position: absolute;
   top: 16px;
-  right: 92px;
   z-index: 8;
   width: 256px;
   max-width: min(256px, calc(100vw - 120px));
   padding: 12px;
   border: 1px solid var(--studio-border);
-  border-radius: 8px;
   background: color-mix(in srgb, var(--studio-surface-strong) 94%, transparent);
   box-shadow: var(--studio-shadow);
   backdrop-filter: blur(18px);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @media (max-width: 760px) {
   .studioLayout,
@@ -2579,47 +2076,28 @@ html[lang="en"] .bottomComposerBar::before {
 /* === merged from studio.polish-conversation-rail.css === */
 ﻿/* Conversation-first refinement: make the left side work like a chat/session rail. */
 .studioLayout { width: 100%; }
-.templateRail { min-width: 0; padding: 14px 7px 12px; border-radius: var(--studio-radius-panel, 12px); }
-.templateRail.collapsed { width: 64px; padding: 10px 8px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--studio-border); background: var(--studio-surface-strong); }
-
-.sideBrand {
-  margin-bottom: 12px;
-}
-
-.sideBrand > span:last-of-type {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
+.templateRail { min-width: 0; padding: 14px 7px 12px; }
+.templateRail.collapsed { display: flex; border-right: 1px solid var(--studio-border); background: var(--studio-surface-strong); }
 
 .sideBrand em {
-  color: var(--studio-muted);
-  font-size: 10px;
-  font-style: normal;
   font-weight: 850;
 }
 
 .newChatButton {
   width: 100%;
-  min-height: 38px;
-  margin-bottom: 10px;
   padding: 0 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   border: 1px solid var(--studio-border-strong);
   border-radius: var(--studio-radius-control, 16px);
   background: var(--studio-text-strong);
   color: var(--studio-on-dark);
-  font-size: 13px;
   font-weight: 950;
 }
 
 .sideChatBlock {
-  margin-top: 16px;
   display: grid;
-  gap: 8px;
 }
 
 .sideProjectHead {
@@ -2652,14 +2130,9 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideProjectOpen {
   width: 100%;
-  min-height: 86px;
-  padding: 8px 30px 8px 8px;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 9px;
   align-items: stretch;
   border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 16px);
   background: var(--studio-surface-strong);
   color: var(--studio-text);
   text-align: left;
@@ -2674,13 +2147,10 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideProjectThumb {
   position: relative;
-  width: 52px;
-  height: 70px;
   display: grid;
   place-items: center;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent);
-  border-radius: 13px;
   background: var(--studio-surface-hover);
 }
 
@@ -2691,8 +2161,6 @@ html[lang="en"] .bottomComposerBar::before {
   display: block;
 }
 
-
-
 .sideProjectText {
   min-width: 0;
   display: grid;
@@ -2702,10 +2170,6 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideProjectTopline {
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 5px;
 }
 
 .sideProjectOpen strong,
@@ -2724,13 +2188,11 @@ html[lang="en"] .bottomComposerBar::before {
 }
 
 .sideProjectOpen b {
-  padding: 2px 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft));
   color: var(--studio-primary);
   font-size: 9px;
   line-height: 1.1;
-  white-space: nowrap;
 }
 
 .sideProjectOpen em {
@@ -2747,24 +2209,14 @@ html[lang="en"] .bottomComposerBar::before {
   line-height: 1.24;
   display: -webkit-box;
   white-space: normal;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .sideProjectDelete {
   position: absolute;
-  top: 8px;
-  right: 7px;
-  width: 22px;
-  min-width: 22px;
-  min-height: 22px;
-  height: 22px;
   padding: 0;
   border: 1px solid var(--studio-border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--studio-surface-soft) 88%, transparent);
   color: var(--studio-muted);
-  opacity: 0.68;
 }
 
 .sideProjectItem:hover .sideProjectDelete {
@@ -2777,11 +2229,7 @@ html[lang="en"] .bottomComposerBar::before {
 }
 
 .sideChatCard {
-  min-height: 72px;
-  padding: 9px 8px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 7px;
   align-items: start;
   border: 1px solid var(--studio-border);
   border-radius: var(--studio-radius-control, 16px);
@@ -2800,11 +2248,8 @@ html[lang="en"] .bottomComposerBar::before {
 }
 
 .sideChatIcon {
-  width: 28px;
-  height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 13px;
   background: var(--studio-surface-hover);
   color: var(--studio-primary);
 }
@@ -2818,25 +2263,15 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideChatCard strong {
   color: var(--studio-text-strong);
-  font-size: 12px;
   font-weight: 950;
-  white-space: nowrap;
 }
 
 .sideChatCard em {
-  margin-top: 4px;
   color: var(--studio-muted);
-  font-size: 11px;
   font-style: normal;
-  line-height: 1.45;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-
-
-
-
 
 .railBottomBar {
   padding-top: 10px;

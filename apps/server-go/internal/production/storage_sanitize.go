@@ -435,11 +435,21 @@ func decodeImageDataURL(raw string, maxBytes int64) (string, []byte, bool) {
 		return "", nil, false
 	}
 	cleanB64 := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "").Replace(raw[idx+8:])
+	if cleanB64 == "" {
+		return "", nil, false
+	}
+	if maxBytes > 0 && int64(base64.StdEncoding.DecodedLen(len(cleanB64))) > maxBytes+4 {
+		return "", nil, false
+	}
 	buf, err := base64.StdEncoding.DecodeString(cleanB64)
 	if err != nil || len(buf) == 0 || (maxBytes > 0 && int64(len(buf)) > maxBytes) {
 		return "", nil, false
 	}
-	return mime, buf, true
+	detectedMIME, ok := detectSupportedImageMIME(buf)
+	if !ok {
+		return "", nil, false
+	}
+	return detectedMIME, buf, true
 }
 
 func assetExt(mime string) string {

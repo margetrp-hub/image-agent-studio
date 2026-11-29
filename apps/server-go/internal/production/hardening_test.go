@@ -862,3 +862,78 @@ func TestPersistImageItemEnforcesMaxImageBytesAndMagicHeader(t *testing.T) {
 		t.Fatalf("expected valid PNG persisted, got stored=%q err=%v", stored, err)
 	}
 }
+
+func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.MaxImageBytes = 4096
+	cfg.MaxVideoBytes = 4096
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "media-guard-test")
+	auth := AuthContext{UserDir: userDir, UserKey: "media-guard"}
+	rt := jobRuntime{GatewayBaseURL: "https://gateway.example.com", APIKey: "sk-test"}
+
+	// Spoofed data: URL carrying HTML payload should be rejected by magic-header verification
+	badDataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte("<html>spoofed</html>"))
+	if out, err := store.StoreResultURL(userDir, "rec_bad_dataurl", badDataURL, 0); err == nil && out != "" {
+		t.Fatalf("expected StoreResultURL to reject HTML disguised as data:image/png, got %q", out)
+	}
+
+	// Oversized data: URL rejected before allocation/persistence
+	hugeDataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{'A'}, 5000))
+	if out, err := store.StoreResultURL(userDir, "rec_huge_dataurl", hugeDataURL, 0); err == nil && out != "" {
+		t.Fatalf("expected StoreResultURL to reject oversized data URL, got %q", out)
+	}
+
+	// Default config blocks loopback outbound fetches (SSRF guard)
+	gmStrict := NewGenerationManager(cfg, store, nil)
+	if _, err := gmStrict.persistImageItem(t.Context(), auth, "rec_ssrf_loopback", map[string]any{
+		"url": "http://127.0.0.1:8080/secret.png",
+	}, 0, "png", rt); err == nil || !strings.Contains(err.Error(), "IMAGE_URL_NOT_ALLOWED") {
+		t.Fatalf("expected IMAGE_URL_NOT_ALLOWED for loopback URL, got %v", err)
+	}
+
+	// Local test server with AllowPrivateProviderURLs=true to exercise Content-Type spoofing, 302 redirect refusal, and video magic bytes
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/spoof.png":
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte("<html>not actually png</html>"))
+		case "/redirect.png":
+			http.Redirect(w, r, "/spoof.png", http.StatusFound)
+		case "/spoof.mp4":
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = w.Write([]byte("<html>not actually video</html>"))
+		case "/valid.mp4":
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = w.Write([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0x00, 0x00, 0x02, 0x00})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	cfgAllowed := cfg
+	cfgAllowed.AllowPrivateProviderURLs = true
+	gmAllowed := NewGenerationManager(cfgAllowed, store, nil)
+
+	if _, err := gmAllowed.persistImageItem(t.Context(), auth, "rec_spoof_http", map[string]any{
+		"url": srv.URL + "/spoof.png",
+	}, 0, "png", rt); err == nil || !strings.Contains(err.Error(), "IMAGE_PERSIST_FAILED") {
+		t.Fatalf("expected IMAGE_PERSIST_FAILED for spoofed HTTP image, got %v", err)
+	}
+
+	if _, err := gmAllowed.persistImageItem(t.Context(), auth, "rec_redirect_http", map[string]any{
+		"url": srv.URL + "/redirect.png",
+	}, 0, "png", rt); err == nil || !strings.Contains(err.Error(), "IMAGE_PERSIST_FAILED") {
+		t.Fatalf("expected IMAGE_PERSIST_FAILED when redirect is refused, got %v", err)
+	}
+
+	if _, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_spoof_video", "task1", srv.URL+"/spoof.mp4", "", jobRuntime{GatewayBaseURL: srv.URL}); err == nil || !strings.Contains(err.Error(), "INVALID_VIDEO_MEDIA") {
+		t.Fatalf("expected INVALID_VIDEO_MEDIA for spoofed video payload, got %v", err)
+	}
+
+	urls, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_valid_video", "task2", srv.URL+"/valid.mp4", "", jobRuntime{GatewayBaseURL: srv.URL})
+	if err != nil || len(urls) != 1 || !strings.HasSuffix(urls[0], ".mp4") {
+		t.Fatalf("expected valid MP4 persisted, got urls=%v err=%v", urls, err)
+	}
+}

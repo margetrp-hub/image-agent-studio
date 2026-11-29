@@ -284,12 +284,6 @@
   white-space: normal !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamFoldButton {
-  grid-area: fold !important;
-  height: auto !important;
-  min-height: 96px !important;
-}
-
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.primary,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.secondary {
   min-width: 0 !important;
@@ -307,10 +301,6 @@
   min-height: 84px !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.secondary {
-  grid-area: secondary !important;
-}
-
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerModeSegment,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMiniSegment,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamField,
@@ -320,14 +310,6 @@
   min-width: 0 !important;
   height: 42px !important;
   white-space: normal !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamField.wide {
-  min-width: 220px !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerCountField {
-  min-width: 148px !important;
 }
 
 @media (max-width: 900px) {

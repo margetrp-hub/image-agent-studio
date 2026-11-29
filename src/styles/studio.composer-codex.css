@@ -67,19 +67,8 @@
   border-radius: 24px !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus {
-  grid-template-rows: 44px 78px minmax(0, 1fr) 104px 40px !important;
-}
-
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-  height: min(640px, calc(100dvh - 64px)) !important;
-  min-height: min(520px, calc(100dvh - 64px)) !important;
   max-height: min(640px, calc(100dvh - 64px)) !important;
-  grid-template-rows: 44px minmax(0, 1fr) 104px 132px !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) {
-  grid-template-rows: 44px 78px minmax(0, 1fr) 104px 132px !important;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded {
@@ -198,17 +187,8 @@
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPanelHead {
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  width: 42px !important;
-  min-width: 42px !important;
-  max-width: 42px !important;
-  height: 60px !important;
-  min-height: 60px !important;
   max-height: 60px !important;
-  display: grid !important;
   grid-template-columns: 1fr !important;
-  place-items: center !important;
   align-self: stretch !important;
   justify-self: stretch !important;
   gap: 0 !important;
@@ -631,8 +611,6 @@
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerParamSummary {
-  height: 30px !important;
-  min-height: 30px !important;
   width: 100% !important;
   padding: 0 10px !important;
   display: grid !important;
@@ -646,30 +624,18 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerParamSummary > * {
   min-width: 0 !important;
-  overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
 .studioLayout .creationDesk .bottomComposerReopenDock {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: 22px !important;
-  z-index: 34 !important;
-  width: min(440px, calc(100% - 56px)) !important;
-  min-height: 58px !important;
   padding: 10px 14px !important;
-  display: grid !important;
   grid-template-columns: 38px minmax(0, 1fr) !important;
-  align-items: center !important;
   gap: 10px !important;
   border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent) !important;
-  border-radius: 20px !important;
   background: color-mix(in srgb, var(--studio-surface-strong) 94%, transparent) !important;
   color: var(--studio-text) !important;
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.14) !important;
-  transform: translateX(-50%) !important;
   transition:
     transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 140ms ease,
@@ -679,7 +645,6 @@
 .studioLayout .creationDesk .bottomComposerReopenDock:hover {
   border-color: color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border)) !important;
   background: color-mix(in srgb, var(--studio-surface-strong) 98%, #fff) !important;
-  transform: translateX(-50%) translateY(-1px) !important;
 }
 
 .studioLayout .creationDesk .bottomComposerReopenIcon {
