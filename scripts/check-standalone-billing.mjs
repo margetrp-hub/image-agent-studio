@@ -23,12 +23,12 @@ try {
     creditsEnabled: true,
     rechargeEnabled: true,
     creditCodeEnabled: true,
-    rechargeShopUrl: 'https://catfk.com/shop/ohlao'
+    rechargeShopUrl: 'https://shop.example.com/credits'
   }, admin.id);
-  assert.equal(settings.rechargeShopUrl, 'https://catfk.com/shop/ohlao');
+  assert.equal(settings.rechargeShopUrl, 'https://shop.example.com/credits');
 
   const created = store.createCreditCode({ amount: 321, actorUserId: admin.id });
-  assert.match(created.code, /^OHLAO[A-F0-9]{20}$/);
+  assert.match(created.code, /^STUDIO[A-F0-9]{20}$/);
   assert.equal(store.listCreditCodes()[0].redeemed, false);
 
   const redeemed = store.redeemCreditCode({ userId: user.id, code: created.code });

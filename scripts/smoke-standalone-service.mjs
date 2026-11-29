@@ -234,7 +234,7 @@ try {
   assert.equal(blockedEmbeddedOrigin.payload.error, 'EMBED_ORIGIN_NOT_ALLOWED');
   const embeddedLogin = await request(servicePort, '/studio-api/auth/embedded', {
     method: 'POST',
-    body: { token: embeddedGatewayToken, parentOrigin: 'https://ohlao.cfd' }
+    body: { token: embeddedGatewayToken, parentOrigin: 'https://studio.example.com' }
   });
   assert.equal(embeddedLogin.status, 200, embeddedLogin.raw);
   assert.match(embeddedLogin.payload.token, /^[A-Za-z0-9_-]{43}$/);
@@ -243,7 +243,7 @@ try {
   assert.equal(embeddedMe.status, 200);
   const repeatedEmbeddedLogin = await request(servicePort, '/studio-api/auth/embedded', {
     method: 'POST',
-    body: { token: embeddedGatewayToken, parentOrigin: 'https://ohlao.cfd' }
+    body: { token: embeddedGatewayToken, parentOrigin: 'https://studio.example.com' }
   });
   assert.equal(repeatedEmbeddedLogin.status, 200, repeatedEmbeddedLogin.raw);
   assert.equal(repeatedEmbeddedLogin.payload.user.id, embeddedLogin.payload.user.id);
@@ -704,7 +704,7 @@ function startService(port, providerEnv) {
       STUDIO_JOB_CONCURRENCY: '1',
       STUDIO_ALLOWED_ORIGINS: 'http://127.0.0.1',
       STUDIO_EMBED_GATEWAY_BASE_URL: `http://127.0.0.1:${providerPort}`,
-      STUDIO_EMBED_ORIGINS: 'https://ohlao.cfd',
+      STUDIO_EMBED_ORIGINS: 'https://studio.example.com',
       ...providerEnv
     },
     stdio: ['ignore', 'pipe', 'pipe']

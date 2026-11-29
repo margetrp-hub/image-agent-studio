@@ -11,6 +11,14 @@ services:
     depends_on:
       studio-history:
         condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d
+      - /var/cache/nginx
+      - /var/run
+    mem_limit: 256m
+    pids_limit: 128
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -29,6 +37,11 @@ services:
       STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://127.0.0.1:8080}
     volumes:
       - studio-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:

@@ -17,7 +17,7 @@ node_modules/
 # Local legacy/source-material snapshots kept out of the public package
 .claude-plugin/
 agents/
-api/
+/api/
 supabase/
 data/
 gallery.html

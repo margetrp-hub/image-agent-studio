@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
   rechargeEnabled: true,
   creditCodeEnabled: true,
   providerBindingEnabled: true,
-  rechargeShopUrl: 'https://catfk.com/shop/ohlao'
+  rechargeShopUrl: ''
 };
 
 export const SETTING_KEYS = {

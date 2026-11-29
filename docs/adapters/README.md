@@ -6,21 +6,26 @@ The current runtime is intentionally conservative:
 
 - Text-to-image: `POST /v1/images/generations`
 - Image edit and Mask: `POST /v1/images/edits`
-- Prompt helper: `POST /v1/chat/completions`
-- Model sync: `GET /v1/models`
+- Prompt helper & reverse prompt: `POST /v1/chat/completions`
+- Model sync: `GET /v1/models` (or `/v1beta/models` for Gemini native)
+- Native Gemini image generate/edit: `POST /v1beta/models/{model}:generateContent`
+- Asynchronous video generation: `POST /v1/videos` (OpenAI), `POST /v1/videos/generations` (xAI), or `POST /v1/video/generations` (NewAPI/task gateways)
 
 Adapters should normalize provider-specific behavior into that small contract whenever possible. If a provider needs a different upload shape, queue API, video job API, or pricing metadata, add that logic inside the adapter layer instead of leaking provider-specific code into the main workstation UI.
 
 Two adjacent boundaries protect the adapter layer:
 
 - `src/studio/generation/executor.js` owns route labels and queued generation-job payloads.
-- `scripts/studio-service/config.js` owns server-side environment aliases and deployment defaults.
+- `apps/server-go/internal/production/config.go` (alongside compatibility `scripts/studio-service/config.js`) owns server-side environment aliases, `netguard` SSRF validation, and deployment defaults.
 
 ## Current Adapter Families
+
+All 8 registered UI provider IDs (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`) map to these documented adapters:
 
 - [Upstream isolation rules](./upstream-isolation.md)
 - [Compatibility profiles](./compatibility-profiles.md)
 - [OpenAI-compatible](./openai-compatible.md)
+- [Google Gemini native](./gemini.md)
 - [NewAPI-compatible](./newapi.md)
 - [Sub2API-compatible](./sub2api.md)
 - [xAI / Grok-compatible](./xai-compatible.md)

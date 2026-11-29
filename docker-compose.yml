@@ -30,10 +30,18 @@ services:
       STUDIO_HISTORY_UPSTREAM: http://studio-history:8787
       STUDIO_NGINX_CLIENT_MAX_BODY_SIZE: ${STUDIO_NGINX_CLIENT_MAX_BODY_SIZE:-120m}
     ports:
-      - "${STUDIO_PORT:-8080}:8080"
+      - "${STUDIO_BIND_HOST:-127.0.0.1}:${STUDIO_PORT:-8080}:8080"
     depends_on:
       studio-history:
         condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d
+      - /var/cache/nginx
+      - /var/run
+    mem_limit: 256m
+    pids_limit: 128
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -91,11 +99,20 @@ services:
       STUDIO_MAX_BODY_BYTES: ${STUDIO_MAX_BODY_BYTES:-100663296}
       STUDIO_MAX_IMAGE_BYTES: ${STUDIO_MAX_IMAGE_BYTES:-33554432}
       STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      STUDIO_TRUSTED_PROXIES: ${STUDIO_TRUSTED_PROXIES:-}
+      STUDIO_RECHARGE_SHOP_URL: ${STUDIO_RECHARGE_SHOP_URL:-}
+      STUDIO_CREDIT_CODE_PREFIX: ${STUDIO_CREDIT_CODE_PREFIX:-STUDIO}
     volumes:
       - studio-data:/data
       - ${STUDIO_LIBRARY_DIR:-./public}:/app/library:ro
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # Uncomment only when the container must reach a gateway running on the Docker host:
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -129,17 +146,23 @@ services:
       STUDIO_VIDEO_POLL_INTERVAL_MS: ${STUDIO_VIDEO_POLL_INTERVAL_MS:-4000}
       STUDIO_VIDEO_POLL_MAX_TRANSIENT_FAILURES: ${STUDIO_VIDEO_POLL_MAX_TRANSIENT_FAILURES:-450}
       STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      STUDIO_TRUSTED_PROXIES: ${STUDIO_TRUSTED_PROXIES:-}
     ports:
-      - "${STUDIO_GO_PUBLISHED_PORT:-8788}:8788"
+      - "${STUDIO_BIND_HOST:-127.0.0.1}:${STUDIO_GO_PUBLISHED_PORT:-8788}:8788"
     volumes:
       - studio-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8788/studio-api/health >/dev/null"]
+      test: ["CMD", "/usr/local/bin/studio-server", "-healthcheck", "-healthcheck-url", "http://127.0.0.1:8788/studio-api/health"]
       interval: 30s
       timeout: 5s
       retries: 5

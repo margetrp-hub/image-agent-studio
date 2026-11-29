@@ -1,318 +1,85 @@
-# Docker 生产部署
+# Docker 生产部署与容器自托管指南
 
-Docker 配置提供一个完整可运行的 Image Agent Studio：
+Image Agent Studio 提供两种官方 Docker 部署形态，覆盖极简个人使用与网关生产接入：
 
-- `studio-web`：Nginx，负责 `/studio/` 静态前端和 `/studio-api/` 同源服务入口；默认不构建管理页面。
-- `studio-history`：Node 历史/会话服务，负责历史图库、当前画布会话、生成队列和结果资产持久化。
-- `studio-data`：Docker volume，保存每个用户或本地工作区的 `records.json`、`session.json`、`jobs.json` 和图片资产。
+1. **单容器 Go 极简一体版（`deploy/quickstart/docker-compose.go.yml`）** —— 单非 root 容器（`studio-go-allinone`），内置纯 Go 生产服务端、已构建前端与内嵌 SQLite WAL；无需手写 Nginx 配置或外部数据库。
+2. **标准拆分网关 Compose（`docker-compose.yml`）** —— 非特权 Nginx（`nginxinc/nginx-unprivileged:1.27-alpine`，容器端口 `8080`）+ 持久化服务（`studio-history` / `image-agent-studio-history:local`，端口 `8787`）+ 可选 `gradual-go` Profile（`studio-server-go`）。
 
-模型网关不打进镜像。服务通过 `AI_GATEWAY_BASE_URL` 校验 Sub2API / New API 凭据并调用模型；默认不创建 Studio 账号数据库、充值账本或管理接口。
+---
 
-## 1. 准备配置
+## 1. 单容器 Go 极简一体版（推荐个人与小团队）
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+```
+
+- **默认访问地址**：`http://localhost:8080/studio/`
+- **默认认证模式**：`STUDIO_AUTH_MODE=local`（本地私人工作台；首次打开自动弹出 2 步新手预设向导）。
+- **持久化存储**：挂载命名 Docker Volume `studio-go-data` 至容器内 `/data`。
+- **内置运行时加固**：非 root 用户 `studio`（UID 1000）、`read_only: true` 根文件系统 + `/tmp` `tmpfs`、`no-new-privileges:true`、`cap_drop: [ALL]`、`mem_limit`/`pids_limit` 资源约束，内置 `/usr/local/bin/studio-server -healthcheck` 自探活。
+- **回环绑定**：默认绑定 `127.0.0.1:${STUDIO_PORT:-8080}`（可通过 `.env` 或环境中 `STUDIO_BIND_HOST=0.0.0.0` 对反代或局域网开放）。
+
+如需覆盖端口、切换模式（`gateway` / `standalone`）或设置 `STUDIO_BASE_PATH`，请创建 `deploy/quickstart/.env.quickstart` 后执行：
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+```
+
+---
+
+## 2. 标准网关生产 Compose（`docker-compose.yml`）
+
+适合已有 **Sub2API** 或 **New API** 管理用户与额度的生产站点：
+
+- 镜像默认构建：`image-agent-studio-web:local`（同源 Nginx，默认不构建后台页，注入完整 `Content-Security-Policy` 与 `X-Frame-Options: DENY`）与 `image-agent-studio-history:local`（同源 `/studio-api/` 服务）。
 
 ```bash
 cp .env.example .env
-```
-
-最小配置：
-
-```env
-STUDIO_PORT=8080
-AI_GATEWAY_BASE_URL=https://gateway.example.com
-STUDIO_GATEWAY_TYPE=sub2api
-STUDIO_GATEWAY_AUTH=api-key
-VITE_AI_IMAGE_ROUTE=auto
-STUDIO_AUTH_MODE=gateway
-VITE_STUDIO_STANDALONE=false
-VITE_STUDIO_GATEWAY_PROXY=true
-STUDIO_VERSION=1.0.33
-```
-
-`VITE_AI_IMAGE_ROUTE=auto` 表示：
-
-```text
-普通生图       -> /v1/images/generations
-参考图 / Mask  -> /v1/images/edits
-提示词助手     -> /v1/chat/completions
-```
-
-不要把它改成 `responses`，除非你明确要测试 `/v1/responses` 兼容生图路径。
-
-同域代理建议保持：
-
-```env
-VITE_AI_GATEWAY_BASE_URL=
-VITE_AI_GATEWAY_MODEL_BASE_URL=
-VITE_AI_GATEWAY_LOGIN_URL=/login
-VITE_STUDIO_HISTORY_BASE_URL=
-```
-
-浏览器的账号验证、模型同步、提示词助手与持久生成任务都访问 `/studio-api/`，由 Node 调用配置的网关。网关地址使用站点根地址，不带 `/v1`；容器访问宿主机可使用 `host.docker.internal` 和实际网关端口。轻量部署的服务端模型请求限定为此地址。
-
-默认 `api-key` 接入只需使用者填写网关的推理 API Key；通过 `/v1/models` 验证后按 Key 哈希保存独立工作区，服务不把 Key 当成网关账号 ID。关闭标签页后需重新连接；同一 Key 的历史保持不变。换 Key 前在 Studio 导出个人备份，再连接新 Key 恢复。额度、模型权限和扣费全部由网关处理。
-
-已有用户体系需要跨 Key 保持历史时，设置 `STUDIO_GATEWAY_AUTH=account`：
-
-| 网关 | 使用者提供 | 服务校验 |
-| --- | --- | --- |
-| Sub2API | 账号访问令牌（不是推理 Key） | `/api/v1/auth/me`，仅404回退 `/api/v1/user/profile` |
-| New API | 账号访问令牌、用户编号 | `/api/user/self` 与 `New-Api-User`，响应用户必须一致 |
-
-账号接入读取网关现有的可用推理 Key，不自动创建 Key。New API 令牌需具备读取本人资料、列出和读取本人 Key 的权限；网关拒绝时到网关检查授权或使用默认 API Key 接入。没有可用 Key 时界面提供重新连接入口。账号模式的 Sub2API 历史保持原目录，New API 使用独立身份命名空间。
-
-未配置地址显示配置提示；无效/撤销凭据拒绝私有读取和新任务；网关超时或5xx显示暂时不可用，保留输入可重试。重新连接不会自动重发生成任务。已提交的生成结果以任务状态为准，unknown 不能当作失败盲目重试。
-
-旧部署如仍需已有 Studio 账号数据，升级期间显式保留 `STUDIO_AUTH_MODE=standalone`、`VITE_STUDIO_STANDALONE=true` 和原数据卷。此项只为兼容迁移，不是独立 full/lite 仓库。切换身份体系不会自动关联旧账号数据，先按原账号导出备份，再以新身份恢复；不要直接切换生产配置。
-
-## 2. 启动
-
-```bash
+# 编辑 .env：至少填写 AI_GATEWAY_BASE_URL、STUDIO_GATEWAY_TYPE、STUDIO_ALLOWED_ORIGINS
 docker compose --env-file .env.example config
 npm run check:docker
 docker compose up --build -d
 ```
 
-本地默认访问：
-
-```text
-http://localhost:8080/studio/
-```
-
-检查：
-
-```bash
-docker compose ps
-docker compose logs -f studio-web
-docker compose logs -f studio-history
-curl -I http://localhost:8080/studio/
-curl http://localhost:8080/studio-api/health
-npm run ops:self-check
-```
-
-健康检查应返回类似：
-
-```json
-{"ok":true,"service":"image-agent-studio-history","version":"1.0.0"}
-```
-
-部分旧部署可能还会看到 `legacyService` 字段，这是兼容旧监控的提示，不影响项目名称和部署形态。
-
-## 3. 持久化
-
-默认数据保存在 Compose 项目的 `studio-data` volume：
-
-```bash
-docker volume ls | grep studio-data
-docker volume inspect image-agent-studio_studio-data
-```
-
-数据结构：
-
-```text
-/data/users/<user-hash>/records.json
-/data/users/<user-hash>/session.json
-/data/users/<user-hash>/jobs.json
-/data/users/<user-hash>/assets/<record-id>/*.png
-```
-
-不要执行：
-
-```bash
-docker compose down -v
-```
-
-除非你明确要清空历史图库、当前会话、队列任务和生成图片。
-
-## 4. 备份和恢复
-
-Volume 级备份：
-
-```bash
-docker run --rm \
-  -v image-agent-studio_studio-data:/data:ro \
-  -v "$PWD/backups":/backup \
-  alpine tar czf /backup/studio-data-backup.tgz -C /data .
-```
-
-恢复：
-
-```bash
-docker run --rm \
-  -v image-agent-studio_studio-data:/data \
-  -v "$PWD/backups":/backup \
-  alpine sh -c 'cd /data && tar xzf /backup/studio-data-backup.tgz'
-```
-
-如果 Compose 项目名不同，volume 前缀也会不同。用 `docker volume ls | grep studio-data` 查实际名称。
-
-有登录 token/API token 时，也可以使用应用级备份：
-
-```bash
-STUDIO_HISTORY_BASE_URL=https://studio.example.com \
-STUDIO_BACKUP_TOKEN='your-token' \
-npm run ops:backup
-```
-
-## 5. 更新
-
-常规更新：
-
-```bash
-git pull
-npm run check:docker
-docker compose build
-docker compose up -d
-npm run ops:self-check
-```
-
-如果服务器 `.env` 已经配置好 `STUDIO_HISTORY_BASE_URL`、`STUDIO_PUBLIC_BASE_URL` 和 `STUDIO_BACKUP_TOKEN`，可以用：
-
-```bash
-npm run ops:upgrade
-```
-
-`ops:upgrade` 默认会先备份，备份失败会中止升级。只有已有外部备份时才显式跳过：
-
-```bash
-STUDIO_SKIP_BACKUP=true npm run ops:upgrade
-```
-
-本仓库默认使用本地构建镜像：
-
-```text
-image-agent-studio-web:local
-image-agent-studio-history:local
-```
-
-如果没有远端镜像仓库，`docker compose pull` 可能失败；这种场景可以显式跳过 pull：
-
-```bash
-STUDIO_SKIP_PULL=true npm run ops:upgrade
-```
-
-## 6. 外层 Nginx
-
-独立子域名推荐把整个子域名转给 Docker Nginx：
-
-```nginx
-server {
-    listen 80;
-    server_name studio.example.com;
-
-    client_max_body_size 120m;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_http_version 1.1;
-        proxy_buffering off;
-        proxy_read_timeout 900s;
-        proxy_send_timeout 900s;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-如果只能挂在现有站点的 `/studio/` 下：
-
-```nginx
-location /studio/ {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-
-location /studio-api/ {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    client_max_body_size 120m;
-    proxy_buffering off;
-    proxy_cache off;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-
-location /api/ {
-    proxy_pass http://127.0.0.1:8080;
-}
-
-location /login {
-    proxy_pass http://127.0.0.1:8080;
-}
-
-location /v1/ {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_buffering off;
-    proxy_read_timeout 900s;
-    proxy_send_timeout 900s;
-}
-```
-
-改完后：
-
-```bash
-sudo nginx -t
-sudo systemctl reload nginx
-curl -I https://studio.example.com/studio/
-curl https://studio.example.com/studio-api/health
-curl -s https://studio.example.com/studio/ | grep 'studio-assets'
-```
-
-## 7. 素材库保护
-
-开源包默认带轻量 starter 数据。如果要保护完整提示词和素材库：
+最小 `.env` 示例：
 
 ```env
-VITE_STUDIO_LIBRARY_AUTH_REQUIRED=true
-STUDIO_LIBRARY_DIR=/srv/image-agent-studio-library
+STUDIO_BIND_HOST=127.0.0.1
+STUDIO_PORT=8080
+AI_GATEWAY_BASE_URL=https://gateway.example.com
+STUDIO_GATEWAY_TYPE=sub2api
+STUDIO_GATEWAY_AUTH=api-key
+STUDIO_AUTH_MODE=gateway
+STUDIO_ALLOWED_ORIGINS=https://studio.example.com
+STUDIO_VERSION=1.0.33
 ```
 
-把库文件放到：
+### 反向代理子路径、Trusted Proxies 与访问宿主机网关
 
-```text
-/srv/image-agent-studio-library/cases.json
-/srv/image-agent-studio-library/inspirations.json
-/srv/image-agent-studio-library/style-library.json
-/srv/image-agent-studio-library/image-library/
-```
+- 若工作台前面还有独立 Nginx / Caddy / Traefik / Cloudflare，请设置 `STUDIO_TRUSTED_PROXIES`（逗号分隔 CIDR/IP，例如 `10.0.0.0/8,172.16.0.0/12`），确保服务端仅信任来自反代的 `X-Forwarded-For` / `X-Forwarded-Proto`。
+- 若部署于子路径（例如 `/studio`），可在 Go 服务设置 `STUDIO_BASE_PATH=/studio`。
+- 默认配置已移除 `host.docker.internal:host-gateway` 注入；若容器需要直连宿主机网关，可按 `docker-compose.yml` 注释按需取消 `extra_hosts` 注释并在必要时显式启用 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`。
 
-前端会通过 `/studio-api/library` 和 `/studio-api/library-assets/...` 登录后读取，避免直接暴露 `/studio/cases.json` 和 `/studio/images/`。
+---
 
-## 8. 常见问题
-
-### `/studio-api/health` 正常，但历史为空
-
-`STUDIO_AUTH_MODE=gateway` 需要用户登录后的 Bearer token。独立部署可先用 `STUDIO_AUTH_MODE=local`。
-
-### 生成图刷新后丢失
-
-确认 `studio-history` 正常运行，并且没有执行过 `docker compose down -v`。
-
-### JS/CSS 返回 `text/html`
-
-静态资源没有命中真实文件。检查：
+## 3. 常用运维、备份与升级自检
 
 ```bash
-curl -I http://localhost:8080/studio/studio-assets/<file>.js
+# 校验 Compose 语法、只读容器加固、CSP 及 quickstart/lite 契约
+npm run check:docker
+
+# 全流程容器端到端回归（含构建、会话持久化与重启恢复）
+npm run smoke:docker
+
+# 生产升级前后自动备份与状态自检
+npm run ops:self-check
+npm run ops:upgrade
+
+# 显式跳过备份或跳过镜像拉取的离线升级标志（仅在已自行备份时使用）
+STUDIO_SKIP_BACKUP=true STUDIO_SKIP_PULL=true npm run ops:upgrade
+
+# 查看实时健康探活
+curl -fsS http://127.0.0.1:8080/studio-api/health
 ```
 
-正确结果应是 `application/javascript`，不是 `text/html`。
-
-### 容器连不上宿主机网关
-
-项目默认配置：
-
-```yaml
-extra_hosts:
-  - "host.docker.internal:host-gateway"
-```
-
-如果仍失败，直接在 `.env` 把 `AI_GATEWAY_BASE_URL` 改成网关的内网 IP 或域名（若指向宿主机或内网服务，请显式设置 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`）。旧的 `SUB2API_BASE_URL` 仍可作为兼容别名使用。
+> 警告：除非确定要彻底清空用户历史、画布会话、任务队列与本地生成图片，切勿执行 `docker compose down -v`。

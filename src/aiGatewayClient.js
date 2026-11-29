@@ -12,26 +12,25 @@ import {
   shouldFallbackToImagesTransport
 } from './gateway/index.js';
 import { PROVIDER_VIDEO_TRANSPORTS, normalizeImageRouteMode, normalizeProviderId } from './studio/providers/index.js';
-import { createAssetBlobCache } from './studio/util/assetBlobCache.js';
-
+import { normalizeProviderEndpoint } from './studio/util/urlNormalize.js';
 import { authorizedLaunchParams, receiveAuthorizedLaunch } from './studio/auth/authorizedLaunch.js';
+import {
+  PROVIDER_SETTINGS_KEY,
+  LEGACY_PROVIDER_SETTINGS_KEY,
+  MANUAL_PROVIDER_SECRET_KEY,
+  createAuthStorage,
+  ensureDesktopWorkspaceToken,
+  getDesktopWorkspaceToken,
+  trimTrailingSlash
+} from './studio/api/authStorage.js';
+import { createStudioAssetFetcher } from './studio/api/assetCache.js';
+import { createStudioHistoryClientClass } from './studio/api/historyClient.js';
 
-const SESSION_KEY = 'sub2api-studio:session:v1';
-const STANDALONE_SESSION_KEY = 'image-agent-studio:session:v1';
-const SELECTED_KEY_ID = 'sub2api-studio:selected-key-id:v1';
-const PROVIDER_SETTINGS_KEY = 'image-sub2api-studio:provider-settings:v1';
-const LEGACY_PROVIDER_SETTINGS_KEY = 'ohlaoo-studio:provider-settings:v1';
-const MANUAL_PROVIDER_SECRET_KEY = 'image-sub2api-studio:manual-provider-secret:v1';
-const STUDIO_WORKSPACE_TOKEN_KEY = 'ai-image-workbench:workspace-token:v1';
-const SUB2API_TOKEN_KEY = 'auth_token';
-const SUB2API_REFRESH_TOKEN_KEY = 'refresh_token';
-const SUB2API_USER_KEY = 'auth_user';
-const SUB2API_EXPIRES_AT_KEY = 'token_expires_at';
+export { ensureDesktopWorkspaceToken, getDesktopWorkspaceToken };
 
 const viteEnv = import.meta.env || {};
 export const STUDIO_STANDALONE = String(viteEnv.VITE_STUDIO_STANDALONE || '').toLowerCase() === 'true';
 export const STUDIO_GATEWAY_PROXY = !STUDIO_STANDALONE && String(viteEnv.VITE_STUDIO_GATEWAY_PROXY || '').toLowerCase() === 'true';
-const GATEWAY_SESSION_KEY = 'image-agent-studio:gateway-session:v1';
 const envBaseUrl = viteEnv.VITE_AI_GATEWAY_BASE_URL || viteEnv.VITE_SUB2API_BASE_URL || '';
 const envGatewayBaseUrl = viteEnv.VITE_AI_GATEWAY_MODEL_BASE_URL || viteEnv.VITE_SUB2API_GATEWAY_BASE_URL || '';
 const envLoginUrl = viteEnv.VITE_AI_GATEWAY_LOGIN_URL || viteEnv.VITE_SUB2API_LOGIN_URL || '';
@@ -44,11 +43,6 @@ const envResponsesModel = String(envResponsesModelRaw).trim() === 'gpt-5.4'
   : String(envResponsesModelRaw).trim();
 const envResponsesPartialImages = Number(viteEnv.VITE_AI_RESPONSES_PARTIAL_IMAGES || viteEnv.VITE_SUB2API_RESPONSES_PARTIAL_IMAGES || 2);
 const envPromptOptimizerModel = viteEnv.VITE_AI_PROMPT_OPTIMIZER_MODEL || viteEnv.VITE_SUB2API_PROMPT_OPTIMIZER_MODEL || '';
-const STUDIO_ASSET_BLOB_CACHE_LIMIT = 80;
-const STUDIO_ASSET_FAILURE_TTL_MS = 5 * 60 * 1000;
-const studioAssetBlobCache = createAssetBlobCache({ maxEntries: STUDIO_ASSET_BLOB_CACHE_LIMIT });
-const studioAssetRequests = new Map();
-const studioAssetFailureCache = new Map();
 const STANDALONE_PROVIDER_KEY = Object.freeze({
   id: 'studio-managed',
   name: 'Studio Managed Provider',
@@ -73,10 +67,6 @@ const providerDefaults = {
   partialImages: normalizePartialImageCount(envResponsesPartialImages)
 };
 
-function trimTrailingSlash(value) {
-  return String(value || '').replace(/\/+$/, '');
-}
-
 function defaultDevSub2ApiOrigin() {
   if (!viteEnv.DEV) return '';
   if (viteEnv.VITE_DEV_AI_GATEWAY_PROXY_TARGET || viteEnv.VITE_DEV_SUB2API_PROXY_TARGET) return '';
@@ -87,6 +77,49 @@ function defaultDevSub2ApiOrigin() {
   return '';
 }
 
+const {
+  readJsonStorage,
+  persistUrlTokens,
+  embeddedLaunchParams,
+  clearEmbeddedLaunchParams,
+  isEmbeddedStudioLaunch,
+  loadSub2ApiSession,
+  authHeadersFromSession,
+  studioWorkspaceToken,
+  studioAuthHeaders,
+  studioAuthHeadersAsync,
+  loadSession,
+  saveSession,
+  clearSession,
+  loadSelectedKeyId,
+  saveSelectedKeyId,
+  getLoginUrl,
+  readManualProviderSecret,
+  writeManualProviderSecret
+} = createAuthStorage({
+  standalone: STUDIO_STANDALONE,
+  gatewayProxy: STUDIO_GATEWAY_PROXY,
+  baseUrl: viteEnv.BASE_URL || '',
+  envBaseUrl,
+  envLoginUrl,
+  defaultDevOrigin: defaultDevSub2ApiOrigin
+});
+
+const { cachedStudioAssetBlob } = createStudioAssetFetcher({
+  studioWorkspaceToken,
+  studioAuthHeadersAsync
+});
+
+export {
+  isEmbeddedStudioLaunch,
+  loadSession,
+  saveSession,
+  clearSession,
+  loadSelectedKeyId,
+  saveSelectedKeyId,
+  getLoginUrl
+};
+
 function normalizeApiBaseUrl(value) {
   const raw = trimTrailingSlash(value || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin);
   if (raw.endsWith('/api/v1')) return raw;
@@ -95,19 +128,14 @@ function normalizeApiBaseUrl(value) {
 
 function normalizeGatewayBaseUrl(value) {
   const input = String(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin).trim();
-  const cleaned = trimTrailingSlash(
-    input
-      .replace(/\/v1\/(?:images\/(?:generations|edits|variations)|chat\/completions|responses|models|videos)\/?$/i, '/v1')
-      .replace(/\/(?:images\/(?:generations|edits|variations)|chat\/completions|models)\/?$/i, '')
-  );
-  if (cleaned.endsWith('/v1')) return cleaned;
-  return `${cleaned}/v1`;
+  const normalized = trimTrailingSlash(normalizeProviderEndpoint(input, 'openai-compatible').url || input);
+  if (!normalized) return '';
+  return normalized.endsWith('/v1') ? normalized : `${normalized}/v1`;
 }
 
 function normalizeGeminiGatewayBaseUrl(value) {
-  return trimTrailingSlash(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin)
-    .replace(/\/v1beta(?:\/models(?:\/[^/?#]+(?::[A-Za-z0-9_]+)?)?)?$/i, '')
-    .replace(/\/v1$/i, '');
+  const input = String(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin).trim();
+  return trimTrailingSlash(normalizeProviderEndpoint(input, 'gemini-compatible').url || input);
 }
 
 function imageAspectRatioFromSize(size) {
@@ -302,27 +330,6 @@ export function getDefaultProviderSettings() {
   return normalizeProviderSettings(providerDefaults);
 }
 
-function readManualProviderSecret() {
-  try {
-    return sessionStorage.getItem(MANUAL_PROVIDER_SECRET_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-function writeManualProviderSecret(value) {
-  try {
-    const secret = String(value || '');
-    if (secret) {
-      sessionStorage.setItem(MANUAL_PROVIDER_SECRET_KEY, secret);
-    } else {
-      sessionStorage.removeItem(MANUAL_PROVIDER_SECRET_KEY);
-    }
-  } catch {
-    // Session-only manual secrets are a convenience, not required for boot.
-  }
-}
-
 function providerSettingsForStorage(settings) {
   if (STUDIO_STANDALONE) {
     const normalized = normalizeProviderSettings(settings);
@@ -407,87 +414,6 @@ export function saveProviderSettings(settings) {
   return nextSettings;
 }
 
-export function getLoginUrl() {
-  if (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) {
-    const currentPath = String(window.location.pathname || '');
-    const inferredBase = currentPath === '/studio' || currentPath.startsWith('/studio/')
-      ? '/studio/'
-      : '/';
-    const configuredBase = String(viteEnv.BASE_URL || '').trim();
-    const basePath = configuredBase && configuredBase !== '/' ? configuredBase : inferredBase;
-    const appBase = new URL(basePath.endsWith('/') ? basePath : `${basePath}/`, window.location.origin);
-    const loginUrl = new URL('login.html', appBase);
-    const safeUrl = new URL(window.location.href);
-    for (const key of ['token', 'access_token', 'refresh_token', 'user_id', 'ui_mode', 'src_host', 'src_url']) {
-      safeUrl.searchParams.delete(key);
-    }
-    loginUrl.searchParams.set('redirect', `${safeUrl.pathname}${safeUrl.search}${safeUrl.hash}`);
-    return loginUrl.toString();
-  }
-  const loginBase = envLoginUrl || `${trimTrailingSlash(envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin)}/login`;
-  const loginUrl = new URL(loginBase, window.location.origin);
-  const localRedirect = `${window.location.pathname}${window.location.search || ''}${window.location.hash || ''}`;
-  if (!loginUrl.searchParams.has('redirect')) {
-    loginUrl.searchParams.set('redirect', localRedirect);
-  }
-  return loginUrl.toString();
-}
-
-function readJsonStorage(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || 'null');
-  } catch {
-    return null;
-  }
-}
-
-function persistUrlTokens() {
-  const params = new URLSearchParams(window.location.search);
-  const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
-  const hashParams = new URLSearchParams(hash);
-  const accessToken = params.get('access_token') || params.get('token') || hashParams.get('access_token') || hashParams.get('token');
-  if (!accessToken) return false;
-
-  const refreshToken = params.get('refresh_token') || hashParams.get('refresh_token') || '';
-  const expiresIn = Number(params.get('expires_in') || hashParams.get('expires_in') || 0);
-  const redirect = params.get('redirect') || hashParams.get('redirect') || '';
-
-  localStorage.setItem(SUB2API_TOKEN_KEY, accessToken);
-  if (refreshToken) localStorage.setItem(SUB2API_REFRESH_TOKEN_KEY, refreshToken);
-  if (Number.isFinite(expiresIn) && expiresIn > 0) {
-    localStorage.setItem(SUB2API_EXPIRES_AT_KEY, String(Date.now() + expiresIn * 1000));
-  }
-
-  const nextUrl = redirect && redirect.startsWith('/')
-    ? redirect
-    : `${window.location.pathname}${window.location.search ? window.location.search.replace(/[?&](access_token|token|refresh_token|expires_in|token_type|user_id|ui_mode|src_host|src_url|redirect)=[^&]*/g, '').replace(/^&/, '?') : ''}`;
-  window.history.replaceState(null, '', nextUrl || window.location.pathname);
-  return true;
-}
-
-function embeddedLaunchParams() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('ui_mode') !== 'embedded') return null;
-  const token = params.get('token') || params.get('access_token') || '';
-  if (!token) return null;
-  return {
-    token,
-    parentOrigin: params.get('src_host') || ''
-  };
-}
-
-function clearEmbeddedLaunchParams() {
-  const next = new URL(window.location.href);
-  for (const key of ['token', 'access_token', 'user_id', 'ui_mode', 'src_host', 'src_url']) {
-    next.searchParams.delete(key);
-  }
-  window.history.replaceState(null, '', `${next.pathname}${next.search}${next.hash}`);
-}
-
-export function isEmbeddedStudioLaunch() {
-  return Boolean(authorizedLaunchParams() || embeddedLaunchParams());
-}
-
 let authorizedBootstrap;
 export async function bootstrapEmbeddedSession() {
   if (!STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY) return null;
@@ -518,164 +444,6 @@ async function exchangeEmbeddedSession(launch, signal) {
   if (signal?.aborted) throw new Error('AUTHORIZATION_CANCELLED');
   saveSession(session);
   return session;
-}
-
-function loadSub2ApiSession() {
-  persistUrlTokens();
-  const accessToken = localStorage.getItem(SUB2API_TOKEN_KEY);
-  if (!accessToken) return null;
-
-  return {
-    accessToken,
-    refreshToken: localStorage.getItem(SUB2API_REFRESH_TOKEN_KEY) || '',
-    expiresAt: Number(localStorage.getItem(SUB2API_EXPIRES_AT_KEY) || 0),
-    user: readJsonStorage(SUB2API_USER_KEY)
-  };
-}
-
-function authHeadersFromSession(session) {
-  return session?.accessToken
-    ? { Authorization: `Bearer ${session.accessToken}`, ...(session.gatewayType === 'newapi' && session.credentialMode === 'account' && session.user?.id ? { 'New-Api-User': String(session.user.id) } : {}) }
-    : {};
-}
-
-function studioWorkspaceToken() {
-  if (STUDIO_STANDALONE) return '';
-  try {
-    let token = localStorage.getItem(STUDIO_WORKSPACE_TOKEN_KEY);
-    if (!token) {
-      const random = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      token = `local-${random}`;
-      localStorage.setItem(STUDIO_WORKSPACE_TOKEN_KEY, token);
-    }
-    return token;
-  } catch {
-    return 'local-browser';
-  }
-}
-
-function studioAuthHeaders(session) {
-  if (session?.accessToken) return authHeadersFromSession(session);
-  if (STUDIO_STANDALONE) return {};
-  return { Authorization: `Bearer ${studioWorkspaceToken()}` };
-}
-
-function studioAssetCacheKey(baseUrl, url, session) {
-  const userId = session?.user?.id || session?.user?.email || session?.accessToken || studioWorkspaceToken() || 'anonymous';
-  return `${userId}:${trimTrailingSlash(baseUrl)}:${url}`;
-}
-
-async function cachedStudioAssetBlob({ baseUrl, url, session }) {
-  const cacheKey = studioAssetCacheKey(baseUrl, url, session);
-  const failedAt = studioAssetFailureCache.get(cacheKey);
-  if (failedAt && Date.now() - failedAt < STUDIO_ASSET_FAILURE_TTL_MS) {
-    throw new Error('ASSET_RECENTLY_FAILED');
-  }
-  if (failedAt) studioAssetFailureCache.delete(cacheKey);
-
-  const cached = studioAssetBlobCache.get(cacheKey);
-  if (cached) return cached;
-  if (studioAssetRequests.has(cacheKey)) return studioAssetRequests.get(cacheKey);
-
-  const pending = fetch(`${baseUrl}${url}`, {
-    signal: AbortSignal.timeout(45000),
-    headers: studioAuthHeaders(session)
-  }).then(async (response) => {
-    if (!response.ok) throw new Error(`HTTP_${response.status}`);
-    return response.blob();
-  });
-  studioAssetRequests.set(cacheKey, pending);
-
-  try {
-    const blob = await pending;
-    studioAssetBlobCache.set(cacheKey, blob);
-    return blob;
-  } catch (error) {
-    studioAssetFailureCache.set(cacheKey, Date.now());
-    while (studioAssetFailureCache.size > STUDIO_ASSET_BLOB_CACHE_LIMIT) {
-      const oldestKey = studioAssetFailureCache.keys().next().value;
-      studioAssetFailureCache.delete(oldestKey);
-    }
-    throw error;
-  } finally {
-    studioAssetRequests.delete(cacheKey);
-  }
-}
-
-export function loadSession() {
-  if (STUDIO_GATEWAY_PROXY) {
-    try {
-      const session = JSON.parse(sessionStorage.getItem(GATEWAY_SESSION_KEY) || 'null');
-      return session?.accessToken ? session : null;
-    } catch { return null; }
-  }
-  if (STUDIO_STANDALONE) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(STANDALONE_SESSION_KEY) || 'null');
-      return parsed?.accessToken ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-  try {
-    const sub2ApiSession = loadSub2ApiSession();
-    if (sub2ApiSession?.accessToken) return sub2ApiSession;
-
-    const parsed = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-    if (parsed?.accessToken) return parsed;
-    return null;
-  } catch {
-    return loadSub2ApiSession();
-  }
-}
-
-export function saveSession(session) {
-  if (STUDIO_GATEWAY_PROXY) {
-    sessionStorage.setItem(GATEWAY_SESSION_KEY, JSON.stringify(session));
-    return;
-  }
-  if (STUDIO_STANDALONE) {
-    localStorage.setItem(STANDALONE_SESSION_KEY, JSON.stringify(session));
-    return;
-  }
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  if (session.accessToken) localStorage.setItem(SUB2API_TOKEN_KEY, session.accessToken);
-  if (session.refreshToken) localStorage.setItem(SUB2API_REFRESH_TOKEN_KEY, session.refreshToken);
-  if (session.expiresAt) localStorage.setItem(SUB2API_EXPIRES_AT_KEY, String(session.expiresAt));
-  if (session.user) localStorage.setItem(SUB2API_USER_KEY, JSON.stringify(session.user));
-}
-
-export function clearSession() {
-  if (STUDIO_GATEWAY_PROXY) {
-    sessionStorage.removeItem(GATEWAY_SESSION_KEY);
-    localStorage.removeItem(SELECTED_KEY_ID);
-    return;
-  }
-  if (STUDIO_STANDALONE) {
-    localStorage.removeItem(STANDALONE_SESSION_KEY);
-    localStorage.removeItem(SELECTED_KEY_ID);
-    return;
-  }
-  localStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(SELECTED_KEY_ID);
-  localStorage.removeItem(SUB2API_TOKEN_KEY);
-  localStorage.removeItem(SUB2API_REFRESH_TOKEN_KEY);
-  localStorage.removeItem(SUB2API_USER_KEY);
-  localStorage.removeItem(SUB2API_EXPIRES_AT_KEY);
-  localStorage.removeItem('sub2api-studio:api-base-url:v1');
-  localStorage.removeItem('sub2api-studio:gateway-base-url:v1');
-}
-
-export function loadSelectedKeyId() {
-  if (STUDIO_STANDALONE) return null;
-  const value = localStorage.getItem(SELECTED_KEY_ID);
-  return value ? Number(value) : null;
-}
-
-export function saveSelectedKeyId(keyId) {
-  if (STUDIO_STANDALONE) return;
-  if (keyId) localStorage.setItem(SELECTED_KEY_ID, String(keyId));
-  else localStorage.removeItem(SELECTED_KEY_ID);
 }
 
 function normalizeResponseData(payload) {
@@ -1080,13 +848,19 @@ export class AiGatewayClient {
     }
 
     const requestBase = STUDIO_GATEWAY_PROXY && path.startsWith('/prompt/') ? getConfiguredBaseUrls().studioHistoryBaseUrl + '/studio-api' : this.apiBaseUrl;
+    const isStudioBackendCall = requestBase.includes('/studio-api');
+    const resolvedAuthHeaders = skipAuth
+      ? {}
+      : isStudioBackendCall
+        ? await studioAuthHeadersAsync(this.session)
+        : this.authHeaders();
     const response = await fetch(`${requestBase}${path}`, {
       ...fetchOptions,
       ...(signal ? { signal } : {}),
       headers: {
         'Content-Type': 'application/json',
         ...headers,
-        ...(skipAuth ? {} : this.authHeaders())
+        ...resolvedAuthHeaders
       }
     });
 
@@ -1709,6 +1483,11 @@ export class AiGatewayClient {
       models = await this.listGatewayModelsViaStudio({ apiKey, gatewayBaseUrl: resolvedGatewayBaseUrl, signal });
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
+      const errorCode = String(error?.payload?.error?.code || error?.payload?.error || error?.payload?.code || '');
+      const hasStructuredBackendError = Boolean(error?.status >= 400 && error?.status < 500 && (error?.status !== 404 || error?.payload?.ok === false || error?.payload?.error));
+      if (hasStructuredBackendError || ['INVALID_PROVIDER_URL', 'PROVIDER_URL_NOT_ALLOWED', 'INVALID_GATEWAY_URL', 'AUTH_REQUIRED'].includes(errorCode)) {
+        throw error;
+      }
       const response = await fetch(`${resolvedGatewayBaseUrl}/models`, {
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -1767,11 +1546,12 @@ export class AiGatewayClient {
         gatewayBaseUrl: normalizeGatewayBaseUrl(gatewayBaseUrl || this.gatewayBaseUrl),
         providerType: this.providerSettings.providerId
       };
+    const authHeaders = await studioAuthHeadersAsync(this.session);
     const response = await fetch(`${historyBaseUrl}/studio-api/model-sync`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...studioAuthHeaders(this.session)
+        ...authHeaders
       },
       body: JSON.stringify(body),
       ...(signal ? { signal } : {})
@@ -2377,286 +2157,10 @@ export function getVideoUrls(payload) {
   return [...new Set(urls.filter(Boolean))];
 }
 
-export class StudioHistoryClient {
-  constructor({ baseUrl, session } = {}) {
-    const bases = getConfiguredBaseUrls();
-    this.baseUrl = STUDIO_STANDALONE
-      ? trimTrailingSlash(window.location.origin)
-      : trimTrailingSlash(baseUrl || bases.studioHistoryBaseUrl);
-    this.session = session || loadSession();
-  }
-
-  async request(path, options = {}) {
-    const response = await fetch(`${this.baseUrl}/studio-api${path}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...studioAuthHeaders(this.session),
-        ...(options.headers || {})
-      }
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload?.ok === false) {
-      const rawError = payload?.error;
-      const errorCode = typeof rawError === 'string'
-        ? rawError
-        : rawError?.code || payload?.code || `HTTP_${response.status}`;
-      const errorMessage = typeof rawError === 'object'
-        ? rawError?.message || rawError?.code
-        : rawError || payload?.message || `HTTP_${response.status}`;
-      const error = new Error(String(errorMessage));
-      error.code = String(errorCode);
-      error.status = response.status;
-      error.payload = payload;
-      error.requestId = payload?.request_id
-        || payload?.requestId
-        || rawError?.request_id
-        || rawError?.requestId
-        || '';
-      throw error;
-    }
-    return payload;
-  }
-
-  async listRecords({ limit = 30, offset = 0 } = {}) {
-    const params = new URLSearchParams();
-    if (limit) params.set('limit', String(limit));
-    if (offset) params.set('offset', String(offset));
-    const payload = await this.request(`/history${params.toString() ? `?${params}` : ''}`);
-    const records = Array.isArray(payload.records) ? payload.records : [];
-    return {
-      records,
-      total: Number(payload.total || records.length),
-      nextOffset: payload.nextOffset === null || payload.nextOffset === undefined ? null : Number(payload.nextOffset)
-    };
-  }
-
-  async listLibrary({ signal, limit, offset, q, category, source } = {}) {
-    const params = new URLSearchParams();
-    if (limit) params.set('limit', String(limit));
-    if (offset) params.set('offset', String(offset));
-    if (q) params.set('q', String(q));
-    if (category) params.set('category', String(category));
-    if (source) params.set('source', String(source));
-    const query = params.toString();
-    const payload = await this.request(`/library${query ? `?${query}` : ''}`, { signal });
-    return {
-      ...payload,
-      cases: Array.isArray(payload.cases) ? payload.cases : []
-    };
-  }
-
-  async getLibraryCase(caseId) {
-    const payload = await this.request(`/library/${encodeURIComponent(caseId)}`);
-    return payload.case || null;
-  }
-
-  async listCommunityPrompts() {
-    const payload = await this.request('/community-prompts');
-    return Array.isArray(payload.items) ? payload.items : [];
-  }
-
-  async createCommunityPrompt(item) {
-    const payload = await this.request('/community-prompts', {
-      method: 'POST',
-      body: JSON.stringify(item)
-    });
-    return payload.item || null;
-  }
-
-  async reactCommunityPrompt(promptId, action) {
-    const payload = await this.request(`/community-prompts/${encodeURIComponent(promptId)}/reaction`, {
-      method: 'POST',
-      body: JSON.stringify({ action })
-    });
-    return payload.item || null;
-  }
-
-  async withdrawCommunityPrompt(promptId) {
-    await this.request(`/community-prompts/${encodeURIComponent(promptId)}`, { method: 'DELETE' });
-  }
-
-  async getPromptPreset(presetId) {
-    const payload = await this.request(`/prompt-presets/${encodeURIComponent(presetId)}`);
-    return payload.preset || null;
-  }
-
-  async getVideoInspiration(inspirationId) {
-    const payload = await this.request(`/video-inspirations/${encodeURIComponent(inspirationId)}`);
-    return payload.inspiration || null;
-  }
-
-  async getCurrentSession(sessionId = '') {
-    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
-    const payload = await this.request(`/session${query}`);
-    return payload.session || null;
-  }
-
-  async saveCurrentSession(session) {
-    const sessionId = String(session?.sessionId || '').trim();
-    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
-    const payload = await this.request(`/session${query}`, {
-      method: 'POST',
-      body: JSON.stringify(session)
-    });
-    return payload.session || session;
-  }
-
-  async clearCurrentSession(sessionId = '') {
-    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
-    await this.request(`/session${query}`, { method: 'DELETE' });
-  }
-
-  async createGenerationJob(job) {
-    const payload = await this.request('/generation-jobs', {
-      method: 'POST',
-      body: JSON.stringify(job)
-    });
-    return payload.job || null;
-  }
-
-  async listGenerationJobs({ sessionId = '', limit = 40 } = {}) {
-    const params = new URLSearchParams();
-    if (sessionId) params.set('sessionId', sessionId);
-    if (limit) params.set('limit', String(limit));
-    const payload = await this.request(`/generation-jobs${params.toString() ? `?${params}` : ''}`);
-    return Array.isArray(payload.jobs) ? payload.jobs : [];
-  }
-
-  async getGenerationJob(jobId) {
-    const payload = await this.request(`/generation-jobs/${encodeURIComponent(jobId)}`);
-    return payload.job || null;
-  }
-
-  async cancelGenerationJob(jobId) {
-    const payload = await this.request(`/generation-jobs/${encodeURIComponent(jobId)}`, { method: 'DELETE' });
-    return payload.job || null;
-  }
-
-  async saveRecord(record) {
-    const payload = await this.request('/history', {
-      method: 'POST',
-      body: JSON.stringify(record)
-    });
-    return payload.record || record;
-  }
-
-  async deleteRecord(recordId) {
-    await this.request(`/history/${encodeURIComponent(recordId)}`, { method: 'DELETE' });
-  }
-
-  async clearRecords() {
-    await this.request('/history', { method: 'DELETE' });
-  }
-
-  async resolveAssetUrl(url) {
-    const value = String(url || '');
-    if (
-      !value.startsWith('/studio-api/history/')
-      && !value.startsWith('/studio-api/generation-jobs/')
-      && !value.startsWith('/studio-api/community-prompts/')
-      && !value.startsWith('/studio-api/library-assets/')
-    ) return value;
-    const blob = await cachedStudioAssetBlob({ baseUrl: this.baseUrl, url: value, session: this.session });
-    return URL.createObjectURL(blob);
-  }
-
-  async resolveSessionAssets(session) {
-    if (!session) return null;
-    const resultUrls = Array.isArray(session.results) ? session.results : [];
-    const videoUrls = Array.isArray(session.videoResults) ? session.videoResults : [];
-    const canvasNodes = Array.isArray(session.canvasNodes) ? session.canvasNodes : [];
-    return {
-      ...session,
-      persistedResults: resultUrls,
-      persistedVideoResults: videoUrls,
-      results: resultUrls,
-      videoResults: videoUrls,
-      canvasNodes: canvasNodes.map((node, index) => ({
-        ...node,
-        persistedUrl: canvasNodes[index]?.url || ''
-      }))
-    };
-  }
-
-  async resolveRecordAssets(record) {
-    const resultUrls = Array.isArray(record?.resultUrls) ? record.resultUrls : [];
-    return {
-      ...record,
-      displayResultUrls: resultUrls
-    };
-  }
-
-  subscribeGenerationJobs({ sessionId = '', onJob, onSnapshot, onError, signal } = {}) {
-    const controller = new AbortController();
-    const onAbort = () => controller.abort();
-    if (signal) {
-      if (signal.aborted) controller.abort();
-      else signal.addEventListener('abort', onAbort, { once: true });
-    }
-    const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
-    const url = `${this.baseUrl}/studio-api/generation-jobs/stream${query}`;
-    (async () => {
-      try {
-        const response = await fetch(url, {
-          headers: {
-            Accept: 'text/event-stream',
-            ...studioAuthHeaders(this.session)
-          },
-          signal: controller.signal
-        });
-        if (!response.ok || !response.body) {
-          throw new Error(`JOB_STREAM_HTTP_${response.status}`);
-        }
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let eventName = 'message';
-        let dataLines = [];
-        const dispatch = () => {
-          if (!dataLines.length) {
-            eventName = 'message';
-            return;
-          }
-          const rawData = dataLines.join('\n');
-          dataLines = [];
-          try {
-            const parsed = JSON.parse(rawData);
-            if (eventName === 'snapshot') onSnapshot?.(parsed);
-            else if (eventName === 'job') onJob?.(parsed);
-          } catch {
-            // Ignore keepalive or malformed event payload
-          }
-          eventName = 'message';
-        };
-        while (!controller.signal.aborted) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split(/\r?\n/);
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            if (!line) {
-              dispatch();
-            } else if (line.startsWith('event:')) {
-              eventName = line.slice(6).trim() || 'message';
-            } else if (line.startsWith('data:')) {
-              dataLines.push(line.slice(5).trim());
-            }
-          }
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          onError?.(error);
-        }
-      } finally {
-        if (signal) signal.removeEventListener('abort', onAbort);
-      }
-    })();
-    return {
-      close() {
-        controller.abort();
-      }
-    };
-  }
-}
+export const StudioHistoryClient = createStudioHistoryClientClass({
+  standalone: STUDIO_STANDALONE,
+  getConfiguredBaseUrls,
+  loadSession,
+  studioAuthHeadersAsync,
+  cachedStudioAssetBlob
+});

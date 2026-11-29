@@ -35,7 +35,8 @@ export function defaultProviderGatewayBaseUrl(settings) {
 export function providerLabel(settings, apiKey, t = (key, fallback) => fallback || key) {
   if (settings.apiKeySource === 'platform') return settings.providerName || t('platform.providerLabel', '平台供应商');
   const provider = getImageProvider(settings.providerId, settings.apiKeySource);
-  if (settings.apiKeySource === 'manual') return provider?.label || (settings.manualGatewayBaseUrl ? 'Custom API' : 'Manual provider');
+  const localizedProvider = provider ? t(`providers.${provider.id}`, provider.label) : '';
+  if (settings.apiKeySource === 'manual') return localizedProvider || (settings.manualGatewayBaseUrl ? t('rail.customProvider', 'Custom API') : 'Manual provider');
   if (settings.apiKeySource === 'linked') return settings.providerName || t('settings.boundProvider', '绑定供应商');
-  return apiKey?.name || provider?.label || 'Gateway Account';
+  return apiKey?.name || localizedProvider || 'Gateway Account';
 }

@@ -16,9 +16,13 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 - Default URL: `http://localhost:8080/studio/`
 - Default Auth Mode: `STUDIO_AUTH_MODE=local` (private local workstation; first visit opens the 2-step quickstart wizard).
 - Persistent Storage: Docker volume `studio-go-data` mounted at `/data`.
-- Security hardening baked in: non-root `studio` user, `no-new-privileges:true`, and `cap_drop: [ALL]`.
+- **Security hardening baked in**: non-root `studio` user, `read_only: true` root filesystem with `/tmp` `tmpfs`, `no-new-privileges:true`, `cap_drop: [ALL]`, memory/PID limits, `127.0.0.1` loopback binding by default (`STUDIO_BIND_HOST`), and native `/usr/local/bin/studio-server -healthcheck` without requiring `wget`.
 
-To override defaults cleanly without modifying the compose file, copy or create `deploy/quickstart/.env.quickstart`.
+To override defaults cleanly without modifying the compose file, create `deploy/quickstart/.env.quickstart` and recreate the container:
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+```
 
 ---
 
@@ -29,12 +33,15 @@ Use this when you already manage users and quota with **Sub2API** or **New API**
 ```bash
 cp .env.example .env
 # Edit .env: set AI_GATEWAY_BASE_URL, STUDIO_GATEWAY_TYPE, STUDIO_ALLOWED_ORIGINS
+docker compose --env-file .env.example config
+npm run check:docker
 docker compose up --build -d
 ```
 
 Minimal `.env`:
 
 ```env
+STUDIO_BIND_HOST=127.0.0.1
 STUDIO_PORT=8080
 AI_GATEWAY_BASE_URL=https://gateway.example.com
 STUDIO_GATEWAY_TYPE=sub2api
@@ -49,18 +56,26 @@ STUDIO_VERSION=1.0.33
 If you place another reverse proxy (Nginx / Caddy / Traefik / Cloudflare) in front of the Go server:
 
 - Set `STUDIO_BASE_PATH=/studio` if hosting under a subpath.
-- Set `STUDIO_TRUSTED_PROXIES` (comma-separated CIDRs/IPs, e.g., `10.0.0.0/8,172.16.0.0/12`) so rate limiting reads real client IPs from `X-Forwarded-For` only when forwarded by your proxy.
+- Set `STUDIO_TRUSTED_PROXIES` (comma-separated CIDRs/IPs, e.g., `10.0.0.0/8,172.16.0.0/12`) so rate limiting and protocol detection trust forwarded headers only from your proxy.
+- Both `studio-web` (Nginx CSP + `read_only: true` + `tmpfs`) and `studio-history` / `studio-server-go` bind `127.0.0.1` by default; adjust `STUDIO_BIND_HOST` only when exposing ports intentionally.
 
 ---
 
 ## 3. Useful Operations & Checks
 
 ```bash
-# Validate Compose syntax, hardening flags, and quickstart/lite manifests
+# Validate Compose syntax, read-only hardening flags, CSP, and quickstart/lite manifests
 npm run check:docker
 
 # End-to-end container smoke (builds & tests container persistence across restarts)
 npm run smoke:docker
+
+# Production self-check and backup-first upgrade helper
+npm run ops:self-check
+npm run ops:upgrade
+
+# Explicit flags when running air-gapped or pre-backed-up upgrades
+STUDIO_SKIP_BACKUP=true STUDIO_SKIP_PULL=true npm run ops:upgrade
 
 # Health check inside container or host
 curl -fsS http://127.0.0.1:8080/studio-api/health

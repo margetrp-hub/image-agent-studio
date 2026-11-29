@@ -228,7 +228,7 @@ export function LeftRail({
                       <span className="sideProjectTopline">
                         <strong>{title}</strong>
                       </span>
-                      <em>{[item.current ? t('rail.current', '当前') : '', resultLabel, meta].filter(Boolean).join(' · ')}</em>
+                      <em>{[item.current ? t('rail.current', '当前') : '', resultLabel, (item.current && !count && !item.canvasCount && !item.queueCount) ? '' : meta].filter(Boolean).join(' · ')}</em>
                     </span>
                   </button>
                   <button

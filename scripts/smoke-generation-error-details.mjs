@@ -8,7 +8,7 @@ const htmlError = {
   code: 'HTTP_502',
   status: 502,
   requestId: 'req-video-502',
-  message: '<!DOCTYPE html><html><head><title>ohlao.cfd | 502: Bad gateway</title></head><body><script>const timeout = 1000;</script>Bad gateway</body></html>'
+  message: '<!DOCTYPE html><html><head><title>studio.example.com | 502: Bad gateway</title></head><body><script>const timeout = 1000;</script>Bad gateway</body></html>'
 };
 const providerError = {
   code: 'VIDEO_PROVIDER_ERROR',

@@ -41,9 +41,13 @@ assert(web.healthcheck?.test?.join(' ').includes('/studio/'), 'studio-web health
 assert(web.healthcheck?.interval === '30s' && web.healthcheck?.timeout === '5s' && web.healthcheck?.retries === 5, 'studio-web healthcheck must keep production timing.', web.healthcheck);
 
 const webPort = web.ports?.[0];
+assert(webPort?.host_ip === '127.0.0.1', 'studio-web must bind loopback 127.0.0.1 by default unless STUDIO_BIND_HOST overrides it.', web.ports);
 assert(webPort?.target === 8080 && String(webPort.published) === '8080', 'studio-web must publish host 8080 to container 8080 by default.', web.ports);
+assert(web.read_only === true, 'studio-web must run with read_only root filesystem.', web);
 assert(web.security_opt?.includes('no-new-privileges:true'), 'studio-web must enforce no-new-privileges.', web.security_opt);
 assert(web.cap_drop?.includes('ALL'), 'studio-web must drop all Linux capabilities.', web.cap_drop);
+assert(history.read_only === true, 'studio-history must run with read_only root filesystem.', history);
+assert(!history.extra_hosts?.some((item) => String(item).includes('host.docker.internal')), 'studio-history must not inject host.docker.internal by default.', history.extra_hosts);
 
 assert(web.build?.args?.VITE_STUDIO_STANDALONE === 'false', 'studio-web must not enable Studio accounts by default.', web.build?.args);
 assert(web.build?.args?.VITE_STUDIO_GATEWAY_PROXY === 'true', 'studio-web must use the same-origin gateway connector.', web.build?.args);
@@ -65,7 +69,9 @@ assert(history.image === 'image-agent-studio-history:local', 'studio-history ima
 assert(serverGo.image === 'image-agent-studio-server-go:local', 'studio-server-go image must use the Image Agent Studio name.', serverGo.image);
 
 const serverGoPort = serverGo.ports?.[0];
+assert(serverGoPort?.host_ip === '127.0.0.1', 'studio-server-go must bind loopback 127.0.0.1 by default.', serverGo.ports);
 assert(serverGoPort?.target === 8788 && String(serverGoPort.published) === '8788', 'studio-server-go must publish host 8788 to container 8788 by default.', serverGo.ports);
+assert(serverGo.read_only === true, 'studio-server-go must run with read_only root filesystem.', serverGo);
 assert(serverGo.environment?.STUDIO_GO_HOST === '0.0.0.0', 'studio-server-go must listen on all container interfaces.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_PORT) === '8788', 'studio-server-go must listen on container port 8788.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_DATA_DIR === '/data/server-go', 'studio-server-go must isolate gradual data below the shared volume.', serverGo.environment);
@@ -78,7 +84,7 @@ assert(String(serverGo.environment?.STUDIO_ASSET_MAX_BYTES) === '268435456', 'st
 assert(String(serverGo.environment?.STUDIO_GO_EXECUTION_ENABLED) === 'false', 'studio-server-go execution must remain disabled by default.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_EXECUTION_TIMEOUT_SECONDS) === '300', 'studio-server-go must expose a bounded execution timeout.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_ALLOWED_ORIGINS === 'https://studio.example.com', 'studio-server-go must read allowed origins from .env.example.', serverGo.environment);
-assert(serverGo.healthcheck?.test?.join(' ').includes('127.0.0.1:8788/studio-api/health'), 'studio-server-go healthcheck must verify /studio-api/health.', serverGo.healthcheck);
+assert(serverGo.healthcheck?.test?.join(' ').includes('-healthcheck') && serverGo.healthcheck?.test?.join(' ').includes('127.0.0.1:8788/studio-api/health'), 'studio-server-go healthcheck must use built-in -healthcheck against /studio-api/health.', serverGo.healthcheck);
 assert(serverGo.healthcheck?.interval === '30s' && serverGo.healthcheck?.timeout === '5s' && serverGo.healthcheck?.retries === 5, 'studio-server-go healthcheck must keep production timing.', serverGo.healthcheck);
 
 const historyVolumes = history.volumes || [];
@@ -106,6 +112,9 @@ for (const route of ['location /v1/', 'location /api/', 'location /login']) {
   assert(!nginxTemplate.includes(route), `standalone Docker Nginx must not expose ${route}.`);
 }
 assert(nginxTemplate.includes('listen 8080;'), 'Docker Nginx template must listen on unprivileged port 8080.');
+assert(nginxTemplate.includes('add_header Content-Security-Policy'), 'Docker Nginx template must enforce Content-Security-Policy.');
+const assetsLocationMatch = nginxTemplate.match(/location \/studio\/studio-assets\/\s*\{([\s\S]*?)\}/);
+assert(assetsLocationMatch && assetsLocationMatch[1].includes('X-Frame-Options') && assetsLocationMatch[1].includes('Content-Security-Policy'), 'Nginx studio-assets location must re-declare security headers.');
 assert(nginxTemplate.includes('proxy_pass ${STUDIO_HISTORY_UPSTREAM};'), 'standalone Docker Nginx must keep the Node history upstream as the default.', nginxTemplate);
 assert(upgradeScript.includes('ops-backup.mjs') && upgradeScript.includes('ops-self-check.mjs'), 'Upgrade script must run backup before deploy and self-check after deploy.');
 assert(upgradeScript.includes('STUDIO_SKIP_BACKUP') && upgradeScript.includes('STUDIO_SKIP_PULL'), 'Upgrade script must keep explicit backup/pull bypass flags.');
@@ -121,6 +130,8 @@ assert(quickStudio?.build?.target === 'studio-go-allinone', 'quickstart compose 
 const quickstartRaw = fs.readFileSync('deploy/quickstart/docker-compose.go.yml', 'utf8');
 assert(!quickstartRaw.includes('${STUDIO_AUTH_MODE:-'), 'quickstart compose must not override env_file STUDIO_AUTH_MODE via environment.');
 assert(quickStudio.security_opt?.includes('no-new-privileges:true'), 'quickstart compose must enforce no-new-privileges.', quickStudio.security_opt);
+assert(quickStudio.read_only === true, 'quickstart compose must enforce read_only root filesystem.', quickStudio);
+assert(quickStudio.ports?.[0]?.host_ip === '127.0.0.1', 'quickstart compose must bind 127.0.0.1 by default.', quickStudio.ports);
 
 const liteArgs = process.platform === 'win32'
   ? ['/d', '/c', 'docker', 'compose', '-f', 'deploy/lite/compose.yml', 'config', '--format', 'json']
@@ -131,5 +142,6 @@ const liteCfg = JSON.parse(execFileSync(process.platform === 'win32' ? 'cmd.exe'
 }));
 const liteWebPort = liteCfg.services?.['studio-web']?.ports?.[0];
 assert(liteWebPort?.target === 8080, 'lite studio-web must expose unprivileged container port 8080.', liteCfg.services?.['studio-web']?.ports);
+assert(liteCfg.services?.['studio-web']?.read_only === true && liteCfg.services?.['studio-history']?.read_only === true, 'lite compose must enforce read_only root filesystem.');
 
 console.log('Docker Compose check passed.');

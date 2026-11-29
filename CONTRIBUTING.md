@@ -22,22 +22,30 @@ If Go is not installed on your machine, `npm run dev:local` automatically falls 
 
 ## Running Checks & Tests
 
-Before submitting a Pull Request, verify your changes locally:
+Before submitting a Pull Request, verify your changes locally. For rapid iteration, start with the **fast checks (no Chromium required)**:
 
 ```bash
 # 1. Go server & desktop tests + static analysis
 cd apps/server-go && go test -count=1 ./... && go vet ./...
 cd ../desktop-go && go test -count=1 ./... && go vet ./...
 
-# 2. Frontend, unit, i18n, CSS, and deployment contract checks
+# 2. Fast headless checks (no browser download needed, finishes in seconds)
+npm run build
 npm run check:unit
 npm run check:i18n
 npm run check:css
+npm run check:ui
+npm run check:boundaries
 npm run check:deploy
 npm run check:docs
+npm run check:source
 npm run check:naming
+npm run check:repo
+npm run check:env
+npm run check:public-data
 
-# 3. Full pre-release suite (requires Chromium via `npx playwright install chromium`)
+# 3. Full pre-release browser & persistence suite
+# Requires Playwright Chromium (install once via `npx playwright install --with-deps chromium`)
 npm run check:local
 ```
 

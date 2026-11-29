@@ -112,32 +112,48 @@ func (a AuthContext) DisplayUserMap() map[string]any {
 	return map[string]any{}
 }
 
-// KeyedLock serializes operations per key (userKey, publication ID, etc.).
+type keyedLockEntry struct {
+	mu   sync.Mutex
+	refs int
+}
+
+// KeyedLock serializes operations per key (userKey, publication ID, etc.) and releases idle entries.
 type KeyedLock struct {
 	mu    sync.Mutex
-	locks map[string]*sync.Mutex
+	locks map[string]*keyedLockEntry
 }
 
 func NewKeyedLock() *KeyedLock {
-	return &KeyedLock{locks: make(map[string]*sync.Mutex)}
+	return &KeyedLock{locks: make(map[string]*keyedLockEntry)}
 }
 
 func (k *KeyedLock) Acquire(key string) func() {
 	k.mu.Lock()
-	m, ok := k.locks[key]
+	entry, ok := k.locks[key]
 	if !ok {
-		m = &sync.Mutex{}
-		k.locks[key] = m
+		entry = &keyedLockEntry{}
+		k.locks[key] = entry
 	}
+	entry.refs++
 	k.mu.Unlock()
-	m.Lock()
-	return func() { m.Unlock() }
+	entry.mu.Lock()
+	return func() {
+		entry.mu.Unlock()
+		k.mu.Lock()
+		entry.refs--
+		if entry.refs <= 0 && k.locks[key] == entry {
+			delete(k.locks, key)
+		}
+		k.mu.Unlock()
+	}
 }
 
 type UserStore struct {
-	cfg       Config
-	userLocks *KeyedLock
-	pubLocks  *KeyedLock
+	cfg        Config
+	userLocks  *KeyedLock
+	pubLocks   *KeyedLock
+	libCacheMu sync.RWMutex
+	libCache   *staticLibrarySnapshot
 }
 
 func NewUserStore(cfg Config) *UserStore {
@@ -800,12 +816,9 @@ func (u *UserStore) RestoreUserBackup(auth AuthContext, payload map[string]any) 
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_DATA_INVALID", "")
 		}
 		jobSeen[jid] = true
-		cloned := make(map[string]any, len(m))
-		for k, v := range m {
-			if k == "apiKey" || k == "gatewayBaseUrl" {
-				continue
-			}
-			cloned[k] = v
+		cloned := sanitizeMapSecrets(m)
+		if cloned == nil {
+			cloned = map[string]any{}
 		}
 		if isActiveJobStatus(strField(cloned, "status")) {
 			cloned["status"] = "unknown"

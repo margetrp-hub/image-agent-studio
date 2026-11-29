@@ -110,6 +110,40 @@ if (secretHits.length) {
   fail(`Possible API keys found in tracked files:\n${secretHits.map((item) => `  - ${item.file}: ${item.hits.join(', ')}`).join('\n')}`);
 }
 
+const domainLeakAllowList = new Set([
+  'RELEASE_NOTES.md',
+  'docs/NAMING-LINES.md',
+  'scripts/smoke-public-studio-route.mjs',
+  'scripts/check-repo-clean.mjs'
+]);
+const userFacingBrandCheckPatterns = [
+  /^README(\.zh-CN)?\.md$/,
+  /^QUICKSTART(\.zh-CN)?\.md$/,
+  /^public\//,
+  /^src\/admin\//,
+  /^docs\/(?!NAMING-LINES\.md$)/
+];
+const brandLeaks = [];
+for (const file of trackedFiles) {
+  if (/\.(png|jpe?g|webp|ico|woff2?|ttf|zip|gz)$/i.test(file)) continue;
+  let body = '';
+  try {
+    body = read(file);
+  } catch {
+    continue;
+  }
+  const lower = body.toLowerCase();
+  if (!domainLeakAllowList.has(file) && (lower.includes('catfk.com') || lower.includes('ohlao.cfd'))) {
+    brandLeaks.push(`${file}: contains legacy deployment domain (catfk.com/ohlao.cfd)`);
+  }
+  if (matchesAny(file, userFacingBrandCheckPatterns) && lower.includes('ohlaoo')) {
+    brandLeaks.push(`${file}: contains legacy brand string "ohlaoo" in user-facing surface`);
+  }
+}
+if (brandLeaks.length) {
+  fail(`Legacy brand or domain leaks found in tracked files:\n${brandLeaks.map((item) => `  - ${item}`).join('\n')}`);
+}
+
 if (failures.length) {
   console.error(`Repository cleanliness check failed:\n${failures.map((item) => `- ${item}`).join('\n')}`);
   process.exit(1);

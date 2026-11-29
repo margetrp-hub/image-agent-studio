@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dictionaries } from '../src/studio/i18n.js';
+import { QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../src/studio/providers/presets.js';
+import { IMAGE_PROVIDER_REGISTRY } from '../src/studio/providers/registry.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDirs = ['src'];
@@ -79,10 +81,19 @@ const literalKeys = sourceDirs
   .flatMap((dir) => walkFiles(path.join(root, dir)))
   .flatMap(collectLiteralTranslatorKeys);
 
-for (const { key, file } of literalKeys) {
+const dynamicRequiredKeys = [
+  ...QUICK_PROVIDER_PRESETS.map((preset) => ({ key: preset.labelKey, file: 'src/studio/providers/presets.js' })),
+  ...STARTER_PROMPT_PRESETS.flatMap((preset) => [
+    { key: preset.titleKey, file: 'src/studio/providers/presets.js' },
+    { key: preset.promptKey, file: 'src/studio/providers/presets.js' }
+  ]),
+  ...IMAGE_PROVIDER_REGISTRY.map((provider) => ({ key: `providers.${provider.id}`, file: 'src/studio/providers/registry.js' }))
+];
+
+for (const { key, file } of [...literalKeys, ...dynamicRequiredKeys]) {
   for (const language of languageNames) {
     if (!flattenedByLanguage.get(language)?.has(key)) {
-      problems.push(`${file} calls t('${key}') but ${language} does not define it`);
+      problems.push(`${file} references i18n key '${key}' but ${language} does not define it`);
     }
   }
 }
@@ -95,4 +106,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log(`i18n key check passed: ${languageNames.join(', ')} dictionaries cover ${literalKeys.length} literal t() calls.`);
+console.log(`i18n key check passed: ${languageNames.join(', ')} dictionaries cover ${literalKeys.length} literal t() calls and ${dynamicRequiredKeys.length} dynamic preset/provider keys.`);

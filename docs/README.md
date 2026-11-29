@@ -9,7 +9,7 @@ Welcome to **Image Agent Studio** (`v1.0.33+`). Pick your path below:
 | **3-Minute Quick Start** | [QUICKSTART.md](./QUICKSTART.md) | [QUICKSTART.zh-CN.md](./QUICKSTART.zh-CN.md) |
 | **Docker Self-Hosting** | [DOCKER.md](./DOCKER.md) | [DOCKER.zh-CN.md](./DOCKER.zh-CN.md) |
 | **Windows Pure-Go Desktop** | [WINDOWS-DESKTOP.md](./WINDOWS-DESKTOP.md) | [WINDOWS-DESKTOP.zh-CN.md](./WINDOWS-DESKTOP.zh-CN.md) |
-| **VPS & Linux Systemd** | — | [DEPLOY.zh-CN.md](./DEPLOY.zh-CN.md) / [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md) |
+| **Deployment & VPS Systemd** | [DEPLOY.md](./DEPLOY.md) | [DEPLOY.zh-CN.md](./DEPLOY.zh-CN.md) / [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md) |
 
 ## Architecture & Core / 架构与核心
 
@@ -34,6 +34,6 @@ Welcome to **Image Agent Studio** (`v1.0.33+`). Pick your path below:
 ## Security & Operations / 安全与运维
 
 - [Security Policy & Hardening (`../SECURITY.md`)](../SECURITY.md)
-- [Operations Guide (`OPERATIONS.zh-CN.md`)](./OPERATIONS.zh-CN.md)
+- [Operations Guide (`OPERATIONS.md` / `OPERATIONS.zh-CN.md`)](./OPERATIONS.md)
 - [Lite Releases (`LITE-RELEASE.md`)](./LITE-RELEASE.md)
 - [Deploy Presets (`../deploy/README.md`)](../deploy/README.md)

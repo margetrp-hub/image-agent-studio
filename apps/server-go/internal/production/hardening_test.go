@@ -292,3 +292,260 @@ func TestBasePathAndStaticHardening(t *testing.T) {
 		t.Fatalf("expected studio-auth-mode meta tag in local HTML, got %d body=%s", rrMeta.Code, rrMeta.Body.String())
 	}
 }
+
+func TestDeleteGenerationJobNoDeadlock(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = "desktop-local-deadlock-check-token"
+	cfg.JobConcurrency = 1
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	auth := AuthContext{
+		UserKey: "sha-user-1",
+		UserDir: filepath.Join(cfg.DataDir, "users", "sha-user-1"),
+	}
+	token := cfg.LocalWorkspaceToken
+	h := httptest.NewRequest(http.MethodGet, "/studio-api/history", nil)
+	h.Header.Set("Authorization", "Bearer "+token)
+	rrInit := httptest.NewRecorder()
+	srv.ServeHTTP(rrInit, h)
+	if rrInit.Code != http.StatusOK {
+		t.Fatalf("expected initial history 200, got %d: %s", rrInit.Code, rrInit.Body.String())
+	}
+	resolvedAuth, err := srv.authenticate(h)
+	if err != nil {
+		t.Fatalf("authenticate failed: %v", err)
+	}
+	auth = resolvedAuth
+	if err := srv.store.EnsureUserDirs(auth.UserDir); err != nil {
+		t.Fatalf("EnsureUserDirs failed: %v", err)
+	}
+	_ = srv.store.WriteJobs(auth.UserDir, []map[string]any{{
+		"id":        "job-deadlock-1",
+		"sessionId": "sess-1",
+		"status":    "queued",
+		"stage":     "queued",
+		"mode":      "image",
+		"route":     "generations",
+	}})
+
+	done := make(chan int, 1)
+	go func() {
+		delReq := httptest.NewRequest(http.MethodDelete, "/studio-api/generation-jobs/job-deadlock-1", nil)
+		delReq.Header.Set("Authorization", "Bearer "+token)
+		rrDel := httptest.NewRecorder()
+		srv.ServeHTTP(rrDel, delReq)
+		done <- rrDel.Code
+	}()
+
+	select {
+	case code := <-done:
+		if code != http.StatusOK {
+			t.Fatalf("expected 200 deleting job, got %d", code)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("DELETE /studio-api/generation-jobs/{id} deadlocked")
+	}
+
+	// Verify user lock was released cleanly after DELETE.
+	rrFollow := httptest.NewRecorder()
+	srv.ServeHTTP(rrFollow, h)
+	if rrFollow.Code != http.StatusOK {
+		t.Fatalf("expected follow-up request 200 after job cancel, got %d", rrFollow.Code)
+	}
+}
+
+func TestLocalWorkspaceTokenEnforcementAndStrictCORS(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = "desktop-local-secret-123456"
+	cfg.AllowedOrigins = []string{"http://127.0.0.1:18787"}
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	unauthReq := httptest.NewRequest(http.MethodGet, "/studio-api/history", nil)
+	unauthReq.Header.Set("Authorization", "Bearer arbitrary-forged-token")
+	rrUnauth := httptest.NewRecorder()
+	srv.ServeHTTP(rrUnauth, unauthReq)
+	if rrUnauth.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for mismatched local token, got %d", rrUnauth.Code)
+	}
+
+	badOriginReq := httptest.NewRequest(http.MethodGet, "/studio-api/health", nil)
+	badOriginReq.Host = "127.0.0.1:18787"
+	badOriginReq.Header.Set("Origin", "http://127.0.0.1:9999")
+	rrBadOrigin := httptest.NewRecorder()
+	srv.ServeHTTP(rrBadOrigin, badOriginReq)
+	if rrBadOrigin.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for arbitrary localhost port in local CORS, got %d", rrBadOrigin.Code)
+	}
+}
+
+func TestRecoverInterruptedJobsOnStartup(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "standalone"
+	cfg.CreditsEnabled = true
+	userDir := filepath.Join(cfg.DataDir, "users", "u_u-recover-1")
+	_ = os.MkdirAll(userDir, 0o700)
+	jobsJSON := `[{"id":"job-queued-1","status":"queued","stage":"queued","billing":{"userId":"u-recover-1","amount":15,"status":"reserved"}}]`
+	_ = os.WriteFile(filepath.Join(userDir, "jobs.json"), []byte(jobsJSON), 0o600)
+
+	srv := NewServer(cfg)
+	if srv.StartupError() != nil {
+		t.Fatalf("NewServer failed: %v", srv.StartupError())
+	}
+	defer srv.Close()
+
+	jobs, err := srv.store.ReadJobs(userDir)
+	if err != nil || len(jobs) != 1 {
+		t.Fatalf("expected 1 recovered job, got %v err=%v", jobs, err)
+	}
+	if strField(jobs[0], "status") != "unknown" {
+		t.Fatalf("expected interrupted job status unknown, got %v", jobs[0]["status"])
+	}
+	errObj, _ := jobs[0]["error"].(map[string]any)
+	if strField(errObj, "code") != "INTERRUPTED_BY_RESTART" {
+		t.Fatalf("expected INTERRUPTED_BY_RESTART error code, got %v", errObj)
+	}
+}
+
+func TestPromptReverseRejectsSSRFImageURL(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.AllowPrivateProviderURLs = false
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	body := strings.NewReader(`{"imageUrl":"http://127.0.0.1:8080/internal.png","apiKey":"k","gatewayBaseUrl":"https://api.openai.com/v1"}`)
+	req := httptest.NewRequest(http.MethodPost, "/studio-api/prompt/reverse", body)
+	req.Header.Set("Authorization", "Bearer local-1")
+	rr := httptest.NewRecorder()
+	srv.ServeHTTP(rr, req)
+	if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "INVALID_IMAGE_URL") {
+		t.Fatalf("expected 400 INVALID_IMAGE_URL for loopback reverse url, got %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestStaticStudioAssetsImmutableCache(t *testing.T) {
+	staticDir := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(staticDir, "studio-assets"), 0o755)
+	_ = os.WriteFile(filepath.Join(staticDir, "studio-assets", "app.js"), []byte("console.log(1);"), 0o644)
+
+	cfg := newHardeningTestConfig(t)
+	cfg.StaticDir = staticDir
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	rr := httptest.NewRecorder()
+	srv.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/studio-assets/app.js", nil))
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Header().Get("Cache-Control"), "immutable") {
+		t.Fatalf("expected immutable Cache-Control on /studio-assets/app.js, got %d cc=%q", rr.Code, rr.Header().Get("Cache-Control"))
+	}
+}
+
+func TestBillingMaxCountAligned(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "standalone"
+	cfg.CreditsEnabled = true
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	user, err := srv.authStore.CreateUser("maxcount@example.com", "maxcount", "StrongPass123", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	sess, err := srv.authStore.CreateSessionForUser(user.ID)
+	if err != nil {
+		t.Fatalf("CreateSessionForUser failed: %v", err)
+	}
+	reqBody := strings.NewReader(`{"mode":"image","route":"generations","count":5,"apiKeySource":"legacy-env"}`)
+	req := httptest.NewRequest(http.MethodPost, "/studio-api/generation-jobs", reqBody)
+	req.Header.Set("Authorization", "Bearer "+sess.Token)
+	rr := httptest.NewRecorder()
+	srv.ServeHTTP(rr, req)
+	if rr.Code != http.StatusBadRequest && rr.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected rejection for count 5 when billing enabled or unconfigured, got %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestReadLibraryStaticCacheAndInvalidation(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "standalone"
+	thumbsDir := filepath.Join(cfg.LibraryAssetDirs[0], "thumbs")
+	_ = os.MkdirAll(thumbsDir, 0o755)
+	_ = os.WriteFile(filepath.Join(thumbsDir, "item1.webp"), []byte("webp"), 0o644)
+
+	casesPath := filepath.Join(cfg.LibraryDir, "cases.json")
+	_ = os.WriteFile(casesPath, []byte(`{"categories":["Poster"],"cases":[{"id":"static-1","title":"Initial","image":"./images/item1.png","category":"Poster"}]}`), 0o644)
+
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// Concurrent reads hit static cache cleanly and resolve thumbnail from index.
+	errCh := make(chan error, 8)
+	for i := 0; i < 8; i++ {
+		go func() {
+			_, payload, err := srv.store.ReadLibrary(nil)
+			if err != nil {
+				errCh <- err
+				return
+			}
+			cases, _ := payload["cases"].([]map[string]any)
+			if len(cases) != 1 || cases[0]["thumbnail"] != "/studio-api/library-assets/thumbs/item1.webp" {
+				errCh <- os.ErrInvalid
+				return
+			}
+			errCh <- nil
+		}()
+	}
+	for i := 0; i < 8; i++ {
+		if err := <-errCh; err != nil {
+			t.Fatalf("concurrent ReadLibrary failed: %v", err)
+		}
+	}
+
+	// Updating cases.json invalidates fingerprint and refreshes cached data.
+	time.Sleep(15 * time.Millisecond)
+	_ = os.WriteFile(casesPath, []byte(`{"categories":["Poster","Portrait"],"cases":[{"id":"static-1","title":"Updated","image":"./images/item1.png","category":"Poster"},{"id":"static-2","title":"Second","category":"Portrait"}]}`), 0o644)
+	_, updatedPayload, err := srv.store.ReadLibrary(nil)
+	if err != nil {
+		t.Fatalf("ReadLibrary after update failed: %v", err)
+	}
+	updatedCases, _ := updatedPayload["cases"].([]map[string]any)
+	if len(updatedCases) != 2 || updatedCases[0]["title"] != "Updated" {
+		t.Fatalf("expected invalidated library cache with 2 cases, got %v", updatedCases)
+	}
+
+	// Dynamic community prompts remain live and user-isolated (never leaked via static cache).
+	userADir := filepath.Join(cfg.DataDir, "users", "user-a")
+	userBDir := filepath.Join(cfg.DataDir, "users", "user-b")
+	if _, err := srv.store.WriteCommunityPrompts(userADir, []map[string]any{
+		{"id": "share-11111111-1111-4111-8111-111111111111", "title": "Private", "prompt": "user a secret prompt"},
+	}); err != nil {
+		t.Fatalf("WriteCommunityPrompts failed: %v", err)
+	}
+	pubDir := srv.store.CommunityRoot()
+	_ = os.MkdirAll(pubDir, 0o755)
+	_ = os.WriteFile(filepath.Join(pubDir, "share-22222222-2222-4222-8222-222222222222.json"), []byte(`{"id":"share-22222222-2222-4222-8222-222222222222","title":"Public","prompt":"public prompt","visibility":"public"}`), 0o644)
+
+	authA := &AuthContext{UserKey: "user-a", UserDir: userADir}
+	authB := &AuthContext{UserKey: "user-b", UserDir: userBDir}
+
+	_, userAPayload, err := srv.store.ReadLibrary(authA)
+	if err != nil {
+		t.Fatalf("ReadLibrary userA failed: %v", err)
+	}
+	userACases, _ := userAPayload["cases"].([]map[string]any)
+	if len(userACases) != 4 {
+		t.Fatalf("expected private + public + 2 static cases for owner user-a, got %d", len(userACases))
+	}
+	_, userBPayload, err := srv.store.ReadLibrary(authB)
+	if err != nil {
+		t.Fatalf("ReadLibrary userB failed: %v", err)
+	}
+	userBCases, _ := userBPayload["cases"].([]map[string]any)
+	if len(userBCases) != 3 {
+		t.Fatalf("expected 1 public + 2 static cases for user-b without leaking private prompt, got %d", len(userBCases))
+	}
+}

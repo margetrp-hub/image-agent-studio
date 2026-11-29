@@ -79,9 +79,15 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 
 ---
 
+## 演进路线图（Roadmap）
+
+- **全链路 Go 后台调度对等**：持续完善纯 Go 任务队列、恢复与多模态异步执行能力，进一步简化边缘与低配 VPS 部署。
+- **跨平台 Go 原生桌面端**：在保留单文件绿包与 SQLite WAL 可移植性的基础上，逐步拓展 macOS / Linux 桌面封装。
+- **可分享的工作流与风格配方**：支持工作流分镜连线与常用风格配方一键导入导出。
+
 ## 验证与社区协作
 
-完整文档请查看 **[文档总目录](./docs/README.md)**。常用回归校验命令：
+完整文档请查看 **[文档总目录](./docs/README.md)**（含 [部署指南](./docs/DEPLOY.zh-CN.md) 与 [运维手册](./docs/OPERATIONS.zh-CN.md)）。常用回归校验命令：
 
 ```bash
 # 运行 Go 服务端与桌面端单元测试及静态检查
@@ -92,6 +98,7 @@ cd ../desktop-go && go test -count=1 ./... && go vet ./...
 npm run check:local
 ```
 
+- 欢迎前往 **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)** 交流提问、展示作品或提议新服务商适配。
 - 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
 - 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](./SECURITY.md) 私密提交。
 - 欢迎加入社区交流 QQ 群：`260789529`。采用 [MIT License](./LICENSE) 开源。

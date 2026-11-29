@@ -33,6 +33,16 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 - Keep `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=false` unless you deliberately connect to trusted internal LAN services.
 - Keep `STUDIO_DATA_DIR` outside web static roots and back it up before upgrades.
 
-## Reporting a Vulnerability
+## Supported Versions
+
+| Version | Supported | Notes |
+| :--- | :--- | :--- |
+| `1.0.x` (Pure-Go Core & Web UI) | Yes | Active security patches and CI verification |
+| `< 1.0` (Retired Node/Electron prototypes) | No | Upgrade to `1.0.33+` |
+
+## Reporting a Vulnerability & SLA
 
 Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) instead of opening public issues. Do not include live API keys, bearer tokens, or private deployment logs in public reports.
+
+- **Initial acknowledgment**: within **48 hours**.
+- **Triage & remediation plan**: within **7 calendar days**, including severity assessment and target fix release window.

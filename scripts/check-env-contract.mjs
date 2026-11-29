@@ -127,6 +127,32 @@ for (const key of [
   }
 }
 
+for (const key of [
+  'STUDIO_BIND_HOST',
+  'STUDIO_TRUSTED_PROXIES',
+  'STUDIO_LOCAL_WORKSPACE_TOKEN',
+  'STUDIO_RECHARGE_SHOP_URL',
+  'STUDIO_CREDIT_CODE_PREFIX',
+  'STUDIO_MASTER_KEY_VERSION',
+  'STUDIO_REGISTRATION_ENABLED',
+  'STUDIO_ASSET_MAX_BYTES',
+  'STUDIO_GO_EXECUTION_ENABLED',
+  'STUDIO_GO_EXECUTION_TIMEOUT_SECONDS',
+  'STUDIO_VIDEO_EXECUTION_TIMEOUT_SECONDS'
+]) {
+  if (!exampleKeys.has(key)) {
+    fail(`.env.example: missing Go/hardening key ${key}`);
+  }
+}
+
+const goConfigEnvKeys = unique([...read('apps/server-go/internal/production/config.go').matchAll(/os\.Getenv\("([A-Z0-9_]+)"\)/g)].map((m) => m[1]))
+  .filter((key) => !['HOST', 'PORT', 'BASE_PATH', 'STUDIO_STATIC_DIR', 'STUDIO_MANUAL_UPDATE_DIR', 'STUDIO_MANUAL_UPDATE_REQUEST_FILE', 'STUDIO_MANUAL_UPDATE_STATUS_FILE', 'STUDIO_RUNTIME_MODE'].includes(key));
+for (const key of goConfigEnvKeys) {
+  if (!exampleKeys.has(key)) {
+    fail(`.env.example: missing Go production config key ${key}`);
+  }
+}
+
 if (failures.length) {
   console.error(`Environment contract check failed:\n${failures.map((item) => `- ${item}`).join('\n')}`);
   process.exit(1);

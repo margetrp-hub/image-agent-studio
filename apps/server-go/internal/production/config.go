@@ -76,6 +76,7 @@ type Config struct {
 	MaxImageBytes                int64
 	MaxVideoBytes                int64
 	AllowedOrigins               []string
+	LocalWorkspaceToken          string
 	BasePath                     string
 	TrustedProxies               []*net.IPNet
 	ManualUpdateDir              string
@@ -170,6 +171,7 @@ func LoadConfig() Config {
 		MaxImageBytes:                envInt64("STUDIO_MAX_IMAGE_BYTES", 32*1024*1024),
 		MaxVideoBytes:                envInt64("STUDIO_MAX_VIDEO_BYTES", 256*1024*1024),
 		AllowedOrigins:               allowedOrigins,
+		LocalWorkspaceToken:          strings.TrimSpace(os.Getenv("STUDIO_LOCAL_WORKSPACE_TOKEN")),
 		BasePath:                     normalizeBasePath(os.Getenv("STUDIO_BASE_PATH")),
 		TrustedProxies:               parseTrustedProxies(os.Getenv("STUDIO_TRUSTED_PROXIES")),
 		ManualUpdateDir:              manualUpdateDir,

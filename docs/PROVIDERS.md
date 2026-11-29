@@ -1,20 +1,22 @@
 ﻿# Provider and Gateway Notes
 
-Image Agent Studio is a provider-neutral creation workstation. The production-compatible root runtime submits jobs to the Node service, which resolves the upstream invocation protocol server-side. `src/studio/providers/registry.js` records UI capabilities and compatibility defaults; it is not authoritative for execution. Provider family names describe adapters, not product identities.
+Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **8 UI provider families** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
 
-Adapter-level notes now live under [`docs/adapters/`](./adapters/README.md):
+Adapter-level notes live under [`docs/adapters/`](./adapters/README.md):
 
 - [OpenAI-compatible adapter](./adapters/openai-compatible.md)
+- [Google Gemini native adapter](./adapters/gemini.md)
+- [xAI / Grok-compatible adapter](./adapters/xai-compatible.md)
 - [NewAPI-compatible adapter](./adapters/newapi.md)
 - [Sub2API-compatible adapter](./adapters/sub2api.md)
 
 ## Current Runtime Contract
 
-The standalone admin console manages platform providers separately from personal connections. Administrators store encrypted keys, discover models, publish supported operations, and assign integer credit prices per output image or video task. The authenticated platform catalog contains no credential or upstream base URL. Disabled providers, unpublished models, unsupported operations and missing prices cannot be selected for execution.
+The standalone admin console manages platform providers separately from personal connections. Administrators store AES-256-GCM encrypted keys (`STUDIO_MASTER_KEY`), discover models, publish supported operations, and assign integer credit prices per output image or video task. The authenticated platform catalog contains no credential or upstream base URL. Disabled providers, unpublished models, unsupported operations, and missing prices cannot be selected for execution.
 
-Platform jobs use `apiKeySource: "platform"` and a `platformProviderId`. The service resolves the real upstream, adapter, model availability and price from its database; caller-supplied prices and credentials do not override them. Credits must be enabled before platform calls are accepted. Personal manual/linked calls do not consume platform credits. Existing deployment-level provider defaults remain separate.
+Platform jobs use `apiKeySource: "platform"` and a `platformProviderId`. The service resolves the real upstream, adapter, model availability, and price from SQLite; caller-supplied prices and credentials never override them. Credits must be enabled before platform calls are accepted. Personal manual/linked calls do not consume platform credits.
 
-See [the operations guide](./OPERATIONS.zh-CN.md#内置供应商与积分调用) for configuration ownership, publication steps and the current pricing limits. The active compatibility runtime owns this catalog; it does not make the staged Go provider-link store the production billing authority.
+See [the Operations Guide](./OPERATIONS.md) ([中文版](./OPERATIONS.zh-CN.md#内置供应商与积分调用)) for configuration ownership, publication steps, and pricing rules.
 
 `GET /v1/models` is discovery only. A discovered model becomes selectable for a mode only when the server has a verified invocation adapter for that provider/model combination.
 

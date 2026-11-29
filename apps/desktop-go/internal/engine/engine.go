@@ -82,11 +82,14 @@ func Start(dataDir string, port int, version string) (*LocalEngine, error) {
 	}
 	boundPort := ln.Addr().(*net.TCPAddr).Port
 
+	addr := ln.Addr().String()
 	cfg := studioengine.LoadConfig()
 	cfg.Host = "127.0.0.1"
 	cfg.Port = fmt.Sprintf("%d", boundPort)
 	cfg.DataDir = absData
 	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = localToken
+	cfg.AllowedOrigins = []string{"http://" + addr}
 	cfg.StaticFS = webui.FS()
 	cfg.AllowPrivateProviderURLs = true
 	if version != "" {
@@ -110,7 +113,6 @@ func Start(dataDir string, port int, version string) (*LocalEngine, error) {
 		_ = httpServer.Serve(ln)
 	}()
 
-	addr := ln.Addr().String()
 	return &LocalEngine{
 		BaseURL:    "http://" + addr,
 		Token:      localToken,

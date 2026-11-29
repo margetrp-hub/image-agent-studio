@@ -40,7 +40,11 @@ Open in your browser:
 http://localhost:8080/studio/
 ```
 
-To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or configure a proxy base path, edit `deploy/quickstart/.env.quickstart`.
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), or configure a proxy base path, create `deploy/quickstart/.env.quickstart` and force container recreation so environment changes take effect cleanly:
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+```
 
 ---
 

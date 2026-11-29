@@ -3,16 +3,19 @@ package httpapi
 import (
 	"bytes"
 	"context"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -22,10 +25,12 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/config"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/executor"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/jobevents"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	creativeproject "github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/project"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/providerconnections"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/secrets"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/workflow"
 )
@@ -40,11 +45,21 @@ type Server struct {
 	startedAt        time.Time
 	executionMu      sync.Mutex
 	executionCancels map[string]context.CancelFunc
+	loginLimiter     *sqliteauth.FailureLimiter
+	trustedProxies   []*net.IPNet
 	recoveredJobs    int
 }
 
 func NewServer(cfg config.Config, studioStore *store.Store) *Server {
-	server := &Server{cfg: cfg, store: studioStore, events: jobevents.New(64, 16), startedAt: time.Now().UTC(), executionCancels: make(map[string]context.CancelFunc)}
+	server := &Server{
+		cfg:              cfg,
+		store:            studioStore,
+		events:           jobevents.New(64, 16),
+		startedAt:        time.Now().UTC(),
+		executionCancels: make(map[string]context.CancelFunc),
+		loginLimiter:     sqliteauth.NewFailureLimiter(10, 15*time.Minute, 10_000, nil),
+		trustedProxies:   parseHTTPAPITrustedProxies(os.Getenv("STUDIO_TRUSTED_PROXIES")),
+	}
 	recovered, recoveryErr := studioStore.RecoverInterruptedJobs()
 	server.recoveredJobs = len(recovered)
 	if recoveryErr != nil {
@@ -330,6 +345,27 @@ func (s *Server) handleAsset(w http.ResponseWriter, r *http.Request, digest stri
 	http.ServeContent(w, r, asset.Metadata.Filename, asset.CreatedAt, file)
 }
 
+func sniffAssetMediaType(prefix []byte, declared string) string {
+	detected := strings.ToLower(strings.TrimSpace(strings.Split(http.DetectContentType(prefix), ";")[0]))
+	if allowedAssetMediaType(detected) {
+		return detected
+	}
+	if detected == "application/octet-stream" && len(prefix) >= 12 && string(prefix[4:8]) == "ftyp" {
+		brand := string(prefix[8:12])
+		if brand == "avif" || brand == "avis" {
+			return "image/avif"
+		}
+		if brand == "qt  " {
+			return "video/quicktime"
+		}
+		if brand == "isom" || brand == "mp41" || brand == "mp42" {
+			return "video/mp4"
+		}
+	}
+	_ = declared
+	return detected
+}
+
 func uploadMetadata(file multipart.File, header *multipart.FileHeader, r *http.Request) (assets.Metadata, io.Reader, error) {
 	prefix := make([]byte, 512)
 	read, err := file.Read(prefix)
@@ -337,10 +373,7 @@ func uploadMetadata(file multipart.File, header *multipart.FileHeader, r *http.R
 		return assets.Metadata{}, nil, err
 	}
 	prefix = prefix[:read]
-	mediaType := strings.TrimSpace(header.Header.Get("Content-Type"))
-	if mediaType == "" || mediaType == "application/octet-stream" {
-		mediaType = http.DetectContentType(prefix)
-	}
+	mediaType := sniffAssetMediaType(prefix, header.Header.Get("Content-Type"))
 	if !allowedAssetMediaType(mediaType) {
 		return assets.Metadata{}, nil, errors.New("unsupported asset media type")
 	}
@@ -394,9 +427,22 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, map[string]any{"ok": false, "error": "BOOTSTRAP_ALREADY_DONE"})
 		return
 	}
-	if s.cfg.BootstrapToken != "" && r.Header.Get("X-Studio-Bootstrap-Token") != s.cfg.BootstrapToken {
-		writeJSON(w, http.StatusForbidden, map[string]any{"ok": false, "error": "BOOTSTRAP_TOKEN_REQUIRED"})
-		return
+	ipKey := "bootstrap:" + s.clientIP(r)
+	if s.loginLimiter != nil {
+		if res, _ := s.loginLimiter.Check(ipKey); !res.Allowed {
+			writeJSON(w, http.StatusTooManyRequests, map[string]any{"ok": false, "error": "LOGIN_RATE_LIMITED"})
+			return
+		}
+	}
+	if s.cfg.BootstrapToken != "" {
+		provided := r.Header.Get("X-Studio-Bootstrap-Token")
+		if len(provided) != len(s.cfg.BootstrapToken) || subtle.ConstantTimeCompare([]byte(provided), []byte(s.cfg.BootstrapToken)) != 1 {
+			if s.loginLimiter != nil {
+				_, _ = s.loginLimiter.RecordFailure(ipKey)
+			}
+			writeJSON(w, http.StatusForbidden, map[string]any{"ok": false, "error": "BOOTSTRAP_TOKEN_REQUIRED"})
+			return
+		}
 	}
 
 	var body struct {
@@ -423,10 +469,23 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
+	ipKey := "httpapi-login:" + s.clientIP(r) + ":" + strings.ToLower(strings.TrimSpace(body.Email))
+	if s.loginLimiter != nil {
+		if res, _ := s.loginLimiter.Check(ipKey); !res.Allowed {
+			writeJSON(w, http.StatusTooManyRequests, map[string]any{"ok": false, "error": "LOGIN_RATE_LIMITED"})
+			return
+		}
+	}
 	session, user, err := s.store.Login(body.Email, body.Password)
 	if err != nil {
+		if s.loginLimiter != nil {
+			_, _ = s.loginLimiter.RecordFailure(ipKey)
+		}
 		writeError(w, err)
 		return
+	}
+	if s.loginLimiter != nil {
+		s.loginLimiter.Reset(ipKey)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":        true,
@@ -802,7 +861,7 @@ func (s *Server) handleGenerationJobExecute(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "GENERATION_JOB_NOT_FOUND"})
 		return
 	}
-	link, token, personal, found, err := s.resolveProvider(user, job.ProviderID)
+	link, token, _, found, err := s.resolveProvider(user, job.ProviderID)
 	if err != nil {
 		writeError(w, err)
 		return
@@ -816,13 +875,14 @@ func (s *Server) handleGenerationJobExecute(w http.ResponseWriter, r *http.Reque
 		writeError(w, err)
 		return
 	}
-	var executionClient *http.Client
-	if personal {
-		executionClient, err = newPersonalProviderHTTPClient(r.Context(), plan.Endpoint, s.cfg.AllowPrivateProviderURLs)
-		if err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "PROVIDER_URL_NOT_ALLOWED"})
-			return
-		}
+	if err := netguard.ValidateOutboundURL(plan.Endpoint, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "PROVIDER_URL_NOT_ALLOWED"})
+		return
+	}
+	executionClient, err := newPersonalProviderHTTPClient(r.Context(), plan.Endpoint, s.cfg.AllowPrivateProviderURLs)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "PROVIDER_URL_NOT_ALLOWED"})
+		return
 	}
 
 	job, found, claimed, err := s.store.ClaimJob(user, job.ID)
@@ -1418,7 +1478,7 @@ func fetchProviderModels(parent context.Context, endpoint, providerType, token s
 	req.Header.Set("Accept", "application/json")
 	setProviderAuthHeaders(req.Header, providerType, token)
 	if client == nil {
-		client = http.DefaultClient
+		client = netguard.NewSafeHTTPClient(false, 20*time.Second)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -1467,6 +1527,10 @@ func (s *Server) handleProviderModels(w http.ResponseWriter, r *http.Request, pr
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "PROVIDER_MODEL_BASE_URL_REQUIRED"})
 		return
 	}
+	if err := netguard.ValidateOutboundURL(endpoint, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "PROVIDER_URL_NOT_ALLOWED"})
+		return
+	}
 	token := providerAuthToken(link)
 	if token == "" {
 		writeJSON(w, http.StatusFailedDependency, map[string]any{"ok": false, "error": "PROVIDER_SECRET_NOT_CONFIGURED"})
@@ -1483,7 +1547,8 @@ func (s *Server) handleProviderModels(w http.ResponseWriter, r *http.Request, pr
 	req.Header.Set("Accept", "application/json")
 	setProviderAuthHeaders(req.Header, link.ProviderType, token)
 
-	resp, err := http.DefaultClient.Do(req)
+	safeClient := netguard.NewSafeHTTPClient(s.cfg.AllowPrivateProviderURLs, 20*time.Second)
+	resp, err := safeClient.Do(req)
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "error": "PROVIDER_MODELS_REQUEST_FAILED"})
 		return
@@ -1691,8 +1756,22 @@ func parseProviderModels(body []byte) ([]map[string]any, error) {
 	return models, nil
 }
 
+var (
+	clientBearerPattern = regexp.MustCompile(`(?i)\bBearer\s+[A-Za-z0-9._\-/+=]{8,}`)
+	clientKeyPattern    = regexp.MustCompile(`\b(?:sk|rk|pk)-[A-Za-z0-9._\-]{12,}\b`)
+	clientGooglePattern = regexp.MustCompile(`\bAIza[0-9A-Za-z\-_]{20,}\b`)
+	clientQueryPattern  = regexp.MustCompile(`([?&](?:key|api_key|token|secret)=)[^&\s"']+`)
+)
+
+func sanitizeClientText(value string) string {
+	s := clientBearerPattern.ReplaceAllString(value, "Bearer [redacted]")
+	s = clientKeyPattern.ReplaceAllString(s, "[redacted]")
+	s = clientGooglePattern.ReplaceAllString(s, "[redacted]")
+	return clientQueryPattern.ReplaceAllString(s, "${1}[redacted]")
+}
+
 func trimForClient(value string, limit int) string {
-	value = strings.TrimSpace(value)
+	value = sanitizeClientText(strings.TrimSpace(value))
 	if limit <= 0 || len(value) <= limit {
 		return value
 	}
@@ -1741,7 +1820,9 @@ func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
 	if !allowed {
 		if u, err := url.Parse(origin); err == nil && r.Host != "" {
 			reqScheme := "http"
-			if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+			if r.TLS != nil {
+				reqScheme = "https"
+			} else if s.isTrustedProxy(s.requestRemoteIP(r)) && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 				reqScheme = "https"
 			}
 			if strings.EqualFold(u.Scheme, reqScheme) && strings.EqualFold(u.Host, r.Host) {
@@ -1852,4 +1933,70 @@ func bearerToken(r *http.Request) string {
 		return ""
 	}
 	return strings.TrimSpace(header[7:])
+}
+
+func parseHTTPAPITrustedProxies(raw string) []*net.IPNet {
+	var nets []*net.IPNet
+	for _, entry := range strings.Split(raw, ",") {
+		item := strings.TrimSpace(entry)
+		if item == "" {
+			continue
+		}
+		if strings.Contains(item, "/") {
+			if _, cidr, err := net.ParseCIDR(item); err == nil && cidr != nil {
+				nets = append(nets, cidr)
+			}
+		} else if ip := net.ParseIP(item); ip != nil {
+			bits := 32
+			if ip.To4() == nil {
+				bits = 128
+			}
+			nets = append(nets, &net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})
+		}
+	}
+	return nets
+}
+
+func (s *Server) requestRemoteIP(r *http.Request) net.IP {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil || host == "" {
+		host = strings.TrimSpace(r.RemoteAddr)
+	}
+	return net.ParseIP(host)
+}
+
+func (s *Server) isTrustedProxy(ip net.IP) bool {
+	if ip == nil || len(s.trustedProxies) == 0 {
+		return false
+	}
+	for _, network := range s.trustedProxies {
+		if network.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) clientIP(r *http.Request) string {
+	remoteIP := s.requestRemoteIP(r)
+	if remoteIP != nil && s.isTrustedProxy(remoteIP) {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			parts := strings.Split(xff, ",")
+			for i := len(parts) - 1; i >= 0; i-- {
+				cand := strings.TrimSpace(parts[i])
+				if parsed := net.ParseIP(cand); parsed != nil && !s.isTrustedProxy(parsed) {
+					return parsed.String()
+				}
+			}
+		}
+		if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
+			if parsed := net.ParseIP(xri); parsed != nil {
+				return parsed.String()
+			}
+		}
+	}
+	if remoteIP != nil {
+		return remoteIP.String()
+	}
+	return "unknown"
 }

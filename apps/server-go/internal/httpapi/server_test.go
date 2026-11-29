@@ -265,7 +265,7 @@ func TestProviderModelsSyncUsesServerSecret(t *testing.T) {
 		t.Fatalf("UpsertProviderLink sub2api failed: %v", err)
 	}
 
-	server := NewServer(config.Config{Version: "test"}, studioStore)
+	server := NewServer(config.Config{Version: "test", AllowPrivateProviderURLs: true}, studioStore)
 	for _, item := range []struct {
 		providerID string
 		path       string
@@ -460,7 +460,7 @@ func TestExplicitGoImageExecutionPersistsBase64Result(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateJob failed: %v", err)
 	}
-	server := NewServer(config.Config{DataDir: dataDir, AssetMaxBytes: 1 << 20, ExecutionEnabled: true, ExecutionTimeoutSeconds: 10}, studioStore)
+	server := NewServer(config.Config{DataDir: dataDir, AssetMaxBytes: 1 << 20, ExecutionEnabled: true, ExecutionTimeoutSeconds: 10, AllowPrivateProviderURLs: true}, studioStore)
 	execute := httptest.NewRequest(http.MethodPost, "/studio-api/generation-jobs/"+job.ID+"/execute", nil)
 	execute.Header.Set("Authorization", "Bearer "+session.Token)
 	result := httptest.NewRecorder()
@@ -526,6 +526,7 @@ func TestExplicitGoVideoExecutionRunsAsynchronouslyAndPersistsResult(t *testing.
 	server := NewServer(config.Config{
 		DataDir: dataDir, AssetMaxBytes: 1 << 20, ExecutionEnabled: true, ExecutionTimeoutSeconds: 10,
 		VideoExecutionTimeoutSeconds: 10, VideoPollIntervalMS: 1, VideoPollMaxTransientFailures: 2,
+		AllowPrivateProviderURLs: true,
 	}, studioStore)
 	execute := httptest.NewRequest(http.MethodPost, "/studio-api/generation-jobs/"+job.ID+"/execute", nil)
 	execute.Header.Set("Authorization", "Bearer "+session.Token)
@@ -674,5 +675,44 @@ func TestGenerationJobContinuationPlan(t *testing.T) {
 	}
 	if !strings.Contains(response, `"depth":2`) || !strings.Contains(response, `"workflow"`) {
 		t.Fatalf("continuation plan did not return workflow metadata: %s", response)
+	}
+}
+
+func TestAdminProviderLinkBlockedWhenPrivateURLsDisallowed(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Fatalf("upstream should not be dialed when AllowPrivateProviderURLs is false: %s", r.URL.Path)
+	}))
+	defer upstream.Close()
+
+	t.Setenv("STUDIO_PRIVATE_TEST_KEY", "server-only-secret")
+	studioStore := store.New(t.TempDir())
+	if _, err := studioStore.CreateUser("creator@example.com", "change-me-now", "Creator", store.RoleCreator); err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	session, _, err := studioStore.Login("creator@example.com", "change-me-now")
+	if err != nil {
+		t.Fatalf("Login failed: %v", err)
+	}
+	_, err = studioStore.UpsertProviderLink(store.ProviderLink{
+		ID:           "private-newapi",
+		ProviderType: "newapi-compatible",
+		Label:        "Private NewAPI",
+		Enabled:      true,
+		BaseURL:      upstream.URL + "/v1",
+		SecretEnv:    "STUDIO_PRIVATE_TEST_KEY",
+		AllowedRoles: []string{store.RoleCreator},
+	})
+	if err != nil {
+		t.Fatalf("UpsertProviderLink failed: %v", err)
+	}
+
+	server := NewServer(config.Config{Version: "test", AllowPrivateProviderURLs: false}, studioStore)
+	req := httptest.NewRequest(http.MethodGet, "/studio-api/providers/private-newapi/models", nil)
+	req.Header.Set("Authorization", "Bearer "+session.Token)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "PROVIDER_URL_NOT_ALLOWED") {
+		t.Fatalf("expected 400 PROVIDER_URL_NOT_ALLOWED, got %d: %s", rec.Code, rec.Body.String())
 	}
 }

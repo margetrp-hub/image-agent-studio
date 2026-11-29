@@ -38,7 +38,7 @@ assert(moderationMessage.startsWith('上游内容审核拒绝了这次请求'), 
 const t = createTranslator('en');
 const htmlError = {
   code: 'HTTP_502', status: 502, requestId: 'req-html-502',
-  message: '<!DOCTYPE html><html><head><title>ohlao.cfd | 502: Bad gateway</title></head><body>timeout quota permission</body></html>'
+  message: '<!DOCTYPE html><html><head><title>studio.example.com | 502: Bad gateway</title></head><body>timeout quota permission</body></html>'
 };
 const htmlMessage = generationErrorMessage(htmlError, t);
 assert(htmlMessage.includes(t('errors.serviceUnavailable')), 'HTML page content must not misclassify HTTP 502.', htmlMessage);

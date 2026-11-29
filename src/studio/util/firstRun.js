@@ -1,16 +1,16 @@
 const FIRST_RUN_STATE_KEY = 'image-sub2api-studio:first-run:v1';
 
-export function loadFirstRunState() {
+export function loadFirstRunState(storage = globalThis?.localStorage) {
   try {
-    return localStorage.getItem(FIRST_RUN_STATE_KEY) || '';
+    return storage?.getItem?.(FIRST_RUN_STATE_KEY) || '';
   } catch {
     return '';
   }
 }
 
-export function saveFirstRunState(state) {
+export function saveFirstRunState(state, storage = globalThis?.localStorage) {
   try {
-    localStorage.setItem(FIRST_RUN_STATE_KEY, String(state || ''));
+    storage?.setItem?.(FIRST_RUN_STATE_KEY, String(state || ''));
   } catch {
     // First-run state is optional; the workspace remains usable without storage.
   }
@@ -25,19 +25,17 @@ const WORKSPACE_STORAGE_KEYS = [
   'image-sub2api-studio:workbench-layout:v7'
 ];
 
-export function hasExistingWorkspaceStorage() {
+export function hasExistingWorkspaceStorage(storage = globalThis?.localStorage) {
   try {
-    return WORKSPACE_STORAGE_KEYS.some((key) => Boolean(localStorage.getItem(key)));
+    return WORKSPACE_STORAGE_KEYS.some((key) => Boolean(storage?.getItem?.(key)));
   } catch {
     return false;
   }
 }
 
-const INITIAL_HAS_WORKSPACE_STORAGE = hasExistingWorkspaceStorage();
-
-export function shouldOpenFirstRun({ authenticated = false, connectionReady = false, localRuntime = false } = {}) {
+export function shouldOpenFirstRun({ authenticated = false, connectionReady = false, localRuntime = false, storage = globalThis?.localStorage } = {}) {
   if (connectionReady) return false;
-  if (['completed', 'dismissed'].includes(loadFirstRunState())) return false;
+  if (['completed', 'dismissed'].includes(loadFirstRunState(storage))) return false;
   if (authenticated) return true;
-  return Boolean(localRuntime) && !INITIAL_HAS_WORKSPACE_STORAGE;
+  return Boolean(localRuntime) && !hasExistingWorkspaceStorage(storage);
 }

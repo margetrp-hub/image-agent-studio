@@ -35,7 +35,11 @@ docker compose -f deploy/quickstart/docker-compose.go.yml up -d
 http://localhost:8080/studio/
 ```
 
-如需自定义端口、接网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），只需复制或修改 [极简环境变量模板](../deploy/quickstart/.env.quickstart) 即可。
+如需自定义端口、开放局域网绑定（`STUDIO_BIND_HOST=0.0.0.0`）、切换网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），请在 `deploy/quickstart/.env.quickstart` 中填写对应变量后，**务必重建容器**使配置生效：
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d --force-recreate
+```
 
 ---
 

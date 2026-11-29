@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"log/slog"
 	"net"
 	"net/http"
@@ -17,7 +18,44 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 )
 
+func runHealthcheck(targetURL string) int {
+	if strings.TrimSpace(targetURL) == "" {
+		port := strings.TrimSpace(os.Getenv("PORT"))
+		if port == "" {
+			port = strings.TrimSpace(os.Getenv("STUDIO_HISTORY_PORT"))
+		}
+		if port == "" {
+			port = strings.TrimSpace(os.Getenv("STUDIO_GO_PORT"))
+		}
+		if port == "" {
+			port = "8787"
+		}
+		basePath := strings.TrimRight(strings.TrimSpace(os.Getenv("STUDIO_BASE_PATH")), "/")
+		if basePath == "/" {
+			basePath = ""
+		}
+		targetURL = "http://" + net.JoinHostPort("127.0.0.1", port) + basePath + "/studio-api/health"
+	}
+	client := &http.Client{Timeout: 2 * time.Second}
+	resp, err := client.Get(targetURL)
+	if err != nil {
+		return 1
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode == http.StatusOK {
+		return 0
+	}
+	return 1
+}
+
 func main() {
+	healthcheckFlag := flag.Bool("healthcheck", false, "Probe local /studio-api/health and exit")
+	healthcheckURLFlag := flag.String("healthcheck-url", "", "Override healthcheck target URL")
+	flag.Parse()
+	if *healthcheckFlag {
+		os.Exit(runHealthcheck(*healthcheckURLFlag))
+	}
+
 	hardenProcessUmask()
 
 	runtimeMode := strings.ToLower(strings.TrimSpace(os.Getenv("STUDIO_RUNTIME_MODE")))

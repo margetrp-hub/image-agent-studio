@@ -72,9 +72,9 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ## Deployment & Release Options
 
-- **Git Sync & VPS Systemd**: Standard deployments use `/opt/image-agent-studio-repo`, `/var/www/image-agent-studio`, `/opt/image-agent-studio`, and `/var/lib/image-agent-studio` via `deploy/install.sh` and `deploy/upgrade.sh` (see [VPS Git Sync](./docs/VPS-GIT-SYNC.zh-CN.md) & [Deploy Presets](./deploy/README.md)).
+- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.zh-CN.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
 - **Release Archives**:
-  - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux Server Go tarball + `.sha256` checksums.
+  - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux Server Go tarball + `.sha256` checksums (verified via `--headless-check`).
   - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
   - `node scripts/package-lite.mjs` builds `image-agent-studio-lite-*.tar.gz` for gateway deployments without admin UI (see [Lite Release Guide](./docs/LITE-RELEASE.md)).
 
@@ -93,10 +93,17 @@ cd ../desktop-go && go test -count=1 ./... && go vet ./...
 npm run check:local
 ```
 
+## Roadmap
+
+- **Multi-User Go Native Worker Parity**: Complete native Go background generation scheduler & webhook parity alongside existing compatibility adapters.
+- **macOS & Linux Native Desktop Targets**: Extend `apps/desktop-go` WebView packaging beyond Windows while keeping single-binary SQLite WAL portability.
+- **Extensible Preset & Workflow Sharing**: Export/import portable storyboard & prompt chains across workspaces.
+
 ## Contributing & Community
 
 Contributions, bug reports, and provider adapter suggestions are welcome!
 
+- Share ideas, showcase creations, or ask questions in **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)**.
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
 - Report security issues privately via [GitHub Security Advisories](./SECURITY.md).
 - Licensed under the [MIT License](./LICENSE).

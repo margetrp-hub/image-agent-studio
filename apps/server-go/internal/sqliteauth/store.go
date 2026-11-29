@@ -300,7 +300,15 @@ func Open(opts StoreOptions) (*Store, error) {
 		return nil, err
 	}
 
-	masterKey, _ := ParseMasterKey(opts.MasterKey)
+	var masterKey []byte
+	if strings.TrimSpace(opts.MasterKey) != "" {
+		parsed, ok := ParseMasterKey(opts.MasterKey)
+		if !ok {
+			_ = db.Close()
+			return nil, fmt.Errorf("invalid STUDIO_MASTER_KEY format (expect 64-char hex or 32-byte base64)")
+		}
+		masterKey = parsed
+	}
 	billingDefaults := normalizeBillingSettings(mergeBillingDefaults(opts.BillingDefaults))
 
 	store := &Store{

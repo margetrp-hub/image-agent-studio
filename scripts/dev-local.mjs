@@ -14,9 +14,10 @@ const dataDir = process.env.STUDIO_DATA_DIR || path.join(root, '.image-sub2api-s
 
 function detectGoExecutable() {
   const candidates = [
+    process.env.STUDIO_GO_BIN,
     process.env.GO_BIN,
     'go',
-    process.platform === 'win32' ? 'G:\\DevTools\\go1.27.4\\bin\\go.exe' : ''
+    process.platform === 'win32' ? 'C:\\Program Files\\Go\\bin\\go.exe' : '/usr/local/go/bin/go'
   ].filter(Boolean);
   for (const bin of candidates) {
     try {

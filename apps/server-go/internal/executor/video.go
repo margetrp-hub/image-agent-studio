@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
 )
 
@@ -110,6 +111,11 @@ func ExecuteVideo(ctx context.Context, plan provider.DispatchPlan, bearerToken s
 	contentURL, err = resolveVideoURL(plan.Endpoint, contentURL)
 	if err != nil {
 		return VideoResult{}, &Error{Code: "VIDEO_GENERATION_RETURNED_NO_VIDEO", cause: err}
+	}
+	if client == nil {
+		if vErr := netguard.ValidateOutboundURL(contentURL, false, true); vErr != nil {
+			return VideoResult{}, &Error{Code: "VIDEO_URL_NOT_ALLOWED", cause: vErr}
+		}
 	}
 	body, mediaType, err := downloadVideo(ctx, client, contentURL, plan.Endpoint, bearerToken, options.ClientRequestID)
 	if err != nil {
@@ -352,7 +358,7 @@ func waitContext(ctx context.Context, duration time.Duration) error {
 
 func noRedirectClient(client *http.Client) *http.Client {
 	if client == nil {
-		client = http.DefaultClient
+		return netguard.NewSafeHTTPClient(false, 2*time.Minute)
 	}
 	copy := *client
 	copy.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }

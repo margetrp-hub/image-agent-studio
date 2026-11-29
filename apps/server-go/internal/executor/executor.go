@@ -10,7 +10,9 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
 )
 
@@ -73,7 +75,7 @@ func Execute(ctx context.Context, plan provider.DispatchPlan, bearerToken string
 	}
 
 	if client == nil {
-		client = http.DefaultClient
+		client = netguard.NewSafeHTTPClient(false, 2*time.Minute)
 	}
 	effectiveClient := *client
 	effectiveClient.CheckRedirect = func(*http.Request, []*http.Request) error {

@@ -4,10 +4,10 @@ import { assetPath } from '../util/assets.js';
 import { providerLabel } from '../util/providerSettings.js';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
 
-function workspaceConnectionLabel(activeWorkspace, defaultLabel) {
-  if (activeWorkspace === 'video') return '视频接口';
-  if (activeWorkspace === 'inspiration') return '灵感库';
-  if (activeWorkspace === 'history') return '历史图库';
+function workspaceConnectionLabel(activeWorkspace, defaultLabel, t) {
+  if (activeWorkspace === 'video') return t('topbar.videoEndpoint', '视频接口');
+  if (activeWorkspace === 'inspiration') return t('workspace.inspiration', '灵感库');
+  if (activeWorkspace === 'history') return t('workspace.history', '历史图库');
   return defaultLabel;
 }
 
@@ -55,10 +55,10 @@ export function Topbar({
           <Server size={15} />
           <span>{STUDIO_STANDALONE && !['manual', 'platform'].includes(providerSettings.apiKeySource)
             ? t('settings.studioManagedProvider', '服务端托管')
-            : providerLabel(providerSettings, apiKey)}</span>
+            : providerLabel(providerSettings, apiKey, t)}</span>
           <strong>{STUDIO_STANDALONE
             ? t('single.serverGeneration', '图片生成')
-            : workspaceConnectionLabel(activeWorkspace, imageGenerationRouteLabel)}</strong>
+            : workspaceConnectionLabel(activeWorkspace, imageGenerationRouteLabel, t)}</strong>
         </button>
         {isAuthenticated ? (
           <>

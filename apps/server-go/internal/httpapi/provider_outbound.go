@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 )
@@ -14,15 +15,11 @@ import (
 type providerLookupFunc func(context.Context, string) ([]net.IPAddr, error)
 type providerDialFunc func(context.Context, string, string) (net.Conn, error)
 
-func newPersonalProviderHTTPClient(ctx context.Context, endpoint string, allowPrivate bool) (*http.Client, error) {
-	dialer := &net.Dialer{}
-	return newPersonalProviderHTTPClientWithNetwork(
-		ctx,
-		endpoint,
-		allowPrivate,
-		net.DefaultResolver.LookupIPAddr,
-		dialer.DialContext,
-	)
+func newPersonalProviderHTTPClient(_ context.Context, endpoint string, allowPrivate bool) (*http.Client, error) {
+	if err := netguard.ValidateOutboundURL(endpoint, allowPrivate, false); err != nil {
+		return nil, err
+	}
+	return netguard.NewSafeHTTPClient(allowPrivate, 30*time.Second), nil
 }
 
 func newPersonalProviderHTTPClientWithNetwork(
@@ -61,7 +58,7 @@ func resolvePersonalProviderTarget(
 	}
 
 	host := strings.TrimSuffix(strings.ToLower(target.Hostname()), ".")
-	if !allowPrivate && (host == "localhost" || strings.HasSuffix(host, ".localhost") || host == "metadata.google.internal") {
+	if !allowPrivate && netguard.IsPrivateHost(host) {
 		return nil, nil, errors.New("private provider URL")
 	}
 

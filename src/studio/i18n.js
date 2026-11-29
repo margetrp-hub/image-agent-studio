@@ -114,7 +114,8 @@ export const dictionaries = {
       logout: '退出',
       light: '切换浅色',
       dark: '切换深色',
-      menu: '导航菜单'
+      menu: '导航菜单',
+      videoEndpoint: '视频接口'
     },
     rail: {
       aria: '创作侧栏',
@@ -125,7 +126,7 @@ export const dictionaries = {
       history: '历史图库',
       settings: '连接设置',
       brand: 'Image Studio',
-      brandMeta: 'Studio',
+      brandMeta: '独立工作台',
       newSession: '新建会话',
       workspaces: '工作区',
       project: '项目',
@@ -144,7 +145,7 @@ export const dictionaries = {
       delete: '删除',
       clearCurrent: '清空当前会话',
       loggedIn: '已登录用户',
-      notLoggedIn: '未登录',
+      notLoggedIn: '本地模式',
       hiddenKey: 'Key 已隐藏',
       chooseKey: '点击配置连接',
       serverManaged: '服务端托管',
@@ -733,7 +734,7 @@ export const dictionaries = {
       providerSaved: '供应商已保存并启用。',
       providerActivated: '已切换到该供应商。',
       providerKeepOne: '至少保留一个供应商。',
-      deleteProviderConfirm: '确定删除该供应商？',
+      deleteProviderConfirm: '确定删除“{name}”？',
       providerConnections: '账号绑定',
       providerAuthMode: '认证方式',
       providerConnectionsHint: '绑定后由服务端读取供应商 Key，浏览器不保存密码。',
@@ -819,7 +820,44 @@ export const dictionaries = {
       opEdit: '编辑',
       opVideo: '视频',
       moreModels: '另有 {count} 个模型',
-      inUse: '使用中'
+      inUse: '使用中',
+      creditsTag: '平台积分',
+      unavailableTag: '当前不可用'
+    },
+    providers: {
+      'official-openai': 'OpenAI 官方',
+      'openai-compatible': '自定义 OpenAI 兼容接口',
+      'xai-compatible': 'xAI / Grok 兼容接口',
+      'gemini-compatible': 'Google Gemini 原生生图',
+      'newapi-compatible': 'NewAPI 聚合网关',
+      'nano-banana-compatible': 'Nano Banana / 图片网关',
+      'video-compatible': '视频生成网关',
+      'gateway-account': '网关账号登录'
+    },
+    accountBilling: {
+      kicker: 'ACCOUNT',
+      title: '账户与积分',
+      close: '关闭',
+      description: '当前余额用于独立扣费，生成失败会自动退回。',
+      availableCredits: '可用积分',
+      redeemLabel: 'CDK 兑换',
+      redeemPlaceholder: '输入兑换码',
+      redeeming: '兑换中...',
+      redeemButton: '兑换积分',
+      buyLink: '购买 CDK',
+      disabled: '充值暂未开放。',
+      redeemSuccess: '兑换成功，到账 {amount} 积分。',
+      errInvalid: 'CDK 不正确。',
+      errUsed: 'CDK 已使用或已停用。',
+      errExpired: 'CDK 已过期。',
+      errDisabled: '充值暂未开放。',
+      errFailed: '兑换失败，请稍后重试。'
+    },
+    auth: {
+      redirectingToLogin: '正在前往登录...',
+      gatewayReconnectNotice: '网关连接失效或暂时不可用，请检查凭据后重新连接。',
+      openGateway: '打开网关',
+      reconnect: '重新连接'
     },
     presets: {
       openai: 'OpenAI 官方',
@@ -897,6 +935,7 @@ export const dictionaries = {
       gatewayRequired: '请先填写接口地址。',
       accountPreparing: '账号连接还在准备中。',
       providerConnectionRequired: '请先绑定供应商账号。',
+      platformProviderRequired: '请登录并选择可用的平台供应商。',
       batchStarted: '已拆分为 {count} 个独立任务，正在批量生成。',
       referenceUnsupported: '只支持 PNG / JPG / WebP 参考图。',
       maskPaintRequired: '先在 Mask 面板涂抹需要重绘的区域，再回到这张图点生成。',
@@ -948,6 +987,7 @@ export const dictionaries = {
     },
     errors: {
       generationFailed: '生成失败',
+      loadFailedPrefix: '加载失败：',
       requestIdSuffix: ' 请求 ID：{requestId}',
       stopped: '已停止本页等待。若请求已经到达上游，仍可能继续处理或产生扣费；请先查看当前画布/历史图库，确认没有新结果后再重试。',
       timeout: '前端等待超时，这次页面已结束等待；这不代表上游已经取消。本次请求可能仍在处理、排队或已经扣费，请稍后查看历史图库/当前画布，再决定是否重试。',
@@ -1172,7 +1212,8 @@ export const dictionaries = {
       logout: 'Log out',
       light: 'Switch to light mode',
       dark: 'Switch to dark mode',
-      menu: 'Navigation menu'
+      menu: 'Navigation menu',
+      videoEndpoint: 'Video endpoint'
     },
     rail: {
       aria: 'Creation sidebar',
@@ -1183,7 +1224,7 @@ export const dictionaries = {
       history: 'History',
       settings: 'Connection settings',
       brand: 'Image Studio',
-      brandMeta: 'Studio',
+      brandMeta: 'Workstation',
       newSession: 'New session',
       workspaces: 'Workspace',
       project: 'Projects',
@@ -1202,9 +1243,9 @@ export const dictionaries = {
       delete: 'Delete',
       clearCurrent: 'Clear current session',
       loggedIn: 'Signed in',
-      notLoggedIn: 'Local',
+      notLoggedIn: 'Local mode',
       hiddenKey: 'Key hidden',
-      chooseKey: 'API setup',
+      chooseKey: 'Setup connection',
       serverManaged: 'Server managed',
       customProvider: 'Custom API',
       providerNotConfigured: 'Setup API',
@@ -1791,7 +1832,7 @@ export const dictionaries = {
       providerSaved: 'Provider saved and enabled.',
       providerActivated: 'Provider switched.',
       providerKeepOne: 'Keep at least one provider.',
-      deleteProviderConfirm: 'Delete this provider?',
+      deleteProviderConfirm: 'Delete "{name}"?',
       providerConnections: 'Account binding',
       providerAuthMode: 'Authentication',
       providerConnectionsHint: 'The server reads the provider key after binding; the browser never stores the password.',
@@ -1877,7 +1918,44 @@ export const dictionaries = {
       opEdit: 'Edit',
       opVideo: 'Video',
       moreModels: '+{count} more models',
-      inUse: 'Active'
+      inUse: 'Active',
+      creditsTag: 'Platform credits',
+      unavailableTag: 'Unavailable'
+    },
+    providers: {
+      'official-openai': 'Official OpenAI',
+      'openai-compatible': 'OpenAI Compatible',
+      'xai-compatible': 'xAI / Grok-compatible API',
+      'gemini-compatible': 'Google Gemini Image API',
+      'newapi-compatible': 'NewAPI Playground Gateway',
+      'nano-banana-compatible': 'Nano Banana / Image Gateway',
+      'video-compatible': 'Video Model Gateway',
+      'gateway-account': 'Gateway Account'
+    },
+    accountBilling: {
+      kicker: 'ACCOUNT',
+      title: 'Account & Credits',
+      close: 'Close',
+      description: 'Balance is used for standalone billing; failed generations are refunded automatically.',
+      availableCredits: 'Available credits',
+      redeemLabel: 'Redeem CDK',
+      redeemPlaceholder: 'Enter redemption code',
+      redeeming: 'Redeeming...',
+      redeemButton: 'Redeem credits',
+      buyLink: 'Buy CDK',
+      disabled: 'Recharge is currently disabled.',
+      redeemSuccess: 'Redeemed {amount} credits successfully.',
+      errInvalid: 'Invalid CDK code.',
+      errUsed: 'CDK has already been used or disabled.',
+      errExpired: 'CDK has expired.',
+      errDisabled: 'Recharge is currently disabled.',
+      errFailed: 'Redemption failed. Please try again later.'
+    },
+    auth: {
+      redirectingToLogin: 'Redirecting to sign in...',
+      gatewayReconnectNotice: 'The gateway connection expired or is unavailable. Check credentials and reconnect.',
+      openGateway: 'Open gateway',
+      reconnect: 'Reconnect'
     },
     presets: {
       openai: 'Official OpenAI',
@@ -1955,6 +2033,7 @@ export const dictionaries = {
       gatewayRequired: 'Enter the provider URL first.',
       accountPreparing: 'Account connection is still preparing.',
       providerConnectionRequired: 'Bind a provider account first.',
+      platformProviderRequired: 'Sign in and choose an available platform provider.',
       batchStarted: 'Split into {count} independent tasks. Batch generation is running.',
       referenceUnsupported: 'Only PNG, JPG, and WebP reference images are supported.',
       maskPaintRequired: 'Paint the area in the Mask panel first, then generate from this image.',
@@ -2006,6 +2085,7 @@ export const dictionaries = {
     },
     errors: {
       generationFailed: 'Generation failed',
+      loadFailedPrefix: 'Failed to load: ',
       requestIdSuffix: ' Request ID: {requestId}',
       stopped: 'This page stopped waiting. If the request already reached upstream, it may still process or be billed. Check the current canvas or History before retrying.',
       timeout: 'The page timed out and stopped waiting. This does not cancel upstream processing; the request may still be queued, running, or billed. Check the current canvas or History before retrying.',

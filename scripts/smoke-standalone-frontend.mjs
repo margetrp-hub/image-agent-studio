@@ -200,7 +200,7 @@ try {
 
   const embeddedUrl = new URL('studio.html', baseUrl);
   embeddedUrl.searchParams.set('ui_mode', 'embedded');
-  embeddedUrl.searchParams.set('src_host', 'https://ohlao.cfd');
+  embeddedUrl.searchParams.set('src_host', 'https://studio.example.com');
   embeddedUrl.searchParams.set('user_id', '879');
   embeddedUrl.searchParams.set('token', 'parent-gateway-token-must-not-persist');
   await page.goto(embeddedUrl.toString(), { waitUntil: 'networkidle' });

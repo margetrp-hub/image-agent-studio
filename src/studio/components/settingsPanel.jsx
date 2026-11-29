@@ -410,7 +410,7 @@ export function SettingsPanel({
       setFeedback(t('settings.providerKeepOne', '至少保留一个供应商。'));
       return;
     }
-    if (!window.confirm(t('settings.deleteProviderConfirm', `确定删除“${profile.name}”？`))) return;
+    if (!window.confirm(t('settings.deleteProviderConfirm', '确定删除“{name}”？', { name: profile.name }))) return;
     onDeleteProvider?.(profile.id);
     setSelectedProfileId('');
     setDraft(blankProviderSettings());
@@ -491,7 +491,7 @@ export function SettingsPanel({
                     <span className="providerLibraryItemIcon"><Server size={15} /></span>
                     <span className="providerLibraryItemText">
                       <strong>{profile.name}</strong>
-                      <small>{getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId} · {profileEndpoint(profile, t)}</small>
+                      <small>{t(`providers.${profile.providerId}`, getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId)} · {profileEndpoint(profile, t)}</small>
                     </span>
                     {active ? <span className="providerLibraryActive"><Check size={13} />{t('settings.activeProvider', '使用中')}</span> : null}
                   </button>
@@ -567,7 +567,7 @@ export function SettingsPanel({
               value={currentProvider?.id || draft.providerId}
               onChange={(event) => handleProviderTypeChange(event.target.value)}
             >
-              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{provider.label}</option>)}
+              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
             </select>
           </label>
           <p className="settingsHint providerTypeHint">

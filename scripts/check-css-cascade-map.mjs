@@ -5,21 +5,11 @@ const root = process.cwd();
 const studioEntry = path.join(root, 'src/studio.jsx');
 const expectedCssImports = [
   './studio.css',
-  './styles/studio.polish-reference-chat.css',
-  './styles/studio.polish-concept-composer.css',
-  './styles/studio.polish-modern-console.css',
-  './styles/studio.polish-prompt-first.css',
-  './styles/studio.polish-conversation-rail.css',
+  './styles/studio.polish-legacy.css',
   './styles/studio.canvas-workspace.css',
-  './styles/studio.composer-compact-shell.css',
-  './styles/studio.composer-session-pane.css',
-  './styles/studio.composer-prompt-workspace.css',
-  './styles/studio.composer-creator-dock.css',
-  './styles/studio.composer-parameter-dock.css',
-  './styles/studio.composer-final-concept.css',
+  './styles/studio.composer-workspace.css',
   './styles/studio.reference-overrides.css',
   './styles/studio.left-rail.css',
-  './styles/studio.composer-final-guards.css',
   './styles/studio.composer-shell.css',
   './styles/studio.queue-progress.css',
   './styles/studio.composer-layout.css',
@@ -28,19 +18,10 @@ const expectedCssImports = [
   './styles/studio.composer-conversation.css',
   './styles/studio.interactions.css',
   './styles/studio.final-state.css',
-  './styles/studio.composer-final-base.css',
-  './styles/studio.composer-final-beta.css',
-  './styles/studio.composer-final-tooling.css',
-  './styles/studio.composer-final-modal.css',
-  './styles/studio.composer-final-locks.css',
-  './styles/studio.composer-final-live.css',
-  './styles/studio.composer-live-guards.css',
+  './styles/studio.composer-final.css',
   './styles/studio.imageforge-polish.css',
   './styles/studio.composer-codex.css',
-  './styles/studio.composer-codex-guards.css',
   './styles/studio.workstation-shell.css',
-  './styles/studio.playground-polish.css',
-  './styles/studio.flow-modes.css',
   './styles/studio.composer-state-polish.css',
   './styles/studio.canvas-composer-refinement.css',
   './styles/studio.apple-refinement.css',
@@ -65,63 +46,27 @@ const cssFiles = [...expectedCssImports, ...lazyCssImports, './styles/studio.can
 const cssBudgets = {
   'src/styles/studio.canvas-composer-mobile.css': {
     lines: 120,
-    important: 80
+    important: 72
   },
   'src/styles/studio.canvas-view-toolbar.css': {
-    lines: 40,
+    lines: 36,
     important: 0
   },
   'src/studio.css': {
-    lines: 2458,
+    lines: 2456,
     important: 0
   },
-  'src/styles/studio.polish-reference-chat.css': {
-    lines: 204,
-    important: 64
-  },
-  'src/styles/studio.polish-concept-composer.css': {
-    lines: 1853,
-    important: 995
-  },
-  'src/styles/studio.polish-modern-console.css': {
-    lines: 908,
-    important: 0
-  },
-  'src/styles/studio.polish-prompt-first.css': {
-    lines: 1227,
-    important: 4
-  },
-  'src/styles/studio.polish-conversation-rail.css': {
-    lines: 362,
-    important: 0
+  'src/styles/studio.polish-legacy.css': {
+    lines: 4220,
+    important: 1063
   },
   'src/styles/studio.canvas-workspace.css': {
-    lines: 2223,
-    important: 29
+    lines: 8,
+    important: 0
   },
-  'src/styles/studio.composer-compact-shell.css': {
-    lines: 460,
-    important: 22
-  },
-  'src/styles/studio.composer-session-pane.css': {
-    lines: 743,
-    important: 62
-  },
-  'src/styles/studio.composer-prompt-workspace.css': {
-    lines: 1013,
-    important: 51
-  },
-  'src/styles/studio.composer-creator-dock.css': {
-    lines: 970,
-    important: 188
-  },
-  'src/styles/studio.composer-parameter-dock.css': {
-    lines: 385,
-    important: 23
-  },
-  'src/styles/studio.composer-final-concept.css': {
-    lines: 1438,
-    important: 566
+  'src/styles/studio.composer-workspace.css': {
+    lines: 4990,
+    important: 907
   },
   'src/styles/studio.reference-overrides.css': {
     lines: 244,
@@ -131,16 +76,12 @@ const cssBudgets = {
     lines: 99,
     important: 54
   },
-  'src/styles/studio.composer-final-guards.css': {
-    lines: 506,
-    important: 272
-  },
   'src/styles/studio.composer-shell.css': {
-    lines: 1388,
-    important: 734
+    lines: 1900,
+    important: 1006
   },
   'src/styles/studio.queue-progress.css': {
-    lines: 549,
+    lines: 529,
     important: 228
   },
   'src/styles/studio.composer-layout.css': {
@@ -148,45 +89,42 @@ const cssBudgets = {
     important: 117
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1647,
-    important: 849
+    lines: 1627,
+    important: 845
   },
   'src/styles/studio.context-side-panel.css': {
-    lines: 190,
-    important: 122
+    lines: 183,
+    important: 105
   },
   'src/styles/studio.composer-conversation.css': {
     lines: 2648,
     important: 1349
   },
   'src/styles/studio.provider-settings.css': {
-    lines: 461,
+    lines: 430,
     important: 69
   },
   'src/styles/studio.interactions.css': {
-    lines: 299,
+    lines: 295,
     important: 58
   },
   'src/styles/studio.gallery-cards.css': {
-    lines: 422,
-    important: 247
+    lines: 348,
+    important: 95
   },
   'src/styles/studio.gallery-filters.css': {
-    lines: 145,
-    important: 12
+    lines: 125,
+    important: 8
   },
   'src/styles/studio.prompt-lightbox.css': {
-    // Includes the owned toolbar/navigation added with the portaled preview.
-    // The override ceiling is lower than the pre-modal budget of 36.
     lines: 62,
-    important: 13
+    important: 12
   },
   'src/styles/studio.modal.css': {
-    lines: 93,
+    lines: 84,
     important: 40
   },
   'src/styles/studio.inspiration-share.css': {
-    // Explicit publication consent adds two component-owned rules, no overrides.
     lines: 28,
     important: 5
   },
@@ -199,75 +137,43 @@ const cssBudgets = {
     important: 91
   },
   'src/styles/studio.generation-confirm-dialog.css': {
-    lines: 360,
+    lines: 332,
     important: 0
   },
-  'src/styles/studio.composer-final-base.css': {
-    lines: 502,
-    important: 190
-  },
-  'src/styles/studio.composer-final-beta.css': {
-    lines: 826,
-    important: 270
-  },
-  'src/styles/studio.composer-final-tooling.css': {
-    lines: 536,
-    important: 242
-  },
-  'src/styles/studio.composer-final-modal.css': {
-    lines: 578,
-    important: 266
-  },
-  'src/styles/studio.composer-final-locks.css': {
-    lines: 1091,
-    important: 586
-  },
-  'src/styles/studio.composer-final-live.css': {
-    lines: 208,
-    important: 97
-  },
-  'src/styles/studio.composer-live-guards.css': {
-    lines: 167,
-    important: 90
+  'src/styles/studio.composer-final.css': {
+    lines: 3830,
+    important: 1685
   },
   'src/styles/studio.imageforge-polish.css': {
     lines: 391,
     important: 142
   },
   'src/styles/studio.composer-codex.css': {
-    lines: 1691,
-    important: 925
-  },
-  'src/styles/studio.composer-codex-guards.css': {
-    lines: 419,
-    important: 203
+    lines: 2005,
+    important: 1050
   },
   'src/styles/studio.workstation-shell.css': {
-    lines: 1102,
-    important: 669
-  },
-  'src/styles/studio.playground-polish.css': {
-    lines: 180,
-    important: 95
-  },
-  'src/styles/studio.flow-modes.css': {
-    lines: 13,
-    important: 37
+    lines: 976,
+    important: 533
   },
   'src/styles/studio.composer-state-polish.css': {
-    lines: 300,
-    important: 230
+    lines: 8,
+    important: 0
   },
   'src/styles/studio.canvas-composer-refinement.css': {
-    lines: 220,
-    important: 90
+    lines: 170,
+    important: 60
+  },
+  'src/styles/studio.apple-refinement.css': {
+    lines: 570,
+    important: 355
   },
   'src/styles/studio.workflow-board.css': {
-    lines: 539,
+    lines: 528,
     important: 7
   },
   'src/styles/studio.typography.css': {
-    lines: 80,
+    lines: 40,
     important: 0
   }
 };

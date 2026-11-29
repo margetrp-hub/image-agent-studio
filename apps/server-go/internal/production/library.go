@@ -206,9 +206,28 @@ func protectedLibraryAssetURL(value string) string {
 	return ""
 }
 
-func (u *UserStore) protectedLibraryThumbnailURL(item map[string]any) string {
+func (u *UserStore) libraryAssetExistsWithIndex(raw string, index map[string]bool) bool {
+	if index == nil {
+		return u.libraryAssetExists(raw)
+	}
+	if !strings.HasPrefix(strings.ToLower(raw), "/studio-api/library-assets/") {
+		return false
+	}
+	trimmed := raw[len("/studio-api/library-assets/"):]
+	decoded, err := url.PathUnescape(trimmed)
+	if err != nil {
+		return false
+	}
+	segs := safeLibrarySegments(decoded)
+	if len(segs) == 0 {
+		return false
+	}
+	return index[strings.Join(segs, "/")]
+}
+
+func (u *UserStore) protectedLibraryThumbnailURLWithIndex(item map[string]any, assetIndex map[string]bool) string {
 	direct := protectedLibraryAssetURL(firstNonEmpty(strField(item, "thumbnail"), strField(item, "thumb"), strField(item, "thumbnail_url"), strField(item, "thumbnailUrl")))
-	if direct != "" && (strings.HasPrefix(direct, "http://") || strings.HasPrefix(direct, "https://") || u.libraryAssetExists(direct)) {
+	if direct != "" && (strings.HasPrefix(direct, "http://") || strings.HasPrefix(direct, "https://") || u.libraryAssetExistsWithIndex(direct, assetIndex)) {
 		return direct
 	}
 	rawImg := firstNonEmpty(strField(item, "image"), strField(item, "image_url"))
@@ -222,19 +241,23 @@ func (u *UserStore) protectedLibraryThumbnailURL(item map[string]any) string {
 	}
 	if m := localLibImagePattern.FindStringSubmatch(rawImg); len(m) == 3 {
 		gen := "/studio-api/library-assets/thumbs/" + m[1] + ".webp"
-		if u.libraryAssetExists(gen) {
+		if u.libraryAssetExistsWithIndex(gen, assetIndex) {
 			return gen
 		}
 	}
-	if u.libraryAssetExists(localImg) {
+	if u.libraryAssetExistsWithIndex(localImg, assetIndex) {
 		return localImg
 	}
 	return ""
 }
 
-func (u *UserStore) sanitizeLibrarySummary(item map[string]any) map[string]any {
+func (u *UserStore) protectedLibraryThumbnailURL(item map[string]any) string {
+	return u.protectedLibraryThumbnailURLWithIndex(item, nil)
+}
+
+func (u *UserStore) sanitizeLibrarySummaryWithIndex(item map[string]any, assetIndex map[string]bool) map[string]any {
 	img := protectedLibraryAssetURL(firstNonEmpty(strField(item, "image"), strField(item, "image_url")))
-	thumb := u.protectedLibraryThumbnailURL(item)
+	thumb := u.protectedLibraryThumbnailURLWithIndex(item, assetIndex)
 	srcURL := firstNonEmpty(strField(item, "sourceUrl"), strField(item, "githubUrl"), strField(item, "sourceRepository"))
 	if len(srcURL) > 600 {
 		srcURL = srcURL[:600]
@@ -290,22 +313,123 @@ func (u *UserStore) sanitizeLibrarySummary(item map[string]any) map[string]any {
 	}
 }
 
+func (u *UserStore) sanitizeLibrarySummary(item map[string]any) map[string]any {
+	return u.sanitizeLibrarySummaryWithIndex(item, nil)
+}
+
 func (u *UserStore) SanitizeLibraryDetail(item map[string]any) map[string]any {
 	out := u.sanitizeLibrarySummary(item)
 	out["prompt"] = multilineLimit(item["prompt"], PromptMaxLength)
 	return out
 }
 
-func (u *UserStore) ReadLibrary(auth *AuthContext) ([]map[string]any, map[string]any, error) {
-	localData := u.readLibraryJSON("cases.json")
-	inspData := u.readLibraryJSON("inspirations.json")
-	communityCases, err := u.ReadVisibleCommunityPrompts(auth)
+type staticLibrarySnapshot struct {
+	fingerprint string
+	rawCases    []map[string]any
+	summaries   []map[string]any
+	categories  []string
+	styles      []string
+	scenes      []string
+}
+
+func statFingerprint(path string) string {
+	info, err := os.Stat(path)
 	if err != nil {
-		return nil, nil, err
+		return "missing"
+	}
+	return fmt.Sprintf("%d:%d", info.Size(), info.ModTime().UnixNano())
+}
+
+func (u *UserStore) staticLibraryFingerprint() string {
+	var b strings.Builder
+	b.WriteString(u.cfg.LibraryDir)
+	b.WriteByte('|')
+	b.WriteString(statFingerprint(filepath.Join(u.cfg.LibraryDir, "cases.json")))
+	b.WriteByte('|')
+	b.WriteString(statFingerprint(filepath.Join(u.cfg.LibraryDir, "inspirations.json")))
+	for _, dir := range u.cfg.LibraryAssetDirs {
+		b.WriteByte('|')
+		b.WriteString(dir)
+		b.WriteByte(':')
+		b.WriteString(statFingerprint(dir))
+		b.WriteByte('/')
+		b.WriteString(statFingerprint(filepath.Join(dir, "thumbs")))
+	}
+	return b.String()
+}
+
+func (u *UserStore) buildLibraryAssetIndex() map[string]bool {
+	index := make(map[string]bool, 1024)
+	for _, dir := range u.cfg.LibraryAssetDirs {
+		evalDir, err := filepath.EvalSymlinks(dir)
+		if err != nil {
+			continue
+		}
+		_ = filepath.WalkDir(evalDir, func(path string, d fs.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return nil
+			}
+			if d.Type()&fs.ModeSymlink != 0 {
+				if d.IsDir() {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if d.IsDir() {
+				return nil
+			}
+			ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(d.Name()), "."))
+			if !allowedLibraryExts[ext] {
+				return nil
+			}
+			rel, err := filepath.Rel(evalDir, path)
+			if err != nil || rel == "." || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+				return nil
+			}
+			index[filepath.ToSlash(rel)] = true
+			return nil
+		})
+	}
+	if u.cfg.StaticFS != nil {
+		_ = fs.WalkDir(u.cfg.StaticFS, "images", func(path string, d fs.DirEntry, walkErr error) error {
+			if walkErr != nil || d.IsDir() {
+				return nil
+			}
+			ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(d.Name()), "."))
+			if !allowedLibraryExts[ext] {
+				return nil
+			}
+			rel := strings.TrimPrefix(path, "images/")
+			if rel != "" && rel != path {
+				index[rel] = true
+			}
+			return nil
+		})
+	}
+	return index
+}
+
+func (u *UserStore) loadStaticLibrarySnapshot() *staticLibrarySnapshot {
+	fp := u.staticLibraryFingerprint()
+	u.libCacheMu.RLock()
+	if u.libCache != nil && u.libCache.fingerprint == fp {
+		snap := u.libCache
+		u.libCacheMu.RUnlock()
+		return snap
+	}
+	u.libCacheMu.RUnlock()
+
+	u.libCacheMu.Lock()
+	defer u.libCacheMu.Unlock()
+	if u.libCache != nil && u.libCache.fingerprint == fp {
+		return u.libCache
 	}
 
+	localData := u.readLibraryJSON("cases.json")
+	inspData := u.readLibraryJSON("inspirations.json")
+	assetIndex := u.buildLibraryAssetIndex()
+
 	var rawCases []map[string]any
-	rawCases = append(rawCases, communityCases...)
 	for _, src := range []map[string]any{localData, inspData} {
 		if arr, ok := src["cases"].([]any); ok {
 			for _, item := range arr {
@@ -316,7 +440,7 @@ func (u *UserStore) ReadLibrary(auth *AuthContext) ([]map[string]any, map[string
 		}
 	}
 
-	cases := make([]map[string]any, 0, len(rawCases))
+	summaries := make([]map[string]any, 0, len(rawCases))
 	catSet := map[string]bool{}
 	styleSet := map[string]bool{}
 	sceneSet := map[string]bool{}
@@ -327,6 +451,56 @@ func (u *UserStore) ReadLibrary(auth *AuthContext) ([]map[string]any, map[string
 		catSet[cat] = true
 	}
 	for _, raw := range rawCases {
+		c := u.sanitizeLibrarySummaryWithIndex(raw, assetIndex)
+		summaries = append(summaries, c)
+		if cat := strField(c, "category"); cat != "" {
+			catSet[cat] = true
+		}
+		for _, s := range limitStringSlice(c["styles"], 8, 80) {
+			styleSet[s] = true
+		}
+		for _, s := range limitStringSlice(c["scenes"], 8, 80) {
+			sceneSet[s] = true
+		}
+	}
+
+	snap := &staticLibrarySnapshot{
+		fingerprint: fp,
+		rawCases:    rawCases,
+		summaries:   summaries,
+		categories:  sortedKeys(catSet),
+		styles:      sortedKeys(styleSet),
+		scenes:      sortedKeys(sceneSet),
+	}
+	u.libCache = snap
+	return snap
+}
+
+func (u *UserStore) ReadLibrary(auth *AuthContext) ([]map[string]any, map[string]any, error) {
+	communityCases, err := u.ReadVisibleCommunityPrompts(auth)
+	if err != nil {
+		return nil, nil, err
+	}
+	snap := u.loadStaticLibrarySnapshot()
+
+	rawCases := make([]map[string]any, 0, len(communityCases)+len(snap.rawCases))
+	rawCases = append(rawCases, communityCases...)
+	rawCases = append(rawCases, snap.rawCases...)
+
+	cases := make([]map[string]any, 0, len(communityCases)+len(snap.summaries))
+	catSet := make(map[string]bool, len(snap.categories))
+	styleSet := make(map[string]bool, len(snap.styles))
+	sceneSet := make(map[string]bool, len(snap.scenes))
+	for _, cat := range snap.categories {
+		catSet[cat] = true
+	}
+	for _, s := range snap.styles {
+		styleSet[s] = true
+	}
+	for _, s := range snap.scenes {
+		sceneSet[s] = true
+	}
+	for _, raw := range communityCases {
 		c := u.sanitizeLibrarySummary(raw)
 		cases = append(cases, c)
 		if cat := strField(c, "category"); cat != "" {
@@ -339,6 +513,7 @@ func (u *UserStore) ReadLibrary(auth *AuthContext) ([]map[string]any, map[string
 			sceneSet[s] = true
 		}
 	}
+	cases = append(cases, snap.summaries...)
 
 	presetSummaries := make([]map[string]any, 0, len(PromptPresets))
 	for _, p := range PromptPresets {

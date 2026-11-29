@@ -2450,14 +2450,14 @@
 /* Final composer coherence: expanded and folded states share one anchor system and one clear top-right control story. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerClosePill,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerClosePill {
-  background: color-mix(in srgb, #fff 82%, var(--studio-surface-soft)) !important;
+  background: var(--studio-surface-strong) !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerClosePill:hover,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerClosePill:hover {
-  border-color: color-mix(in srgb, #ef4444 28%, var(--studio-border)) !important;
-  background: color-mix(in srgb, #ef4444 7%, #fff) !important;
-  color: #ef4444 !important;
+  border-color: color-mix(in srgb, var(--studio-danger) 32%, var(--studio-border)) !important;
+  background: color-mix(in srgb, var(--studio-danger) 10%, var(--studio-surface-strong)) !important;
+  color: var(--studio-danger) !important;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded,

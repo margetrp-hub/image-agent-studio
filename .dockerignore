@@ -13,7 +13,7 @@ apps/desktop-go/internal/webui/dist/*
 release
 output
 data
-api
+/api
 supabase
 agents
 gallery.html

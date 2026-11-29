@@ -118,11 +118,13 @@ USER studio
 VOLUME ["/data"]
 EXPOSE 8788
 
+HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD ["/usr/local/bin/studio-server", "-healthcheck", "-healthcheck-url", "http://127.0.0.1:8788/studio-api/health"]
+
 CMD ["/usr/local/bin/studio-server"]
 
 FROM alpine:3.21 AS studio-go-allinone
 
-RUN apk add --no-cache ca-certificates wget \
+RUN apk add --no-cache ca-certificates \
   && addgroup -S -g 1000 studio \
   && adduser -S -D -H -u 1000 -G studio studio \
   && mkdir -p /data /app/www /app/library/image-library \
@@ -150,6 +152,6 @@ USER studio
 VOLUME ["/data"]
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD wget -qO- http://127.0.0.1:8080/studio-api/health >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD ["/usr/local/bin/studio-server", "-healthcheck", "-healthcheck-url", "http://127.0.0.1:8080/studio-api/health"]
 
 CMD ["/usr/local/bin/studio-server"]

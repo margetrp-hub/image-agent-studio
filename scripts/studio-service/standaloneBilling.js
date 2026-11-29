@@ -22,7 +22,7 @@ export const DEFAULT_BILLING_SETTINGS = Object.freeze({
   rechargeEnabled: true,
   creditCodeEnabled: true,
   providerBindingEnabled: true,
-  rechargeShopUrl: 'https://catfk.com/shop/ohlao'
+  rechargeShopUrl: String(process.env.STUDIO_RECHARGE_SHOP_URL || '').trim()
 });
 
 export function createStandaloneBillingStore({
@@ -585,7 +585,8 @@ function normalizeCreditCode(value) {
 }
 
 function generateCreditCode() {
-  return `OHLAO${randomBytes(10).toString('hex').toUpperCase()}`;
+  const prefix = String(process.env.STUDIO_CREDIT_CODE_PREFIX || 'STUDIO').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'STUDIO';
+  return `${prefix}${randomBytes(10).toString('hex').toUpperCase()}`;
 }
 
 function hashCreditCode(code) {
@@ -607,7 +608,8 @@ function normalizeExpiry(value) {
 }
 
 function normalizeShopUrl(value) {
-  const raw = String(value || DEFAULT_BILLING_SETTINGS.rechargeShopUrl).trim();
+  const raw = String(value ?? DEFAULT_BILLING_SETTINGS.rechargeShopUrl ?? '').trim();
+  if (!raw) return '';
   try {
     const url = new URL(raw);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('unsupported');

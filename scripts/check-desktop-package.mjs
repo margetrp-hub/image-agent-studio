@@ -57,6 +57,11 @@ mustInclude('scripts/package-desktop-go.mjs', "join(root, 'release', 'desktop-go
 mustInclude('scripts/package-desktop-go.mjs', "join(root, 'apps', 'desktop-go', 'internal', 'webui', 'dist')", 'Go desktop packager must stage web assets into apps/desktop-go/internal/webui/dist.');
 mustInclude('scripts/image-sub2api-studio-history-service.mjs', "import './image-agent-studio-history-service.mjs';", 'legacy service entry must be a thin compatibility wrapper.');
 mustInclude('.gitignore', 'apps/desktop-go/internal/webui/dist/*', 'embedded Go desktop webui build artifacts must stay out of source control.');
+mustInclude('.gitignore', '!apps/desktop-go/internal/webui/dist/.gitkeep', 'embedded Go desktop webui .gitkeep must stay tracked for clean Go embeds.');
+mustExist('apps/desktop-go/internal/webui/dist/.gitkeep', 'embedded Go desktop webui placeholder must exist in source control.');
+if (!read('.gitignore').split(/\r?\n/).map((line) => line.trim()).includes('/dist/')) {
+  fail('.gitignore: must anchor /dist/ at repo root so nested dist/.gitkeep placeholders remain trackable.');
+}
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log('Desktop package check passed.');

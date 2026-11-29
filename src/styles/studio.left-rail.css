@@ -56,7 +56,7 @@
 
 .templateRail:not(.collapsed) .sideProjectOpen {
   min-width: 0 !important;
-  grid-template-columns: 44px minmax(0, 1fr) !important;
+  grid-template-columns: 38px minmax(0, 1fr) !important;
 }
 
 .templateRail:not(.collapsed) .sideProjectText,

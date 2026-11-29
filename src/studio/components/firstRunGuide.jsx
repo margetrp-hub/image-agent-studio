@@ -229,7 +229,7 @@ export function FirstRunGuide({
               <label className="firstRunWideField">
                 <span>{t('settings.providerFamily', '接口类型')}</span>
                 <select value={providerId} onChange={(event) => handleProviderChange(event.target.value)}>
-                  {providers.map((provider) => <option key={provider.id} value={provider.id}>{provider.label}</option>)}
+                  {providers.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
                 </select>
               </label>
               <label>
@@ -287,7 +287,7 @@ export function FirstRunGuide({
               <strong>{t('onboarding.promptTitle', '描述第一张图片')}</strong>
             </div>
             <div className="firstRunConnectionSummary">
-              <span>{currentProvider?.label}</span>
+              <span>{currentProvider ? t(`providers.${currentProvider.id}`, currentProvider.label) : ''}</span>
               <strong>{imageModel}</strong>
             </div>
             <label className="firstRunPromptField">

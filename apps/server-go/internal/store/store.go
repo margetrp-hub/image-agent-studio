@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -242,6 +243,22 @@ func (s *Store) UpdateUser(id string, patch map[string]any) (User, error) {
 	return User{}, errors.New("USER_NOT_FOUND")
 }
 
+func hashSessionToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func sessionTokenMatches(storedToken, rawToken string) bool {
+	if rawToken == "" || storedToken == "" {
+		return false
+	}
+	if strings.HasPrefix(storedToken, "sha256:") {
+		expected := hashSessionToken(rawToken)
+		return len(storedToken) == len(expected) && subtle.ConstantTimeCompare([]byte(storedToken), []byte(expected)) == 1
+	}
+	return len(storedToken) == len(rawToken) && subtle.ConstantTimeCompare([]byte(storedToken), []byte(rawToken)) == 1
+}
+
 func (s *Store) Login(email, password string) (Session, PublicUser, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -261,18 +278,25 @@ func (s *Store) Login(email, password string) (Session, PublicUser, error) {
 		if !VerifyPassword(user.PasswordHash, password) {
 			return Session{}, PublicUser{}, errors.New("INVALID_CREDENTIALS")
 		}
-		session := Session{
-			Token:     randomToken(),
+		plainToken := randomToken()
+		now := time.Now().UTC()
+		storedSession := Session{
+			Token:     hashSessionToken(plainToken),
 			UserID:    user.ID,
-			CreatedAt: time.Now().UTC(),
-			ExpiresAt: time.Now().UTC().Add(30 * 24 * time.Hour),
+			CreatedAt: now,
+			ExpiresAt: now.Add(30 * 24 * time.Hour),
 		}
 		var sessions []Session
 		if err := readJSON(s.sessionsPath(), &sessions); err != nil {
 			return Session{}, PublicUser{}, err
 		}
-		sessions = append(activeSessions(sessions), session)
-		return session, Public(user), writeJSON(s.sessionsPath(), sessions)
+		sessions = append(activeSessions(sessions), storedSession)
+		if err := writeJSON(s.sessionsPath(), sessions); err != nil {
+			return Session{}, PublicUser{}, err
+		}
+		clientSession := storedSession
+		clientSession.Token = plainToken
+		return clientSession, Public(user), nil
 	}
 	return Session{}, PublicUser{}, errors.New("INVALID_CREDENTIALS")
 }
@@ -292,7 +316,7 @@ func (s *Store) Authenticate(token string) (PublicUser, bool, error) {
 
 	now := time.Now().UTC()
 	for _, session := range sessions {
-		if session.Token != token || session.ExpiresAt.Before(now) {
+		if session.ExpiresAt.Before(now) || !sessionTokenMatches(session.Token, token) {
 			continue
 		}
 		for _, user := range users {
@@ -314,7 +338,7 @@ func (s *Store) Logout(token string) error {
 	}
 	next := sessions[:0]
 	for _, session := range sessions {
-		if session.Token != token {
+		if !sessionTokenMatches(session.Token, token) {
 			next = append(next, session)
 		}
 	}

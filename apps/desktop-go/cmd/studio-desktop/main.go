@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/config"
@@ -41,7 +42,7 @@ func main() {
 	}
 	if strings.TrimSpace(*remoteFlag) != "" {
 		u, err := url.Parse(strings.TrimSpace(*remoteFlag))
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 			msg := fmt.Sprintf("无效的远端 Studio 地址: %q", *remoteFlag)
 			fmt.Fprintln(os.Stderr, msg)
 			if !*headlessCheck {
@@ -53,31 +54,46 @@ func main() {
 		cfg.RemoteURL = u.String()
 	}
 
-	if cfg.Mode == config.ModeRemote && !*headlessCheck {
-		if err := gui.Run(cfg, "", "", version); err != nil {
-			fmt.Fprintf(os.Stderr, "desktop GUI error: %v\n", err)
-			gui.ShowError("Image Agent Studio - 启动失败", fmt.Sprintf("桌面端界面启动失败：\n%v", err))
-			os.Exit(1)
-		}
-		return
-	}
-
 	port := cfg.LocalPort
 	if flagPassed("port") {
 		port = *portFlag
 	}
-	eng, err := engine.Start(cfg.DataDir, port, version)
-	if err != nil {
-		msg := fmt.Sprintf("本地工作站引擎启动失败：%v", err)
-		fmt.Fprintln(os.Stderr, msg)
-		if !*headlessCheck {
-			gui.ShowError("Image Agent Studio - 引擎启动失败", msg)
+
+	var (
+		engMu     sync.Mutex
+		activeEng *engine.LocalEngine
+	)
+	ensureLocalEngine := func() (string, string, error) {
+		engMu.Lock()
+		defer engMu.Unlock()
+		if activeEng != nil {
+			return activeEng.BaseURL, activeEng.Token, nil
 		}
-		os.Exit(1)
+		started, err := engine.Start(cfg.DataDir, port, version)
+		if err != nil {
+			return "", "", err
+		}
+		activeEng = started
+		return activeEng.BaseURL, activeEng.Token, nil
 	}
-	defer eng.Close()
+	defer func() {
+		engMu.Lock()
+		eng := activeEng
+		activeEng = nil
+		engMu.Unlock()
+		if eng != nil {
+			eng.Close()
+		}
+	}()
 
 	if *headlessCheck {
+		if _, _, err := ensureLocalEngine(); err != nil {
+			fmt.Fprintf(os.Stderr, "本地工作站引擎启动失败：%v\n", err)
+			os.Exit(1)
+		}
+		engMu.Lock()
+		eng := activeEng
+		engMu.Unlock()
 		summary, err := runHeadlessSelfCheck(eng)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "headless self-check failed: %v\n", err)
@@ -88,7 +104,16 @@ func main() {
 		return
 	}
 
-	if err := gui.Run(cfg, eng.BaseURL, eng.Token, version); err != nil {
+	if cfg.Mode == config.ModeLocal {
+		if _, _, err := ensureLocalEngine(); err != nil {
+			msg := fmt.Sprintf("本地工作站引擎启动失败：%v", err)
+			fmt.Fprintln(os.Stderr, msg)
+			gui.ShowError("Image Agent Studio - 引擎启动失败", msg)
+			os.Exit(1)
+		}
+	}
+
+	if err := gui.Run(cfg, ensureLocalEngine, version); err != nil {
 		fmt.Fprintf(os.Stderr, "desktop GUI error: %v\n", err)
 		gui.ShowError("Image Agent Studio - 桌面端错误", fmt.Sprintf("桌面端界面异常退出：\n%v", err))
 		os.Exit(1)
@@ -96,7 +121,7 @@ func main() {
 }
 
 func runHeadlessSelfCheck(eng *engine.LocalEngine) (map[string]any, error) {
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := &http.Client{Timeout: 15 * time.Second}
 	healthResp, err := client.Get(eng.BaseURL + "/studio-api/health")
 	if err != nil {
 		return nil, err
@@ -119,6 +144,29 @@ func runHeadlessSelfCheck(eng *engine.LocalEngine) (map[string]any, error) {
 		return nil, fmt.Errorf("library status %d", libResp.StatusCode)
 	}
 
+	unauthSessionResp, err := client.Get(eng.BaseURL + "/studio-api/session")
+	if err != nil {
+		return nil, err
+	}
+	unauthSessionResp.Body.Close()
+	if unauthSessionResp.StatusCode != http.StatusUnauthorized {
+		return nil, fmt.Errorf("expected unauthenticated /studio-api/session status 401, got %d", unauthSessionResp.StatusCode)
+	}
+
+	authReq, err := http.NewRequest(http.MethodGet, eng.BaseURL+"/studio-api/session", nil)
+	if err != nil {
+		return nil, err
+	}
+	authReq.Header.Set("Authorization", "Bearer "+eng.Token)
+	authSessionResp, err := client.Do(authReq)
+	if err != nil {
+		return nil, err
+	}
+	authSessionResp.Body.Close()
+	if authSessionResp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("expected authenticated /studio-api/session status 200, got %d", authSessionResp.StatusCode)
+	}
+
 	htmlResp, err := client.Get(eng.BaseURL + "/studio.html")
 	if err != nil {
 		return nil, err
@@ -130,10 +178,12 @@ func runHeadlessSelfCheck(eng *engine.LocalEngine) (map[string]any, error) {
 	}
 
 	return map[string]any{
-		"ok":          true,
-		"baseUrl":     eng.BaseURL,
-		"health":      health,
-		"libraryOk":   libResp.StatusCode == http.StatusOK,
-		"studioBytes": len(htmlBody),
+		"ok":                  true,
+		"baseUrl":             eng.BaseURL,
+		"health":              health,
+		"libraryOk":           libResp.StatusCode == http.StatusOK,
+		"sessionAuthEnforced": unauthSessionResp.StatusCode == http.StatusUnauthorized,
+		"sessionOk":           authSessionResp.StatusCode == http.StatusOK,
+		"studioBytes":         len(htmlBody),
 	}, nil
 }

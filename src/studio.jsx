@@ -31,21 +31,11 @@ import {
   X
 } from 'lucide-react';
 import './studio.css';
-import './styles/studio.polish-reference-chat.css';
-import './styles/studio.polish-concept-composer.css';
-import './styles/studio.polish-modern-console.css';
-import './styles/studio.polish-prompt-first.css';
-import './styles/studio.polish-conversation-rail.css';
+import './styles/studio.polish-legacy.css';
 import './styles/studio.canvas-workspace.css';
-import './styles/studio.composer-compact-shell.css';
-import './styles/studio.composer-session-pane.css';
-import './styles/studio.composer-prompt-workspace.css';
-import './styles/studio.composer-creator-dock.css';
-import './styles/studio.composer-parameter-dock.css';
-import './styles/studio.composer-final-concept.css';
+import './styles/studio.composer-workspace.css';
 import './styles/studio.reference-overrides.css';
 import './styles/studio.left-rail.css';
-import './styles/studio.composer-final-guards.css';
 import './styles/studio.composer-shell.css';
 import './styles/studio.queue-progress.css';
 import './styles/studio.composer-layout.css';
@@ -54,19 +44,10 @@ import './styles/studio.context-side-panel.css';
 import './styles/studio.composer-conversation.css';
 import './styles/studio.interactions.css';
 import './styles/studio.final-state.css';
-import './styles/studio.composer-final-base.css';
-import './styles/studio.composer-final-beta.css';
-import './styles/studio.composer-final-tooling.css';
-import './styles/studio.composer-final-modal.css';
-import './styles/studio.composer-final-locks.css';
-import './styles/studio.composer-final-live.css';
-import './styles/studio.composer-live-guards.css';
+import './styles/studio.composer-final.css';
 import './styles/studio.imageforge-polish.css';
 import './styles/studio.composer-codex.css';
-import './styles/studio.composer-codex-guards.css';
 import './styles/studio.workstation-shell.css';
-import './styles/studio.playground-polish.css';
-import './styles/studio.flow-modes.css';
 import './styles/studio.composer-state-polish.css';
 import './styles/studio.canvas-composer-refinement.css';
 import './styles/studio.apple-refinement.css';
@@ -74,6 +55,7 @@ import './styles/studio.typography.css';
 import {
   bootstrapEmbeddedSession,
   clearSession,
+  ensureDesktopWorkspaceToken,
   getImageUrls,
   getVideoUrls,
   getConfiguredBaseUrls,
@@ -86,6 +68,27 @@ import {
   STUDIO_STANDALONE,
   STUDIO_GATEWAY_PROXY
 } from './aiGatewayClient';
+import {
+  CATEGORY_LABELS,
+  CATEGORY_COVERS,
+  REFERENCE_ROLES,
+  WORKSPACES,
+  buildCategoryGroups,
+  categoryCover,
+  categoryLabel,
+  collectStateBlobUrls,
+  connectionReady,
+  handleImageFallback,
+  imageMimeExtension,
+  imageUrlToFile,
+  providerSetupMessage,
+  readFileAsDataUrl,
+  referenceRoleLabel,
+  revokeBlobUrls,
+  workspaceLabel
+} from './studio/util/studioHelpers.js';
+import { SingleGenerationWorkspace } from './studio/components/SingleGenerationWorkspace.jsx';
+import { StudioAppModals, StudioDeskOverlays } from './studio/components/StudioModalHost.jsx';
 import { createTranslator, loadStudioLanguage, nextLanguage, saveStudioLanguage, SUPPORTED_LANGUAGES } from './studio/i18n.js';
 import { createHistoryCanvasBuilder } from './studio/canvas/historyCanvas.js';
 import { createCurrentSessionSerializers } from './studio/state/sessionPersistence.js';
@@ -159,35 +162,14 @@ import { useCanvasView } from './studio/hooks/useCanvasView.js';
 import { useCanvasInteraction } from './studio/hooks/useCanvasInteraction.js';
 import { useGenerationQueue } from './studio/hooks/useGenerationQueue.js';
 
-const RegenerateDialog = React.lazy(() => import('./studio/components/regenerateDialog.jsx').then((module) => ({
-  default: module.RegenerateDialog
-})));
-const GenerationConfirmDialog = React.lazy(() => import('./studio/components/generationConfirmDialog.jsx').then((module) => ({
-  default: module.GenerationConfirmDialog
-})));
 const MaskEditor = React.lazy(() => import('./studio/components/maskEditor.jsx').then((module) => ({
   default: module.MaskEditor
 })));
 const GalleryWorkspacePanel = React.lazy(() => import('./studio/components/galleryWorkspace.jsx').then((module) => ({
   default: module.GalleryWorkspacePanel
 })));
-const SettingsPanel = React.lazy(() => import('./studio/components/settingsPanel.jsx').then((module) => ({
-  default: module.SettingsPanel
-})));
-const FirstRunGuide = React.lazy(() => import('./studio/components/firstRunGuide.jsx').then((module) => ({
-  default: module.FirstRunGuide
-})));
-const InspirationUploadDialog = React.lazy(() => import('./studio/components/inspirationUploadDialog.jsx').then((module) => ({
-  default: module.InspirationUploadDialog
-})));
 const WorkflowStoryboard = React.lazy(() => import('./studio/components/workflowStoryboard.jsx').then((module) => ({
   default: module.WorkflowStoryboard
-})));
-const CommandPalette = React.lazy(() => import('./studio/components/commandPalette.jsx').then((module) => ({
-  default: module.CommandPalette
-})));
-const CompareOverlay = React.lazy(() => import('./studio/components/compareOverlay.jsx').then((module) => ({
-  default: module.CompareOverlay
 })));
 import { extractPngMetadata } from './studio/util/pngMetadata.js';
 import { buildGenerationTask as buildGenerationTaskPure, generationFilesForJob as generationFilesForJobPure, waitForServerJob as waitForServerJobPure } from './studio/generation/taskBuilder.js';
@@ -226,7 +208,6 @@ import {
   CANVAS_VIRTUALIZATION_MARGIN
 } from './studio/util/canvasConstants.js';
 import { Topbar } from './studio/components/topbar.jsx';
-import { AccountBillingDialog } from './studio/components/accountBillingDialog.jsx';
 import { CanvasNodeCard } from './studio/components/canvasNodeCard.jsx';
 import {
   CreativeRecipeBar,
@@ -238,9 +219,7 @@ import {
   ProtectedStudioImage
 } from './studio/components/media.jsx';
 import {
-  Lightbox,
   ResultGrid,
-  VideoLightbox,
   VideoResultGrid,
   WorkPreviewResultActions
 } from './studio/components/resultDisplay.jsx';
@@ -397,12 +376,6 @@ import { useSessionAutosave } from './studio/hooks/useSessionAutosave.js';
 const IMAGE_MODELS = ['gpt-image-2', 'gpt-image-1', 'gpt-image-1-mini'];
 const VIDEO_MODELS = [];
 const IMAGE_GENERATION_ROUTE_LABEL = '自动选择';
-const WORKSPACES = [
-  { value: 'image', label: '图片创作' },
-  { value: 'inspiration', label: '灵感库' },
-  { value: 'video', label: '视频创作' },
-  { value: 'history', label: '历史图库' }
-];
 const DESK_MODES = [
   { value: 'image', label: '文生图', icon: ImageIcon },
   { value: 'edit', label: '参考图', icon: Images },
@@ -411,25 +384,6 @@ const DESK_MODES = [
 const INITIAL_TEMPLATE_LIMIT = 12;
 const TEMPLATE_PAGE_SIZE = 12;
 const HISTORY_PAGE_SIZE = 20;
-const CATEGORY_LABELS = {
-  'My Highlights': '我的高赞',
-  'Architecture & Spaces': '建筑空间',
-  'Brand & Logos': '品牌标识',
-  'Characters & People': '人物角色',
-  'Charts & Infographics': '图表信息图',
-  'Community Prompts': '社区灵感',
-  'Documents & Publishing': '文档出版',
-  'Fashion & Beauty': '时尚美妆',
-  'Games & Entertainment': '游戏娱乐',
-  'History & Classical Themes': '历史古风',
-  'Illustration & Art': '插画艺术',
-  'Other Use Cases': '其他场景',
-  'Photography & Realism': '摄影写实',
-  'Posters & Typography': '海报字体',
-  'Products & E-commerce': '产品电商',
-  'Scenes & Storytelling': '场景叙事',
-  'UI & Interfaces': '界面交互'
-};
 const FALLBACK_PROMPT_PRESETS = [];
 const FALLBACK_VIDEO_INSPIRATIONS = [];
 const BASE_PATH = import.meta.env.BASE_URL || '/';
@@ -442,31 +396,6 @@ const HISTORY_SCOPE_PREFIX = 'image-sub2api-studio:history:v2';
 const LEGACY_HISTORY_SCOPE_PREFIX = 'ohlaoo-studio:history:v2';
 const CURRENT_SESSION_KEY = 'image-sub2api-studio:current-session:v1';
 const LOCAL_HISTORY_LIMIT = 30;
-const REFERENCE_ROLES = [
-  { value: 'identity', label: '主体' },
-  { value: 'style', label: '风格' },
-  { value: 'composition', label: '构图' },
-  { value: 'product', label: '产品' }
-];
-const CATEGORY_COVERS = {
-  'My Highlights': 'latest',
-  'Architecture & Spaces': 'architecture',
-  'Brand & Logos': 'brand',
-  'Characters & People': 'character',
-  'Charts & Infographics': 'infographic',
-  'Community Prompts': 'latest',
-  'Documents & Publishing': 'document',
-  'Fashion & Beauty': 'photo',
-  'Games & Entertainment': 'gallery',
-  'History & Classical Themes': 'history',
-  'Illustration & Art': 'illustration',
-  'Other Use Cases': 'other',
-  'Photography & Realism': 'photo',
-  'Posters & Typography': 'poster',
-  'Products & E-commerce': 'product',
-  'Scenes & Storytelling': 'scene',
-  'UI & Interfaces': 'ui'
-};
 const PROMPT_PRESETS = FALLBACK_PROMPT_PRESETS;
 
 function hasRestorableServerGeneration(session) {
@@ -544,140 +473,8 @@ const { buildCanvasNodeFromHistoryItem } = createHistoryCanvasBuilder({
   downloadMetaFromHistoryItem
 });
 
-function imageMimeExtension(mime) {
-  const value = String(mime || '').toLowerCase();
-  if (value.includes('jpeg') || value.includes('jpg')) return 'jpg';
-  if (value.includes('webp')) return 'webp';
-  return 'png';
-}
-
-async function imageUrlToFile(url, filename = 'canvas-reference.png') {
-  const source = String(url || '');
-  if (!source) throw new Error('CANVAS_IMAGE_EMPTY');
-  if (source.startsWith('data:')) return dataUrlToFile(source, filename);
-  const response = await fetch(assetPath(source));
-  if (!response.ok) throw new Error(`CANVAS_IMAGE_HTTP_${response.status}`);
-  const blob = await response.blob();
-  const type = blob.type || 'image/png';
-  if (!SUPPORTED_IMAGE_TYPES.has(type)) throw new Error('CANVAS_IMAGE_UNSUPPORTED');
-  const cleanName = filename.replace(/\.[a-z0-9]+$/i, '');
-  return new File([blob], `${cleanName}.${imageMimeExtension(type)}`, { type });
-}
-
-function referenceRoleLabel(value) {
-  return REFERENCE_ROLES.find((item) => item.value === value)?.label || REFERENCE_ROLES[0].label;
-}
-
-function collectStateBlobUrls({ results = [], videoResults = [], canvasNodes = [], previewImage = null, previewVideo = null } = {}) {
-  const urls = new Set();
-  const collect = (value) => {
-    const url = String(value || '');
-    if (url.startsWith('blob:')) urls.add(url);
-  };
-  results.forEach(collect);
-  videoResults.forEach(collect);
-  canvasNodes.forEach((node) => {
-    collect(node?.url);
-    collect(node?.fallbackUrl);
-  });
-  collect(previewImage?.url);
-  collect(typeof previewVideo === 'string' ? previewVideo : previewVideo?.url);
-  return urls;
-}
-
-function revokeBlobUrls(urls) {
-  for (const url of urls || []) {
-    if (String(url || '').startsWith('blob:')) URL.revokeObjectURL(url);
-  }
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(reader.error || new Error('READ_FILE_FAILED'));
-    reader.readAsDataURL(file);
-  });
-}
-
-function categoryLabel(value) {
-  if (value === 'All') return '全部分类';
-  return CATEGORY_LABELS[value] || value || '未分类';
-}
-
-
-function categoryCover(value, variant = 'thumb') {
-  const slug = CATEGORY_COVERS[value] || CATEGORY_COVERS['Other Use Cases'];
-  return variant === 'protected'
-    ? `/studio-api/library-assets/category-covers/${slug}.jpg`
-    : `/images/thumbs/category-covers/${slug}.webp`;
-}
-
-function handleImageFallback(event, fallback) {
-  const image = event.currentTarget;
-  const nextSrc = fallback ? assetPath(fallback) : '';
-  if (nextSrc && image.src !== nextSrc && image.dataset.fallbackUsed !== 'true') {
-    image.dataset.fallbackUsed = 'true';
-    image.src = nextSrc;
-    return;
-  }
-  image.hidden = true;
-  image.closest('.categoryThumbs, .caseMedia')?.classList.add('imageMissing');
-}
-
-function buildCategoryGroups(cases) {
-  const groups = new Map();
-  const protectedAssets = (cases || []).some((item) => String(item?.thumbnail || item?.image || item?.image_url || '').startsWith('/studio-api/'));
-  for (const item of orderTemplates(cases || [])) {
-    const key = item.category || 'Other Use Cases';
-    if (!groups.has(key)) {
-      groups.set(key, {
-        id: key,
-        label: categoryLabel(key),
-        count: 0,
-        cover: categoryCover(key, protectedAssets ? 'protected' : 'thumb'),
-        coverFallback: categoryCover(key, protectedAssets ? 'protected' : 'thumb'),
-        featured: null,
-        samples: []
-      });
-    }
-    const group = groups.get(key);
-    group.count += 1;
-    if (!group.featured && (item.thumbnail || item.image || item.image_url)) group.featured = item;
-    if (group.samples.length < 3) group.samples.push(item);
-  }
-  return [...groups.values()].sort((left, right) => right.count - left.count || left.label.localeCompare(right.label, 'zh-CN'));
-}
-
-function connectionReady(settings, apiKey, isAuthenticated) {
-  if (settings.apiKeySource === 'platform') return Boolean(isAuthenticated && settings.platformProviderId);
-  if (settings.apiKeySource === 'linked') {
-    return Boolean(isAuthenticated && settings.providerProfileId);
-  }
-  if (settings.apiKeySource === 'manual') {
-    return Boolean(settings.manualApiKey?.trim() && settings.manualGatewayBaseUrl?.trim());
-  }
-  return Boolean(isAuthenticated && apiKey?.key);
-}
-
-function providerSetupMessage(settings, providerRequest, t) {
-  if (settings.apiKeySource === 'platform') return '请登录并选择可用的平台供应商。';
-  if (settings.apiKeySource === 'linked' && !providerRequest?.providerConnectionId) {
-    return t('statusMessages.providerConnectionRequired', '请先绑定供应商账号。');
-  }
-  if (settings.apiKeySource === 'manual') {
-    if (!providerRequest?.gatewayBaseUrl) return t('statusMessages.gatewayRequired', '请先填写接口地址。');
-    if (!providerRequest?.apiKey) return t('statusMessages.keyRequired', '请先填写密钥。');
-  }
-  return t('statusMessages.accountPreparing', '账号连接还在准备中。');
-}
-
 function canUseClientGenerationFallback() {
   return Boolean(import.meta.env.DEV && !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY);
-}
-
-function workspaceLabel(value) {
-  return WORKSPACES.find((item) => item.value === value)?.label || WORKSPACES[0].label;
 }
 
 function WorkbenchModeSwitch({ activeWorkspace, onChange, t }) {
@@ -4516,12 +4313,6 @@ function CreationDesk({
               <Command size={14} />
               <span>{t('commandPalette.button', '命令')}</span>
             </button>
-            {workspaceFlowMode === 'single' ? (
-              <button type="button" className="workbenchTopUtilityBtn" onClick={() => onOpenWorkspace?.('inspiration')}>
-                <Sparkles size={14} />
-                <span>{t('workspace.inspiration', '灵感库')}</span>
-              </button>
-            ) : null}
             <button type="button" className="workbenchTopUtilityBtn" onClick={onOpenSettings}>
               <KeyRound size={14} />
               <span>{t('settings.title', '设置')}</span>
@@ -4654,354 +4445,117 @@ function CreationDesk({
             </React.Suspense>
           )
         ) : (
-          <div className="singleGenerationWorkspace">
-            <div className="singleGenerationShell">
-              <div className="singleGenerationControlColumn">
-                <section className="singleGenerationPanel singleGenerationFormPanel">
-                <label className="singlePromptBox">
-                  <span>{t('single.promptLabel', '描述')}</span>
-                  <textarea
-                    value={prompt}
-                    onChange={(event) => setPrompt(event.target.value)}
-                    onPaste={handleComposerPromptPaste}
-                    onKeyDown={handleSinglePromptKeyDown}
-                    placeholder={isVideoSingleMode ? t('single.videoPromptPlaceholder', '描述你要生成的视频画面、镜头运动、节奏和风格...') : t('single.promptPlaceholder', '描述你想生成的图片，包含主体、场景、风格、光线和构图...')}
-                  />
-                </label>
-                <div className="singleReferenceBlock">
-                  <div className="singleBlockTitle">
-                    <span>{t('references.title', '参考图')}</span>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      {(singleReferenceCount > 0 || selectedCanvasNode?.url) ? (
-                        <button
-                          type="button"
-                          className="singleHeadGhostBtn"
-                          onClick={handleReversePromptFromReference}
-                          disabled={reversingPrompt}
-                          title={t('references.reversePromptTitle', '用多模态模型从参考图反推提示词')}
-                        >
-                          <ScanSearch size={13} />
-                          {reversingPrompt ? t('composer.optimizing', '分析中') : t('references.reversePrompt', '反推提示词')}
-                        </button>
-                      ) : null}
-                      <em>{singleReferenceCount}/{singleReferenceLimit}</em>
-                    </div>
-                  </div>
-                  {detectedPngMeta ? (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '8px 10px', marginBottom: 8, border: '1px solid var(--studio-border)', borderRadius: 10, background: 'var(--studio-surface-soft)', fontSize: 12 }}>
-                      <span>{t('references.pngMetaTitle', '检测到 PNG 内嵌创作参数')}{detectedPngMeta.prompt ? ` · ${compact(detectedPngMeta.prompt, 44)}` : ''}</span>
-                      <div style={{ display: 'inline-flex', gap: 6 }}>
-                        <button type="button" className="singleHeadGhostBtn" onClick={applyDetectedPngMeta}>{t('references.pngMetaApply', '一键套用参数')}</button>
-                        <button type="button" className="singleHeadGhostBtn" onClick={() => setDetectedPngMeta(null)}>{t('references.pngMetaDismiss', '忽略')}</button>
-                      </div>
-                    </div>
-                  ) : null}
-                  <label
-                    className={`singleUploadDrop ${singleReferenceDropActive ? 'isDragging' : ''}`}
-                    tabIndex={0}
-                    onDragEnter={(event) => {
-                      event.preventDefault();
-                      if (isVideoSingleMode) setVideoDropActive(true);
-                      else setReferenceDropActive(true);
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                      if (isVideoSingleMode) setVideoDropActive(true);
-                      else setReferenceDropActive(true);
-                    }}
-                    onDragLeave={() => {
-                      setReferenceDropActive(false);
-                      setVideoDropActive(false);
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      setReferenceDropActive(false);
-                      setVideoDropActive(false);
-                      if (isVideoSingleMode) appendVideoReferenceImage(event.dataTransfer?.files);
-                      else appendReferenceImages(event.dataTransfer?.files);
-                    }}
-                    onPaste={isVideoSingleMode ? videoReferencePasteFiles : referencePasteFiles}
-                  >
-                    <Upload size={16} />
-                    <span>{singleReferenceCount ? t('references.addMore', '继续添加 / 拖入更多') : t('references.upload', '拖拽 / 粘贴 / 上传参考图')}</span>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      multiple={!isVideoSingleMode}
-                      onChange={(event) => {
-                        if (isVideoSingleMode) appendVideoReferenceImage(event.target.files);
-                        else appendReferenceImages(event.target.files);
-                        event.target.value = '';
-                      }}
-                    />
-                  </label>
-                  {singleReferencePreviews.length || selectedLibraryReferenceThumb ? (
-                    <div className="singleReferenceThumbs">
-                      {selectedLibraryReferenceThumb && !isVideoSingleMode ? (
-                        <figure>
-                          <button
-                            type="button"
-                            onClick={() => setPreviewImage({
-                              url: selectedLibraryReferenceFull || selectedLibraryReferenceThumb,
-                              fallbackSrc: selectedLibraryReferenceFallback,
-                              index: 0,
-                              downloadMeta: {
-                                mode: 'library-reference',
-                                providerId: model,
-                                prompt: selectedCase?.prompt || selectedCase?.promptPreview || prompt.trim(),
-                                createdAt: new Date().toISOString()
-                              }
-                            })}
-                          >
-                            <LazyImage src={selectedLibraryReferenceThumb} alt={selectedCase?.imageAlt || selectedLibraryReferenceTitle} />
-                          </button>
-                          <figcaption>{t('references.libraryPreview', '灵感图')}</figcaption>
-                        </figure>
-                      ) : null}
-                      {singleReferencePreviews.map((url, index) => (
-                        <figure key={url}>
-                          <button
-                            type="button"
-                            onClick={() => setPreviewImage({
-                              url,
-                              index,
-                              downloadMeta: {
-                                mode: 'reference',
-                                providerId: isVideoSingleMode ? videoModel : model,
-                                prompt: prompt.trim(),
-                                createdAt: new Date().toISOString()
-                              }
-                            })}
-                          >
-                            <LazyImage src={url} alt={singleReferenceFiles[index]?.name || t('references.referenceIndex', '参考 {index}', { index: index + 1 })} />
-                          </button>
-                          <button
-                            type="button"
-                            className="singleReferenceRemove"
-                            onClick={() => isVideoSingleMode ? removeVideoReferenceImage() : removeReferenceImage(index)}
-                            aria-label={t('references.remove', '移除参考图')}
-                          >
-                            <X size={13} />
-                          </button>
-                          <figcaption>{singleReferenceFiles[index]?.name || t('references.referenceIndex', '参考 {index}', { index: index + 1 })}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-                <div className="singleFieldGrid">
-                  <label className="singleField">
-                    <span>{t('settings.provider', '供应商')}</span>
-                    {providerProfiles.length ? (
-                      <select value={activeProviderProfileId} onChange={(event) => onSelectProvider?.(event.target.value)}>
-                        {providerProfiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.disabled}>{profile.name}</option>)}
-                      </select>
-                    ) : (
-                      <button type="button" className="singleKeyButton" onClick={onOpenSettings}>
-                        {STUDIO_STANDALONE ? <Server size={14} /> : <KeyRound size={14} />}
-                        <strong>{STUDIO_STANDALONE && !['manual', 'platform'].includes(providerSettings.apiKeySource)
-                          ? t('settings.studioManagedProvider', '服务端托管')
-                          : providerLabel(providerSettings, apiKey)}</strong>
-                      </button>
-                    )}
-                  </label>
-                  {isVideoSingleMode ? (
-                    <label className="singleField">
-                      <span>{t('params.videoModel', '视频模型')}</span>
-                      <select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
-                        {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
-                          <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
-                        )}
-                      </select>
-                    </label>
-                  ) : (
-                    <label className="singleField">
-                      <span>{t('params.imageModel', '图片模型')}</span>
-                      <select value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
-                        {!imageModelOptions.length ? <option value="">{providerSettings.apiKeySource === 'platform' ? t('params.noAvailableModels', '暂无可用模型') : t('params.defaultModels', '默认模型')}</option> : null}
-                        {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                      </select>
-                    </label>
-                  )}
-                </div>
-                <div className="singleParamsGrid">
-                  {isVideoSingleMode ? (
-                    <>
-                      <label className="singleField">
-                        <span>{t('params.videoAspect', '视频比例')}</span>
-                        <select value={videoAspect} onChange={(event) => setVideoAspect(event.target.value)}>
-                          {VIDEO_ASPECT_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.duration', '时长')}</span>
-                        <select value={videoDuration} onChange={(event) => setVideoDuration(Number(event.target.value))}>
-                          {VIDEO_DURATIONS.map((item) => <option key={item} value={item}>{item}s</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.fps', '帧率')}</span>
-                        <select value={videoFps} onChange={(event) => setVideoFps(Number(event.target.value))}>
-                          {VIDEO_FPS_OPTIONS.map((item) => <option key={item} value={item}>{item} fps</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.motion', '镜头运动')}</span>
-                        <select value={videoMotion} onChange={(event) => setVideoMotion(event.target.value)}>
-                          {VIDEO_MOTIONS.map((item) => <option key={item.value} value={item.value}>{videoMotionLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.style', '风格')}</span>
-                        <select value={videoStyle} onChange={(event) => setVideoStyle(event.target.value)}>
-                          {VIDEO_STYLES.map((item) => <option key={item.value} value={item.value}>{videoStyleLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.videoQuality', '视频画质')}</span>
-                        <select value={videoQuality} onChange={(event) => setVideoQuality(event.target.value)}>
-                          {VIDEO_QUALITY.map((item) => <option key={item} value={item}>{item === 'auto' ? t('params.auto', '自动') : item === 'high' ? t('params.high', '高') : t('params.standard', '标准')}</option>)}
-                        </select>
-                      </label>
-                    </>
-                  ) : (
-                    <>
-                      <label className="singleField">
-                        <span>{t('params.aspect', '尺寸比例')}</span>
-                        <select
-                          value={aspect}
-                          onChange={(event) => {
-                            const nextAspect = event.target.value;
-                            setAspect(nextAspect);
-                            const matched = imageAspectOptions.find((item) => item.value === nextAspect);
-                            if (matched?.size) setCustomSize(matched.size);
-                          }}
-                        >
-                          {imageAspectOptions.map((item) => <option key={item.value} value={item.value}>{aspectLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      {aspect === 'custom' ? (
-                        <label className="singleField">
-                          <span>{t('params.apiSize', '接口尺寸')}</span>
-                          <select value={customSize} onChange={(event) => setCustomSize(normalizeSize(event.target.value))}>
-                            {customSizeOptions.map((item) => <option key={item.value} value={item.value}>{customSizeLabel(item)}</option>)}
-                          </select>
-                        </label>
-                      ) : null}
-                      <label className="singleField">
-                        <span>{t('params.quality', '质量')}</span>
-                        <select value={quality} onChange={(event) => setQuality(event.target.value)}>
-                          {imageQualityOptions.map((item) => <option key={item} value={item}>{qualityLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.resolution', '分辨率')}</span>
-                        <select value={resolutionTier} onChange={(event) => setResolutionTier(event.target.value)}>
-                          {imageResolutionTierOptions.map((item) => <option key={item.value} value={item.value}>{resolutionTierLabel(item)}</option>)}
-                        </select>
-                      </label>
-                      <label className="singleField">
-                        <span>{t('params.imageCount', '图片数量')}</span>
-                        <input
-                          type="number"
-                          min={imageCountRange.min}
-                          max={imageCountRange.max}
-                          value={countValue}
-                          onChange={(event) => setCount(clampCountForProvider(event.target.value, currentImageProvider, normalizeCount))}
-                        />
-                      </label>
-                    </>
-                  )}
-                </div>
-                {!isVideoSingleMode ? (
-                  <div className={`singleAdvancedParams ${singleAdvancedOpen ? 'isOpen' : ''}`}>
-                    <button
-                      type="button"
-                      className="singleAdvancedToggle"
-                      aria-expanded={singleAdvancedOpen}
-                      onClick={() => setSingleAdvancedOpen((open) => !open)}
-                    >
-                      <span>{t('params.moreOptions', '更多选项')}</span>
-                      <em>{`${OUTPUT_FORMAT_LABELS[outputFormat] || outputFormat} · ${moderationLabel(moderation)}`}</em>
-                      <ChevronDown size={14} className={singleAdvancedOpen ? 'isRotated' : ''} />
-                    </button>
-                    {singleAdvancedOpen ? (
-                      <div className="singleAdvancedGrid">
-                        <label className="singleField">
-                          <span>{t('params.format', '格式')}</span>
-                          <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
-                            {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
-                          </select>
-                        </label>
-                        <label className="singleField">
-                          <span>{t('params.moderation', '审核')}</span>
-                          <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
-                            {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
-                          </select>
-                        </label>
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-                <div className="singleActionBar">
-                  <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
-                    {optimizingPrompt ? <LoaderCircle className="spin" size={18} /> : <WandSparkles size={18} />}
-                    {optimizingPrompt ? t('composer.optimizing', '优化中') : t('composer.optimize', '优化')}
-                  </button>
-                  <button type="button" className={`singleGenerateButton ${generationActionClass}`} onClick={handleGenerateAction} disabled={generationActionDisabled}>
-                    {generationActionIcon}
-                    {generationActionLabel}
-                  </button>
-                </div>
-                </section>
-                {(isGenerating || message || timing) ? <section className="singleGenerationPanel singleStatusPanel">
-                  <div className="singleGenerationHead">
-                    <div>
-                      <strong>{t('single.statusTitle', '生成状态')}</strong>
-                    </div>
-                    {isGenerating ? (
-                      <button type="button" onClick={stopGeneration}>
-                        <X size={14} />
-                        {t('composer.stopWaiting', '停止')}
-                      </button>
-                    ) : null}
-                  </div>
-                  <ProgressBar progress={progress} active={status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review'} t={t} />
-                  <GenerationTimingPanel timing={timing} t={t} />
-                  {message ? <p className={`singleStatusLine ${status}`}>{message}</p> : null}
-                </section> : null}
-              </div>
-              <div className="singleGenerationSide">
-                <section className={`singleGenerationPanel singleLatestResult ${hasPrimaryResult ? 'hasResult' : ''}`}>
-                  {(!hasPrimaryResult || isVideoSingleMode || singleResultCount > 1) ? (
-                    <div className="singleGenerationHead singleStageCompactHead">
-                      <div>
-                        <span>{hasPrimaryResult ? t('composer.resultCount', '共 {count} 张', { count: singleResultCount }) : ''}</span>
-                      </div>
-                    </div>
-                  ) : null}
-                  {isVideoSingleMode ? (
-                    <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
-                  ) : (
-                    <ResultGrid
-                      urls={results}
-                      featured
-                      carousel
-                      outputFormat={outputFormat}
-                      downloadMeta={currentDownloadMeta}
-                      generatingCount={isGenerating ? Math.max(1, countValue) : 0}
-                      compareAvailable={Boolean(compareBeforeUrl)}
-                      onCompare={openCompareForResult}
-                      onExtendToCanvas={handleExtendResultToCanvas}
-                      onPreview={(url, index) => setPreviewImage({ url, index })}
-                      onShare={handleShareResult}
-                      t={t}
-                    />
-                  )}
-                </section>
-              </div>
-            </div>
-          </div>
+          <SingleGenerationWorkspace
+            t={t}
+            prompt={prompt}
+            setPrompt={setPrompt}
+            handleComposerPromptPaste={handleComposerPromptPaste}
+            handleSinglePromptKeyDown={handleSinglePromptKeyDown}
+            isVideoSingleMode={isVideoSingleMode}
+            singleReferenceCount={singleReferenceCount}
+            singleReferenceLimit={singleReferenceLimit}
+            selectedCanvasNode={selectedCanvasNode}
+            handleReversePromptFromReference={handleReversePromptFromReference}
+            reversingPrompt={reversingPrompt}
+            detectedPngMeta={detectedPngMeta}
+            applyDetectedPngMeta={applyDetectedPngMeta}
+            setDetectedPngMeta={setDetectedPngMeta}
+            singleReferenceDropActive={singleReferenceDropActive}
+            setVideoDropActive={setVideoDropActive}
+            setReferenceDropActive={setReferenceDropActive}
+            appendVideoReferenceImage={appendVideoReferenceImage}
+            appendReferenceImages={appendReferenceImages}
+            videoReferencePasteFiles={videoReferencePasteFiles}
+            referencePasteFiles={referencePasteFiles}
+            singleReferencePreviews={singleReferencePreviews}
+            selectedLibraryReferenceThumb={selectedLibraryReferenceThumb}
+            selectedLibraryReferenceFull={selectedLibraryReferenceFull}
+            selectedLibraryReferenceFallback={selectedLibraryReferenceFallback}
+            selectedLibraryReferenceTitle={selectedLibraryReferenceTitle}
+            selectedCase={selectedCase}
+            singleReferenceFiles={singleReferenceFiles}
+            removeVideoReferenceImage={removeVideoReferenceImage}
+            removeReferenceImage={removeReferenceImage}
+            setPreviewImage={setPreviewImage}
+            providerProfiles={providerProfiles}
+            activeProviderProfileId={activeProviderProfileId}
+            onSelectProvider={onSelectProvider}
+            onOpenSettings={onOpenSettings}
+            providerSettings={providerSettings}
+            apiKey={apiKey}
+            hasVideoModels={hasVideoModels}
+            videoModel={videoModel}
+            setVideoModel={setVideoModel}
+            videoModelOptions={videoModelOptions}
+            model={model}
+            setModel={setModel}
+            imageModelOptions={imageModelOptions}
+            videoAspect={videoAspect}
+            setVideoAspect={setVideoAspect}
+            videoDuration={videoDuration}
+            setVideoDuration={setVideoDuration}
+            videoFps={videoFps}
+            setVideoFps={setVideoFps}
+            videoMotion={videoMotion}
+            setVideoMotion={setVideoMotion}
+            videoMotionLabel={videoMotionLabel}
+            videoStyle={videoStyle}
+            setVideoStyle={setVideoStyle}
+            videoStyleLabel={videoStyleLabel}
+            videoQuality={videoQuality}
+            setVideoQuality={setVideoQuality}
+            aspect={aspect}
+            setAspect={setAspect}
+            aspectLabel={aspectLabel}
+            imageAspectOptions={imageAspectOptions}
+            setCustomSize={setCustomSize}
+            customSize={customSize}
+            customSizeOptions={customSizeOptions}
+            customSizeLabel={customSizeLabel}
+            quality={quality}
+            setQuality={setQuality}
+            imageQualityOptions={imageQualityOptions}
+            qualityLabel={qualityLabel}
+            resolutionTier={resolutionTier}
+            setResolutionTier={setResolutionTier}
+            imageResolutionTierOptions={imageResolutionTierOptions}
+            resolutionTierLabel={resolutionTierLabel}
+            imageCountRange={imageCountRange}
+            countValue={countValue}
+            setCount={setCount}
+            currentImageProvider={currentImageProvider}
+            singleAdvancedOpen={singleAdvancedOpen}
+            setSingleAdvancedOpen={setSingleAdvancedOpen}
+            outputFormat={outputFormat}
+            setOutputFormat={setOutputFormat}
+            imageOutputFormatOptions={imageOutputFormatOptions}
+            moderation={moderation}
+            setModeration={setModeration}
+            moderationLabel={moderationLabel}
+            optimizeCurrentPrompt={optimizeCurrentPrompt}
+            optimizingPrompt={optimizingPrompt}
+            handleGenerateAction={handleGenerateAction}
+            generationActionClass={generationActionClass}
+            generationActionDisabled={generationActionDisabled}
+            generationActionIcon={generationActionIcon}
+            generationActionLabel={generationActionLabel}
+            isGenerating={isGenerating}
+            message={message}
+            timing={timing}
+            progress={progress}
+            status={status}
+            stopGeneration={stopGeneration}
+            hasPrimaryResult={hasPrimaryResult}
+            singleResultCount={singleResultCount}
+            videoResults={videoResults}
+            currentDownloadMeta={currentDownloadMeta}
+            setPreviewVideo={setPreviewVideo}
+            handleShareResult={handleShareResult}
+            results={results}
+            compareBeforeUrl={compareBeforeUrl}
+            openCompareForResult={openCompareForResult}
+            handleExtendResultToCanvas={handleExtendResultToCanvas}
+          />
         )}
       </div>
       {workspaceFlowMode === 'canvas' ? (
@@ -5869,116 +5423,80 @@ function CreationDesk({
       </BottomComposerPanel>
         </>
       ) : null}
-      {regenerateDialogOpen ? (
-        <React.Suspense fallback={null}>
-          <RegenerateDialog
-            open={regenerateDialogOpen}
-            mode={mode}
-            prompt={prompt}
-            progress={progress}
-            status={status}
-            message={message}
-            isGenerating={isGenerating}
-            imageAspectOptions={imageAspectOptions}
-            imageCountRange={imageCountRange}
-            imageModelOptions={imageModelOptions}
-            imageQualityOptions={imageQualityOptions}
-            imageResolutionTierOptions={imageResolutionTierOptions}
-            aspect={aspect}
-            aspectLabel={aspectLabel}
-            countValue={countValue}
-            model={model}
-            onAspectChange={setAspect}
-            onCountChange={(value) => setCount(clampCountForProvider(value, currentImageProvider, normalizeCount))}
-            onConfirm={confirmRegenerate}
-            onModelChange={setModel}
-            onOpenBottomParams={openBottomParamShelf}
-            onQualityChange={setQuality}
-            onResolutionTierChange={setResolutionTier}
-            onClose={() => setRegenerateDialogOpen(false)}
-            quality={quality}
-            qualityLabel={qualityLabel}
-            resolutionTier={resolutionTier}
-            resolutionTierLabel={resolutionTierLabel}
-            t={t}
-            videoAspect={videoAspect}
-            videoAspectOptions={VIDEO_ASPECT_OPTIONS}
-            videoDuration={videoDuration}
-            videoDurations={VIDEO_DURATIONS}
-            videoModel={videoModel}
-            videoModelOptions={videoModelOptions}
-            onVideoAspectChange={setVideoAspect}
-            onVideoDurationChange={setVideoDuration}
-            onVideoModelChange={setVideoModel}
-          />
-        </React.Suspense>
-      ) : null}
-      {generationConfirmOpen ? (
-        <React.Suspense fallback={null}>
-          <GenerationConfirmDialog
-            open={generationConfirmOpen}
-            billingLabel={generationConfirmTask?.mode === 'video'
-              ? modelBillingUnitLabel(confirmTaskModelInfo, t('params.videoUnit', '段'), 1, t)
-              : modelBillingLabel(confirmTaskModelInfo, generationConfirmTask?.count || 1, t)}
-            confirmLabel={confirmTaskPrimaryLabel}
-            countLabel={confirmTaskCountLabel}
-            modeLabel={generationConfirmTask?.mode === 'video' ? t('workspace.video', '视频创作') : deskModeLabel(generationConfirmTask?.mode || mode)}
-            modelLabel={generationConfirmTask?.mode === 'video' ? generationConfirmTask?.videoModel : generationConfirmTask?.model}
-            onAdjustParams={adjustGenerationParams}
-            onClose={closeGenerationConfirm}
-            onConfirm={confirmGenerationAction}
-            outputLabel={confirmTaskOutputLabel}
-            prompt={generationConfirmTask?.prompt || ''}
-            providerLabel={providerLabel(providerSettings, apiKey)}
-            queueLabel={confirmTaskQueueLabel}
-            referenceLabel={confirmTaskReferenceLabel}
-            routeLabel={confirmTaskRouteLabel}
-            skipConfirmNextTime={skipSingleConfirm}
-            onToggleSkipConfirm={setSkipSingleConfirm}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
-      {commandPaletteOpen ? (
-        <React.Suspense fallback={null}>
-          <CommandPalette
-            open={commandPaletteOpen}
-            onClose={() => setCommandPaletteOpen(false)}
-            commands={paletteCommands}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
-      {compareState ? (
-        <React.Suspense fallback={null}>
-          <CompareOverlay
-            open={Boolean(compareState)}
-            beforeUrl={compareState.beforeUrl}
-            afterUrl={compareState.afterUrl}
-            beforeLabel={compareState.beforeLabel}
-            afterLabel={compareState.afterLabel}
-            onClose={() => setCompareState(null)}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
-      <Lightbox
-        url={previewImage?.url}
-        fallbackSrc={previewImage?.fallbackSrc || ''}
-        index={previewImage?.index || 0}
+      <StudioDeskOverlays
+        regenerateDialogOpen={regenerateDialogOpen}
+        setRegenerateDialogOpen={setRegenerateDialogOpen}
+        generationConfirmOpen={generationConfirmOpen}
+        generationConfirmTask={generationConfirmTask}
+        commandPaletteOpen={commandPaletteOpen}
+        setCommandPaletteOpen={setCommandPaletteOpen}
+        paletteCommands={paletteCommands}
+        compareState={compareState}
+        setCompareState={setCompareState}
+        previewImage={previewImage}
+        setPreviewImage={setPreviewImage}
+        previewVideo={previewVideo}
+        setPreviewVideo={setPreviewVideo}
         outputFormat={outputFormat}
-        downloadMeta={previewImage?.downloadMeta || currentDownloadMeta}
+        currentDownloadMeta={currentDownloadMeta}
+        handleShareResult={handleShareResult}
         t={t}
-        onShare={handleShareResult}
-        onClose={() => setPreviewImage(null)}
-      />
-      <VideoLightbox
-        url={previewVideo?.url || previewVideo}
-        index={previewVideo?.index || 0}
-        downloadMeta={previewVideo?.downloadMeta || currentDownloadMeta}
-        onShare={handleShareResult}
-        t={t}
-        onClose={() => setPreviewVideo('')}
+        regenerateProps={{
+          mode,
+          prompt,
+          progress,
+          status,
+          message,
+          isGenerating,
+          imageAspectOptions,
+          imageCountRange,
+          imageModelOptions,
+          imageQualityOptions,
+          imageResolutionTierOptions,
+          aspect,
+          aspectLabel,
+          countValue,
+          model,
+          onAspectChange: setAspect,
+          onCountChange: (value) => setCount(clampCountForProvider(value, currentImageProvider, normalizeCount)),
+          onConfirm: confirmRegenerate,
+          onModelChange: setModel,
+          onOpenBottomParams: openBottomParamShelf,
+          onQualityChange: setQuality,
+          onResolutionTierChange: setResolutionTier,
+          quality,
+          qualityLabel,
+          resolutionTier,
+          resolutionTierLabel,
+          videoAspect,
+          videoAspectOptions: VIDEO_ASPECT_OPTIONS,
+          videoDuration,
+          videoDurations: VIDEO_DURATIONS,
+          videoModel,
+          videoModelOptions,
+          onVideoAspectChange: setVideoAspect,
+          onVideoDurationChange: setVideoDuration,
+          onVideoModelChange: setVideoModel
+        }}
+        generationConfirmProps={{
+          billingLabel: generationConfirmTask?.mode === 'video'
+            ? modelBillingUnitLabel(confirmTaskModelInfo, t('params.videoUnit', '段'), 1, t)
+            : modelBillingLabel(confirmTaskModelInfo, generationConfirmTask?.count || 1, t),
+          confirmLabel: confirmTaskPrimaryLabel,
+          countLabel: confirmTaskCountLabel,
+          modeLabel: generationConfirmTask?.mode === 'video' ? t('workspace.video', '视频创作') : deskModeLabel(generationConfirmTask?.mode || mode),
+          modelLabel: generationConfirmTask?.mode === 'video' ? generationConfirmTask?.videoModel : generationConfirmTask?.model,
+          onAdjustParams: adjustGenerationParams,
+          onClose: closeGenerationConfirm,
+          onConfirm: confirmGenerationAction,
+          outputLabel: confirmTaskOutputLabel,
+          providerLabel: providerLabel(providerSettings, apiKey, t),
+          queueLabel: confirmTaskQueueLabel,
+          referenceLabel: confirmTaskReferenceLabel,
+          routeLabel: confirmTaskRouteLabel,
+          skipConfirmNextTime: skipSingleConfirm,
+          onToggleSkipConfirm: setSkipSingleConfirm
+        }}
       />
     </section>
   );
@@ -6033,10 +5551,10 @@ function StudioApp() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const platformCatalog = usePlatformCatalog(client, STUDIO_STANDALONE && Boolean(session?.accessToken), settingsOpen);
-  const workspaceProviderProfiles = [...providerLibrary.profiles, ...platformCatalog.catalog.providers.map((provider) => ({ id: `platform:${provider.id}`, name: `${provider.name} · 平台积分` }))];
+  const workspaceProviderProfiles = [...providerLibrary.profiles, ...platformCatalog.catalog.providers.map((provider) => ({ id: `platform:${provider.id}`, name: `${provider.name} · ${t('platform.creditsTag', '平台积分')}` }))];
   const workspaceProviderId = providerSettings.apiKeySource === 'platform' ? `platform:${providerSettings.platformProviderId}` : providerLibrary.activeProfileId;
   if (providerSettings.apiKeySource === 'platform' && !workspaceProviderProfiles.some((item) => item.id === workspaceProviderId)) {
-    workspaceProviderProfiles.push({ id: workspaceProviderId, name: `${providerSettings.providerName || '平台供应商'} · 当前不可用`, disabled: true });
+    workspaceProviderProfiles.push({ id: workspaceProviderId, name: `${providerSettings.providerName || t('platform.providerLabel', '平台供应商')} · ${t('platform.unavailableTag', '当前不可用')}`, disabled: true });
   }
   const [firstRunOpen, setFirstRunOpen] = useState(false);
   const localRuntimeDetected = !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY && typeof document !== 'undefined' && (
@@ -6073,6 +5591,9 @@ function StudioApp() {
   const sessionSaveRef = useRef({ timer: null, lastPayload: '' });
   const isLibraryLocked = LIBRARY_AUTH_REQUIRED && !session?.accessToken;
   const t = useMemo(() => createTranslator(language), [language]);
+  useEffect(() => {
+    ensureDesktopWorkspaceToken();
+  }, []);
   const persistenceKey = session?.accessToken || 'local-workspace';
   const assistantConfig = useMemo(() => assistantConfigForLibrary(providerLibrary), [providerLibrary]);
   const assistantProviderSettings = useMemo(() => {
@@ -7053,20 +6574,20 @@ function StudioApp() {
   }
 
   if (!STUDIO_GATEWAY_PROXY && bootError && libraryRequested && !siteData) {
-    return <main className="studioError">加载失败：{bootError}</main>;
+    return <main className="studioError">{t('errors.loadFailedPrefix', '加载失败：')}{bootError}</main>;
   }
 
   if ((STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && !session?.accessToken) {
-    return <main className="studioError">正在前往登录...</main>;
+    return <main className="studioError">{t('auth.redirectingToLogin', '正在前往登录...')}</main>;
   }
 
   return (
     <main>
       {STUDIO_GATEWAY_PROXY && bootError ? (
         <div className="libraryLockNotice" role="alert">
-          <span>{bootError.startsWith('GATEWAY_') ? '网关连接失效或暂时不可用，请检查凭据后重新连接。' : bootError}</span>
-          {session?.gatewaySiteUrl ? <a href={session.gatewaySiteUrl} target="_blank" rel="noopener noreferrer">打开网关</a> : null}
-          <button type="button" onClick={() => { window.location.href = getLoginUrl(); }}>重新连接</button>
+          <span>{bootError.startsWith('GATEWAY_') ? t('auth.gatewayReconnectNotice', '网关连接失效或暂时不可用，请检查凭据后重新连接。') : bootError}</span>
+          {session?.gatewaySiteUrl ? <a href={session.gatewaySiteUrl} target="_blank" rel="noopener noreferrer">{t('auth.openGateway', '打开网关')}</a> : null}
+          <button type="button" onClick={() => { window.location.href = getLoginUrl(); }}>{t('auth.reconnect', '重新连接')}</button>
         </div>
       ) : null}
       {isLibraryLocked ? (
@@ -7105,7 +6626,9 @@ function StudioApp() {
                 ? (providerSettings.manualGatewayBaseUrl ? t('rail.customProvider', '自定义接口') : t('rail.providerNotConfigured', '请配置 URL 与 Key'))
                 : t('rail.serverManaged', 'Server managed'))
               : (apiKeyDisplay(apiKey) || t('rail.hiddenKey', 'Key 已隐藏')))
-            : t('rail.notLoggedIn', '未登录')}
+            : (providerSettings.apiKeySource === 'manual' && providerSettings.manualGatewayBaseUrl
+              ? providerLabel(providerSettings, apiKey, t)
+              : t('rail.notLoggedIn', '未登录'))}
           accountCredits={STUDIO_STANDALONE && creditsEnabled && profile?.credits
             ? Number(profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
             : null}
@@ -7253,68 +6776,57 @@ function StudioApp() {
           </React.Suspense>
         )}
       </div>
-      {firstRunOpen ? (
-        <React.Suspense fallback={null}>
-          <FirstRunGuide
-            open
-            onClose={handleCloseFirstRun}
-            onComplete={handleFirstRunComplete}
-            onTestConnection={handleFirstRunTestConnection}
-            platformCatalog={platformCatalog}
-            onSelectPlatform={handleFirstRunPlatformSelection}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
-      {settingsOpen ? (
-        <React.Suspense fallback={null}>
-          <SettingsPanel
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            apiKey={apiKey}
-            keys={keys}
-            onSelectKey={handleSelectKey}
-            providerSettings={providerSettings}
-            onProviderChange={handleProviderChange}
-            platformCatalog={platformCatalog}
-            onSelectPlatformProvider={handleSelectPlatformProvider}
-            providerProfiles={providerLibrary.profiles}
-            activeProviderProfileId={workspaceProviderId}
-            assistantProviderProfileId={assistantConfig.providerProfileId}
-            assistantModel={assistantConfig.model}
-            onAssistantConfigChange={handleAssistantConfigChange}
-            onSelectProvider={handleSelectProvider}
-            onSaveProvider={handleSaveProvider}
-            onDeleteProvider={handleDeleteProvider}
-            providerConnections={providerConnections}
-            providerConnectionsEnabled={billingConfig.providerConnections?.enabled === true}
-            onBindProvider={handleBindProviderConnection}
-            onDeleteProviderConnection={handleDeleteProviderConnection}
-            onTestProviderConnection={handleTestProviderConnection}
-            modelOptions={modelOptions}
-            modelsStatus={modelsStatus}
-            modelSyncError={modelSyncError}
-            onSyncModels={syncProviderModels}
-            onTestActiveConnection={testActiveConnection}
-            onOpenOnboarding={handleOpenFirstRun}
-            isAuthenticated={Boolean(session?.accessToken)}
-            onLogin={handleRequireLogin}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
-      {billingOpen ? <AccountBillingDialog open onClose={() => setBillingOpen(false)} onRedeemed={(nextCredits) => setProfile((current) => ({ ...current, credits: nextCredits }))} client={client} credits={profile?.credits} recharge={billingConfig.recharge} /> : null}
-      {inspirationUploadOpen ? (
-        <React.Suspense fallback={null}>
-          <InspirationUploadDialog
-            open={inspirationUploadOpen}
-            initialValue={inspirationUploadDraft}
-            onClose={() => { setInspirationUploadOpen(false); setInspirationUploadDraft(null); }}
-            onSubmit={handleCreateCommunityPrompt}
-            t={t}
-          />
-        </React.Suspense>
-      ) : null}
+      <StudioAppModals
+        firstRunOpen={firstRunOpen}
+        handleCloseFirstRun={handleCloseFirstRun}
+        handleFirstRunComplete={handleFirstRunComplete}
+        handleFirstRunTestConnection={handleFirstRunTestConnection}
+        platformCatalog={platformCatalog}
+        handleFirstRunPlatformSelection={handleFirstRunPlatformSelection}
+        settingsOpen={settingsOpen}
+        setSettingsOpen={setSettingsOpen}
+        settingsProps={{
+          apiKey,
+          keys,
+          onSelectKey: handleSelectKey,
+          providerSettings,
+          onProviderChange: handleProviderChange,
+          onSelectPlatformProvider: handleSelectPlatformProvider,
+          providerProfiles: providerLibrary.profiles,
+          activeProviderProfileId: workspaceProviderId,
+          assistantProviderProfileId: assistantConfig.providerProfileId,
+          assistantModel: assistantConfig.model,
+          onAssistantConfigChange: handleAssistantConfigChange,
+          onSelectProvider: handleSelectProvider,
+          onSaveProvider: handleSaveProvider,
+          onDeleteProvider: handleDeleteProvider,
+          providerConnections,
+          providerConnectionsEnabled: billingConfig.providerConnections?.enabled === true,
+          onBindProvider: handleBindProviderConnection,
+          onDeleteProviderConnection: handleDeleteProviderConnection,
+          onTestProviderConnection: handleTestProviderConnection,
+          modelOptions,
+          modelsStatus,
+          modelSyncError,
+          onSyncModels: syncProviderModels,
+          onTestActiveConnection: testActiveConnection,
+          onOpenOnboarding: handleOpenFirstRun,
+          isAuthenticated: Boolean(session?.accessToken),
+          onLogin: handleRequireLogin
+        }}
+        billingOpen={billingOpen}
+        setBillingOpen={setBillingOpen}
+        setProfile={setProfile}
+        client={client}
+        profile={profile}
+        billingConfig={billingConfig}
+        inspirationUploadOpen={inspirationUploadOpen}
+        setInspirationUploadOpen={setInspirationUploadOpen}
+        inspirationUploadDraft={inspirationUploadDraft}
+        setInspirationUploadDraft={setInspirationUploadDraft}
+        handleCreateCommunityPrompt={handleCreateCommunityPrompt}
+        t={t}
+      />
     </main>
   );
 }

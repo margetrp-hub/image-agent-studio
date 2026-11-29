@@ -27,16 +27,21 @@ services:
       STUDIO_LIBRARY_DIR: /app/library
       STUDIO_LIBRARY_ASSET_DIR: /app/library/image-library
     ports:
-      - "${STUDIO_PORT:-8080}:8080"
+      - "${STUDIO_BIND_HOST:-127.0.0.1}:${STUDIO_PORT:-8080}:8080"
     volumes:
       - studio-go-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/studio-api/health >/dev/null"]
+      test: ["CMD", "/usr/local/bin/studio-server", "-healthcheck", "-healthcheck-url", "http://127.0.0.1:8080/studio-api/health"]
       interval: 30s
       timeout: 5s
       retries: 5

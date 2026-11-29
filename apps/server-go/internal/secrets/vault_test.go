@@ -135,3 +135,26 @@ func newTestVault(t *testing.T, keyByte byte, keyVersion string) *Vault {
 	}
 	return vault
 }
+
+func TestParseMasterKeyAndDetachedGCM(t *testing.T) {
+	rawHex := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	key, ok := ParseMasterKey(rawHex)
+	if !ok || len(key) != KeySize {
+		t.Fatalf("expected hex master key to parse")
+	}
+	if _, ok := ParseMasterKey("not-a-valid-key"); ok {
+		t.Fatal("expected invalid master key to be rejected")
+	}
+	aad := []byte("user-1:conn-1")
+	ct, iv, tag, err := EncryptDetachedGCM(key, []byte(`{"apiKey":"sec"}`), aad)
+	if err != nil {
+		t.Fatalf("EncryptDetachedGCM failed: %v", err)
+	}
+	pt, err := DecryptDetachedGCM(key, ct, iv, tag, aad)
+	if err != nil || string(pt) != `{"apiKey":"sec"}` {
+		t.Fatalf("DecryptDetachedGCM mismatch: pt=%q err=%v", pt, err)
+	}
+	if _, err := DecryptDetachedGCM(key, ct, iv, tag, []byte("user-2:conn-1")); !errors.Is(err, ErrAuthenticationFailed) {
+		t.Fatalf("expected AAD mismatch to fail, got %v", err)
+	}
+}

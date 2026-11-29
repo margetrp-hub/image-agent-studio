@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -92,7 +94,7 @@ func NewGenerationManager(cfg Config, store *UserStore, authStore *sqliteauth.St
 	}
 }
 
-// Close closes SSE channels and cancels active generation controllers during graceful shutdown.
+// Close closes SSE channels, drains un-dispatched queued jobs, and cancels active generation controllers during graceful shutdown.
 func (g *GenerationManager) Close() {
 	g.mu.Lock()
 	if !g.closed {
@@ -105,9 +107,117 @@ func (g *GenerationManager) Close() {
 			cancels = append(cancels, cancel)
 		}
 	}
+	var pending []queuedJobItem
+	for userKey, q := range g.queues {
+		if q != nil && len(q.items) > 0 {
+			pending = append(pending, q.items...)
+			q.items = nil
+		}
+		_ = userKey
+	}
 	g.mu.Unlock()
+
 	for _, cancel := range cancels {
 		cancel()
+	}
+
+	nowISO := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	for _, item := range pending {
+		unlock := g.store.userLocks.Acquire(item.auth.UserKey)
+		jobs, err := g.store.ReadJobs(item.auth.UserDir)
+		if err == nil {
+			changed := false
+			for _, j := range jobs {
+				if strField(j, "id") == item.jobID && isActiveJobStatus(strField(j, "status")) {
+					if billing, ok := j["billing"].(map[string]any); ok && billing != nil && g.authStore != nil && item.auth.User != nil {
+						amt := int64(intField(billing, "amount", 0))
+						if amt > 0 && strField(billing, "status") == "reserved" {
+							if sum, rErr := g.authStore.RefundCredits(item.auth.User.ID, amt, "generation-refund:"+item.jobID, "generation:"+item.jobID, map[string]any{"jobId": item.jobID, "reason": "shutdown_before_dispatch"}); rErr == nil {
+								billing["status"] = "refunded"
+								billing["balanceAfter"] = sum.Balance
+							}
+						}
+						j["billing"] = billing
+					}
+					j["status"] = "canceled"
+					j["stage"] = "canceled"
+					j["updatedAt"] = nowISO
+					j["completedAt"] = nowISO
+					j["error"] = map[string]any{
+						"code":    "JOB_CANCELED_ON_SHUTDOWN",
+						"message": "The queued job was canceled during server shutdown before dispatch.",
+					}
+					changed = true
+					break
+				}
+			}
+			if changed {
+				_ = g.store.WriteJobs(item.auth.UserDir, jobs)
+			}
+		}
+		unlock()
+	}
+}
+
+// RecoverInterruptedJobs scans persisted user jobs at startup, marks interrupted active jobs unknown,
+// and refunds credits for queued jobs that had not been dispatched before restart.
+func (g *GenerationManager) RecoverInterruptedJobs() {
+	usersRoot := filepath.Join(g.cfg.DataDir, "users")
+	entries, err := os.ReadDir(usersRoot)
+	if err != nil {
+		return
+	}
+	nowISO := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	for _, entry := range entries {
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		userDir := filepath.Join(usersRoot, entry.Name())
+		unlock := g.store.userLocks.Acquire(entry.Name())
+		_ = g.store.RecoverUserRestore(userDir)
+		jobs, readErr := g.store.ReadJobs(userDir)
+		if readErr == nil && len(jobs) > 0 {
+			changed := false
+			for _, j := range jobs {
+				st := strField(j, "status")
+				if !isActiveJobStatus(st) {
+					continue
+				}
+				jid := strField(j, "id")
+				if billing, ok := j["billing"].(map[string]any); ok && billing != nil {
+					if st == "queued" && strField(billing, "status") == "reserved" && g.authStore != nil {
+						uid := strField(billing, "userId")
+						amt := int64(intField(billing, "amount", 0))
+						if uid != "" && amt > 0 {
+							if sum, rErr := g.authStore.RefundCredits(uid, amt, "generation-refund:"+jid, "generation:"+jid, map[string]any{"jobId": jid, "reason": "interrupted_queued_restart"}); rErr == nil {
+								billing["status"] = "refunded"
+								billing["balanceAfter"] = sum.Balance
+							} else {
+								billing["status"] = "unknown"
+							}
+						} else {
+							billing["status"] = "unknown"
+						}
+					} else if strField(billing, "status") == "reserved" {
+						billing["status"] = "unknown"
+					}
+					j["billing"] = billing
+				}
+				j["status"] = "unknown"
+				j["stage"] = "unknown"
+				j["updatedAt"] = nowISO
+				j["completedAt"] = nowISO
+				j["error"] = map[string]any{
+					"code":    "INTERRUPTED_BY_RESTART",
+					"message": "The job was interrupted when the service restarted and requires verification.",
+				}
+				changed = true
+			}
+			if changed {
+				_ = g.store.WriteJobs(userDir, jobs)
+			}
+		}
+		unlock()
 	}
 }
 
@@ -291,6 +401,9 @@ func (g *GenerationManager) Cancel(auth AuthContext, jobID string) (map[string]a
 
 	unlock := g.store.userLocks.Acquire(auth.UserKey)
 	defer unlock()
+	if err := g.store.RecoverUserRestore(auth.UserDir); err != nil {
+		return nil, err
+	}
 	jobs, err := g.store.ReadJobs(auth.UserDir)
 	if err != nil {
 		return nil, err
@@ -715,13 +828,16 @@ func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthConte
 		return g.store.StoreResultURL(auth.UserDir, recordID, rawURL, index)
 	}
 	if strings.HasPrefix(rawURL, "http://") || strings.HasPrefix(rawURL, "https://") {
+		if err := netguard.ValidateOutboundURL(rawURL, g.cfg.AllowPrivateProviderURLs, true); err != nil {
+			return "", fmt.Errorf("IMAGE_URL_NOT_ALLOWED")
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 		if err != nil {
-			return rawURL, nil
+			return "", fmt.Errorf("IMAGE_FETCH_FAILED")
 		}
 		resp, err := g.httpClient.Do(req)
 		if err != nil {
-			return rawURL, nil
+			return "", fmt.Errorf("IMAGE_FETCH_FAILED")
 		}
 		defer resp.Body.Close()
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -734,7 +850,7 @@ func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthConte
 				}
 			}
 		}
-		return rawURL, nil
+		return "", fmt.Errorf("IMAGE_PERSIST_FAILED")
 	}
 	return "", nil
 }
@@ -894,9 +1010,14 @@ func writeMultipartFile(w *multipart.Writer, field, filename, mime string, data 
 
 func readGatewayJSON(resp *http.Response, apiKey string) (map[string]any, string, error) {
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
-	clean := sanitizeErrorText(string(raw), apiKey)
 	var payload map[string]any
-	if err := json.Unmarshal([]byte(clean), &payload); err != nil {
+	unmarshalErr := json.Unmarshal(raw, &payload)
+	if unmarshalErr != nil {
+		snippet := raw
+		if len(snippet) > 8192 {
+			snippet = snippet[:8192]
+		}
+		clean := sanitizeErrorText(string(snippet), apiKey)
 		payload = map[string]any{"message": limitText(clean, 1200)}
 	}
 	reqID := firstNonEmpty(

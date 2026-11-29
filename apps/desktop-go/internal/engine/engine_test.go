@@ -170,3 +170,64 @@ func TestTokenPersistenceAndPreferredPortFallback(t *testing.T) {
 	}
 	eng1.Close()
 }
+
+func TestLocalEngineTokenAndOriginEnforcement(t *testing.T) {
+	eng, err := Start(t.TempDir(), 0, "1.0.33-test")
+	if err != nil {
+		t.Fatalf("Start failed: %v", err)
+	}
+	defer eng.Close()
+
+	client := &http.Client{Timeout: 5 * time.Second}
+
+	// 1. Missing token must fail with 401
+	unauthResp, err := client.Get(eng.BaseURL + "/studio-api/session")
+	if err != nil {
+		t.Fatalf("GET without token failed: %v", err)
+	}
+	unauthResp.Body.Close()
+	if unauthResp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 without token, got %d", unauthResp.StatusCode)
+	}
+
+	// 2. Wrong token must fail with 401
+	badReq, _ := http.NewRequest(http.MethodGet, eng.BaseURL+"/studio-api/session", nil)
+	badReq.Header.Set("Authorization", "Bearer wrong-desktop-token")
+	badResp, err := client.Do(badReq)
+	if err != nil {
+		t.Fatalf("GET with wrong token failed: %v", err)
+	}
+	badResp.Body.Close()
+	if badResp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401 with wrong token, got %d", badResp.StatusCode)
+	}
+
+	// 3. Correct token + matching Origin succeeds with 200
+	okReq, _ := http.NewRequest(http.MethodGet, eng.BaseURL+"/studio-api/session", nil)
+	okReq.Header.Set("Authorization", "Bearer "+eng.Token)
+	okReq.Header.Set("Origin", eng.BaseURL)
+	okResp, err := client.Do(okReq)
+	if err != nil {
+		t.Fatalf("GET with valid token failed: %v", err)
+	}
+	okResp.Body.Close()
+	if okResp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 with valid token and matching origin, got %d", okResp.StatusCode)
+	}
+
+	// 4. Correct token + foreign Origin must be rejected (403) without reflecting ACAO
+	evilReq, _ := http.NewRequest(http.MethodGet, eng.BaseURL+"/studio-api/session", nil)
+	evilReq.Header.Set("Authorization", "Bearer "+eng.Token)
+	evilReq.Header.Set("Origin", "https://evil.example")
+	evilResp, err := client.Do(evilReq)
+	if err != nil {
+		t.Fatalf("GET with foreign origin failed: %v", err)
+	}
+	evilResp.Body.Close()
+	if evilResp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 for foreign origin, got %d", evilResp.StatusCode)
+	}
+	if acao := evilResp.Header.Get("Access-Control-Allow-Origin"); acao == "https://evil.example" || acao == "*" {
+		t.Fatalf("unexpected CORS header for foreign origin: %q", acao)
+	}
+}

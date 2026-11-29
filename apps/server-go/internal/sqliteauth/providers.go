@@ -3,8 +3,6 @@ package sqliteauth
 import (
 	"bytes"
 	"context"
-	"crypto/aes"
-	"crypto/cipher"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
@@ -21,6 +19,7 @@ import (
 
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/secrets"
 )
 
 const (
@@ -29,7 +28,6 @@ const (
 )
 
 var (
-	hex64Pattern         = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
 	ctrlCharPattern      = regexp.MustCompile(`[\x00-\x1f\x7f]`)
 	apiSuffixPattern     = regexp.MustCompile(`(?i)/(?:api/v1|api|v1)/?$`)
 	geminiVerTailPattern = regexp.MustCompile(`(?i)/v1(?:beta)?$`)
@@ -65,39 +63,14 @@ type secretPayload struct {
 
 // ParseMasterKey mirrors parseMasterKey in scripts/studio-service/standaloneProviderConnections.js.
 func ParseMasterKey(raw string) ([]byte, bool) {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		return nil, false
-	}
-	if hex64Pattern.MatchString(trimmed) {
-		decoded, err := hex.DecodeString(trimmed)
-		if err == nil && len(decoded) == 32 {
-			return decoded, true
-		}
-	}
-	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
-		if decoded, err := enc.DecodeString(trimmed); err == nil && len(decoded) == 32 {
-			return decoded, true
-		}
-	}
-	return nil, false
+	return secrets.ParseMasterKey(raw)
 }
 
 // EncryptSecret encodes a payload with AES-256-GCM matching Node crypto's detached tag format.
 func EncryptSecret(key []byte, ownerID, connectionID, apiKey, gatewayBaseURL string) (ciphertextB64, ivB64, tagB64 string, err error) {
-	if len(key) != 32 {
+	if len(key) != secrets.KeySize {
 		return "", "", "", newAuthError("PROVIDER_CONNECTIONS_NOT_CONFIGURED", "Provider connections require STUDIO_MASTER_KEY.", http.StatusServiceUnavailable)
 	}
-	block, err := aes.NewCipher(key)
-	if err != nil {
-		return "", "", "", err
-	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return "", "", "", err
-	}
-	iv := randomBytes(gcm.NonceSize())
-	aad := []byte(ownerID + ":" + connectionID)
 	payload, err := json.Marshal(secretPayload{
 		OwnerID:        ownerID,
 		ConnectionID:   connectionID,
@@ -107,10 +80,11 @@ func EncryptSecret(key []byte, ownerID, connectionID, apiKey, gatewayBaseURL str
 	if err != nil {
 		return "", "", "", err
 	}
-	sealed := gcm.Seal(nil, iv, payload, aad)
-	overhead := gcm.Overhead()
-	cipherBytes := sealed[:len(sealed)-overhead]
-	tagBytes := sealed[len(sealed)-overhead:]
+	aad := []byte(ownerID + ":" + connectionID)
+	cipherBytes, iv, tagBytes, err := secrets.EncryptDetachedGCM(key, payload, aad)
+	if err != nil {
+		return "", "", "", err
+	}
 	return base64.StdEncoding.EncodeToString(cipherBytes),
 		base64.StdEncoding.EncodeToString(iv),
 		base64.StdEncoding.EncodeToString(tagBytes),
@@ -119,7 +93,7 @@ func EncryptSecret(key []byte, ownerID, connectionID, apiKey, gatewayBaseURL str
 
 // DecryptSecret decodes an AES-256-GCM payload with detached auth tag matching Node standaloneProviderConnections.js.
 func DecryptSecret(key []byte, ciphertextB64, ivB64, tagB64, ownerID, connectionID string) (secretPayload, error) {
-	if len(key) != 32 {
+	if len(key) != secrets.KeySize {
 		return secretPayload{}, newAuthError("PROVIDER_CONNECTIONS_NOT_CONFIGURED", "Provider connections require STUDIO_MASTER_KEY.", http.StatusServiceUnavailable)
 	}
 	ciphertext, err := base64.StdEncoding.DecodeString(ciphertextB64)
@@ -134,19 +108,8 @@ func DecryptSecret(key []byte, ciphertextB64, ivB64, tagB64, ownerID, connection
 	if err != nil {
 		return secretPayload{}, newAuthError("PROVIDER_CONNECTION_SECRET_INVALID", "Provider connection secret cannot be decrypted.", http.StatusServiceUnavailable)
 	}
-	block, err := aes.NewCipher(key)
-	if err != nil {
-		return secretPayload{}, newAuthError("PROVIDER_CONNECTION_SECRET_INVALID", "Provider connection secret cannot be decrypted.", http.StatusServiceUnavailable)
-	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil || len(iv) != gcm.NonceSize() || len(tag) != gcm.Overhead() {
-		return secretPayload{}, newAuthError("PROVIDER_CONNECTION_SECRET_INVALID", "Provider connection secret cannot be decrypted.", http.StatusServiceUnavailable)
-	}
-	combined := make([]byte, 0, len(ciphertext)+len(tag))
-	combined = append(combined, ciphertext...)
-	combined = append(combined, tag...)
 	aad := []byte(ownerID + ":" + connectionID)
-	plain, err := gcm.Open(nil, iv, combined, aad)
+	plain, err := secrets.DecryptDetachedGCM(key, ciphertext, iv, tag, aad)
 	if err != nil {
 		return secretPayload{}, newAuthError("PROVIDER_CONNECTION_SECRET_INVALID", "Provider connection secret cannot be decrypted.", http.StatusServiceUnavailable)
 	}

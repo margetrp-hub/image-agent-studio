@@ -1,0 +1,146 @@
+package gui
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/config"
+)
+
+func TestValidateRemoteURLRejectsUserinfoAndInvalidSchemes(t *testing.T) {
+	if _, err := validateRemoteURL("https://user:pass@studio.example.com/studio/"); err == nil {
+		t.Fatalf("expected userinfo URL to be rejected")
+	}
+	if _, err := validateRemoteURL("javascript:alert(1)"); err == nil {
+		t.Fatalf("expected javascript scheme to be rejected")
+	}
+	got, err := validateRemoteURL("https://studio.example.com/studio/")
+	if err != nil || got != "https://studio.example.com/studio/" {
+		t.Fatalf("expected valid https URL, got %q err=%v", got, err)
+	}
+}
+
+func TestHostBridgeNonceIsolationRemoteRedactionAndLazyLocalSwitch(t *testing.T) {
+	nonce, err := generateHostNonce()
+	if err != nil || len(nonce) != 64 {
+		t.Fatalf("expected 64-hex nonce, got %q err=%v", nonce, err)
+	}
+
+	var navigated []string
+	var opened []string
+	lazyCalls := 0
+	cfg := config.DesktopConfig{
+		Mode:      config.ModeRemote,
+		RemoteURL: "https://studio.example.com/studio/",
+		DataDir:   "/tmp/secret-desktop-data",
+	}
+
+	b := newHostBridge(
+		cfg,
+		"",
+		"",
+		"1.0.33-test",
+		nonce,
+		func() (string, string, error) {
+			lazyCalls++
+			return "http://127.0.0.1:29876", "desktop-local-secret-token", nil
+		},
+		func(targetURL string) {
+			navigated = append(navigated, targetURL)
+		},
+		func(dir string) {
+			opened = append(opened, dir)
+		},
+	)
+	b.saveConfig = func(config.DesktopConfig) error { return nil }
+
+	// 1. Invalid nonce must be rejected
+	if res := b.HandleHostCall("bad-nonce", "getInfo", ""); !strings.Contains(res, "UNAUTHORIZED_HOST_CALL") {
+		t.Fatalf("expected UNAUTHORIZED_HOST_CALL for wrong nonce, got %s", res)
+	}
+
+	// 2. Remote mode must redact dataDir and localBaseUrl
+	var remoteInfo map[string]any
+	if err := json.Unmarshal([]byte(b.HandleHostCall(nonce, "getInfo", "")), &remoteInfo); err != nil {
+		t.Fatalf("unmarshal remote getInfo failed: %v", err)
+	}
+	if remoteInfo["dataDir"] != "" || remoteInfo["localBaseUrl"] != "" {
+		t.Fatalf("expected dataDir and localBaseUrl to be redacted in remote mode, got %+v", remoteInfo)
+	}
+
+	// 3. Token must not be issued in remote mode even with spoofed origin
+	if res := b.HandleHostCall(nonce, "getWorkspaceToken", `{"origin":"http://127.0.0.1:29876"}`); !strings.Contains(res, "WORKSPACE_TOKEN_UNAVAILABLE") {
+		t.Fatalf("expected token blocked in remote mode, got %s", res)
+	}
+
+	// 4. Switch from remote to local lazily starts engine and navigates
+	switchRes := b.HandleHostCall(nonce, "switchMode", `{"mode":"local","remoteUrl":""}`)
+	if !strings.Contains(switchRes, `"ok":true`) || lazyCalls != 1 {
+		t.Fatalf("expected lazy switch to local succeed once, got %s (lazyCalls=%d)", switchRes, lazyCalls)
+	}
+	if len(navigated) != 1 || navigated[0] != "http://127.0.0.1:29876/studio.html" {
+		t.Fatalf("unexpected navigation after local switch: %v", navigated)
+	}
+
+	// 5. After switching to local, exact local origin receives token and wrong origin is denied
+	if res := b.HandleHostCall(nonce, "getWorkspaceToken", `{"origin":"https://evil.example"}`); !strings.Contains(res, "WORKSPACE_TOKEN_UNAVAILABLE") {
+		t.Fatalf("expected evil origin rejected, got %s", res)
+	}
+	tokRes := b.HandleHostCall(nonce, "getWorkspaceToken", `{"origin":"http://127.0.0.1:29876"}`)
+	if !strings.Contains(tokRes, "desktop-local-secret-token") {
+		t.Fatalf("expected local origin to receive workspace token, got %s", tokRes)
+	}
+
+	if res := b.HandleHostCall(nonce, "openDataDir", `{"origin":"http://127.0.0.1:29876"}`); !strings.Contains(res, `"ok":true`) || len(opened) != 1 {
+		t.Fatalf("expected openDataDir succeed for local origin, got %s opened=%v", res, opened)
+	}
+}
+
+func TestHostBridgeSwitchToLocalFailureStaysInRemoteMode(t *testing.T) {
+	nonce, _ := generateHostNonce()
+	cfg := config.DesktopConfig{
+		Mode:      config.ModeRemote,
+		RemoteURL: "https://studio.example.com/studio/",
+		DataDir:   "/tmp/data",
+	}
+	b := newHostBridge(
+		cfg,
+		"",
+		"",
+		"1.0.33-test",
+		nonce,
+		func() (string, string, error) {
+			return "", "", fmt.Errorf("port unavailable")
+		},
+		nil,
+		nil,
+	)
+	b.saveConfig = func(config.DesktopConfig) error { return nil }
+
+	res := b.HandleHostCall(nonce, "switchMode", `{"mode":"local","remoteUrl":""}`)
+	if !strings.Contains(res, `"ok":false`) || !strings.Contains(res, "port unavailable") {
+		t.Fatalf("expected error response on lazy start failure, got %s", res)
+	}
+	info := b.HandleHostCall(nonce, "getInfo", "")
+	if !strings.Contains(info, `"mode":"remote"`) {
+		t.Fatalf("expected mode to remain remote on failure, got %s", info)
+	}
+}
+
+func TestBridgeInitScriptHidesSwitchModeAndPassesNonceLocally(t *testing.T) {
+	script := buildBridgeInitScript(config.DefaultConfig(), "1.0.33-test", "deadbeefnonce")
+	if strings.Contains(script, "switchMode:") {
+		t.Fatalf("window.studioDesktop must not expose switchMode directly")
+	}
+	if !strings.Contains(script, `var hostNonce = "deadbeefnonce"`) {
+		t.Fatalf("expected hostNonce bound inside IIFE closure")
+	}
+	if strings.Contains(script, "window.hostNonce") {
+		t.Fatalf("hostNonce must never be attached to window")
+	}
+	if !strings.Contains(script, "切换本机模式失败") {
+		t.Fatalf("expected error alert guard on localBtn switch failure")
+	}
+}
