@@ -177,10 +177,9 @@ export function LeftRail({
                 : item.title || (isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compactRailText(item.prompt, 24) || t('rail.unnamedSession', '未命名会话'));
               const count = urls.length;
               const thumb = safeImageCandidate(urls[0] || item.case?.image || item.case?.thumbnail || '');
-              const orderLabel = item.current ? t('rail.current', '当前') : `#${index}`;
-              const meta = [
-                formatHistoryTime(item.createdAt),
-                compactRailText(item.model || item.providerId || '', 12)
+              const bottomMeta = [
+                formatHistoryTime(item.createdAt, currentLanguage?.value),
+                compactRailText(item.model || item.providerId || '', 16)
               ].filter(Boolean).join(' · ');
               const resultLabel = item.canvasCount
                 ? (item.canvasCount === 1
@@ -228,9 +227,10 @@ export function LeftRail({
                     </span>
                     <span className="sideProjectText">
                       <span className="sideProjectTopline">
-                        <strong>{title}</strong>
+                        <strong title={title}>{title}</strong>
+                        {resultLabel ? <b>{resultLabel}</b> : null}
                       </span>
-                      <em>{[item.current ? t('rail.current', '当前') : '', resultLabel, (item.current && !count && !item.canvasCount && !item.queueCount) ? '' : meta].filter(Boolean).join(' · ')}</em>
+                      <em title={bottomMeta}>{bottomMeta}</em>
                     </span>
                   </button>
                   <button

@@ -85,11 +85,17 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 Browse all guides in the **[Documentation Index](./docs/README.md)**, or run local verification:
 
 ```bash
+# Print quick command cheat sheet
+npm run help
+
+# Run fast headless verification (static checks, build, AST, i18n, CSS, contracts, unit tests)
+npm run check:fast && npm test
+
 # Run Go server & desktop tests
 cd apps/server-go && go test -count=1 ./... && go vet ./...
 cd ../desktop-go && go test -count=1 ./... && go vet ./...
 
-# Run unit, i18n, CSS, security, and full Playwright smoke checks
+# Run full pre-release Playwright browser & persistence suite
 npm run check:local
 ```
 

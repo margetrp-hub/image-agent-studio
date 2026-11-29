@@ -77,7 +77,8 @@ try {
     const record = records.find((item) => item.resultUrls[0] === source);
     assert(record);
     const text = await page.locator('.lightboxPromptPanel').innerText();
-    for (const value of [record.prompt, record.model, record.size, record.quality]) assert(text.includes(value), `Wrong selected metadata: ${value}`);
+    const expectedQuality = { auto: '自动', low: '低', medium: '中', high: '高' }[record.quality] || record.quality;
+    for (const value of [record.prompt, record.model, record.size, expectedQuality]) assert(text.includes(value), `Wrong selected metadata: ${value}`);
     return record;
   };
   await assertSelectedRecord();

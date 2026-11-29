@@ -275,7 +275,11 @@ func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthConte
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 			ct := strings.ToLower(strings.TrimSpace(strings.Split(resp.Header.Get("Content-Type"), ";")[0]))
 			if ct == "image/png" || ct == "image/jpeg" || ct == "image/webp" {
-				if data, err := io.ReadAll(io.LimitReader(resp.Body, g.cfg.MaxImageBytes)); err == nil && len(data) > 0 {
+				data, rErr := io.ReadAll(io.LimitReader(resp.Body, g.cfg.MaxImageBytes+1))
+				if rErr == nil && int64(len(data)) > g.cfg.MaxImageBytes {
+					return "", fmt.Errorf("IMAGE_ASSET_TOO_LARGE")
+				}
+				if rErr == nil && len(data) > 0 {
 					if stored, wErr := g.store.WriteAssetBuffer(auth.UserDir, recordID, data, ct, index); wErr == nil && stored != "" {
 						return stored, nil
 					}
@@ -430,9 +434,15 @@ func (g *GenerationManager) getJSON(ctx context.Context, endpoint, apiKey, clien
 	return payload, resp.StatusCode, rErr
 }
 
+var multipartNameReplacer = strings.NewReplacer("\\", "\\\\", `"`, `\"`, "\r", "", "\n", "")
+
 func writeMultipartFile(w *multipart.Writer, field, filename, mime string, data []byte) {
+	safeName := multipartNameReplacer.Replace(strings.TrimSpace(filename))
+	if safeName == "" {
+		safeName = "file.bin"
+	}
 	h := make(textproto.MIMEHeader)
-	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="%s"`, field, filename))
+	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="%s"`, field, safeName))
 	h.Set("Content-Type", mime)
 	part, err := w.CreatePart(h)
 	if err == nil {

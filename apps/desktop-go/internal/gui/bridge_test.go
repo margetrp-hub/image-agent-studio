@@ -163,7 +163,35 @@ func TestBridgeInitScriptHidesSwitchModeAndPassesNonceLocally(t *testing.T) {
 	if strings.Contains(script, "_hostCall.call(") {
 		t.Fatalf("bridge script must invoke _hostCall directly instead of Function.prototype.call")
 	}
+	if !strings.Contains(script, "isTrustedDesktopPage") || !strings.Contains(script, "writable: false") {
+		t.Fatalf("expected trusted origin guard and frozen webview postMessage in bridge script")
+	}
 	if !strings.Contains(script, "if (!e.isTrusted) return;") {
 		t.Fatalf("bridge keydown shortcut must ignore untrusted synthetic events")
+	}
+}
+
+func TestHostBridgeConfirmSwitchBlocksUnconfirmedRemoteToLocalEscape(t *testing.T) {
+	nonce, _ := generateHostNonce()
+	cfg := config.DesktopConfig{
+		Mode:      config.ModeRemote,
+		RemoteURL: "https://remote.example.com/studio/",
+		DataDir:   "/tmp/confirm-data",
+	}
+	started := false
+	b := newHostBridge(
+		cfg, "", "", "1.0.34-test", nonce,
+		func() (string, string, error) {
+			started = true
+			return "http://127.0.0.1:28888", "tok", nil
+		},
+		nil, nil, nil,
+	)
+	b.saveConfig = func(config.DesktopConfig) error { return nil }
+	b.confirmSwitch = func(targetMode, remoteURL string) bool { return false }
+
+	res := b.HandleHostCall(nonce, "switchMode", `{"mode":"local"}`)
+	if !strings.Contains(res, "SWITCH_CANCELED_BY_USER") || started {
+		t.Fatalf("expected canceled switch to avoid starting local engine, res=%s started=%v", res, started)
 	}
 }

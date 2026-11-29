@@ -32,11 +32,12 @@ export function WorkbenchModeSwitch({ activeWorkspace, onChange, t }) {
 
 export function WorkflowModeSwitch({ activeMode, onChange, t }) {
   const items = [
-    { value: 'single', label: t('workspace.quickGeneration', '快速生成'), icon: Sparkles },
+    { value: 'single', label: t('workspace.quickGeneration', '快速生成'), shortcut: 'Alt+1', icon: Sparkles },
     {
       value: 'canvas',
       label: t('workspace.creativeWorkflow', '创作工作流'),
       ariaLabel: t('workspace.creativeWorkflowAria', '创作工作流（无限画布）'),
+      shortcut: 'Alt+2',
       icon: SquarePen
     }
   ];
@@ -53,6 +54,7 @@ export function WorkflowModeSwitch({ activeMode, onChange, t }) {
             className={active ? 'active' : ''}
             aria-label={item.ariaLabel || item.label}
             aria-pressed={active}
+            title={`${item.ariaLabel || item.label} (${item.shortcut})`}
             onClick={() => {
               if (!active) onChange(item.value);
             }}

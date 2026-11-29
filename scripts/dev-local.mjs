@@ -106,8 +106,13 @@ backendProc.on('exit', (code) => {
 
 async function waitForHealth() {
   const url = `http://${backendHost}:${backendPort}/studio-api/health`;
-  const deadline = Date.now() + 90_000;
+  const startedAt = Date.now();
+  const deadline = startedAt + 90_000;
+  let nextHintAt = startedAt + 6_000;
   while (Date.now() < deadline) {
+    if (backendProc.exitCode !== null) {
+      throw new Error(`Backend process exited early with code ${backendProc.exitCode}`);
+    }
     try {
       const resp = await fetch(url);
       if (resp.ok) {
@@ -116,6 +121,10 @@ async function waitForHealth() {
       }
     } catch {
       // keep polling
+    }
+    if (goBin && Date.now() >= nextHintAt) {
+      console.log('[dev:local] Waiting for pure-Go server compilation (first run compiles SQLite WAL and may take ~30s)...');
+      nextHintAt = Date.now() + 8_000;
     }
     await new Promise((r) => setTimeout(r, 400));
   }
@@ -139,7 +148,8 @@ try {
         STUDIO_DEV_LOCAL: 'true',
         STUDIO_HISTORY_BASE_URL: `http://${backendHost}:${backendPort}`,
         VITE_STUDIO_GATEWAY_PROXY: 'false',
-        VITE_STUDIO_STANDALONE: 'false'
+        VITE_STUDIO_STANDALONE: 'false',
+        VITE_DEV_LOCAL_RUNTIME: 'true'
       },
       stdio: 'inherit'
     });

@@ -125,7 +125,7 @@ export function DeskParameterDrawer({
           <p>{[categoryLabel(selectedCase.category || selectedCase.section || '模板', t), caseCardMeta(selectedCase)].filter(Boolean).join(' · ')}</p>
           {Array.isArray(selectedCase.riskTags) && selectedCase.riskTags.length ? (
             <div className="riskStrip">
-              {selectedCase.riskTags.map((item) => <span key={item}>{riskLabel(item)}</span>)}
+              {selectedCase.riskTags.map((item) => <span key={item}>{riskLabel(item, t)}</span>)}
             </div>
           ) : null}
         </div>

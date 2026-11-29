@@ -1569,13 +1569,17 @@
 }
 
 .sideProjectTopline {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
 }
 
 .sideProjectOpen b {
-  justify-self: start;
+  justify-self: end;
   padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sideProjectOpen small {

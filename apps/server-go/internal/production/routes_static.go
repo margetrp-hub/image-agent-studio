@@ -52,6 +52,9 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
 	if strings.HasPrefix(clean, "..") || strings.HasPrefix(clean, "images/") || clean == "images" {
 		return false
 	}
+	if s.cfg.AuthMode != "standalone" && (clean == "admin.html" || clean == "admin") {
+		return false
+	}
 	if s.cfg.StaticFS == nil && s.cfg.StaticDir != "" {
 		evalRoot, rootErr := filepath.EvalSymlinks(s.cfg.StaticDir)
 		targetPath := filepath.Join(s.cfg.StaticDir, filepath.FromSlash(clean))
@@ -84,9 +87,15 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
 	} else if ext == ".html" {
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
-		if s.cfg.AuthMode == "local" && (clean == "studio.html" || clean == "index.html") {
+		authModeMeta := ""
+		switch s.cfg.AuthMode {
+		case "local", "gateway", "standalone":
+			authModeMeta = s.cfg.AuthMode
+		}
+		if authModeMeta != "" && (clean == "studio.html" || clean == "index.html" || clean == "login.html" || clean == "admin.html") {
 			if raw, readErr := io.ReadAll(io.LimitReader(f, 4<<20)); readErr == nil {
-				injected := bytes.Replace(raw, []byte("<head>"), []byte(`<head><meta name="studio-auth-mode" content="local">`), 1)
+				metaTag := []byte(`<head><meta name="studio-auth-mode" content="` + authModeMeta + `">`)
+				injected := bytes.Replace(raw, []byte("<head>"), metaTag, 1)
 				http.ServeContent(w, r, clean, stat.ModTime(), bytes.NewReader(injected))
 				return true
 			}

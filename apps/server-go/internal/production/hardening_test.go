@@ -2,6 +2,8 @@ package production
 
 import (
 	"bytes"
+	"io"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -719,5 +721,108 @@ func TestGenerationJobRejectsPrivateProviderURLBeforeEnqueue(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), "INVALID_PROVIDER_URL") {
 		t.Fatalf("expected INVALID_PROVIDER_URL error code, got %s", rec.Body.String())
+	}
+}
+
+func TestHealthProbe503WhenStorageUnhealthyAndAdminHiddenOutsideStandalone(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = "local-health-tok"
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// Remove DataDir to simulate unmounted volume.
+	if err := os.RemoveAll(cfg.DataDir); err != nil {
+		t.Fatalf("remove data dir failed: %v", err)
+	}
+	req := httptest.NewRequest(http.MethodGet, "/studio-api/health", nil)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "STORAGE_UNHEALTHY") {
+		t.Fatalf("expected 503 STORAGE_UNHEALTHY when DataDir missing, got %d body=%s", rec.Code, rec.Body.String())
+	}
+
+	// Verify admin.html is blocked outside standalone mode.
+	cfg2 := newHardeningTestConfig(t)
+	staticDir := t.TempDir()
+	_ = os.WriteFile(filepath.Join(staticDir, "admin.html"), []byte("<h1>admin</h1>"), 0o644)
+	_ = os.WriteFile(filepath.Join(staticDir, "studio.html"), []byte("<h1>studio</h1>"), 0o644)
+	cfg2.AuthMode = "local"
+	cfg2.StaticDir = staticDir
+	srv2 := NewServer(cfg2)
+	defer srv2.Close()
+
+	adminReq := httptest.NewRequest(http.MethodGet, "/admin.html", nil)
+	adminRec := httptest.NewRecorder()
+	srv2.ServeHTTP(adminRec, adminReq)
+	if adminRec.Code != http.StatusNotFound {
+		t.Fatalf("expected admin.html 404 in local mode, got %d", adminRec.Code)
+	}
+}
+
+func TestBeginShutdownUnblocksActiveSSEImmediately(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = "sse-shutdown-tok"
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+
+	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/studio-api/generation-jobs/stream", nil)
+	req.Header.Set("Authorization", "Bearer "+cfg.LocalWorkspaceToken)
+	resp, err := ts.Client().Do(req)
+	if err != nil {
+		t.Fatalf("SSE dial failed: %v", err)
+	}
+	defer resp.Body.Close()
+
+	done := make(chan struct{})
+	go func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		close(done)
+	}()
+
+	time.Sleep(30 * time.Millisecond)
+	srv.BeginShutdown()
+
+	select {
+	case <-done:
+	case <-time.After(1500 * time.Millisecond):
+		t.Fatalf("BeginShutdown did not terminate active SSE stream promptly")
+	}
+}
+
+func TestWriteMultipartFileSanitizesFilenameAndWriteRecordsPrunesOrphans(t *testing.T) {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	writeMultipartFile(mw, "image", "evil\"\r\nX-Inject: 1.png", "image/png", []byte("pngdata"))
+	_ = mw.Close()
+	body := buf.String()
+	if strings.Contains(body, "X-Inject:") && !strings.Contains(body, `\"X-Inject:`) {
+		t.Fatalf("unexpected raw header injection in multipart payload: %q", body)
+	}
+
+	cfg := newHardeningTestConfig(t)
+	cfg.HistoryLimit = 1
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "prune-test")
+	oldID := "rec_old_orphan_001"
+	newID := "rec_keep_active_002"
+	if _, err := store.WriteAssetBuffer(userDir, oldID, []byte("old"), "image/png", 0); err != nil {
+		t.Fatalf("write old asset failed: %v", err)
+	}
+	if _, err := store.WriteAssetBuffer(userDir, newID, []byte("new"), "image/png", 0); err != nil {
+		t.Fatalf("write new asset failed: %v", err)
+	}
+	if err := store.WriteRecords(userDir, []map[string]any{{"id": newID}, {"id": oldID}}); err != nil {
+		t.Fatalf("WriteRecords failed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(userDir, "assets", oldID)); !os.IsNotExist(err) {
+		t.Fatalf("expected dropped orphan asset directory removed, stat err=%v", err)
+	}
+	if _, err := os.Stat(filepath.Join(userDir, "assets", newID)); err != nil {
+		t.Fatalf("expected retained asset directory intact, stat err=%v", err)
 	}
 }

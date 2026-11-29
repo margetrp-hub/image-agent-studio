@@ -22,6 +22,7 @@ import './styles/studio.workstation-shell.css';
 import './styles/studio.composer-state-polish.css';
 import './styles/studio.canvas-composer-refinement.css';
 import './styles/studio.apple-refinement.css';
+import './styles/studio.single-flow.css';
 import './styles/studio.typography.css';
 import {
   bootstrapEmbeddedSession,
@@ -64,16 +65,17 @@ import {
   saveProviderLibrary,
   upsertProviderProfile
 } from './studio/util/providerLibrary.js';
-import { saveFirstRunState, shouldOpenFirstRun } from './studio/util/firstRun.js';
+import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
 import { platformModelOptions, platformModelSupports, platformProviderSettings } from './studio/providers/platformCatalog.js';
 import { usePlatformCatalog } from './studio/providers/usePlatformCatalog.js';
 import { syncGatewayModels } from './studio/generation/modelSync.js';
 import { Topbar } from './studio/components/topbar.jsx';
+import { StudioErrorBoundary } from './studio/components/StudioErrorBoundary.jsx';
+import { hasExistingWorkspaceStorage, loadFirstRunState, saveFirstRunState, shouldOpenFirstRun } from './studio/util/firstRun.js';
 import { buildCommunityInspirationDraft, prepareShareImage } from './studio/util/share.js';
 import { currentSessionProject } from './studio/util/historyView.js';
 import { buildHistoryInspirationCases, mergeHistoryInspirationCases } from './studio/util/historyInspiration.js';
 import { clearDraft, loadDraft } from './studio/storage/draftStorage.js';
-import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
 import { loadTemplateFavorites, saveTemplateFavorites } from './studio/storage/templateFavoritesStorage.js';
 import { EMPTY_SITE_DATA, normalizeLibraryPayload } from './studio/util/library.js';
 import { createGatewayClient, createHistoryClient } from './studio/runtime/clients.js';
@@ -81,7 +83,6 @@ import { buildLibrarySearchIndex, searchLibraryIndex } from './studio/util/libra
 import {
   FALLBACK_VIDEO_INSPIRATIONS,
   HISTORY_PAGE_SIZE,
-  IMAGE_GENERATION_ROUTE_LABEL,
   LOCAL_HISTORY_LIMIT,
   PROMPT_PRESETS,
   clearCurrentSessionCache,
@@ -144,6 +145,10 @@ function StudioApp() {
   const [billingConfig, setBillingConfig] = useState({ credits: { enabled: false }, recharge: { enabled: false, creditCodeEnabled: false, shopUrl: '' } });
   const [billingOpen, setBillingOpen] = useState(false);
   const [providerConnections, setProviderConnections] = useState([]);
+  const hadPriorWorkspaceStorageRef = useRef(null);
+  if (hadPriorWorkspaceStorageRef.current === null) {
+    hadPriorWorkspaceStorageRef.current = hasExistingWorkspaceStorage();
+  }
   const initialProviderWorkspaceRef = useRef(null);
   if (!initialProviderWorkspaceRef.current) initialProviderWorkspaceRef.current = loadProviderWorkspaceState();
   const initialProviderWorkspace = initialProviderWorkspaceRef.current;
@@ -171,6 +176,7 @@ function StudioApp() {
   const localRuntimeDetected = !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY && typeof document !== 'undefined' && (
     document.querySelector('meta[name="studio-auth-mode"]')?.getAttribute('content') === 'local'
     || Boolean(window?.studioDesktop)
+    || import.meta.env.VITE_DEV_LOCAL_RUNTIME === 'true'
   );
   const [firstRunRequest, setFirstRunRequest] = useState(null);
   const [inspirationUploadOpen, setInspirationUploadOpen] = useState(false);
@@ -427,7 +433,8 @@ function StudioApp() {
       session,
       providerSettings,
       apiKey,
-      signal: options.signal
+      signal: options.signal,
+      t
     })
       .then((result) => {
         setModelOptions(result.modelOptions);
@@ -459,7 +466,7 @@ function StudioApp() {
           retryable: true,
           requestId: String(error?.requestId || '').slice(0, 160)
         });
-        setUsageSummary('后台未开放消费接口');
+        setUsageSummary(t('statusMessages.usageEndpointUnavailable', '后台未开放消费接口'));
       });
   }
 
@@ -529,7 +536,8 @@ function StudioApp() {
     if (shouldOpenFirstRun({
       authenticated: Boolean(session?.accessToken),
       connectionReady: connectionReady(providerSettings, apiKey, Boolean(session?.accessToken)),
-      localRuntime: localRuntimeDetected
+      localRuntime: localRuntimeDetected,
+      hadPriorStorage: hadPriorWorkspaceStorageRef.current
     })) {
       setFirstRunOpen(true);
     }
@@ -670,7 +678,9 @@ function StudioApp() {
       setCreditsEnabled(STUDIO_STANDALONE && standaloneConfig?.credits?.enabled === true);
       if (standaloneConfig) setBillingConfig(standaloneConfig);
       setProviderConnections(nextProviderConnections);
-      setBootError(STUDIO_GATEWAY_PROXY && !nextKey ? '网关中没有可用的推理 Key，请在网关创建后重新连接。' : '');
+      setBootError(STUDIO_GATEWAY_PROXY && !nextKey
+        ? t('statusMessages.gatewayKeyMissing', '网关中没有可用的推理 Key，请在网关创建后重新连接。')
+        : '');
     }).catch((error) => {
       if (!active) return;
       setBootError(error.message);
@@ -933,7 +943,7 @@ function StudioApp() {
       saveSelectedKeyId(resolved.id);
       setApiKey(resolved);
     } catch (error) {
-      setModelSyncError({ code: error.message, message: '读取 API Key 失败，请重试或在网关检查权限。', retryable: true });
+      setModelSyncError({ code: error.message, message: t('statusMessages.selectKeyFailed', '读取 API Key 失败，请重试或在网关检查权限。'), retryable: true });
       setModelsStatus('error');
     }
   }
@@ -1221,7 +1231,7 @@ function StudioApp() {
         onThemeToggle={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
         workspaces={WORKSPACES}
         studioBackUrl={STUDIO_BACK_URL}
-        imageGenerationRouteLabel={IMAGE_GENERATION_ROUTE_LABEL}
+        imageGenerationRouteLabel={t('statusMessages.autoRoute', '自动选择')}
       />
       <div className={`studioLayout ${railCollapsed ? 'railCollapsed' : ''}`}>
         <LeftRail
@@ -1264,52 +1274,60 @@ function StudioApp() {
           onCloseMobile={() => setMobileRailOpen(false)}
         />
         {workspaceIsDesk ? (
-          <CreationDesk
-            key={deskSessionId}
-            sessionId={deskSessionId}
-            activeWorkspace={activeWorkspace}
-            selectedCase={selectedCase}
-            selectedHistory={selectedHistory}
-            onResolveCase={resolveLibraryCase}
-            apiKey={apiKey}
-            client={client}
-            assistantClient={assistantClient}
-            assistantProviderSettings={assistantProviderSettings}
-            providerSettings={providerSettings}
-            onProviderChange={handleProviderChange}
-            providerProfiles={workspaceProviderProfiles}
-            activeProviderProfileId={workspaceProviderId}
-            onSelectProvider={handleSelectProvider}
-            modelOptions={modelOptions}
-            modelsStatus={modelsStatus}
-            usageSummary={usageSummary}
-            isAuthenticated={Boolean(session?.accessToken)}
-            onRequireLogin={handleRequireLogin}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onProfileRefresh={refreshProfile}
-            onHistoryAdd={handleHistoryAdd}
-            remoteSession={remoteSession}
-            remoteSessionReady={remoteSessionReady}
-            persistenceKey={persistenceKey}
-            onSessionSnapshot={handleSessionSnapshot}
-            sessionSnapshot={currentSessionSnapshot}
-            promptPresets={siteData?.promptPresets || PROMPT_PRESETS}
-            appendTemplateRequest={appendTemplateRequest}
-            onAppendTemplateConsumed={(requestId) => {
-              setAppendTemplateRequest((current) => current?.id === requestId ? null : current);
-            }}
-            onOpenWorkspace={(workspace) => handleWorkspaceChange(workspace, { preserveHistory: true })}
-            firstRunRequest={firstRunRequest}
-            onFirstRunRequestConsumed={(requestId) => setFirstRunRequest((current) => current?.id === requestId ? null : current)}
-            onShareResult={handleOpenCommunityShare}
-            focusSignal={canvasFocusSignal}
-            onOpenMobileRail={() => setMobileRailOpen(true)}
-            canClientGenerationFallback={canUseClientGenerationFallback()}
-            t={t}
-          />
+          <StudioErrorBoundary scope="panel" t={t}>
+            <CreationDesk
+              key={deskSessionId}
+              sessionId={deskSessionId}
+              activeWorkspace={activeWorkspace}
+              selectedCase={selectedCase}
+              selectedHistory={selectedHistory}
+              onResolveCase={resolveLibraryCase}
+              apiKey={apiKey}
+              client={client}
+              assistantClient={assistantClient}
+              assistantProviderSettings={assistantProviderSettings}
+              providerSettings={providerSettings}
+              onProviderChange={handleProviderChange}
+              providerProfiles={workspaceProviderProfiles}
+              activeProviderProfileId={workspaceProviderId}
+              onSelectProvider={handleSelectProvider}
+              modelOptions={modelOptions}
+              modelsStatus={modelsStatus}
+              usageSummary={usageSummary}
+              isAuthenticated={Boolean(session?.accessToken)}
+              onRequireLogin={handleRequireLogin}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onOpenMissingConnection={() => {
+                if (!['completed', 'dismissed'].includes(loadFirstRunState())) handleOpenFirstRun();
+                else setSettingsOpen(true);
+              }}
+              onProfileRefresh={refreshProfile}
+              onHistoryAdd={handleHistoryAdd}
+              remoteSession={remoteSession}
+              remoteSessionReady={remoteSessionReady}
+              persistenceKey={persistenceKey}
+              onSessionSnapshot={handleSessionSnapshot}
+              sessionSnapshot={currentSessionSnapshot}
+              promptPresets={siteData?.promptPresets || PROMPT_PRESETS}
+              appendTemplateRequest={appendTemplateRequest}
+              onAppendTemplateConsumed={(requestId) => {
+                setAppendTemplateRequest((current) => current?.id === requestId ? null : current);
+              }}
+              onOpenWorkspace={(workspace) => handleWorkspaceChange(workspace, { preserveHistory: true })}
+              firstRunRequest={firstRunRequest}
+              onFirstRunRequestConsumed={(requestId) => setFirstRunRequest((current) => current?.id === requestId ? null : current)}
+              onShareResult={handleOpenCommunityShare}
+              focusSignal={canvasFocusSignal}
+              onOpenMobileRail={() => setMobileRailOpen(true)}
+              canClientGenerationFallback={canUseClientGenerationFallback()}
+              language={language}
+              t={t}
+            />
+          </StudioErrorBoundary>
         ) : activeWorkspace === 'inspiration' ? (
-          <React.Suspense fallback={null}>
-            <GalleryWorkspacePanel
+          <StudioErrorBoundary scope="panel" t={t}>
+            <React.Suspense fallback={null}>
+              <GalleryWorkspacePanel
               type="inspiration"
               cases={visibleCases}
               categoryGroups={categoryGroups}
@@ -1345,9 +1363,11 @@ function StudioApp() {
               t={t}
             />
           </React.Suspense>
+          </StudioErrorBoundary>
         ) : (
-          <React.Suspense fallback={null}>
-            <GalleryWorkspacePanel
+          <StudioErrorBoundary scope="panel" t={t}>
+            <React.Suspense fallback={null}>
+              <GalleryWorkspacePanel
               type="history"
               cases={visibleCases}
               categoryGroups={categoryGroups}
@@ -1384,6 +1404,7 @@ function StudioApp() {
               t={t}
             />
           </React.Suspense>
+          </StudioErrorBoundary>
         )}
       </div>
       <StudioAppModals
@@ -1441,5 +1462,9 @@ function StudioApp() {
   );
 }
 
-createRoot(document.getElementById('studio-root')).render(<StudioApp />);
+createRoot(document.getElementById('studio-root')).render(
+  <StudioErrorBoundary scope="root" onClearCache={clearCurrentSessionCache}>
+    <StudioApp />
+  </StudioErrorBoundary>
+);
 

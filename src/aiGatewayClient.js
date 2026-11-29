@@ -35,8 +35,17 @@ import {
 export { ensureDesktopWorkspaceToken, getDesktopWorkspaceToken };
 
 const viteEnv = import.meta.env || {};
-export const STUDIO_STANDALONE = String(viteEnv.VITE_STUDIO_STANDALONE || '').toLowerCase() === 'true';
-export const STUDIO_GATEWAY_PROXY = !STUDIO_STANDALONE && String(viteEnv.VITE_STUDIO_GATEWAY_PROXY || '').toLowerCase() === 'true';
+const domAuthMode = typeof document !== 'undefined'
+  ? String(document.querySelector('meta[name="studio-auth-mode"]')?.getAttribute('content') || '').trim().toLowerCase()
+  : '';
+export const STUDIO_STANDALONE = domAuthMode
+  ? domAuthMode === 'standalone'
+  : String(viteEnv.VITE_STUDIO_STANDALONE || '').toLowerCase() === 'true';
+export const STUDIO_GATEWAY_PROXY = !STUDIO_STANDALONE && (
+  domAuthMode
+    ? domAuthMode === 'gateway'
+    : String(viteEnv.VITE_STUDIO_GATEWAY_PROXY || '').toLowerCase() === 'true'
+);
 const envBaseUrl = viteEnv.VITE_AI_GATEWAY_BASE_URL || viteEnv.VITE_SUB2API_BASE_URL || '';
 const envGatewayBaseUrl = viteEnv.VITE_AI_GATEWAY_MODEL_BASE_URL || viteEnv.VITE_SUB2API_GATEWAY_BASE_URL || '';
 const envLoginUrl = viteEnv.VITE_AI_GATEWAY_LOGIN_URL || viteEnv.VITE_SUB2API_LOGIN_URL || '';

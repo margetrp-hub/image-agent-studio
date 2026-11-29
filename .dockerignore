@@ -16,6 +16,9 @@ data
 /api
 supabase
 agents
+docs
+apps/desktop-go
+*.md
 gallery.html
 docs.html
 src/assets

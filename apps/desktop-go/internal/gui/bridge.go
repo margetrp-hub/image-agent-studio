@@ -30,17 +30,18 @@ func generateHostNonce() (string, error) {
 }
 
 type hostBridge struct {
-	mu           sync.Mutex
-	cfg          config.DesktopConfig
-	localBaseURL string
-	localToken   string
-	version      string
-	hostNonce    string
-	ensureLocal  func() (string, string, error)
-	stopLocal    func()
-	saveConfig   func(config.DesktopConfig) error
-	navigate     func(targetURL string)
-	openDir      func(dir string)
+	mu            sync.Mutex
+	cfg           config.DesktopConfig
+	localBaseURL  string
+	localToken    string
+	version       string
+	hostNonce     string
+	ensureLocal   func() (string, string, error)
+	stopLocal     func()
+	saveConfig    func(config.DesktopConfig) error
+	confirmSwitch func(targetMode, remoteURL string) bool
+	navigate      func(targetURL string)
+	openDir       func(dir string)
 }
 
 func newHostBridge(
@@ -146,6 +147,24 @@ func (b *hostBridge) HandleHostCall(nonce, action, payloadJSON string) string {
 		if err := json.Unmarshal([]byte(payloadJSON), &req); err != nil && strings.TrimSpace(payloadJSON) != "" {
 			return jsonMarshalString(map[string]any{"ok": false, "error": "INVALID_PAYLOAD"})
 		}
+		b.mu.Lock()
+		curMode := b.cfg.Mode
+		curRemote := b.cfg.RemoteURL
+		confirmFn := b.confirmSwitch
+		b.mu.Unlock()
+		if curMode == config.ModeRemote && confirmFn != nil {
+			targetMode := config.ModeLocal
+			targetRemote := ""
+			if req.Mode == config.ModeRemote {
+				targetMode = config.ModeRemote
+				targetRemote = req.RemoteURL
+			}
+			if targetMode != curMode || strings.TrimSpace(targetRemote) != strings.TrimSpace(curRemote) {
+				if !confirmFn(targetMode, targetRemote) {
+					return jsonMarshalString(map[string]any{"ok": false, "error": "SWITCH_CANCELED_BY_USER"})
+				}
+			}
+		}
 		if req.Mode == config.ModeRemote {
 			validURL, err := validateRemoteURL(req.RemoteURL)
 			if err != nil {
@@ -236,11 +255,30 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
   var _parse = JSON.parse;
   var _resolve = Promise.resolve.bind(Promise);
   var _hostCall = window.studioDesktopHost;
+  if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+    try {
+      _defineProperty(window.chrome.webview, "postMessage", {
+        value: window.chrome.webview.postMessage.bind(window.chrome.webview),
+        writable: false,
+        configurable: false
+      });
+    } catch (e) {}
+  }
   function isLoopbackPage() {
     var h = window.location.hostname;
     return (window.location.protocol === "http:" || window.location.protocol === "https:") && (h === "127.0.0.1" || h === "localhost");
   }
+  function isTrustedDesktopPage() {
+    if (isLoopbackPage()) return true;
+    if (!initial.remoteUrl) return false;
+    try {
+      return window.location.origin === new URL(initial.remoteUrl).origin;
+    } catch (e) {
+      return false;
+    }
+  }
   function callHost(action, payload) {
+    if (!isTrustedDesktopPage()) return _resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
     return _hostCall(hostNonce, action, payload ? _stringify(payload) : "").then(function(raw) {
       return _parse(raw);
     });

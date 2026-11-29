@@ -5,6 +5,7 @@ import (
 	"crypto/pbkdf2"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -158,5 +159,35 @@ func TestStoreAuthBillingAndEncryptedProviders(t *testing.T) {
 	}
 	if _, err := store.Login("legacy", "LegacyPass888", "ip:legacy"); err != nil {
 		t.Fatalf("legacy PBKDF2 row login failed: %v", err)
+	}
+}
+
+func TestFailureLimiterDoesNotLeakOrderAndPingWorks(t *testing.T) {
+	nowMS := int64(1_000_000)
+	lim := NewFailureLimiter(3, time.Minute, 10, func() int64 { return nowMS })
+	for i := 0; i < 100; i++ {
+		key := fmt.Sprintf("ip-%d", i)
+		if _, err := lim.RecordFailure(key); err != nil {
+			t.Fatalf("RecordFailure failed: %v", err)
+		}
+		if !lim.Reset(key) {
+			t.Fatalf("expected Reset true for %s", key)
+		}
+	}
+	if lim.order.Len() != 0 || len(lim.entries) != 0 {
+		t.Fatalf("expected zero entries/order after resets, got order=%d entries=%d", lim.order.Len(), len(lim.entries))
+	}
+
+	dir := t.TempDir()
+	s, err := Open(StoreOptions{DatabasePath: filepath.Join(dir, "ping.sqlite"), PasswordIterations: 100_000})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	if err := s.Ping(context.Background()); err != nil {
+		t.Fatalf("Ping on healthy db failed: %v", err)
+	}
+	_ = s.Close()
+	if err := s.Ping(context.Background()); err == nil {
+		t.Fatalf("expected Ping on closed db to fail")
 	}
 }

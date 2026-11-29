@@ -10,7 +10,8 @@ if (!token) {
 }
 
 const response = await fetch(`${baseUrl}/studio-api/backup`, {
-  headers: { Authorization: `Bearer ${token}` }
+  headers: { Authorization: `Bearer ${token}` },
+  signal: AbortSignal.timeout(120000)
 });
 const text = await response.text();
 if (!response.ok) {

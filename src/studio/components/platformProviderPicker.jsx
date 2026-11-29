@@ -16,7 +16,7 @@ export function PlatformProviderPicker({ catalog, status, error, selectedId, onS
     <div className="providerLibraryList">{catalog.providers.map((provider) => <article className={`providerLibraryItem ${selectedId === provider.id ? 'isActive' : ''}`} key={provider.id}>
       <button type="button" className="providerLibraryItemMain" onClick={() => onSelect(provider)}>
         <span className="providerLibraryItemIcon"><Server size={15} /></span>
-        <span className="providerLibraryItemText"><strong>{provider.name}</strong>{provider.models.slice(0, 3).map((model) => <small key={model.id}>{model.name || model.id} · {['image', 'edit', 'video'].filter((operation) => platformModelSupports(model, operation)).map((operation) => `${opLabels[operation]} ${platformPriceLabel(model, operation)}`).join(' / ')}</small>)}{provider.models.length > 3 ? <small>{t('platform.moreModels', '另有 {count} 个模型', { count: provider.models.length - 3 })}</small> : null}</span>
+        <span className="providerLibraryItemText"><strong>{provider.name}</strong>{provider.models.slice(0, 3).map((model) => <small key={model.id}>{model.name || model.id} · {['image', 'edit', 'video'].filter((operation) => platformModelSupports(model, operation)).map((operation) => `${opLabels[operation]} ${platformPriceLabel(model, operation, 1, t)}`).join(' / ')}</small>)}{provider.models.length > 3 ? <small>{t('platform.moreModels', '另有 {count} 个模型', { count: provider.models.length - 3 })}</small> : null}</span>
         {selectedId === provider.id ? <span className="providerLibraryActive"><Check size={13} />{t('platform.inUse', '使用中')}</span> : null}
       </button>
     </article>)}</div>

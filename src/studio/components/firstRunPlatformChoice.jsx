@@ -41,10 +41,10 @@ export function FirstRunPlatformChoice({ catalogState, onSelect, t = (key, fallb
           <option value="">{t('platform.selectProvider', '选择平台供应商')}</option>{providers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
         <label className="firstRunWideField"><span>{t('platform.modelLabel', '平台模型')}</span><select aria-label={t('platform.modelLabel', '平台模型')} value={choiceId} disabled={status !== 'ready' || !provider || busy} onChange={(event) => { setChoiceId(event.target.value); setError(''); }}>
-          <option value="">{t('platform.selectModel', '选择平台模型')}</option>{choices.map((item) => <option key={item.id} value={item.id}>{item.model.name || item.model.id} · {opLabels[item.operation]} · {platformPriceLabel(item.model, item.operation)}</option>)}
+          <option value="">{t('platform.selectModel', '选择平台模型')}</option>{choices.map((item) => <option key={item.id} value={item.id}>{item.model.name || item.model.id} · {opLabels[item.operation]} · {platformPriceLabel(item.model, item.operation, 1, t)}</option>)}
         </select></label>
       </div>
-      {selected ? <div className="firstRunConnectionSummary"><strong>{platformPriceLabel(selected.model, selected.operation)}</strong></div> : null}
+      {selected ? <div className="firstRunConnectionSummary"><strong>{platformPriceLabel(selected.model, selected.operation, 1, t)}</strong></div> : null}
       {error ? <div className="firstRunFeedback" role="alert">{error}</div> : null}
     </div>
     <footer className="firstRunActions"><span /><button type="button" className="firstRunPrimary" disabled={!selected || status !== 'ready' || busy} onClick={select}>{t('platform.useModel', '使用此模型')}<ArrowRight size={15} /></button></footer>

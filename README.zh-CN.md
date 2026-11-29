@@ -90,11 +90,17 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 完整文档请查看 **[文档总目录](./docs/README.md)**（含 [部署指南](./docs/DEPLOY.zh-CN.md) 与 [运维手册](./docs/OPERATIONS.zh-CN.md)）。常用回归校验命令：
 
 ```bash
+# 查看命令速查表
+npm run help
+
+# 一键运行纯静态契约、构建与快速单元测试（无需 Chromium）
+npm run check:fast && npm test
+
 # 运行 Go 服务端与桌面端单元测试及静态检查
 cd apps/server-go && go test -count=1 ./... && go vet ./...
 cd ../desktop-go && go test -count=1 ./... && go vet ./...
 
-# 运行前端单元测试、i18n、CSS 级联、部署契约与完整 Playwright 冒烟测试
+# 运行完整 Playwright 浏览器冒烟与持久化回归
 npm run check:local
 ```
 

@@ -188,6 +188,9 @@ func (s *Server) handleStandaloneAdminRoute(w http.ResponseWriter, r *http.Reque
 		if err != nil {
 			return err
 		}
+		if uk, _, dirErr := s.store.StandaloneAuthDir(u.ID); dirErr == nil && s.gen != nil {
+			s.gen.CancelUserJobs(uk)
+		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "user": u})
 		return nil
 	}

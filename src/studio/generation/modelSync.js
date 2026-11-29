@@ -80,7 +80,7 @@ export function resolveProviderRequest(settings, apiKey) {
   };
 }
 
-export async function syncGatewayModels({ session, providerSettings, apiKey, signal, GatewayClient = AiGatewayClient } = {}) {
+export async function syncGatewayModels({ session, providerSettings, apiKey, signal, t = null, GatewayClient = AiGatewayClient } = {}) {
   if (STUDIO_STANDALONE && providerSettings?.apiKeySource === 'platform') {
     const client = new GatewayClient({ session, providerSettings });
     const catalog = await client.listPlatformModels({ signal });
@@ -102,7 +102,7 @@ export async function syncGatewayModels({ session, providerSettings, apiKey, sig
   const client = new GatewayClient({ session, providerSettings });
   const [modelsResult, usageResult] = await Promise.all([
     listModels(client, providerRequest, signal),
-    getUsageSummary(client, providerRequest, signal)
+    getUsageSummary(client, providerRequest, signal, t)
   ]);
 
   return {
@@ -148,18 +148,20 @@ function modelInvocation(model, mode) {
   return model?.invocations?.[mode] || model?.raw?.invocations?.[mode] || null;
 }
 
-async function getUsageSummary(client, providerRequest, signal) {
+async function getUsageSummary(client, providerRequest, signal, t = null) {
+  const tr = typeof t === 'function' ? t : ((_, fallback, values = {}) => String(fallback || '').replace(/\{(\w+)\}/g, (__, k) => values[k] ?? ''));
+  const isEn = typeof document !== 'undefined' && String(document.documentElement?.lang || '').toLowerCase().startsWith('en');
   try {
     const usage = await client.getGatewayUsage({ ...providerRequest, signal });
     const parts = [];
     const total = usage?.total || usage?.total_usage || usage?.used || usage?.amount || usage?.cost;
     const requests = usage?.requests || usage?.request_count || usage?.count;
-    if (total !== undefined) parts.push(`已用 ${formatUsageValue(total)}`);
-    if (requests !== undefined) parts.push(`${formatUsageValue(requests)} 次`);
-    return parts.join('，') || '后台未返回消费汇总';
+    if (total !== undefined) parts.push(tr('statusMessages.usageUsed', '已用 {value}', { value: formatUsageValue(total, tr) }));
+    if (requests !== undefined) parts.push(tr('statusMessages.usageCount', '{value} 次', { value: formatUsageValue(requests, tr) }));
+    return parts.join(isEn ? ', ' : '，') || tr('statusMessages.usageSummaryEmpty', '后台未返回消费汇总');
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    return '后台未开放消费接口';
+    return tr('statusMessages.usageEndpointUnavailable', '后台未开放消费接口');
   }
 }
 

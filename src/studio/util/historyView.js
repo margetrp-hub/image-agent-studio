@@ -37,23 +37,33 @@ export function historyResultUrls(item) {
       : [];
 }
 
+function safeScalarText(value) {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return '';
+}
+
 export function historyResultItems(item) {
+  if (!item || typeof item !== 'object') return [];
   if (Array.isArray(item?.resultItems) && item.resultItems.length) {
-    return item.resultItems.map((result, index) => ({
-      ...downloadMetaFromHistoryItem({ ...item, ...result }, item.mode === 'video' || item.kind === 'video'),
-      id: String(result.id || `${item?.id || 'history'}-${index}`),
-      recordId: String(result.recordId || item?.id || ''),
-      url: result.url || result.displayUrl || '',
-      displayUrl: result.displayUrl || result.url || '',
-      prompt: result.prompt || result.generationPrompt || item?.prompt || item?.generationPrompt || item?.case?.promptPreview || '',
-      generationPrompt: result.generationPrompt || result.prompt || item?.generationPrompt || item?.prompt || item?.case?.promptPreview || '',
-      workflow: result.workflow || item?.workflow || null,
-      model: result.model || item?.model || '',
-      providerId: result.providerId || item?.providerId || item?.provider || '',
-      createdAt: result.createdAt || item?.createdAt || '',
-      outputFormat: result.outputFormat || item?.outputFormat || '',
-      index: Number.isFinite(result.index) ? result.index : index
-    })).filter((result) => result.url || result.displayUrl);
+    return item.resultItems
+      .filter((result) => result && typeof result === 'object')
+      .map((result, index) => ({
+        ...downloadMetaFromHistoryItem({ ...item, ...result }, item.mode === 'video' || item.kind === 'video'),
+        id: String(result.id || `${item?.id || 'history'}-${index}`),
+        recordId: String(result.recordId || item?.id || ''),
+        url: safeScalarText(result.url) || safeScalarText(result.displayUrl),
+        displayUrl: safeScalarText(result.displayUrl) || safeScalarText(result.url),
+        prompt: safeScalarText(result.prompt) || safeScalarText(result.generationPrompt) || safeScalarText(item?.prompt) || safeScalarText(item?.generationPrompt) || safeScalarText(item?.case?.promptPreview),
+        generationPrompt: safeScalarText(result.generationPrompt) || safeScalarText(result.prompt) || safeScalarText(item?.generationPrompt) || safeScalarText(item?.prompt) || safeScalarText(item?.case?.promptPreview),
+        workflow: result.workflow || item?.workflow || null,
+        model: safeScalarText(result.model) || safeScalarText(item?.model),
+        providerId: safeScalarText(result.providerId) || safeScalarText(item?.providerId) || safeScalarText(item?.provider),
+        createdAt: safeScalarText(result.createdAt) || safeScalarText(item?.createdAt),
+        outputFormat: safeScalarText(result.outputFormat) || safeScalarText(item?.outputFormat),
+        index: Number.isFinite(result.index) ? result.index : index
+      }))
+      .filter((result) => result.url || result.displayUrl);
   }
 
   const displayUrls = Array.isArray(item?.displayResultUrls) && item.displayResultUrls.length ? item.displayResultUrls : [];
@@ -127,7 +137,7 @@ export function currentSessionProject(session, queueStatuses = DEFAULT_VISIBLE_Q
   const messages = Array.isArray(session?.assistantMessages) ? session.assistantMessages : [];
   const hasConversation = Boolean(String(session?.prompt || '').trim()) || messages.length > 0;
   if (!session?.canvasNodes?.length && !queueItems.length && !hasConversation) return null;
-  const nodes = session.canvasNodes || [];
+  const nodes = (Array.isArray(session.canvasNodes) ? session.canvasNodes : []).filter((node) => node && typeof node === 'object');
   const imageNodes = nodes.filter((node) => node.kind !== 'video');
   const recordIds = [...new Set(nodes.map((node) => node?.downloadMeta?.id).filter(Boolean))];
   const firstNode = nodes[0] || {};

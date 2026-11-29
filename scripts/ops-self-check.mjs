@@ -2,7 +2,7 @@ const baseUrl = String(process.env.STUDIO_PUBLIC_BASE_URL || process.env.STUDIO_
 const historyBaseUrl = String(process.env.STUDIO_HISTORY_BASE_URL || `${baseUrl}`).replace(/\/+$/, '');
 
 async function assertFetch(url, matcher, label) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   const text = await response.text();
   if (!response.ok || !matcher(response, text)) {
     throw new Error(`${label} check failed: ${url}\nHTTP ${response.status}\n${text.slice(0, 1000)}`);

@@ -3264,6 +3264,18 @@ async function handler(req, res) {
 
   const { url, parts } = parseRoute(req);
   if (parts.join('/') === 'studio-api/health') {
+    let creditsEnabled = false;
+    try {
+      const st = await fs.stat(DATA_DIR);
+      if (!st.isDirectory()) {
+        throw new Error('DATA_DIR_NOT_DIRECTORY');
+      }
+      if (standaloneAuthStore) {
+        creditsEnabled = standaloneAuthStore.getBillingSettings().creditsEnabled;
+      }
+    } catch {
+      return sendJson(res, 503, { ok: false, error: 'STORAGE_UNHEALTHY' });
+    }
     return sendJson(res, 200, {
       ok: true,
       service: 'image-agent-studio-history',
@@ -3276,7 +3288,7 @@ async function handler(req, res) {
       videoConfigured: AUTH_MODE === 'standalone' ? (!USER_PROVIDER_ONLY && Boolean(PROVIDER_BASE_URL && PROVIDER_API_KEY)) : false,
       providerMode: AUTH_MODE === 'standalone' && USER_PROVIDER_ONLY ? 'per-user' : 'server',
       userProviderOnly: USER_PROVIDER_ONLY,
-      creditsEnabled: standaloneAuthStore ? standaloneAuthStore.getBillingSettings().creditsEnabled : false,
+      creditsEnabled,
       jobConcurrency: JOB_CONCURRENCY,
       startedAt: new Date(SERVICE_STARTED_AT).toISOString()
     });

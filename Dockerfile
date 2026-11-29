@@ -5,7 +5,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-COPY . .
+COPY index.html studio.html login.html admin.html vite.config.js ./
+COPY packages ./packages
+COPY public ./public
+COPY src ./src
 ARG VITE_BASE_PATH=/
 ARG STUDIO_BASE_PATH=/
 ARG VITE_AI_GATEWAY_BASE_URL=
@@ -27,6 +30,7 @@ ARG VITE_STUDIO_STANDALONE=false
 ARG VITE_STUDIO_GATEWAY_PROXY=true
 ARG VITE_STUDIO_BACK_URL=/
 ARG VITE_STUDIO_LIBRARY_AUTH_REQUIRED=false
+ARG VITE_BUILD_ADMIN_HTML=false
 ENV VITE_BASE_PATH=$VITE_BASE_PATH
 ENV STUDIO_BASE_PATH=$STUDIO_BASE_PATH
 ENV VITE_AI_GATEWAY_BASE_URL=$VITE_AI_GATEWAY_BASE_URL
@@ -48,6 +52,14 @@ ENV VITE_STUDIO_STANDALONE=$VITE_STUDIO_STANDALONE
 ENV VITE_STUDIO_GATEWAY_PROXY=$VITE_STUDIO_GATEWAY_PROXY
 ENV VITE_STUDIO_BACK_URL=$VITE_STUDIO_BACK_URL
 ENV VITE_STUDIO_LIBRARY_AUTH_REQUIRED=$VITE_STUDIO_LIBRARY_AUTH_REQUIRED
+ENV VITE_BUILD_ADMIN_HTML=$VITE_BUILD_ADMIN_HTML
+RUN npm run build
+
+FROM builder AS allinone-builder
+
+ENV STUDIO_BASE_PATH=/studio/
+ENV VITE_BUILD_ADMIN_HTML=true
+ENV VITE_STUDIO_GATEWAY_PROXY=true
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS web
@@ -132,7 +144,7 @@ RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
   && chown -R studio:studio /data /app
 
 COPY --from=server-go-builder /out/studio-server /usr/local/bin/studio-server
-COPY --from=builder /app/dist /app/www
+COPY --from=allinone-builder /app/dist /app/www
 COPY public /app/library
 
 ENV STUDIO_RUNTIME_MODE=production

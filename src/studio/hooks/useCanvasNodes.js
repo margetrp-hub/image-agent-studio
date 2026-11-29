@@ -15,14 +15,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { canvasGraphAdjacency, canvasReachableNodeIds } from '../util/canvasGeometry.js';
 
+function safeNodeList(nodes) {
+  return Array.isArray(nodes) ? nodes.filter((node) => node && typeof node === 'object' && node.id) : [];
+}
+
+function safeLinkList(links) {
+  return Array.isArray(links) ? links.filter((link) => link && typeof link === 'object' && link.fromId && link.toId) : [];
+}
+
 export function useCanvasNodes(restoredSession) {
-  const [canvasNodes, setCanvasNodes] = useState(() => (
-    Array.isArray(restoredSession?.canvasNodes) ? restoredSession.canvasNodes : []
-  ));
+  const [canvasNodes, setCanvasNodes] = useState(() => safeNodeList(restoredSession?.canvasNodes));
   const canvasNodesRef = useRef(canvasNodes);
-  const [canvasCustomLinks, setCanvasCustomLinks] = useState(() => (
-    Array.isArray(restoredSession?.canvasCustomLinks) ? restoredSession.canvasCustomLinks : []
-  ));
+  const [canvasCustomLinks, setCanvasCustomLinks] = useState(() => safeLinkList(restoredSession?.canvasCustomLinks));
   const [selectedCanvasNodeId, setSelectedCanvasNodeId] = useState(() => (
     restoredSession?.selectedCanvasNodeId || ''
   ));
@@ -44,10 +48,10 @@ export function useCanvasNodes(restoredSession) {
   useEffect(() => {
     const nextSessionId = restoredSession?.sessionId || null;
     if (nextSessionId && nextSessionId === restoredSessionIdRef.current) {
-      const restoredNodes = Array.isArray(restoredSession?.canvasNodes) ? restoredSession.canvasNodes : [];
+      const restoredNodes = safeNodeList(restoredSession?.canvasNodes);
       if (canvasNodesRef.current.length === 0 && restoredNodes.length > 0) {
         setCanvasNodes(restoredNodes);
-        setCanvasCustomLinks(Array.isArray(restoredSession?.canvasCustomLinks) ? restoredSession.canvasCustomLinks : []);
+        setCanvasCustomLinks(safeLinkList(restoredSession?.canvasCustomLinks));
         if (restoredSession?.selectedCanvasNodeId) {
           setSelectedCanvasNodeId(restoredSession.selectedCanvasNodeId);
         }
@@ -57,7 +61,7 @@ export function useCanvasNodes(restoredSession) {
   }, [restoredSession?.sessionId, restoredSession?.canvasNodes, restoredSession?.canvasCustomLinks, restoredSession?.selectedCanvasNodeId]);
 
   const canvasNodeMap = useMemo(
-    () => new Map(canvasNodes.map((node) => [node.id, node])),
+    () => new Map(safeNodeList(canvasNodes).map((node) => [node.id, node])),
     [canvasNodes]
   );
 
@@ -74,8 +78,8 @@ export function useCanvasNodes(restoredSession) {
       seen.add(id);
       edges.push({ id, from, to, type });
     };
-    canvasNodes.forEach((node) => pushEdge(node.parentId, node.id, 'lineage'));
-    canvasCustomLinks.forEach((link) => pushEdge(link.fromId, link.toId, 'custom'));
+    safeNodeList(canvasNodes).forEach((node) => pushEdge(node.parentId, node.id, 'lineage'));
+    safeLinkList(canvasCustomLinks).forEach((link) => pushEdge(link.fromId, link.toId, 'custom'));
     return edges;
   }, [canvasNodes, canvasCustomLinks, canvasNodeMap]);
 

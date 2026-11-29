@@ -10,7 +10,8 @@ services:
       args:
         STUDIO_BASE_PATH: /studio/
         VITE_STUDIO_STANDALONE: ${VITE_STUDIO_STANDALONE:-false}
-        VITE_STUDIO_GATEWAY_PROXY: ${VITE_STUDIO_GATEWAY_PROXY:-false}
+        VITE_STUDIO_GATEWAY_PROXY: ${VITE_STUDIO_GATEWAY_PROXY:-true}
+        VITE_BUILD_ADMIN_HTML: ${VITE_BUILD_ADMIN_HTML:-true}
     image: image-agent-studio-allinone:local
     env_file:
       - path: .env.quickstart

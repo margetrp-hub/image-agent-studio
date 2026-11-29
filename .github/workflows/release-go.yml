@@ -12,13 +12,18 @@ on:
         default: ''
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-go-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  ci-gate:
+    uses: ./.github/workflows/ci.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+
   verify-windows:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -31,7 +36,8 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: apps/desktop-go/go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: apps/desktop-go/go.sum
       - run: npm ci --no-audit --no-fund
       - name: Verify Go module checksums
         shell: pwsh
@@ -50,7 +56,9 @@ jobs:
           retention-days: 3
 
   build-and-publish:
-    needs: verify-windows
+    needs: [ci-gate, verify-windows]
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -64,7 +72,8 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: apps/server-go/go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: apps/server-go/go.sum
       - name: Verify release tag matches package.json version
         if: env.TARGET_TAG != ''
         run: |
@@ -126,6 +135,10 @@ jobs:
         run: |
           TAG="${TARGET_TAG}"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            EXISTING_UPDATE_ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^image-agent-studio-(core|service)-update-.*\.zip(\.sha256)?$' || true)"
+            for asset in $EXISTING_UPDATE_ASSETS; do
+              gh release delete-asset "$TAG" "$asset" --yes || true
+            done
             gh release upload "$TAG" release/upload/* --clobber
             gh release edit "$TAG" --notes-file /tmp/release-notes.md
           else

@@ -71,6 +71,18 @@ const RISK_LABELS = {
   'license-review': '授权待核'
 };
 
-export function riskLabel(value) {
+const RISK_LABEL_KEYS = {
+  'brand-risk': 'risk.brandRisk',
+  celebrity: 'risk.celebrity',
+  medical: 'risk.medical',
+  political: 'risk.political',
+  'adult-risk': 'risk.adultRisk',
+  'copyright-style': 'risk.copyrightStyle',
+  'license-review': 'risk.licenseReview'
+};
+
+export function riskLabel(value, t = null) {
+  const key = RISK_LABEL_KEYS[value];
+  if (key && typeof t === 'function') return t(key, RISK_LABELS[value] || value);
   return RISK_LABELS[value] || value;
 }

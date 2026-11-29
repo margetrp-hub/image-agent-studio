@@ -41,8 +41,8 @@ const forbiddenTrackedPatterns = [
   /^\.image-sub2api-studio-data\//,
   /^\.ohlaoo-studio-data\//,
   /^\.playwright-cli\//,
-  /^\.env$/,
-  /^\.env\.(?!example$)/,
+  /(^|\/)\.env$/,
+  /(^|\/)\.env\.(?!example$|quickstart\.example$)/,
   /\.zip$/,
   /\.zip\.csupload$/
 ];

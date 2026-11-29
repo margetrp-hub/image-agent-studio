@@ -158,6 +158,32 @@ func (u *UserStore) SanitizeSession(auth AuthContext, body map[string]any) (map[
 	out["generationQueue"] = genQueue
 	out["canvasNodes"] = canvasNodes
 	out["updatedAt"] = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+
+	// Prune orphaned files under assets/<assetID>/ no longer referenced by this session.
+	sessionAssetDir := filepath.Join(auth.UserDir, "assets", assetID)
+	if entries, rErr := os.ReadDir(sessionAssetDir); rErr == nil {
+		keepFiles := make(map[string]bool)
+		assetPrefix := "/studio-api/history/" + assetID + "/assets/"
+		collectKeep := func(uStr string) {
+			if strings.HasPrefix(uStr, assetPrefix) {
+				keepFiles[strings.TrimPrefix(uStr, assetPrefix)] = true
+			}
+		}
+		for _, uStr := range refs {
+			collectKeep(uStr)
+		}
+		for _, item := range canvasNodes {
+			if m, ok := item.(map[string]any); ok {
+				collectKeep(strField(m, "imageUrl"))
+				collectKeep(strField(m, "videoUrl"))
+			}
+		}
+		for _, ent := range entries {
+			if !ent.IsDir() && !keepFiles[ent.Name()] {
+				_ = os.Remove(filepath.Join(sessionAssetDir, ent.Name()))
+			}
+		}
+	}
 	return out, nil
 }
 

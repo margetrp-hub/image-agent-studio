@@ -25,6 +25,7 @@ const expectedCssImports = [
   './styles/studio.composer-state-polish.css',
   './styles/studio.canvas-composer-refinement.css',
   './styles/studio.apple-refinement.css',
+  './styles/studio.single-flow.css',
   './styles/studio.typography.css'
 ];
 const lazyCssImports = [
@@ -38,8 +39,7 @@ const lazyCssImports = [
   './styles/studio.regenerate-dialog.css',
   './styles/studio.generation-confirm-dialog.css',
   './styles/studio.workflow-board.css',
-  './styles/studio.first-run.css',
-  './styles/studio.single-flow.css'
+  './styles/studio.first-run.css'
 ];
 const expandedSubCssImports = [
   './styles/studio.canvas-workspace-core.css',

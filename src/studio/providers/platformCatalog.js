@@ -7,10 +7,18 @@ export function platformModelSupports(model, operation) {
     && Number.isSafeInteger(price) && price >= 0 && price <= 10000000;
 }
 
-export function platformPriceLabel(model, operation, count = 1) {
-  if (!platformModelSupports(model, operation)) return '当前操作不可用';
+export function platformPriceLabel(model, operation, count = 1, t = null) {
+  if (!platformModelSupports(model, operation)) {
+    return typeof t === 'function' ? t('platform.unsupportedAction', '当前操作不可用') : '当前操作不可用';
+  }
   const price = model.prices[operation];
   const quantity = operation === 'video' ? 1 : count;
+  if (typeof t === 'function') {
+    const unit = operation === 'video' ? t('platform.unitTask', '任务') : t('platform.unitImage', '张');
+    return quantity > 1
+      ? t('platform.creditPerUnitTotal', '{price} 积分/{unit}，合计 {total} 积分', { price, unit, total: price * quantity })
+      : t('platform.creditPerUnit', '{price} 积分/{unit}', { price, unit });
+  }
   return `${price} 积分/${operation === 'video' ? '任务' : '张'}${quantity > 1 ? `，合计 ${price * quantity} 积分` : ''}`;
 }
 

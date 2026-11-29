@@ -128,7 +128,8 @@ func Load() DesktopConfig {
 
 func Save(cfg DesktopConfig) error {
 	p := ConfigFilePath()
-	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+	dir := filepath.Dir(p)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
@@ -136,5 +137,24 @@ func Save(cfg DesktopConfig) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(p, data, 0o600)
+	tmpFile, err := os.CreateTemp(dir, ".desktop-config-*.tmp")
+	if err != nil {
+		return err
+	}
+	tmpName := tmpFile.Name()
+	if _, err := tmpFile.Write(data); err != nil {
+		_ = tmpFile.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	_ = tmpFile.Chmod(0o600)
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, p); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
 }

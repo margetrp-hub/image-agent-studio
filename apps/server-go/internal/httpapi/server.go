@@ -400,7 +400,18 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "SERVICE_INITIALIZATION_FAILED"})
 		return
 	}
-	userCount, _ := s.store.UserCount()
+	if s.cfg.DataDir != "" {
+		info, err := os.Stat(s.cfg.DataDir)
+		if err != nil || !info.IsDir() {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "STORAGE_UNHEALTHY"})
+			return
+		}
+	}
+	userCount, err := s.store.UserCount()
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "STORAGE_UNHEALTHY"})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":                              true,
 		"service":                         "image-agent-studio-go",

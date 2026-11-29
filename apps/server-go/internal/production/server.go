@@ -2,9 +2,13 @@ package production
 
 import (
 	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -15,6 +19,8 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
+
+type preloadedBodyKey struct{}
 
 var promptLenKeys = map[string]bool{
 	"prompt": true, "basePrompt": true, "rawPrompt": true,
@@ -74,7 +80,18 @@ func NewServer(cfg Config) *Server {
 		s.accountLimiter = sqliteauth.NewFailureLimiter(cfg.AuthLoginMaxFailures, cfg.AuthLoginFailureWindow, 10_000, nil)
 	}
 
-	s.gen = NewGenerationManager(cfg, s.store, s.authStore)
+	if cfg.AuthMode == "local" && strings.TrimSpace(cfg.LocalWorkspaceToken) == "" {
+		hostLower := strings.ToLower(strings.TrimSpace(cfg.Host))
+		if hostLower != "" && hostLower != "127.0.0.1" && hostLower != "localhost" && hostLower != "::1" {
+			buf := make([]byte, 16)
+			if _, err := rand.Read(buf); err == nil {
+				s.cfg.LocalWorkspaceToken = hex.EncodeToString(buf)
+				slog.Warn("generated random STUDIO_LOCAL_WORKSPACE_TOKEN for non-loopback local mode", "host", cfg.Host, "tokenPrefix", s.cfg.LocalWorkspaceToken[:8]+"...")
+			}
+		}
+	}
+
+	s.gen = NewGenerationManager(s.cfg, s.store, s.authStore)
 	s.gen.RecoverInterruptedJobs()
 	return s
 }
@@ -85,6 +102,13 @@ func (s *Server) StartupError() error {
 
 func (s *Server) AuthStore() *sqliteauth.Store {
 	return s.authStore
+}
+
+// BeginShutdown closes active SSE streams and cancels active generation workers before HTTP Shutdown.
+func (s *Server) BeginShutdown() {
+	if s.gen != nil {
+		s.gen.BeginShutdown()
+	}
 }
 
 func (s *Server) Close() error {
@@ -169,6 +193,24 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter) {
+	if s.startupErr != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "STORAGE_UNHEALTHY"})
+		return
+	}
+	if info, err := os.Stat(s.cfg.DataDir); err != nil || !info.IsDir() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "STORAGE_UNHEALTHY"})
+		return
+	}
+	if s.authStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		err := s.authStore.Ping(ctx)
+		cancel()
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "error": "STORAGE_UNHEALTHY"})
+			return
+		}
+	}
+
 	providerType := ""
 	providerConfigured := false
 	providerMode := "server"
@@ -251,14 +293,19 @@ func (s *Server) routeAPI(w http.ResponseWriter, r *http.Request, parts []string
 
 	isStream := parts[1] == "generation-jobs" && len(parts) == 3 && parts[2] == "stream"
 	isJobCancel := parts[1] == "generation-jobs" && len(parts) == 3 && r.Method == http.MethodDelete
-	if !isStream && !isJobCancel {
-		switch parts[1] {
-		case "history", "session", "community-prompts", "backup", "generation-jobs", "library":
-			unlock := s.store.userLocks.Acquire(auth.UserKey)
-			defer unlock()
-			if err := s.store.RecoverUserRestore(auth.UserDir); err != nil {
-				return err
-			}
+	needsUserLock := !isStream && !isJobCancel && (parts[1] == "history" || parts[1] == "session" || parts[1] == "community-prompts" || parts[1] == "backup" || parts[1] == "generation-jobs" || parts[1] == "library")
+	if needsUserLock && r.Method == http.MethodPost {
+		var preErr error
+		r, preErr = s.preloadJSONBody(w, r, s.cfg.MaxBodyBytes)
+		if preErr != nil {
+			return preErr
+		}
+	}
+	if needsUserLock {
+		unlock := s.store.userLocks.Acquire(auth.UserKey)
+		defer unlock()
+		if err := s.store.RecoverUserRestore(auth.UserDir); err != nil {
+			return err
 		}
 	}
 
@@ -711,7 +758,21 @@ func (s *Server) handleHistoryRoutes(w http.ResponseWriter, r *http.Request, par
 	return false, nil
 }
 
+func (s *Server) preloadJSONBody(w http.ResponseWriter, r *http.Request, maxBytes int64) (*http.Request, error) {
+	rc := http.NewResponseController(w)
+	_ = rc.SetReadDeadline(time.Now().Add(60 * time.Second))
+	body, err := s.readJSONBody(r, maxBytes)
+	_ = rc.SetReadDeadline(time.Time{})
+	if err != nil {
+		return r, err
+	}
+	return r.WithContext(context.WithValue(r.Context(), preloadedBodyKey{}, body)), nil
+}
+
 func (s *Server) readJSONBody(r *http.Request, maxBytes int64) (map[string]any, error) {
+	if cached, ok := r.Context().Value(preloadedBodyKey{}).(map[string]any); ok && cached != nil {
+		return cached, nil
+	}
 	if maxBytes <= 0 {
 		maxBytes = s.cfg.MaxBodyBytes
 	}

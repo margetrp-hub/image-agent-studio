@@ -21,7 +21,8 @@ const response = await fetch(`${baseUrl}/studio-api/backup/restore`, {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
-  body: raw
+  body: raw,
+  signal: AbortSignal.timeout(180000)
 });
 const payload = await response.json().catch(async () => ({ raw: await response.text().catch(() => '') }));
 if (!response.ok || payload.ok === false) {

@@ -1,6 +1,8 @@
 package sqliteauth
 
 import (
+	"container/list"
+	"context"
 	"crypto/pbkdf2"
 	"crypto/rand"
 	"crypto/sha256"
@@ -11,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -57,6 +60,12 @@ func newAuthError(code, message string, status int) *AuthError {
 	return &AuthError{Code: code, Message: message, Status: status}
 }
 
+type failureEntry struct {
+	key        string
+	timestamps []int64
+	elem       *list.Element
+}
+
 // FailureLimiter mirrors createLoginFailureLimiter in scripts/studio-service/standaloneAuth.js.
 type FailureLimiter struct {
 	mu          sync.Mutex
@@ -64,8 +73,9 @@ type FailureLimiter struct {
 	windowMS    int64
 	maxKeys     int
 	now         func() int64
-	failures    map[string][]int64
-	order       []string
+	entries     map[string]*failureEntry
+	order       *list.List
+	lastSweep   int64
 }
 
 type FailureCheckResult struct {
@@ -92,7 +102,8 @@ func NewFailureLimiter(maxFailures int, window time.Duration, maxKeys int, now f
 		windowMS:    window.Milliseconds(),
 		maxKeys:     maxKeys,
 		now:         now,
-		failures:    make(map[string][]int64),
+		entries:     make(map[string]*failureEntry),
+		order:       list.New(),
 	}
 }
 
@@ -105,21 +116,45 @@ func (l *FailureLimiter) hashedKey(value string) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
+func (l *FailureLimiter) removeEntryLocked(entry *failureEntry) {
+	if entry == nil {
+		return
+	}
+	if entry.elem != nil {
+		l.order.Remove(entry.elem)
+		entry.elem = nil
+	}
+	delete(l.entries, entry.key)
+}
+
 func (l *FailureLimiter) activeLocked(key string, currentTime int64) []int64 {
+	entry, ok := l.entries[key]
+	if !ok {
+		return nil
+	}
 	cutoff := currentTime - l.windowMS
-	list := l.failures[key]
-	filtered := list[:0]
-	for _, ts := range list {
+	filtered := entry.timestamps[:0]
+	for _, ts := range entry.timestamps {
 		if ts > cutoff {
 			filtered = append(filtered, ts)
 		}
 	}
 	if len(filtered) > 0 {
-		l.failures[key] = filtered
-	} else {
-		delete(l.failures, key)
+		entry.timestamps = filtered
+		return filtered
 	}
-	return filtered
+	l.removeEntryLocked(entry)
+	return nil
+}
+
+func (l *FailureLimiter) sweepExpiredLocked(currentTime int64) {
+	if currentTime-l.lastSweep < 60_000 {
+		return
+	}
+	l.lastSweep = currentTime
+	for k := range l.entries {
+		l.activeLocked(k, currentTime)
+	}
 }
 
 func (l *FailureLimiter) resultLocked(failures []int64, currentTime int64) FailureCheckResult {
@@ -157,20 +192,21 @@ func (l *FailureLimiter) RecordFailure(value string) (FailureCheckResult, error)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	nowTS := l.now()
-	if _, exists := l.failures[key]; !exists {
-		for k := range l.failures {
-			l.activeLocked(k, nowTS)
+	active := l.activeLocked(key, nowTS)
+	entry, exists := l.entries[key]
+	if !exists {
+		l.sweepExpiredLocked(nowTS)
+		for len(l.entries) >= l.maxKeys && l.order.Len() > 0 {
+			if front := l.order.Front(); front != nil {
+				l.removeEntryLocked(front.Value.(*failureEntry))
+			}
 		}
-		for len(l.failures) >= l.maxKeys && len(l.order) > 0 {
-			oldest := l.order[0]
-			l.order = l.order[1:]
-			delete(l.failures, oldest)
-		}
-		l.order = append(l.order, key)
+		entry = &failureEntry{key: key}
+		entry.elem = l.order.PushBack(entry)
+		l.entries[key] = entry
 	}
-	failures := append(l.activeLocked(key, nowTS), nowTS)
-	l.failures[key] = failures
-	return l.resultLocked(failures, nowTS), nil
+	entry.timestamps = append(active, nowTS)
+	return l.resultLocked(entry.timestamps, nowTS), nil
 }
 
 func (l *FailureLimiter) Reset(value string) bool {
@@ -180,8 +216,10 @@ func (l *FailureLimiter) Reset(value string) bool {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	_, existed := l.failures[key]
-	delete(l.failures, key)
+	entry, existed := l.entries[key]
+	if existed {
+		l.removeEntryLocked(entry)
+	}
 	return existed
 }
 
@@ -287,11 +325,25 @@ func Open(opts StoreOptions) (*Store, error) {
 		httpClient = netguard.NewSafeHTTPClient(opts.AllowPrivateURLs, 30*time.Second)
 	}
 
-	db, err := sql.Open("sqlite", dbPath)
+	dsn := dbPath
+	if dbPath != ":memory:" {
+		slashPath := filepath.ToSlash(dbPath)
+		if !strings.HasPrefix(slashPath, "/") {
+			slashPath = "/" + slashPath
+		}
+		dsn = (&url.URL{
+			Scheme:   "file",
+			Path:     slashPath,
+			RawQuery: "_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)",
+		}).String()
+	}
+	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	db.SetConnMaxLifetime(0)
 
 	dummySalt := randomBytes(PasswordSaltBytes)
 	dummyHash, err := pbkdf2.Key(sha256.New, string(randomBytes(32)), dummySalt, iterations, PasswordKeyBytes)
@@ -340,6 +392,19 @@ func (s *Store) Close() error {
 		return nil
 	}
 	return s.db.Close()
+}
+
+func (s *Store) Ping(ctx context.Context) error {
+	if s == nil || s.db == nil {
+		return errors.New("auth database not initialized")
+	}
+	if ctx == nil {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+	}
+	var one int
+	return s.db.QueryRowContext(ctx, `SELECT 1`).Scan(&one)
 }
 
 func (s *Store) MasterKeyConfigured() bool {
@@ -512,17 +577,17 @@ func (s *Store) SecureDatabaseFiles() {
 }
 
 func (s *Store) Register(email, username, password string) (PublicUser, error) {
-	user, err := s.CreateUser(email, username, password, "user")
-	if err != nil {
-		return PublicUser{}, err
-	}
-	if _, err := s.GrantRegistrationBonus(user.ID); err != nil {
-		return PublicUser{}, err
-	}
-	return s.GetUserWithBilling(user.ID)
+	return s.createUserInternal(email, username, password, "user", true)
 }
 
 func (s *Store) CreateUser(email, username, password, role string) (PublicUser, error) {
+	return s.createUserInternal(email, username, password, role, false)
+}
+
+func (s *Store) createUserInternal(email, username, password, role string, grantBonus bool) (PublicUser, error) {
+	if s == nil || s.db == nil {
+		return PublicUser{}, errors.New("auth database not initialized")
+	}
 	normEmail, err := normalizeEmail(email)
 	if err != nil {
 		return PublicUser{}, err
@@ -551,7 +616,21 @@ func (s *Store) CreateUser(email, username, password, role string) (PublicUser, 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	_, err = s.db.Exec(`
+	var bonusAmount int64
+	if grantBonus {
+		settings := s.getBillingSettingsLocked()
+		if settings.CreditsEnabled && settings.RegistrationBonusCredits > 0 {
+			bonusAmount = settings.RegistrationBonusCredits
+		}
+	}
+
+	tx, err := s.db.Begin()
+	if err != nil {
+		return PublicUser{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	_, err = tx.Exec(`
 		INSERT INTO users (
 			id, email, username, password_algorithm, password_hash, password_salt,
 			password_iterations, role, active, created_at, updated_at, disabled_at
@@ -563,10 +642,35 @@ func (s *Store) CreateUser(email, username, password, role string) (PublicUser, 
 		}
 		return PublicUser{}, err
 	}
-	if err := s.ensureAccountLocked(userID); err != nil {
+	if _, err := tx.Exec(
+		`INSERT INTO credit_accounts (user_id, balance, lifetime_earned, lifetime_spent, updated_at) VALUES (?, 0, 0, 0, ?) ON CONFLICT(user_id) DO NOTHING`,
+		userID, nowTS,
+	); err != nil {
 		return PublicUser{}, err
 	}
-	return s.getUserByIDLocked(userID)
+	if bonusAmount > 0 {
+		if _, err := s.applyDeltaTxLocked(tx, userID, bonusAmount, "registration_bonus", "registration:"+userID, map[string]any{
+			"amount": bonusAmount,
+			"source": "registration",
+		}, nowTS); err != nil {
+			return PublicUser{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return PublicUser{}, err
+	}
+	user, err := s.getUserByIDLocked(userID)
+	if err != nil {
+		return PublicUser{}, err
+	}
+	if grantBonus {
+		summary, err := s.getCreditSummaryLocked(userID)
+		if err != nil {
+			return PublicUser{}, err
+		}
+		user.Credits = &summary
+	}
+	return user, nil
 }
 
 func (s *Store) EnsureExternalUser(provider, providerUserID string) (PublicUser, error) {

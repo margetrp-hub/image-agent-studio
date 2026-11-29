@@ -27,6 +27,10 @@ test('shouldOpenFirstRun reads storage dynamically instead of latching module bo
   storage.removeItem('image-sub2api-studio:current-session:v1');
   assert.equal(hasExistingWorkspaceStorage(storage), false);
   assert.equal(shouldOpenFirstRun({ localRuntime: true, storage }), true);
+
+  // Even if default workspace settings are written during cold render, explicit hadPriorStorage=false preserves onboarding.
+  storage.setItem('image-sub2api-studio:provider-settings:v1', '{}');
+  assert.equal(shouldOpenFirstRun({ localRuntime: true, hadPriorStorage: false, storage }), true);
 });
 
 test('shouldOpenFirstRun respects completed/dismissed state and active connection', () => {

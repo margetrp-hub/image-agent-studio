@@ -72,7 +72,7 @@ export function usePromptAssistant({
     }
     const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
     if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage('平台供应商暂不支持提示词助手。');
+      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手。'));
       return;
     }
     if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
@@ -94,6 +94,7 @@ export function usePromptAssistant({
         aspectRatio: aspect,
         quality,
         resolutionTier: RESOLUTION_TIER_LABELS[resolutionTier] || resolutionTier,
+        language: (typeof document !== 'undefined' && (document.documentElement.lang || 'zh').startsWith('en')) ? 'en' : 'zh',
         onPartial: (text) => {
           const parsed = parseOptimizedPrompt(text);
           if (parsed) setPromptSuggestion(parsed);
@@ -174,6 +175,7 @@ export function usePromptAssistant({
         aspectRatio: aspect,
         quality,
         resolutionTier: RESOLUTION_TIER_LABELS[resolutionTier] || resolutionTier,
+        language: (typeof document !== 'undefined' && (document.documentElement.lang || 'zh').startsWith('en')) ? 'en' : 'zh',
         onPartial: (text) => {
           const parsed = parseAssistantReply(text);
           setAssistantMessages((current) => current.map((item) => item.id === pendingMessage.id ? {
@@ -248,7 +250,7 @@ export function usePromptAssistant({
     }
     const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
     if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage('平台供应商暂不支持提示词助手。');
+      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手。'));
       return;
     }
     if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {

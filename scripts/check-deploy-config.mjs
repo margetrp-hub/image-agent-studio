@@ -50,6 +50,22 @@ function checkServiceRuntimePackage() {
   if (rootPackage.dependencies?.vite || rootPackage.dependencies?.['@vitejs/plugin-react']) {
     failures.push('package.json: Vite and its React plugin must remain devDependencies (build tools must not enter production installs)');
   }
+  const expectedVersion = rootPackage.version;
+  const dockerfile = read('Dockerfile');
+  const dockerVersion = dockerfile.match(/^ARG STUDIO_VERSION=([^\r\n]+)/m)?.[1]?.trim();
+  if (dockerVersion !== expectedVersion) {
+    failures.push(`Dockerfile: ARG STUDIO_VERSION=${dockerVersion || 'missing'} must match package.json (${expectedVersion})`);
+  }
+  const envExample = read('.env.example');
+  const envVersion = envExample.match(/^STUDIO_VERSION=([^\r\n]+)/m)?.[1]?.trim();
+  if (envVersion !== expectedVersion) {
+    failures.push(`.env.example: STUDIO_VERSION=${envVersion || 'missing'} must match package.json (${expectedVersion})`);
+  }
+  const compose = read('docker-compose.yml');
+  const composeMatches = [...compose.matchAll(/STUDIO_VERSION:\s*\$\{STUDIO_VERSION:-([^}]+)\}/g)].map((m) => m[1].trim());
+  if (!composeMatches.length || composeMatches.some((v) => v !== expectedVersion)) {
+    failures.push(`docker-compose.yml: all STUDIO_VERSION defaults (${composeMatches.join(', ') || 'none'}) must match package.json (${expectedVersion})`);
+  }
 }
 
 checkServiceRuntimePackage();

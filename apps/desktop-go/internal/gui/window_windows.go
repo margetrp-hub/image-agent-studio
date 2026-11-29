@@ -37,6 +37,33 @@ func ShowError(title, body string) {
 	_, _, _ = procMessageBoxW.Call(0, uintptr(unsafe.Pointer(bPtr)), uintptr(unsafe.Pointer(tPtr)), mbOKIconError)
 }
 
+// ShowConfirm asks the user via a native Win32 confirmation dialog before elevated transitions.
+func ShowConfirm(title, body string) bool {
+	tPtr, _ := syscall.UTF16PtrFromString(title)
+	bPtr, _ := syscall.UTF16PtrFromString(body)
+	const mbOKCancelIconQuestion = 0x00000021
+	const idOK = 1
+	ret, _, _ := procMessageBoxW.Call(0, uintptr(unsafe.Pointer(bPtr)), uintptr(unsafe.Pointer(tPtr)), mbOKCancelIconQuestion)
+	return ret == idOK
+}
+
+func hasWebView2Runtime() bool {
+	candidates := []string{
+		os.Getenv("ProgramFiles(x86)"),
+		os.Getenv("ProgramFiles"),
+		os.Getenv("LOCALAPPDATA"),
+	}
+	for _, root := range candidates {
+		if strings.TrimSpace(root) == "" {
+			continue
+		}
+		if info, err := os.Stat(filepath.Join(root, "Microsoft", "EdgeWebView", "Application")); err == nil && info.IsDir() {
+			return true
+		}
+	}
+	return false
+}
+
 func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), stopLocal func(), version string) error {
 	enableDPIAwareness()
 
@@ -67,11 +94,18 @@ func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), s
 		},
 	})
 	if w == nil {
+		if !hasWebView2Runtime() {
+			ShowError(
+				"Image Agent Studio - 缺少 WebView2 运行时",
+				"未检测到系统 Microsoft Edge WebView2 运行时。\n请从 Microsoft 官网下载并安装 Evergreen WebView2 Runtime 后重新打开：\nhttps://developer.microsoft.com/microsoft-edge/webview2/",
+			)
+			return fmt.Errorf("Edge WebView2 runtime is not available")
+		}
 		ShowError(
-			"Image Agent Studio - 缺少 WebView2 运行时",
-			"未检测到系统 Microsoft Edge WebView2 运行时。\n请从 Microsoft 官网下载并安装 Evergreen WebView2 Runtime 后重新打开：\nhttps://developer.microsoft.com/microsoft-edge/webview2/",
+			"Image Agent Studio - 窗口初始化失败",
+			"桌面端 WebView2 容器未能初始化，可能是当前数据目录正在被另一桌面进程占用，或用户权限受限。\n建议关闭残留进程或检查目录写入权限后重试。",
 		)
-		return fmt.Errorf("Edge WebView2 runtime is not available")
+		return fmt.Errorf("Edge WebView2 window failed to initialize (data path conflict or permission denied)")
 	}
 	defer w.Destroy()
 
@@ -100,6 +134,12 @@ func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), s
 			_ = exec.Command("explorer.exe", abs).Start()
 		},
 	)
+	bridge.confirmSwitch = func(targetMode, remoteURL string) bool {
+		if targetMode == config.ModeLocal {
+			return ShowConfirm("Image Agent Studio - 切换运行模式确认", "当前处于远端服务器模式，是否确认启动本地引擎并切换回本机工作区？")
+		}
+		return ShowConfirm("Image Agent Studio - 切换远端服务器确认", fmt.Sprintf("是否确认切换到新的远端服务器地址：\n%s", remoteURL))
+	}
 
 	_ = w.Bind("studioDesktopHost", func(nonce string, action string, payloadJSON string) string {
 		return bridge.HandleHostCall(nonce, action, payloadJSON)

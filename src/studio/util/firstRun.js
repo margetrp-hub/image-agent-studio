@@ -33,9 +33,18 @@ export function hasExistingWorkspaceStorage(storage = globalThis?.localStorage) 
   }
 }
 
-export function shouldOpenFirstRun({ authenticated = false, connectionReady = false, localRuntime = false, storage = globalThis?.localStorage } = {}) {
+export function shouldOpenFirstRun({
+  authenticated = false,
+  connectionReady = false,
+  localRuntime = false,
+  hadPriorStorage,
+  storage = globalThis?.localStorage
+} = {}) {
   if (connectionReady) return false;
   if (['completed', 'dismissed'].includes(loadFirstRunState(storage))) return false;
   if (authenticated) return true;
-  return Boolean(localRuntime) && !hasExistingWorkspaceStorage(storage);
+  const priorStorage = typeof hadPriorStorage === 'boolean'
+    ? hadPriorStorage
+    : hasExistingWorkspaceStorage(storage);
+  return Boolean(localRuntime) && !priorStorage;
 }

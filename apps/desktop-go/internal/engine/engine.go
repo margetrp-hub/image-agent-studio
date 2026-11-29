@@ -91,6 +91,8 @@ func Start(dataDir string, port int, version string) (*LocalEngine, error) {
 	cfg.LocalWorkspaceToken = localToken
 	cfg.AllowedOrigins = []string{"http://" + addr}
 	cfg.StaticFS = webui.FS()
+	cfg.LibraryDir = ""
+	cfg.LibraryAssetDirs = nil
 	cfg.AllowPrivateProviderURLs = true
 	if version != "" {
 		cfg.Version = version
@@ -129,6 +131,9 @@ func (e *LocalEngine) StudioURL() string {
 func (e *LocalEngine) Close() {
 	if e == nil {
 		return
+	}
+	if e.prodSrv != nil {
+		e.prodSrv.BeginShutdown()
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()

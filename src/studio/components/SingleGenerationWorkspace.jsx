@@ -10,7 +10,7 @@ import {
   X
 } from 'lucide-react';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
-import { clampCountForProvider } from '../providers/index.js';
+import { clampCountForProvider, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { providerLabel } from '../util/providerSettings.js';
 import { compact } from '../util/formatters.js';
 import { MODERATION, normalizeCount, normalizeSize } from '../util/imageOptions.js';
@@ -152,6 +152,24 @@ export function SingleGenerationWorkspace({
                 placeholder={isVideoSingleMode ? t('single.videoPromptPlaceholder', '描述你要生成的视频画面、镜头运动、节奏和风格...') : t('single.promptPlaceholder', '描述你想生成的图片，包含主体、场景、风格、光线和构图...')}
               />
             </label>
+            {!String(prompt || '').trim() && !isVideoSingleMode ? (
+              <div className="singleStarterBar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '11.5px', color: 'var(--studio-muted)' }}>
+                  {t('single.tryStarter', '试试示例：')}
+                </span>
+                {STARTER_PROMPT_PRESETS.slice(0, 3).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="singleHeadGhostBtn"
+                    style={{ minHeight: '26px', padding: '0 9px', fontSize: '12px' }}
+                    onClick={() => setPrompt(t(item.promptKey, item.fallbackPrompt))}
+                  >
+                    {t(item.titleKey, item.fallbackTitle)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <div className="singleReferenceBlock">
               <div className="singleBlockTitle">
                 <span>{t('references.title', '参考图')}</span>
@@ -432,7 +450,13 @@ export function SingleGenerationWorkspace({
                 {optimizingPrompt ? <LoaderCircle className="spin" size={18} /> : <WandSparkles size={18} />}
                 {optimizingPrompt ? t('composer.optimizing', '优化中') : t('composer.optimize', '优化')}
               </button>
-              <button type="button" className={`singleGenerateButton ${generationActionClass}`} onClick={handleGenerateAction} disabled={generationActionDisabled}>
+              <button
+                type="button"
+                className={`singleGenerateButton ${generationActionClass}`}
+                onClick={handleGenerateAction}
+                disabled={generationActionDisabled}
+                title={typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || '') ? '⌘ + Enter' : 'Ctrl + Enter'}
+              >
                 {generationActionIcon}
                 {generationActionLabel}
               </button>

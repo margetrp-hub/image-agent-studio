@@ -37,8 +37,10 @@ export function deriveSessionStateFromSnapshot(snapshot, deps) {
     serializeGenerationQueueItem,
     serializeAssistantMessage,
     serializePromptSuggestion,
-    hasRestorableServerGeneration
+    hasRestorableServerGeneration,
+    t = null
   } = deps;
+  const tr = typeof t === 'function' ? t : ((_, fallback) => fallback);
 
   const parameters = snapshot.parameters || {};
   const mode = snapshot.mode || 'image';
@@ -71,10 +73,10 @@ export function deriveSessionStateFromSnapshot(snapshot, deps) {
 
   const message = snapshot.status === 'loading'
     ? hasRestorableServerJob
-      ? '检测到服务端仍有生成任务，正在继续同步状态；刷新页面不会丢失队列。'
+      ? tr('statusMessages.restoredServerSync', '检测到服务端仍有生成任务，正在继续同步状态；刷新页面不会丢失队列。')
       : interruptedHasResult
-      ? '页面刷新前有生成请求正在进行，已保留收到的预览/画布。上游可能仍已扣费，请先检查结果或等待，不要立刻重复提交。'
-      : '页面刷新前有生成请求正在进行，但本页已断开监听。上游可能仍已扣费，请先到历史图库或服务端确认，再决定是否重试。'
+      ? tr('statusMessages.restoredPendingReview', '页面刷新前有生成请求正在进行，已保留收到的预览/画布。上游可能仍已扣费，请先检查结果或等待，不要立刻重复提交。')
+      : tr('statusMessages.restoredDisconnected', '页面刷新前有生成请求正在进行，但本页已断开监听。上游可能仍已扣费，请先到历史图库或服务端确认，再决定是否重试。')
     : (snapshot.message || '');
 
   const progress = snapshot.status === 'loading'

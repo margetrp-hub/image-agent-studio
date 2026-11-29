@@ -502,26 +502,38 @@ func (s *Store) RefundCredits(userID string, amount int64, referenceID, chargeRe
 	return res.CreditSummary, nil
 }
 
-func (s *Store) SettleGenerationCharge(userID, jobID string) {
+func (s *Store) SettleGenerationCharge(userID, jobID string) error {
 	id, err := normalizeUserID(userID)
 	if err != nil {
-		return
+		return err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	ref := id + ":generation:" + jobID
 	var metaRaw string
-	if err := s.db.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
-		return
+	if err := tx.QueryRow(`SELECT metadata_json FROM credit_transactions WHERE user_id = ? AND reference_id = ?`, id, ref).Scan(&metaRaw); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return err
 	}
 	meta := map[string]any{}
 	_ = json.Unmarshal([]byte(metaRaw), &meta)
 	if meta["source"] != "platform" {
-		return
+		return nil
 	}
 	meta["settlement"] = "settled"
 	encoded, _ := json.Marshal(meta)
-	_, _ = s.db.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref)
+	if _, err := tx.Exec(`UPDATE credit_transactions SET metadata_json = ? WHERE user_id = ? AND reference_id = ?`, string(encoded), id, ref); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Store) AttachGenerationTask(userID, jobID, taskID string) error {
@@ -840,22 +852,12 @@ func (s *Store) GetBillingStats() (BillingStats, error) {
 	return stats, nil
 }
 
-func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID string, metadata map[string]any) (DeltaResult, error) {
-	if err := s.ensureAccountLocked(userID); err != nil {
-		return DeltaResult{}, err
-	}
+func (s *Store) applyDeltaTxLocked(tx *sql.Tx, userID string, delta int64, kind, referenceID string, metadata map[string]any, nowTS int64) (deltaTxOutcome, error) {
 	ref, err := normalizeReference(referenceID)
 	if err != nil {
-		return DeltaResult{}, err
+		return deltaTxOutcome{}, err
 	}
 	storedRef := userID + ":" + ref
-	nowTS := s.now()
-
-	tx, err := s.db.Begin()
-	if err != nil {
-		return DeltaResult{}, err
-	}
-	defer func() { _ = tx.Rollback() }()
 
 	var existingDelta int64
 	var existingAfter int64
@@ -865,31 +867,26 @@ func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID s
 		ORDER BY created_at DESC LIMIT 1
 	`, userID, storedRef, ref).Scan(&existingDelta, &existingAfter)
 	if err == nil {
-		_ = tx.Commit()
-		summary, err := s.getCreditSummaryLocked(userID)
-		if err != nil {
-			return DeltaResult{}, err
-		}
 		charged := -existingDelta
 		if charged < 0 {
 			charged = 0
 		}
-		return DeltaResult{CreditSummary: summary, Charged: charged, ReferenceID: ref, Duplicate: true}, nil
+		return deltaTxOutcome{charged: charged, ref: ref, duplicate: true}, nil
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
-		return DeltaResult{}, err
+		return deltaTxOutcome{}, err
 	}
 
 	var curBalance, curEarned, curSpent int64
 	if err := tx.QueryRow(`SELECT balance, lifetime_earned, lifetime_spent FROM credit_accounts WHERE user_id = ?`, userID).
 		Scan(&curBalance, &curEarned, &curSpent); err != nil {
-		return DeltaResult{}, err
+		return deltaTxOutcome{}, err
 	}
 	nextBalance := curBalance + delta
 	if nextBalance < 0 {
 		ae := newAuthError("INSUFFICIENT_CREDITS", "Not enough credits for this generation.", http.StatusPaymentRequired)
 		ae.Details = map[string]any{"required": -delta, "available": curBalance}
-		return DeltaResult{}, ae
+		return deltaTxOutcome{}, ae
 	}
 
 	var earnedDelta, spentDelta int64
@@ -919,7 +916,7 @@ func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID s
 
 	if _, err := tx.Exec(`UPDATE credit_accounts SET balance = ?, lifetime_earned = ?, lifetime_spent = ?, updated_at = ? WHERE user_id = ?`,
 		nextBalance, nextEarned, nextSpent, nowTS, userID); err != nil {
-		return DeltaResult{}, err
+		return deltaTxOutcome{}, err
 	}
 	if metadata == nil {
 		metadata = map[string]any{}
@@ -929,6 +926,34 @@ func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID s
 		INSERT INTO credit_transactions (id, user_id, delta, balance_after, kind, reference_id, metadata_json, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 	`, newUUID(), userID, delta, nextBalance, kind, storedRef, string(metaJSON), nowTS); err != nil {
+		return deltaTxOutcome{}, err
+	}
+	charged := int64(0)
+	if delta < 0 {
+		charged = -delta
+	}
+	return deltaTxOutcome{charged: charged, delta: delta, ref: ref}, nil
+}
+
+type deltaTxOutcome struct {
+	charged   int64
+	delta     int64
+	ref       string
+	duplicate bool
+}
+
+func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID string, metadata map[string]any) (DeltaResult, error) {
+	if err := s.ensureAccountLocked(userID); err != nil {
+		return DeltaResult{}, err
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return DeltaResult{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	outcome, err := s.applyDeltaTxLocked(tx, userID, delta, kind, referenceID, metadata, s.now())
+	if err != nil {
 		return DeltaResult{}, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -938,11 +963,13 @@ func (s *Store) applyDeltaLocked(userID string, delta int64, kind, referenceID s
 	if err != nil {
 		return DeltaResult{}, err
 	}
-	charged := int64(0)
-	if delta < 0 {
-		charged = -delta
-	}
-	return DeltaResult{CreditSummary: summary, Charged: charged, Delta: delta, ReferenceID: ref}, nil
+	return DeltaResult{
+		CreditSummary: summary,
+		Charged:       outcome.charged,
+		Delta:         outcome.delta,
+		ReferenceID:   outcome.ref,
+		Duplicate:     outcome.duplicate,
+	}, nil
 }
 
 func normalizeUserID(v string) (string, error) {

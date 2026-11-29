@@ -3,9 +3,11 @@ package production
 import (
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
@@ -233,18 +235,44 @@ func (u *UserStore) RestoreUserBackup(auth AuthContext, payload map[string]any) 
 		return nil, err
 	}
 
-	if err := u.RecoverUserRestore(auth.UserDir); err != nil {
-		return nil, err
+	if u.restoreSem != nil {
+		select {
+		case u.restoreSem <- struct{}{}:
+			defer func() { <-u.restoreSem }()
+		case <-time.After(3 * time.Second):
+			return nil, errAPI(http.StatusTooManyRequests, "BACKUP_RESTORE_BUSY", "")
+		}
 	}
-	preRestore, err := u.BuildUserBackup(auth, "pre-restore")
-	if err != nil {
+
+	if err := u.RecoverUserRestore(auth.UserDir); err != nil {
 		return nil, err
 	}
 	backupsDir := filepath.Join(auth.UserDir, "backups")
 	_ = os.MkdirAll(backupsDir, 0o700)
-	preFileName := strings.NewReplacer(":", "-", ".", "-").Replace(time.Now().UTC().Format("2006-01-02T15:04:05.000Z")) + "-pre-restore.json"
-	if err := atomicWriteJSON(filepath.Join(backupsDir, preFileName), preRestore); err != nil {
-		return nil, err
+	preFileName := ""
+	preRestore, preErr := u.BuildUserBackup(auth, "pre-restore")
+	if preErr == nil {
+		if entries, rErr := os.ReadDir(backupsDir); rErr == nil {
+			var existingPre []string
+			for _, ent := range entries {
+				if !ent.IsDir() && strings.HasSuffix(ent.Name(), "-pre-restore.json") {
+					existingPre = append(existingPre, ent.Name())
+				}
+			}
+			sort.Strings(existingPre)
+			for i := 0; i < len(existingPre)-1; i++ {
+				_ = os.Remove(filepath.Join(backupsDir, existingPre[i]))
+			}
+		}
+		preFileName = strings.NewReplacer(":", "-", ".", "-").Replace(time.Now().UTC().Format("2006-01-02T15:04:05.000Z")) + "-pre-restore.json"
+		if err := atomicWriteJSON(filepath.Join(backupsDir, preFileName), preRestore); err != nil {
+			return nil, err
+		}
+	} else {
+		var apiErr *APIError
+		if !errors.As(preErr, &apiErr) || apiErr.Code != "BACKUP_TOO_LARGE" {
+			return nil, preErr
+		}
 	}
 
 	txRoot := filepath.Join(auth.UserDir, ".restore-transaction")
@@ -386,7 +414,12 @@ func readAssetSnapshot(assetsRoot string) ([]backupAsset, error) {
 	return out, nil
 }
 
+const maxBackupAssetFiles = 5000
+
 func validateAssetSnapshot(arr []any) ([]backupAsset, error) {
+	if len(arr) > maxBackupAssetFiles {
+		return nil, errAPI(http.StatusRequestEntityTooLarge, "BACKUP_TOO_LARGE", "")
+	}
 	seen := map[string]bool{}
 	out := make([]backupAsset, 0, len(arr))
 	var totalBytes int64
@@ -406,12 +439,12 @@ func validateAssetSnapshot(arr []any) ([]backupAsset, error) {
 			return nil, errAPI(http.StatusRequestEntityTooLarge, "BACKUP_TOO_LARGE", "")
 		}
 		buf, err := base64.StdEncoding.DecodeString(dataStr)
-		if err != nil || len(buf) != byteCount || base64.StdEncoding.EncodeToString(buf) != dataStr {
+		if err != nil || len(buf) != byteCount {
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_ASSET_INVALID", "")
 		}
 		totalBytes += int64(len(buf))
 		seen[strings.ToLower(safe)] = true
-		out = append(out, backupAsset{Path: safe, Bytes: buf, Size: byteCount, Data: dataStr})
+		out = append(out, backupAsset{Path: safe, Bytes: buf, Size: byteCount})
 	}
 	for _, a := range out {
 		segs := strings.Split(strings.ToLower(a.Path), "/")
@@ -427,7 +460,7 @@ func validateAssetSnapshot(arr []any) ([]backupAsset, error) {
 func safeBackupAssetPath(raw string) string {
 	v := strings.ReplaceAll(raw, "\\", "/")
 	segs := strings.Split(v, "/")
-	if len(segs) == 0 {
+	if len(segs) < 1 || len(segs) > 2 {
 		return ""
 	}
 	for _, seg := range segs {

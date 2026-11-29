@@ -38,6 +38,7 @@ const devProxy = {
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
   const standalone = String(env.VITE_STUDIO_STANDALONE).toLowerCase() === 'true';
+  const buildAdminHtml = standalone || String(env.VITE_BUILD_ADMIN_HTML).toLowerCase() === 'true';
   return {
   base: process.env.STUDIO_BASE_PATH || process.env.VITE_BASE_PATH,
   plugins: [
@@ -71,7 +72,7 @@ export default defineConfig(({ mode }) => {
         main: resolve(import.meta.dirname, 'index.html'),
         studio: resolve(import.meta.dirname, 'studio.html'),
         login: resolve(import.meta.dirname, 'login.html'),
-        ...(standalone ? { admin: resolve(import.meta.dirname, 'admin.html') } : {})
+        ...(buildAdminHtml ? { admin: resolve(import.meta.dirname, 'admin.html') } : {})
       },
       output: {
         manualChunks(id) {

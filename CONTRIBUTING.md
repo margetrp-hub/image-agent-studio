@@ -43,20 +43,11 @@ cd ../desktop-go && go test -count=1 ./... && go vet ./...
 # Optional: package and verify Windows desktop executable headlessly without launching WebView2 UI
 npm run package:desktop:go -- --windows-only --headless-check
 
-# 2. Fast headless checks (no browser download needed, finishes in seconds)
-npm run build
-npm run check:unit
-npm run check:i18n
-npm run check:css
-npm run check:ui
-npm run check:boundaries
-npm run check:deploy
-npm run check:docs
-npm run check:source
-npm run check:naming
-npm run check:repo
-npm run check:env
-npm run check:public-data
+# 2. Fast headless checks (no browser download needed, finishes in ~3s)
+npm run help         # Print categorized developer & ops command cheat sheet
+npm test             # Run frontend unit tests (alias of check:unit)
+npm run check:fast   # Build + studio-build + AST/i18n/CSS/UI/contracts + unit tests
+npm run check:docker # Validate Docker Compose config & Nginx security headers
 
 # 3. Full pre-release browser & persistence suite
 # Requires Playwright Chromium (install once via `npx playwright install --with-deps chromium`)

@@ -47,8 +47,14 @@ type jobRuntime struct {
 
 type sseClient struct {
 	ch        chan string
+	done      chan struct{}
 	sessionID string
 }
+
+const (
+	maxSSEPerUser = 16
+	maxSSEGlobal  = 1024
+)
 
 type userJobQueue struct {
 	running int
@@ -74,6 +80,7 @@ type GenerationManager struct {
 	queues            map[string]*userJobQueue
 	shutdownCh        chan struct{}
 	closed            bool
+	wg                sync.WaitGroup
 }
 
 func NewGenerationManager(cfg Config, store *UserStore, authStore *sqliteauth.Store) *GenerationManager {
@@ -89,8 +96,9 @@ func NewGenerationManager(cfg Config, store *UserStore, authStore *sqliteauth.St
 	}
 }
 
-// Close closes SSE channels, drains un-dispatched queued jobs, and cancels active generation controllers during graceful shutdown.
-func (g *GenerationManager) Close() {
+// BeginShutdown stops accepting new queued jobs, closes SSE streams, and cancels in-flight jobs
+// so httpServer.Shutdown can drain connections promptly without waiting for keepalives.
+func (g *GenerationManager) BeginShutdown() {
 	g.mu.Lock()
 	if !g.closed {
 		g.closed = true
@@ -102,19 +110,36 @@ func (g *GenerationManager) Close() {
 			cancels = append(cancels, cancel)
 		}
 	}
+	g.mu.Unlock()
+	for _, cancel := range cancels {
+		cancel()
+	}
+}
+
+// Close waits (up to 8s) for in-flight workers to flush job state and refunds un-dispatched queued jobs.
+func (g *GenerationManager) Close() {
+	g.BeginShutdown()
+
+	done := make(chan struct{})
+	go func() {
+		g.wg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(8 * time.Second):
+		slog.Warn("generation workers timed out waiting to flush during shutdown")
+	}
+
+	g.mu.Lock()
 	var pending []queuedJobItem
-	for userKey, q := range g.queues {
+	for _, q := range g.queues {
 		if q != nil && len(q.items) > 0 {
 			pending = append(pending, q.items...)
 			q.items = nil
 		}
-		_ = userKey
 	}
 	g.mu.Unlock()
-
-	for _, cancel := range cancels {
-		cancel()
-	}
 
 	nowISO := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 	for _, item := range pending {
@@ -267,16 +292,23 @@ func (g *GenerationManager) ServeStream(w http.ResponseWriter, r *http.Request, 
 	}
 	snapBytes, _ := json.Marshal(map[string]any{"ok": true, "jobs": filtered})
 
-	w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-cache, no-transform")
-	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-Accel-Buffering", "no")
-	w.WriteHeader(http.StatusOK)
-	_, _ = fmt.Fprintf(w, "event: snapshot\ndata: %s\n\n", snapBytes)
-	flusher.Flush()
-
-	client := &sseClient{ch: make(chan string, 32), sessionID: sessionID}
+	rc := http.NewResponseController(w)
+	client := &sseClient{ch: make(chan string, 32), done: make(chan struct{}), sessionID: sessionID}
 	g.mu.Lock()
+	if g.closed {
+		g.mu.Unlock()
+		writeJSONError(w, http.StatusServiceUnavailable, "SERVER_SHUTTING_DOWN", "")
+		return
+	}
+	totalSSE := 0
+	for _, set := range g.sseClients {
+		totalSSE += len(set)
+	}
+	if totalSSE >= maxSSEGlobal || len(g.sseClients[auth.UserKey]) >= maxSSEPerUser {
+		g.mu.Unlock()
+		writeJSONError(w, http.StatusTooManyRequests, "STREAM_LIMIT_REACHED", "")
+		return
+	}
 	if g.sseClients[auth.UserKey] == nil {
 		g.sseClients[auth.UserKey] = make(map[*sseClient]struct{})
 	}
@@ -294,6 +326,17 @@ func (g *GenerationManager) ServeStream(w http.ResponseWriter, r *http.Request, 
 		g.mu.Unlock()
 	}()
 
+	w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache, no-transform")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(http.StatusOK)
+	_ = rc.SetWriteDeadline(time.Now().Add(10 * time.Second))
+	if _, wErr := fmt.Fprintf(w, "event: snapshot\ndata: %s\n\n", snapBytes); wErr != nil {
+		return
+	}
+	flusher.Flush()
+
 	heartbeat := time.NewTicker(20 * time.Second)
 	defer heartbeat.Stop()
 
@@ -301,15 +344,57 @@ func (g *GenerationManager) ServeStream(w http.ResponseWriter, r *http.Request, 
 		select {
 		case <-g.shutdownCh:
 			return
+		case <-client.done:
+			return
 		case <-r.Context().Done():
 			return
 		case msg := <-client.ch:
-			_, _ = io.WriteString(w, msg)
+			_ = rc.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if _, wErr := io.WriteString(w, msg); wErr != nil {
+				return
+			}
 			flusher.Flush()
 		case <-heartbeat.C:
-			_, _ = io.WriteString(w, ": keepalive\n\n")
+			_ = rc.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if _, wErr := io.WriteString(w, ": keepalive\n\n"); wErr != nil {
+				return
+			}
 			flusher.Flush()
 		}
+	}
+}
+
+// CancelUserJobs closes active SSE streams and cancels active/queued jobs for a disabled user.
+func (g *GenerationManager) CancelUserJobs(userKey string) {
+	if g == nil || userKey == "" {
+		return
+	}
+	g.mu.Lock()
+	if set := g.sseClients[userKey]; set != nil {
+		for c := range set {
+			select {
+			case <-c.done:
+			default:
+				close(c.done)
+			}
+		}
+	}
+	if q := g.queues[userKey]; q != nil {
+		q.items = nil
+		if q.running == 0 {
+			delete(g.queues, userKey)
+		}
+	}
+	prefix := userKey + ":"
+	var cancels []context.CancelFunc
+	for rtKey, cancel := range g.activeControllers {
+		if strings.HasPrefix(rtKey, prefix) && cancel != nil {
+			cancels = append(cancels, cancel)
+		}
+	}
+	g.mu.Unlock()
+	for _, cancel := range cancels {
+		cancel()
 	}
 }
 
@@ -325,6 +410,10 @@ func (g *GenerationManager) Enqueue(auth AuthContext, job map[string]any, rt job
 	rtKey := auth.UserKey + ":" + jobID
 
 	g.mu.Lock()
+	if g.closed {
+		g.mu.Unlock()
+		return
+	}
 	if _, active := g.activeControllers[rtKey]; active {
 		g.mu.Unlock()
 		return
@@ -350,28 +439,41 @@ func (g *GenerationManager) drainQueue(userKey string) {
 	for {
 		g.mu.Lock()
 		q := g.queues[userKey]
-		if q == nil || len(q.items) == 0 || (g.cfg.JobConcurrency > 0 && q.running >= g.cfg.JobConcurrency) {
+		if g.closed || q == nil || len(q.items) == 0 || (g.cfg.JobConcurrency > 0 && q.running >= g.cfg.JobConcurrency) {
+			if q != nil && q.running == 0 && len(q.items) == 0 {
+				delete(g.queues, userKey)
+			}
 			g.mu.Unlock()
 			return
 		}
 		item := q.items[0]
 		q.items = q.items[1:]
 		q.running++
+		ctx, cancel := context.WithTimeout(context.Background(), g.cfg.JobTimeout)
+		rtKey := item.auth.UserKey + ":" + item.jobID
+		g.activeControllers[rtKey] = cancel
+		g.wg.Add(1)
 		g.mu.Unlock()
 
-		go func(qi queuedJobItem) {
+		go func(qi queuedJobItem, taskCtx context.Context, taskCancel context.CancelFunc) {
 			defer func() {
+				taskCancel()
 				g.mu.Lock()
+				delete(g.activeControllers, qi.auth.UserKey+":"+qi.jobID)
 				if q2 := g.queues[userKey]; q2 != nil {
 					if q2.running > 0 {
 						q2.running--
 					}
+					if q2.running == 0 && len(q2.items) == 0 {
+						delete(g.queues, userKey)
+					}
 				}
 				g.mu.Unlock()
+				g.wg.Done()
 				g.drainQueue(userKey)
 			}()
-			g.runJob(qi.auth, qi.jobID, qi.runtime, qi.resumeTaskID)
-		}(item)
+			g.runJob(taskCtx, qi.auth, qi.jobID, qi.runtime, qi.resumeTaskID)
+		}(item, ctx, cancel)
 	}
 }
 
@@ -480,19 +582,7 @@ func (g *GenerationManager) updateJob(auth AuthContext, jobID string, patch map[
 	return nil
 }
 
-func (g *GenerationManager) runJob(auth AuthContext, jobID string, rt jobRuntime, resumeTaskID string) {
-	ctx, cancel := context.WithTimeout(context.Background(), g.cfg.JobTimeout)
-	rtKey := auth.UserKey + ":" + jobID
-	g.mu.Lock()
-	g.activeControllers[rtKey] = cancel
-	g.mu.Unlock()
-	defer func() {
-		cancel()
-		g.mu.Lock()
-		delete(g.activeControllers, rtKey)
-		g.mu.Unlock()
-	}()
-
+func (g *GenerationManager) runJob(ctx context.Context, auth AuthContext, jobID string, rt jobRuntime, resumeTaskID string) {
 	startedAtMS := time.Now().UnixMilli()
 	initStatus := "dispatching"
 	if resumeTaskID != "" {
@@ -568,12 +658,7 @@ func (g *GenerationManager) runJob(auth AuthContext, jobID string, rt jobRuntime
 	}
 
 	billing, _ := job["billing"].(map[string]any)
-	if billing != nil && g.authStore != nil && auth.User != nil {
-		g.authStore.SettleGenerationCharge(auth.User.ID, jobID)
-		billing["status"] = "charged"
-	}
-
-	nextJob := g.updateJob(auth, jobID, map[string]any{
+	nextJob := g.finalizeSuccessJob(auth, jobID, billing, map[string]any{
 		"status":      "succeeded",
 		"stage":       "succeeded",
 		"completedAt": nowISO,
@@ -582,7 +667,6 @@ func (g *GenerationManager) runJob(auth AuthContext, jobID string, rt jobRuntime
 		"resultUrls":  resultURLs,
 		"requestIds":  reqIDs,
 		"usage":       usage,
-		"billing":     billing,
 		"timing": map[string]any{
 			"startedAt":   startedAtMS,
 			"completedAt": completedAtMS,
@@ -593,4 +677,36 @@ func (g *GenerationManager) runJob(auth AuthContext, jobID string, rt jobRuntime
 	if nextJob != nil {
 		g.writeHistoryRecordForJob(auth, nextJob)
 	}
+}
+
+func (g *GenerationManager) finalizeSuccessJob(auth AuthContext, jobID string, billing map[string]any, patch map[string]any) map[string]any {
+	unlock := g.store.userLocks.Acquire(auth.UserKey)
+	defer unlock()
+	jobs, err := g.store.ReadJobs(auth.UserDir)
+	if err != nil {
+		return nil
+	}
+	for i, j := range jobs {
+		if strField(j, "id") == jobID {
+			if !isActiveJobStatus(strField(j, "status")) {
+				return nil
+			}
+			if billing != nil && g.authStore != nil && auth.User != nil {
+				if err := g.authStore.SettleGenerationCharge(auth.User.ID, jobID); err != nil {
+					slog.Warn("failed to settle platform charge", "jobId", jobID, "error", err)
+				}
+				billing["status"] = "charged"
+				j["billing"] = billing
+			}
+			for k, v := range patch {
+				j[k] = v
+			}
+			j["updatedAt"] = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+			jobs[i] = j
+			_ = g.store.WriteJobs(auth.UserDir, jobs)
+			g.emitStreamEvent(auth.UserKey, "job", j)
+			return j
+		}
+	}
+	return nil
 }

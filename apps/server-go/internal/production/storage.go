@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
@@ -101,18 +102,23 @@ func (k *KeyedLock) Acquire(key string) func() {
 }
 
 type UserStore struct {
-	cfg        Config
-	userLocks  *KeyedLock
-	pubLocks   *KeyedLock
-	libCacheMu sync.RWMutex
-	libCache   *staticLibrarySnapshot
+	cfg          Config
+	userLocks    *KeyedLock
+	pubLocks     *KeyedLock
+	restoreSem   chan struct{}
+	libCacheMu   sync.RWMutex
+	libCache     *staticLibrarySnapshot
+	pubCacheMu   sync.Mutex
+	pubCacheMod  time.Time
+	pubCacheDocs []map[string]any
 }
 
 func NewUserStore(cfg Config) *UserStore {
 	return &UserStore{
-		cfg:       cfg,
-		userLocks: NewKeyedLock(),
-		pubLocks:  NewKeyedLock(),
+		cfg:        cfg,
+		userLocks:  NewKeyedLock(),
+		pubLocks:   NewKeyedLock(),
+		restoreSem: make(chan struct{}, 2),
 	}
 }
 
@@ -177,13 +183,40 @@ func (u *UserStore) WriteRecords(userDir string, records []map[string]any) error
 	if err := u.EnsureUserDirs(userDir); err != nil {
 		return err
 	}
+	var dropped []map[string]any
 	if len(records) > u.cfg.HistoryLimit && u.cfg.HistoryLimit > 0 {
+		dropped = records[u.cfg.HistoryLimit:]
 		records = records[:u.cfg.HistoryLimit]
 	}
 	if records == nil {
 		records = []map[string]any{}
 	}
-	return atomicWriteJSON(filepath.Join(userDir, "records.json"), records)
+	if err := atomicWriteJSON(filepath.Join(userDir, "records.json"), records); err != nil {
+		return err
+	}
+	if len(dropped) > 0 {
+		keep := make(map[string]bool, len(records)+16)
+		for _, rec := range records {
+			if id := strField(rec, "id"); id != "" {
+				keep[id] = true
+			}
+		}
+		if jobs, err := u.ReadJobs(userDir); err == nil {
+			for _, j := range jobs {
+				if isActiveJobStatus(strField(j, "status")) {
+					if id := strField(j, "id"); id != "" {
+						keep[id] = true
+					}
+				}
+			}
+		}
+		for _, rec := range dropped {
+			if id := strField(rec, "id"); id != "" && !keep[id] {
+				_ = u.RemoveRecordAssets(userDir, id)
+			}
+		}
+	}
+	return nil
 }
 
 func (u *UserStore) ReadSession(userDir, sessionID string) (map[string]any, error) {

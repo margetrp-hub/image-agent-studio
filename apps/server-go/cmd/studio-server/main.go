@@ -136,6 +136,7 @@ func main() {
 	shutdownDone := make(chan struct{})
 	go func() {
 		<-ctx.Done()
+		prodSrv.BeginShutdown()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		_ = httpServer.Shutdown(shutdownCtx)

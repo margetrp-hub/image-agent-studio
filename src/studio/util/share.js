@@ -1,26 +1,30 @@
 import { displayResultUrl } from './assets.js';
 
 const SHARE_PARAMETER_LABELS = [
-  ['mode', '类型'],
-  ['model', '模型'],
-  ['providerId', '提供方'],
-  ['routeLabel', '接口'],
-  ['size', '尺寸'],
-  ['aspectRatio', '比例'],
-  ['quality', '画质'],
-  ['resolutionTier', '分辨率'],
-  ['outputFormat', '格式'],
-  ['moderation', '审核'],
-  ['count', '数量'],
-  ['referenceCount', '参考图'],
-  ['duration', '时长'],
-  ['fps', '帧率'],
-  ['width', '宽度'],
-  ['height', '高度'],
-  ['videoMotion', '运镜'],
-  ['videoStyle', '视频风格'],
-  ['videoQuality', '视频画质']
+  ['mode', '类型', 'Mode'],
+  ['model', '模型', 'Model'],
+  ['providerId', '提供方', 'Provider'],
+  ['routeLabel', '接口', 'Route'],
+  ['size', '尺寸', 'Size'],
+  ['aspectRatio', '比例', 'Aspect'],
+  ['quality', '画质', 'Quality'],
+  ['resolutionTier', '分辨率', 'Resolution'],
+  ['outputFormat', '格式', 'Format'],
+  ['moderation', '审核', 'Moderation'],
+  ['count', '数量', 'Count'],
+  ['referenceCount', '参考图', 'References'],
+  ['duration', '时长', 'Duration'],
+  ['fps', '帧率', 'FPS'],
+  ['width', '宽度', 'Width'],
+  ['height', '高度', 'Height'],
+  ['videoMotion', '运镜', 'Camera motion'],
+  ['videoStyle', '视频风格', 'Video style'],
+  ['videoQuality', '视频画质', 'Video quality']
 ];
+
+function isEnglishDocument() {
+  return typeof document !== 'undefined' && String(document.documentElement?.lang || '').toLowerCase().startsWith('en');
+}
 
 function clean(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -36,51 +40,52 @@ function cleanMultiline(value) {
     .trim();
 }
 
-function labelValue(value) {
-  if (value === true) return '是';
-  if (value === false) return '否';
+function labelValue(value, isEn = false) {
+  if (value === true) return isEn ? 'Yes' : '是';
+  if (value === false) return isEn ? 'No' : '否';
   return clean(value);
 }
 
-export function buildGenerationShareText(meta = {}, { index = 0, title = 'AI 生图' } = {}) {
+export function buildGenerationShareText(meta = {}, { index = 0, title, isEn = isEnglishDocument() } = {}) {
+  const resolvedTitle = title || (isEn ? 'AI Creation' : 'AI 生图');
   const prompt = cleanMultiline(meta.prompt || meta.rawPrompt);
   const generationPrompt = cleanMultiline(meta.generationPrompt);
-  const lines = [title, `结果 ${Math.max(1, Number(index) + 1)}`];
+  const lines = [resolvedTitle, isEn ? `Result ${Math.max(1, Number(index) + 1)}` : `结果 ${Math.max(1, Number(index) + 1)}`];
   const parameters = SHARE_PARAMETER_LABELS
-    .map(([key, label]) => [label, labelValue(meta[key])])
-    .filter(([label, value]) => value && !(label === '提供方' && value === clean(meta.model)));
+    .map(([key, zhLabel, enLabel]) => [key, isEn ? enLabel : zhLabel, labelValue(meta[key], isEn)])
+    .filter(([key, , value]) => value && !(key === 'providerId' && value === clean(meta.model)));
 
   if (parameters.length) {
-    lines.push('', '生成参数', ...parameters.map(([label, value]) => `${label}：${value}`));
+    lines.push('', isEn ? 'Parameters' : '生成参数', ...parameters.map(([, label, value]) => `${label}${isEn ? ': ' : '：'}${value}`));
   }
-  if (prompt) lines.push('', '提示词', prompt);
+  if (prompt) lines.push('', isEn ? 'Prompt' : '提示词', prompt);
   if (generationPrompt && generationPrompt !== prompt) {
-    lines.push('', '实际发送提示词', generationPrompt);
+    lines.push('', isEn ? 'Sent Prompt' : '实际发送提示词', generationPrompt);
   }
-  if (meta.negativePrompt) lines.push('', '负面提示词', cleanMultiline(meta.negativePrompt));
+  if (meta.negativePrompt) lines.push('', isEn ? 'Negative Prompt' : '负面提示词', cleanMultiline(meta.negativePrompt));
   return lines.join('\n');
 }
 
-export function generationShareParameters(meta = {}) {
+export function generationShareParameters(meta = {}, { isEn = isEnglishDocument() } = {}) {
   return Object.fromEntries(SHARE_PARAMETER_LABELS
-    .map(([key]) => [key, labelValue(meta[key])])
+    .map(([key]) => [key, labelValue(meta[key], isEn)])
     .filter(([, value]) => value));
 }
 
-export function buildCommunityInspirationDraft({ url = '', index = 0, meta = {}, title = '' } = {}) {
+export function buildCommunityInspirationDraft({ url = '', index = 0, meta = {}, title = '', isEn = isEnglishDocument() } = {}) {
   const prompt = cleanMultiline(meta.prompt || meta.rawPrompt || meta.generationPrompt);
   const generationPrompt = cleanMultiline(meta.generationPrompt || prompt);
-  const parameters = generationShareParameters(meta);
+  const parameters = generationShareParameters(meta, { isEn });
   const titleFromPrompt = clean(prompt).slice(0, 52);
   return {
     draftKey: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    title: clean(title || meta.title || titleFromPrompt || `AI 作品 ${Math.max(1, Number(index) + 1)}`),
+    title: clean(title || meta.title || titleFromPrompt || (isEn ? `AI Creation ${Math.max(1, Number(index) + 1)}` : `AI 作品 ${Math.max(1, Number(index) + 1)}`)),
     category: 'Community Prompts',
     prompt,
     generationPrompt,
     note: cleanMultiline(meta.note),
     image: displayResultUrl(url),
-    imageAlt: clean(meta.imageAlt || titleFromPrompt || '用户分享的 AI 生成作品'),
+    imageAlt: clean(meta.imageAlt || titleFromPrompt || (isEn ? 'Shared AI-generated creation' : '用户分享的 AI 生成作品')),
     generation: {
       ...parameters,
       generationPrompt,
@@ -105,12 +110,13 @@ async function fileForShare(url, index, extension = 'png') {
   }
 }
 
-export async function shareGenerationResult({ url = '', index = 0, outputFormat = 'png', meta = {}, title = 'AI 生图' } = {}) {
-  const text = buildGenerationShareText(meta, { index, title });
+export async function shareGenerationResult({ url = '', index = 0, outputFormat = 'png', meta = {}, title, isEn = isEnglishDocument() } = {}) {
+  const resolvedTitle = title || (isEn ? 'AI Creation' : 'AI 生图');
+  const text = buildGenerationShareText(meta, { index, title: resolvedTitle, isEn });
   const share = typeof navigator !== 'undefined' ? navigator.share : null;
   if (typeof share === 'function') {
     const file = await fileForShare(url, index, outputFormat === 'jpeg' ? 'jpg' : outputFormat);
-    const data = { title, text };
+    const data = { title: resolvedTitle, text };
     if (file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
       data.files = [file];
     } else if (/^https?:\/\//i.test(String(url))) {

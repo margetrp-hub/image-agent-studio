@@ -48,8 +48,8 @@ import {
   buildStudioDownloadFilename,
   downloadMetaFromHistoryItem,
   formatHistoryTime,
+  formatQualityLabel,
   OUTPUT_FORMAT_LABELS,
-  QUALITY_LABELS,
   RESOLUTION_TIER_LABELS,
   resultExtension,
   resultVideoExtension
@@ -149,7 +149,7 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
         <strong>{item.title}</strong>
         {meta ? <em>{meta}</em> : null}
         {risks.length ? (
-          <small>{risks.map(riskLabel).join(' / ')}</small>
+          <small>{risks.map((tag) => riskLabel(tag, t)).join(' / ')}</small>
         ) : null}
       </button>
       {promptPreview && !duplicatePrompt ? (
@@ -322,7 +322,7 @@ function HistoryCard({
   });
   const meta = isVideo
     ? [item.model, item.aspectRatio || item.aspect, item.duration ? `${item.duration}s` : '', item.fps ? `${item.fps}fps` : '', usage].filter(Boolean)
-    : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? QUALITY_LABELS[item.quality] || item.quality : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : '', usage].filter(Boolean);
+    : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? formatQualityLabel(item.quality, t) : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : '', usage].filter(Boolean);
   const titleText = isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(item.prompt, 32);
   const promptExcerpt = compact(item.prompt, 74);
   const showPromptExcerpt = Boolean(promptExcerpt) && !isDuplicatePreview(titleText, promptExcerpt);
@@ -421,7 +421,7 @@ function HistoryDetailPanel({ item, onOpenWorkspace, onShare, onClose, t = (key,
   const promptItems = resultItems.length ? resultItems : [{ id: item.id, prompt: item.prompt || item.generationPrompt || '' }];
   const meta = isVideo
     ? [item.model, item.aspectRatio || item.aspect, item.duration ? `${item.duration}s` : '', item.fps ? `${item.fps}fps` : ''].filter(Boolean)
-    : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? QUALITY_LABELS[item.quality] || item.quality : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : ''].filter(Boolean);
+    : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? formatQualityLabel(item.quality, t) : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : ''].filter(Boolean);
   const openPreview = (url, index) => setPreview({ url, index });
   const movePreview = (direction) => {
     setPreview((current) => {
@@ -876,6 +876,15 @@ export function GalleryWorkspacePanel({
             <History size={34} />
             <h2>{historyStatus === 'loading' ? t('gallery.loadingHistory', '正在加载历史图库') : t('gallery.noHistory', '还没有历史图片')}</h2>
             <p>{t('gallery.noHistoryHint', '生成完成后会自动出现在当前会话和历史图库里。')}</p>
+            {historyStatus !== 'loading' ? (
+              <button
+                type="button"
+                className="primaryAction"
+                onClick={() => onOpenWorkspace?.('image')}
+              >
+                {t('gallery.startFirstCreation', '开始第一张创作')}
+              </button>
+            ) : null}
           </div>
         )}
         {visibleHistoryItems.length && selectedHistoryItem ? (

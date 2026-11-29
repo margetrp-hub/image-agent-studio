@@ -179,8 +179,8 @@ export function CreativeRecipeBar({ recipes, activeId, onApply, t = (key, fallba
             key={recipe.id}
             onClick={() => onApply(recipe)}
           >
-            <strong>{recipe.title}</strong>
-            <span>{recipe.tone}</span>
+            <strong>{t(`recipes.${recipe.id}.title`, recipe.title)}</strong>
+            <span>{t(`recipes.${recipe.id}.tone`, recipe.tone)}</span>
           </button>
         ))}
       </div>

@@ -7,6 +7,7 @@ import { ProtectedStudioImage } from './media.jsx';
 import {
   buildStudioDownloadFilename,
   formatHistoryTime,
+  formatQualityLabel,
   RESOLUTION_TIER_LABELS,
   resultExtension,
   resultVideoExtension
@@ -56,7 +57,7 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, index = 0,
     downloadMeta?.aspectRatio || downloadMeta?.aspect,
     downloadMeta?.size,
     downloadMeta?.resolutionTier ? RESOLUTION_TIER_LABELS[downloadMeta.resolutionTier] || downloadMeta.resolutionTier : '',
-    downloadMeta?.quality || '',
+    formatQualityLabel(downloadMeta?.quality, t),
     downloadMeta?.outputFormat?.toUpperCase?.() || '',
     downloadMeta?.createdAt ? formatHistoryTime(downloadMeta.createdAt) : ''
   ].filter(Boolean);

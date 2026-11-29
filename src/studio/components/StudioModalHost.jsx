@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lightbox, VideoLightbox } from './resultDisplay.jsx';
 import { AccountBillingDialog } from './accountBillingDialog.jsx';
+import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
 
 const RegenerateDialog = React.lazy(() => import('./regenerateDialog.jsx').then((module) => ({
   default: module.RegenerateDialog
@@ -48,47 +49,55 @@ export function StudioDeskOverlays({
   return (
     <>
       {regenerateDialogOpen ? (
-        <React.Suspense fallback={null}>
-          <RegenerateDialog
-            open={regenerateDialogOpen}
-            onClose={() => setRegenerateDialogOpen(false)}
-            t={t}
-            {...regenerateProps}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t} onRetry={() => setRegenerateDialogOpen(false)}>
+          <React.Suspense fallback={null}>
+            <RegenerateDialog
+              open={regenerateDialogOpen}
+              onClose={() => setRegenerateDialogOpen(false)}
+              t={t}
+              {...regenerateProps}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {generationConfirmOpen ? (
-        <React.Suspense fallback={null}>
-          <GenerationConfirmDialog
-            open={generationConfirmOpen}
-            prompt={generationConfirmTask?.prompt || ''}
-            t={t}
-            {...generationConfirmProps}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <GenerationConfirmDialog
+              open={generationConfirmOpen}
+              prompt={generationConfirmTask?.prompt || ''}
+              t={t}
+              {...generationConfirmProps}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {commandPaletteOpen ? (
-        <React.Suspense fallback={null}>
-          <CommandPalette
-            open={commandPaletteOpen}
-            onClose={() => setCommandPaletteOpen(false)}
-            commands={paletteCommands}
-            t={t}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <CommandPalette
+              open={commandPaletteOpen}
+              onClose={() => setCommandPaletteOpen(false)}
+              commands={paletteCommands}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {compareState ? (
-        <React.Suspense fallback={null}>
-          <CompareOverlay
-            open={Boolean(compareState)}
-            beforeUrl={compareState.beforeUrl}
-            afterUrl={compareState.afterUrl}
-            beforeLabel={compareState.beforeLabel}
-            afterLabel={compareState.afterLabel}
-            onClose={() => setCompareState(null)}
-            t={t}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <CompareOverlay
+              open={Boolean(compareState)}
+              beforeUrl={compareState.beforeUrl}
+              afterUrl={compareState.afterUrl}
+              beforeLabel={compareState.beforeLabel}
+              afterLabel={compareState.afterLabel}
+              onClose={() => setCompareState(null)}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       <Lightbox
         url={previewImage?.url}
@@ -138,28 +147,32 @@ export function StudioAppModals({
   return (
     <>
       {firstRunOpen ? (
-        <React.Suspense fallback={null}>
-          <FirstRunGuide
-            open
-            onClose={handleCloseFirstRun}
-            onComplete={handleFirstRunComplete}
-            onTestConnection={handleFirstRunTestConnection}
-            platformCatalog={platformCatalog}
-            onSelectPlatform={handleFirstRunPlatformSelection}
-            t={t}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <FirstRunGuide
+              open
+              onClose={handleCloseFirstRun}
+              onComplete={handleFirstRunComplete}
+              onTestConnection={handleFirstRunTestConnection}
+              platformCatalog={platformCatalog}
+              onSelectPlatform={handleFirstRunPlatformSelection}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {settingsOpen ? (
-        <React.Suspense fallback={null}>
-          <SettingsPanel
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            platformCatalog={platformCatalog}
-            t={t}
-            {...settingsProps}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <SettingsPanel
+              open={settingsOpen}
+              onClose={() => setSettingsOpen(false)}
+              platformCatalog={platformCatalog}
+              t={t}
+              {...settingsProps}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
       {billingOpen ? (
         <AccountBillingDialog
@@ -173,15 +186,17 @@ export function StudioAppModals({
         />
       ) : null}
       {inspirationUploadOpen ? (
-        <React.Suspense fallback={null}>
-          <InspirationUploadDialog
-            open={inspirationUploadOpen}
-            initialValue={inspirationUploadDraft}
-            onClose={() => { setInspirationUploadOpen(false); setInspirationUploadDraft(null); }}
-            onSubmit={handleCreateCommunityPrompt}
-            t={t}
-          />
-        </React.Suspense>
+        <StudioErrorBoundary scope="modal" t={t}>
+          <React.Suspense fallback={null}>
+            <InspirationUploadDialog
+              open={inspirationUploadOpen}
+              initialValue={inspirationUploadDraft}
+              onClose={() => { setInspirationUploadOpen(false); setInspirationUploadDraft(null); }}
+              onSubmit={handleCreateCommunityPrompt}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
       ) : null}
     </>
   );

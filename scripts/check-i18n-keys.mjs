@@ -135,6 +135,39 @@ for (const key of flattenedByLanguage.get('zh-CN') || []) {
   }
 }
 
+const bareChineseGuardFiles = [
+  'src/studioLogin.js',
+  'src/studio/auth/gatewayLogin.js',
+  'src/studio/components/SingleGenerationWorkspace.jsx',
+  'src/studio/components/StudioErrorBoundary.jsx',
+  'src/studio/components/leftRail.jsx',
+  'src/studio/components/topbar.jsx',
+  'src/studio/components/workbenchSwitches.jsx',
+  'src/studio/components/firstRunPlatformChoice.jsx',
+  'src/studio/components/platformProviderPicker.jsx',
+  'src/studio/components/resultDisplay.jsx',
+  'src/studio/hooks/usePromptAssistant.js',
+  'src/studio/hooks/useCanvasNodeActions.js',
+  'src/studio/hooks/useDeskGenerationEngine.js',
+  'src/studio/state/sessionApply.js',
+  'src/studio.jsx'
+];
+
+for (const relativeFile of bareChineseGuardFiles) {
+  let content = fs.readFileSync(path.join(root, relativeFile), 'utf8');
+  content = content
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+    .replace(/\bfallbackTranslate\(\s*t\s*,\s*(['"])[^'"]+\1\s*,\s*(['"])(?:\\.|[^\\])*?\2/g, 'fallbackTranslate(t, $1_$1, ""')
+    .replace(/\b(?:t|tr|translate)\(\s*(['"`])[^'"`]+\1\s*,\s*(['"])(?:\\.|[^\\])*?\2/g, 't($1_$1, ""');
+  content.split(/\r?\n/).forEach((line, index) => {
+    const match = line.match(/(['"`])[^'"`\n]*[\u4e00-\u9fff]+[^'"`\n]*\1/g);
+    if (match) {
+      problems.push(`${relativeFile}:${index + 1} contains unlocalized Chinese string literal outside translator fallback: ${match.join(' ')}`);
+    }
+  });
+}
+
 if (problems.length) {
   console.error(`i18n key check failed with ${problems.length} problem(s):`);
   for (const problem of problems) {

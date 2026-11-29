@@ -7,6 +7,15 @@ export const QUALITY_LABELS = {
   high: '高'
 };
 
+export function formatQualityLabel(value, t = null) {
+  const key = String(value || '').trim().toLowerCase();
+  if (!key) return '';
+  if (typeof t === 'function' && Object.prototype.hasOwnProperty.call(QUALITY_LABELS, key)) {
+    return t(`quality.${key}`, QUALITY_LABELS[key]);
+  }
+  return QUALITY_LABELS[key] || String(value);
+}
+
 export const RESOLUTION_TIER_LABELS = {
   '1k': '1K',
   '2k': '2K',
@@ -101,13 +110,16 @@ export function resultExtension(url, fallback = 'png') {
   return fallback === 'jpeg' ? 'jpg' : fallback;
 }
 
-export function formatHistoryTime(value) {
+export function formatHistoryTime(value, language = '') {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('zh-CN', {
+  const resolvedLang = String(language || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || 'zh-CN');
+  const locale = resolvedLang.toLowerCase().startsWith('en') ? 'en-US' : 'zh-CN';
+  return date.toLocaleString(locale, {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    hour12: false
   });
 }

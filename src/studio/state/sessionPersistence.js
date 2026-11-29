@@ -142,10 +142,12 @@ export function createCurrentSessionSerializers({
         ? session.videoResults.map((url, index) => sessionUrlForServer(url, persistedVideoResults[index]))
         : [],
       canvasNodes: Array.isArray(session.canvasNodes)
-        ? session.canvasNodes.map((node) => ({
-          ...node,
-          url: sessionUrlForServer(node?.url, node?.persistedUrl)
-        }))
+        ? session.canvasNodes
+          .filter((node) => node && typeof node === 'object')
+          .map((node) => ({
+            ...node,
+            url: sessionUrlForServer(node?.url, node?.persistedUrl)
+          }))
         : [],
       generationQueue
     };
@@ -171,10 +173,12 @@ export function createCurrentSessionSerializers({
         ? normalized.videoResults.map((url, index) => sessionUrlForServer(url, persistedVideoResults[index]))
         : [],
       canvasNodes: Array.isArray(normalized.canvasNodes)
-        ? normalized.canvasNodes.map(({ persistedUrl, ...node }) => ({
-          ...node,
-          url: sessionUrlForServer(node.url, persistedUrl)
-        }))
+        ? normalized.canvasNodes
+          .filter((node) => node && typeof node === 'object')
+          .map(({ persistedUrl, ...node }) => ({
+            ...node,
+            url: sessionUrlForServer(node.url, persistedUrl)
+          }))
         : [],
       generationQueue: Array.isArray(normalized.generationQueue)
         ? normalized.generationQueue.map(serializeGenerationQueueItem).filter(Boolean)

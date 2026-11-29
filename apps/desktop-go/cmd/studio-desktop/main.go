@@ -30,6 +30,10 @@ func flagPassed(name string) bool {
 }
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	remoteFlag := flag.String("remote", "", "Remote Studio URL to connect directly (optional)")
 	dataDirFlag := flag.String("data-dir", "", "Override local workstation data directory")
 	portFlag := flag.Int("port", 0, "Fixed loopback port for local Go engine (0 for auto)")
@@ -48,10 +52,18 @@ func main() {
 			if !*headlessCheck {
 				gui.ShowError("Image Agent Studio - 启动参数错误", msg)
 			}
-			os.Exit(1)
+			return 1
 		}
 		cfg.Mode = config.ModeRemote
 		cfg.RemoteURL = u.String()
+	}
+
+	if !*headlessCheck {
+		releaseInstance, alreadyRunning := acquireSingleInstance(cfg.DataDir)
+		if alreadyRunning {
+			return 0
+		}
+		defer releaseInstance()
 	}
 
 	port := cfg.LocalPort
@@ -90,7 +102,7 @@ func main() {
 	if *headlessCheck {
 		if _, _, err := ensureLocalEngine(); err != nil {
 			fmt.Fprintf(os.Stderr, "本地工作站引擎启动失败：%v\n", err)
-			os.Exit(1)
+			return 1
 		}
 		engMu.Lock()
 		eng := activeEng
@@ -98,11 +110,11 @@ func main() {
 		summary, err := runHeadlessSelfCheck(eng)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "headless self-check failed: %v\n", err)
-			os.Exit(1)
+			return 1
 		}
 		enc, _ := json.MarshalIndent(summary, "", "  ")
 		fmt.Println(string(enc))
-		return
+		return 0
 	}
 
 	if cfg.Mode == config.ModeLocal {
@@ -110,15 +122,16 @@ func main() {
 			msg := fmt.Sprintf("本地工作站引擎启动失败：%v", err)
 			fmt.Fprintln(os.Stderr, msg)
 			gui.ShowError("Image Agent Studio - 引擎启动失败", msg)
-			os.Exit(1)
+			return 1
 		}
 	}
 
 	if err := gui.Run(cfg, ensureLocalEngine, stopLocalEngine, version); err != nil {
 		fmt.Fprintf(os.Stderr, "desktop GUI error: %v\n", err)
 		gui.ShowError("Image Agent Studio - 桌面端错误", fmt.Sprintf("桌面端界面异常退出：\n%v", err))
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }
 
 func runHeadlessSelfCheck(eng *engine.LocalEngine) (map[string]any, error) {

@@ -8,6 +8,12 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
+)
+
+const (
+	maxPublicCommunityPerUser = 50
+	maxPublicCommunityGlobal  = 2000
 )
 
 func (u *UserStore) ReadCommunityPrompts(userDir string) ([]map[string]any, error) {
@@ -60,19 +66,40 @@ func (u *UserStore) CommunityRoot() string {
 	return filepath.Join(u.cfg.DataDir, "community")
 }
 
-func (u *UserStore) ListPublicCommunityPrompts(auth AuthContext) ([]map[string]any, error) {
-	if auth.UserKey == "" {
-		return []map[string]any{}, nil
-	}
+func (u *UserStore) invalidatePublicCommunityCache() {
+	u.pubCacheMu.Lock()
+	u.pubCacheMod = time.Time{}
+	u.pubCacheDocs = nil
+	u.pubCacheMu.Unlock()
+}
+
+func (u *UserStore) loadPublicCommunityDocs() ([]map[string]any, error) {
 	root := u.CommunityRoot()
-	entries, err := os.ReadDir(root)
+	dirInfo, err := os.Stat(root)
 	if os.IsNotExist(err) {
-		return []map[string]any{}, nil
+		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	var items []map[string]any
+	mod := dirInfo.ModTime()
+
+	u.pubCacheMu.Lock()
+	if !u.pubCacheMod.IsZero() && u.pubCacheMod.Equal(mod) && u.pubCacheDocs != nil {
+		cached := u.pubCacheDocs
+		u.pubCacheMu.Unlock()
+		return cached, nil
+	}
+	u.pubCacheMu.Unlock()
+
+	entries, err := os.ReadDir(root)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var docs []map[string]any
 	for _, entry := range entries {
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
 			continue
@@ -89,11 +116,33 @@ func (u *UserStore) ListPublicCommunityPrompts(auth AuthContext) ([]map[string]a
 		if err := json.Unmarshal(raw, &doc); err != nil || doc == nil {
 			continue
 		}
+		docs = append(docs, doc)
+	}
+	sort.Slice(docs, func(i, j int) bool {
+		ii, _ := docs[i]["item"].(map[string]any)
+		jj, _ := docs[j]["item"].(map[string]any)
+		return strField(ii, "createdAt") > strField(jj, "createdAt")
+	})
+
+	u.pubCacheMu.Lock()
+	u.pubCacheMod = mod
+	u.pubCacheDocs = docs
+	u.pubCacheMu.Unlock()
+	return docs, nil
+}
+
+func (u *UserStore) ListPublicCommunityPrompts(auth AuthContext) ([]map[string]any, error) {
+	if auth.UserKey == "" {
+		return []map[string]any{}, nil
+	}
+	docs, err := u.loadPublicCommunityDocs()
+	if err != nil {
+		return nil, err
+	}
+	items := make([]map[string]any, 0, len(docs))
+	for _, doc := range docs {
 		items = append(items, publicCommunityView(doc, auth.UserKey))
 	}
-	sort.Slice(items, func(i, j int) bool {
-		return strField(items[i], "createdAt") > strField(items[j], "createdAt")
-	})
 	return items, nil
 }
 
@@ -102,6 +151,24 @@ func (u *UserStore) PublishPublicCommunityPrompt(auth AuthContext, item map[stri
 	if !shareIDPattern.MatchString(id) {
 		return nil, errAPI(http.StatusNotFound, "COMMUNITY_PROMPT_NOT_FOUND", "")
 	}
+	docs, _ := u.loadPublicCommunityDocs()
+	ownedCount := 0
+	alreadyExists := false
+	for _, d := range docs {
+		it, _ := d["item"].(map[string]any)
+		if strField(it, "id") == id {
+			alreadyExists = true
+		}
+		if strField(d, "ownerKey") == auth.UserKey {
+			ownedCount++
+		}
+	}
+	if !alreadyExists {
+		if len(docs) >= maxPublicCommunityGlobal || ownedCount >= maxPublicCommunityPerUser {
+			return nil, errAPI(http.StatusTooManyRequests, "COMMUNITY_PROMPT_QUOTA_EXCEEDED", "")
+		}
+	}
+
 	unlock := u.pubLocks.Acquire(id)
 	defer unlock()
 
@@ -148,6 +215,7 @@ func (u *UserStore) PublishPublicCommunityPrompt(auth AuthContext, item map[stri
 		_ = os.RemoveAll(targetDir)
 		return nil, err
 	}
+	u.invalidatePublicCommunityCache()
 	return publicCommunityView(doc, auth.UserKey), nil
 }
 
@@ -163,13 +231,15 @@ func (u *UserStore) WithdrawPublicCommunityPrompt(auth AuthContext, id string) e
 		return errAPI(http.StatusNotFound, "COMMUNITY_PROMPT_NOT_FOUND", "")
 	}
 	var doc map[string]any
-	if err := json.Unmarshal(raw, &doc); err != nil || strField(doc, "ownerKey") != auth.UserKey {
+	isAdmin := auth.User != nil && auth.User.Role == "admin"
+	if err := json.Unmarshal(raw, &doc); err != nil || (!isAdmin && strField(doc, "ownerKey") != auth.UserKey) {
 		return errAPI(http.StatusNotFound, "COMMUNITY_PROMPT_NOT_FOUND", "")
 	}
 	if err := os.Remove(metaPath); err != nil {
 		return err
 	}
 	_ = os.RemoveAll(filepath.Join(u.CommunityRoot(), "assets", id))
+	u.invalidatePublicCommunityCache()
 	return nil
 }
 
@@ -231,6 +301,7 @@ func (u *UserStore) ReactPublicCommunityPrompt(auth AuthContext, id, action stri
 	if err := atomicWriteJSON(metaPath, doc); err != nil {
 		return nil, true, err
 	}
+	u.invalidatePublicCommunityCache()
 	return publicCommunityView(doc, auth.UserKey), true, nil
 }
 

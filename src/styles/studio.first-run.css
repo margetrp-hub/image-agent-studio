@@ -336,10 +336,12 @@
 
 .firstRunPrimary {
   margin-left: auto;
+  border: 1px solid transparent;
   background: var(--studio-cta-bg, var(--studio-primary)) !important;
   color: var(--studio-on-primary, #fff) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+.firstRunDialog :is(button, a):focus-visible { outline: 2px solid var(--studio-primary); outline-offset: 2px; }
 
 @keyframes firstRunFade {
   from { opacity: 0; }
@@ -406,8 +408,8 @@
 }
 
 .firstRunPresets {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
@@ -420,12 +422,10 @@
 .firstRunPresetChip,
 .firstRunStarterChip {
   min-height: 34px !important;
-  padding: 0 10px !important;
+  padding: 0 12px !important;
   justify-content: center;
   text-align: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   border: 1px solid var(--studio-border) !important;
   border-radius: 999px !important;
   background: var(--studio-surface-soft) !important;
@@ -434,9 +434,8 @@
   font-weight: 600 !important;
 }
 
-.firstRunPresetChip:last-child:nth-child(4n + 3) {
-  grid-column: span 2;
-}
+.firstRunPresetChip { flex: 1 0 auto; }
+.firstRunStarterChip { overflow: hidden; text-overflow: ellipsis; }
 
 .firstRunPresetChip:hover,
 .firstRunStarterChip:hover {
