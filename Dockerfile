@@ -100,7 +100,7 @@ EXPOSE 8787
 
 CMD ["node", "scripts/image-agent-studio-history-service.mjs"]
 
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS server-go-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS server-go-builder
 
 ARG TARGETOS=linux
 ARG TARGETARCH
