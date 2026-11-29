@@ -241,7 +241,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
     return (window.location.protocol === "http:" || window.location.protocol === "https:") && (h === "127.0.0.1" || h === "localhost");
   }
   function callHost(action, payload) {
-    return _hostCall.call(window, hostNonce, action, payload ? _stringify(payload) : "").then(function(raw) {
+    return _hostCall(hostNonce, action, payload ? _stringify(payload) : "").then(function(raw) {
       return _parse(raw);
     });
   }
@@ -348,6 +348,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
     });
   }
   window.addEventListener("keydown", function(e) {
+    if (!e.isTrusted) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "D" || e.key === "d")) {
       e.preventDefault();
       openSwitcher();

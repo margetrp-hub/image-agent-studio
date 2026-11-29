@@ -274,6 +274,10 @@ func (u *UserStore) StoreResultURL(userDir, recordID, value string, index int) (
 		}
 		return u.WriteAssetBuffer(userDir, recordID, buf, mime, index)
 	}
+	lowerVal := strings.ToLower(val)
+	if !strings.HasPrefix(lowerVal, "http://") && !strings.HasPrefix(lowerVal, "https://") {
+		return "", nil
+	}
 	if len(val) > 2000 {
 		val = val[:2000]
 	}

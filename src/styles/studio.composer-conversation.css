@@ -81,10 +81,6 @@
   pointer-events: none !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerHeaderActions {
-  gap: 8px !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
   border: 0 !important;
   background:
@@ -141,111 +137,6 @@
   background: transparent !important;
   box-shadow: none !important;
   scrollbar-gutter: stable !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionHead {
-  min-height: 0 !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  border: 0 !important;
-  background: transparent !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionHead strong {
-  color: var(--studio-text) !important;
-  font-size: 13px !important;
-  font-weight: 920 !important;
-  line-height: 1.25 !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionHead span {
-  display: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionHead button {
-  min-height: 30px !important;
-  padding: 0 10px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-  white-space: nowrap !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections {
-  max-height: none !important;
-  padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 7px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks div,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections section {
-  min-height: 0 !important;
-  max-height: none !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: 82px minmax(0, 1fr) !important;
-  gap: 10px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks div span,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections section b,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptBox > span {
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  line-height: 1.45 !important;
-  letter-spacing: 0 !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks div p,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections section p,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptBox p {
-  min-width: 0 !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
-  line-height: 1.62 !important;
-  white-space: pre-wrap !important;
-  word-break: break-word !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptBox {
-  min-height: 0 !important;
-  max-height: none !important;
-  padding: 10px 0 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 7px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-top: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
@@ -363,14 +254,6 @@
   width: 58px !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerReferenceParamButton {
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  padding: 0 10px !important;
-  gap: 6px !important;
-}
-
 @media (max-width: 760px) {
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded) {
@@ -422,41 +305,6 @@
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptBlocks {
-  display: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptBox {
-  padding: 0 !important;
-  border: 0 !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptBox > span {
-  display: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections {
-  padding: 0 !important;
-  gap: 6px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections section {
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 2px !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .finalPromptSections section b {
-  display: block !important;
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  line-height: 1.35 !important;
-  white-space: nowrap !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionHead {
-  padding: 0 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionActions {
@@ -1007,11 +855,6 @@
   border-radius: 13px !important;
 }
 
-.studioLayout .creationDesk .paramRail button span:not(.paramRailBadge) {
-  font-size: 10px !important;
-  line-height: 1.05 !important;
-}
-
 .studioLayout .creationDesk .paramRail button.active {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 13%, var(--studio-surface-strong)), color-mix(in srgb, var(--studio-primary) 8%, var(--studio-surface-soft))) !important;
@@ -1039,106 +882,6 @@
     0 22px 58px rgba(15, 23, 42, 0.14),
     inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent) !important;
   animation: studioSoftPanelIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-
-.studioLayout .creationDesk .paramDrawerHead {
-  min-height: 34px !important;
-  margin: 0 !important;
-  padding-bottom: 10px !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent) !important;
-}
-
-.studioLayout .creationDesk .paramDrawerHead strong {
-  font-size: 14px !important;
-  line-height: 1.15 !important;
-}
-
-.studioLayout .creationDesk .paramDrawerHead button {
-  width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  border-radius: 11px !important;
-}
-
-.studioLayout .creationDesk .paramDrawerBody {
-  gap: 12px !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramField,
-.studioLayout .creationDesk .paramDrawer .paramRange {
-  gap: 8px !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramField span,
-.studioLayout .creationDesk .paramDrawer .paramRange span,
-.studioLayout .creationDesk .paramDrawer .paramHint {
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  line-height: 1.45 !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramField select {
-  height: 40px !important;
-  padding: 0 12px !important;
-  border-radius: 12px !important;
-  font-size: 12px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 84%, var(--studio-surface-soft)) !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramSegment {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramSegment button {
-  min-width: 0 !important;
-  min-height: 38px !important;
-  height: auto !important;
-  padding: 8px 10px !important;
-  border-radius: 12px !important;
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  white-space: normal !important;
-}
-
-.studioLayout .creationDesk .paramDrawer-size .paramSegment button {
-  min-height: 48px !important;
-  align-content: center !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramSegment button.active {
-  border-color: color-mix(in srgb, var(--studio-primary) 48%, var(--studio-border)) !important;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-strong)), color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-soft))) !important;
-  color: var(--studio-primary) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--studio-primary) 18%, transparent) !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramRange {
-  padding: 12px !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 72%, transparent) !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramRange input {
-  accent-color: var(--studio-primary) !important;
-}
-
-.studioLayout .creationDesk .paramDrawer .paramRange strong {
-  min-width: 26px !important;
-  text-align: right !important;
-  font-size: 14px !important;
-}
-
-.studioLayout .creationDesk .paramDrawerGenerate {
-  min-height: 42px !important;
-  margin-top: 2px !important;
-  border-radius: 14px !important;
-  font-size: 13px !important;
-  line-height: 1.2 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
@@ -2106,35 +1849,6 @@
   min-height: 0 !important;
   max-height: none !important;
   overflow: hidden !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText p {
-  min-height: 0 !important;
-  max-height: 30px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: auto minmax(0, 1fr) !important;
-  gap: 6px !important;
-  overflow: hidden !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText p:nth-child(n + 2) {
-  display: none !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText b,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText em {
-  display: inline !important;
-  margin: 0 !important;
-  white-space: nowrap !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionText span,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .promptSuggestion .promptSuggestionPlain {
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
 }
 
 .creationDesk.composerOpen .composerLivePulse {

@@ -176,50 +176,9 @@
   display: none !important;
 }
 
-.casePreviewHint {
-  position: absolute !important;
-  right: 8px !important;
-  bottom: 8px !important;
-  z-index: 2 !important;
-  min-height: 22px !important;
-  padding: 0 8px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 90%, transparent) !important;
-  color: var(--studio-primary) !important;
-  font-size: 11px !important;
-  font-weight: 950 !important;
-  opacity: 0 !important;
-  transform: translateY(4px) !important;
-  transition: opacity 150ms ease, transform 150ms ease !important;
-}
-
-.caseTile:hover .casePreviewHint,
-.caseTile.selected .casePreviewHint {
-  opacity: 1 !important;
-  transform: translateY(0) !important;
-}
-
-.gallerySelectionPreview {
-  min-height: 154px !important;
-  grid-template-columns: 168px minmax(0, 1fr) auto !important;
-}
-
-.gallerySelectionMedia {
-  width: 168px !important;
-  height: 126px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 86%, transparent) !important;
-}
-
 .gallerySelectionPreviewButton,
 .caseTileMain .caseMedia {
   cursor: zoom-in !important;
-}
-
-.gallerySelectionPreviewButton {
-  padding: 0 !important;
-  border: 0 !important;
 }
 
 .gallerySelectionPreviewButton:hover img,
@@ -271,11 +230,6 @@
 }
 
 /* Studio cleanup: hide the legacy right-side parameter rail and keep one parameter entry surface. */
-.studioLayout .creationDesk .paramRail,
-.studioLayout .creationDesk .paramDrawer {
-  display: none !important;
-  pointer-events: none !important;
-}
 
 /* Give the bottom composer enough width so the parameter shelf can wrap instead of turning into a drag strip. */
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
@@ -353,10 +307,6 @@
   min-height: 84px !important;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.primary {
-  grid-area: primary !important;
-}
-
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.secondary {
   grid-area: secondary !important;
 }
@@ -378,14 +328,6 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerCountField {
   min-width: 148px !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerReferenceParamButton {
-  grid-area: reference !important;
-  min-width: 96px !important;
-  min-height: 88px !important;
-  height: auto !important;
-  align-self: stretch !important;
 }
 
 @media (max-width: 900px) {

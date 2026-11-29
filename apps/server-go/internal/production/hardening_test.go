@@ -683,3 +683,41 @@ func TestLocalAuthModeCORSBlocksExternalOrigins(t *testing.T) {
 		t.Fatalf("expected 204 for loopback preflight in local mode, got %d", localRec.Code)
 	}
 }
+
+func TestStoreResultURLRejectsDangerousSchemes(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "scheme-test")
+
+	if got, err := store.StoreResultURL(userDir, "rec-1", "javascript:alert(1)", 0); err != nil || got != "" {
+		t.Fatalf("expected javascript URL rejected cleanly, got %q err=%v", got, err)
+	}
+	if got, err := store.StoreResultURL(userDir, "rec-1", "file:///etc/passwd", 0); err != nil || got != "" {
+		t.Fatalf("expected file URL rejected cleanly, got %q err=%v", got, err)
+	}
+	if got, err := store.StoreResultURL(userDir, "rec-1", "https://cdn.example.com/a.png", 0); err != nil || got != "https://cdn.example.com/a.png" {
+		t.Fatalf("expected https URL preserved, got %q err=%v", got, err)
+	}
+}
+
+func TestGenerationJobRejectsPrivateProviderURLBeforeEnqueue(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.LocalWorkspaceToken = "hardening-local-token"
+	cfg.AllowPrivateProviderURLs = false
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	body := []byte(`{"prompt":"test","gatewayBaseUrl":"http://169.254.169.254/v1","apiKey":"sk-test-token","request":{"prompt":"test","providerId":"openai-compatible","model":"gpt-image-2"}}`)
+	req := httptest.NewRequest(http.MethodPost, "/studio-api/generation-jobs", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+cfg.LocalWorkspaceToken)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 INVALID_PROVIDER_URL when enqueueing metadata IP, got %d body=%s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "INVALID_PROVIDER_URL") {
+		t.Fatalf("expected INVALID_PROVIDER_URL error code, got %s", rec.Body.String())
+	}
+}

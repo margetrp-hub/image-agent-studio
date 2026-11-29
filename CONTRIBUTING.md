@@ -37,9 +37,11 @@ If Go is not installed on your machine, `npm run dev:local` automatically falls 
 Before submitting a Pull Request, verify your changes locally. For rapid iteration, start with the **fast checks (no Chromium required)**:
 
 ```bash
-# 1. Go server & desktop tests + static analysis
+# 1. Go server & desktop tests + static analysis + headless desktop smoke
 cd apps/server-go && go test -count=1 ./... && go vet ./...
 cd ../desktop-go && go test -count=1 ./... && go vet ./...
+# Optional: package and verify Windows desktop executable headlessly without launching WebView2 UI
+npm run package:desktop:go -- --windows-only --headless-check
 
 # 2. Fast headless checks (no browser download needed, finishes in seconds)
 npm run build
@@ -68,7 +70,7 @@ npm run check:local
    - Outbound provider requests in `apps/server-go` must go through `netguard` (`ValidateOutboundURL` + `NewSafeHTTPClient`). Never re-introduce unvalidated `http.DefaultClient` calls or fallback proxies.
    - Never persist raw API keys or tokens into `localStorage`, `records.json`, `session.json`, `jobs.json`, or backups.
    - Never commit real credentials, private deployment domains, `.env`, `data/`, or built executables.
-3. **Architecture boundaries**: Read [docs/architecture-v1.md](./docs/architecture-v1.md) and [docs/NAMING-LINES.md](./docs/NAMING-LINES.md) before altering provider adapters or public copy.
+3. **Architecture boundaries & provider adapters**: Read [docs/architecture-v1.md](./docs/architecture-v1.md), [docs/NAMING-LINES.md](./docs/NAMING-LINES.md), and [docs/adapters/README.md](./docs/adapters/README.md) before altering provider adapters or public copy.
 
 ## Pull Request Process
 

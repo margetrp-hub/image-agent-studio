@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 )
 
 func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Request, parts []string, auth AuthContext, isStream bool) (bool, error) {
@@ -216,6 +218,11 @@ func (s *Server) buildJobAndRuntime(body map[string]any, auth AuthContext) (map[
 		}
 		if rt.APIKey == "" {
 			return nil, jobRuntime{}, errAPI(http.StatusBadRequest, "GENERATION_JOB_API_KEY_REQUIRED", "")
+		}
+		if rt.GatewayBaseURL != "" {
+			if vErr := netguard.ValidateOutboundURL(rt.GatewayBaseURL, s.cfg.AllowPrivateProviderURLs, false); vErr != nil {
+				return nil, jobRuntime{}, errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", vErr.Error())
+			}
 		}
 	}
 	rt.Images = imgs

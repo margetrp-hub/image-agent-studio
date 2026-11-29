@@ -741,11 +741,6 @@
   min-width: 0 !important;
 }
 
-.studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure::before {
-  display: none !important;
-  content: none !important;
-}
-
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton {
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -908,11 +903,6 @@
   display: grid !important;
   justify-self: stretch !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerSessionIdentity {
-  width: 100% !important;
-  max-width: 100% !important;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerHeaderActions {
@@ -1900,11 +1890,6 @@
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerSessionIdentity {
   width: 100% !important;
   max-width: 100% !important;
-}
-
-.studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure::before {
-  display: none !important;
-  content: none !important;
 }
 
 @media (max-width: 760px) {

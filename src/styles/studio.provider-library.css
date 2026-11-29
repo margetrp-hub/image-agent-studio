@@ -530,7 +530,7 @@
 :root[data-theme="dark"] .settingsActions .primaryAction {
   border-color: transparent !important;
   background: var(--studio-cta-bg, #2ca89b) !important;
-  color: #ffffff !important;
+  color: var(--studio-on-primary, #ffffff) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 

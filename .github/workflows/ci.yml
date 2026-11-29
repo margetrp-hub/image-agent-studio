@@ -145,7 +145,7 @@ jobs:
         run: |
           docker volume create studio-ci-data >/dev/null
           docker build --target studio-go-allinone --tag image-agent-studio-allinone:ci .
-          docker run -d --name allinone-ci -v studio-ci-data:/data -p 18080:8080 image-agent-studio-allinone:ci
+          docker run -d --name allinone-ci --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -v studio-ci-data:/data -p 18080:8080 image-agent-studio-allinone:ci
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio-api/health >/dev/null
           curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio/ >/dev/null
           docker restart allinone-ci

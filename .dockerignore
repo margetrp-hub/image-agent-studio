@@ -31,7 +31,11 @@ scripts/google-analytics-oauth.mjs
 scripts/install-style-skill.mjs
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
+!deploy/quickstart/.env.quickstart.example
 npm-debug.log*
 tmp-*.log
 *.zip

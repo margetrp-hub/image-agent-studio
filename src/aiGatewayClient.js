@@ -1,16 +1,3 @@
-import {
-  compactGatewayObject,
-  createImageEditForm,
-  createImagesGenerationBody,
-  createResponsesImageBody,
-  isDirectImageResponsesModel,
-  resolveImageAdapterContext,
-  resolveImageEditAdapterContext,
-  responsesImageParams,
-  selectImageEditModel,
-  selectImageGenerationModel,
-  shouldFallbackToImagesTransport
-} from './gateway/index.js';
 import { authorizedLaunchParams, receiveAuthorizedLaunch } from './studio/auth/authorizedLaunch.js';
 import {
   PROVIDER_SETTINGS_KEY,

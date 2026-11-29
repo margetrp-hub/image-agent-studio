@@ -27,7 +27,6 @@ import {
   bootstrapEmbeddedSession,
   clearSession,
   ensureDesktopWorkspaceToken,
-  getConfiguredBaseUrls,
   getLoginUrl,
   isEmbeddedStudioLaunch,
   loadProviderSettings,
@@ -41,23 +40,20 @@ import {
   WORKSPACES,
   buildCategoryGroups,
   categoryLabel,
-  connectionReady,
-  revokeBlobUrls
+  connectionReady
 } from './studio/util/studioHelpers.js';
 import { CreationDesk } from './studio/components/CreationDesk.jsx';
 import { StudioAppModals } from './studio/components/StudioModalHost.jsx';
 import { createTranslator, loadStudioLanguage, nextLanguage, saveStudioLanguage, SUPPORTED_LANGUAGES } from './studio/i18n.js';
 import {
-  deleteHistoryItem,
   historyScopeFromIdentity,
   mergeHistoryRecords
 } from './studio/storage/index.js';
-import { enqueueProtectedImageTask } from './studio/util/assets.js';
 import { CURRENT_PROJECT_QUEUE_STATUSES } from './studio/util/generationJobs.js';
 import { templateKey } from './studio/util/formatters.js';
 import { hasMeaningfulSessionContent } from './studio/util/sessionPredicates.js';
 import { LeftRail } from './studio/components/leftRail.jsx';
-import { apiKeyDisplay, apiKeyMeta, maskApiKey, providerLabel, usesGatewayAccount } from './studio/util/providerSettings.js';
+import { apiKeyDisplay, providerLabel } from './studio/util/providerSettings.js';
 import {
   assistantConfigForLibrary,
   createProviderProfileId,
@@ -69,29 +65,25 @@ import {
   upsertProviderProfile
 } from './studio/util/providerLibrary.js';
 import { saveFirstRunState, shouldOpenFirstRun } from './studio/util/firstRun.js';
-import { hasLibraryPreviewImage } from './studio/util/templates.js';
 import { platformModelOptions, platformModelSupports, platformProviderSettings } from './studio/providers/platformCatalog.js';
 import { usePlatformCatalog } from './studio/providers/usePlatformCatalog.js';
-import { resolveProviderRequest, syncGatewayModels } from './studio/generation/modelSync.js';
+import { syncGatewayModels } from './studio/generation/modelSync.js';
 import { Topbar } from './studio/components/topbar.jsx';
-import { buildCommunityInspirationDraft, prepareCommunityInspirationDraft, prepareShareImage } from './studio/util/share.js';
-import { currentSessionProject, groupHistorySessions, safeImageCandidate } from './studio/util/historyView.js';
+import { buildCommunityInspirationDraft, prepareShareImage } from './studio/util/share.js';
+import { currentSessionProject } from './studio/util/historyView.js';
 import { buildHistoryInspirationCases, mergeHistoryInspirationCases } from './studio/util/historyInspiration.js';
-import { payloadUsageSummary } from './studio/util/billing.js';
 import { clearDraft, loadDraft } from './studio/storage/draftStorage.js';
 import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
 import { loadTemplateFavorites, saveTemplateFavorites } from './studio/storage/templateFavoritesStorage.js';
-import { EMPTY_SITE_DATA, mergeSiteData, normalizeLibraryPayload } from './studio/util/library.js';
+import { EMPTY_SITE_DATA, normalizeLibraryPayload } from './studio/util/library.js';
 import { createGatewayClient, createHistoryClient } from './studio/runtime/clients.js';
 import { buildLibrarySearchIndex, searchLibraryIndex } from './studio/util/librarySearch.js';
 import {
   FALLBACK_VIDEO_INSPIRATIONS,
   HISTORY_PAGE_SIZE,
   IMAGE_GENERATION_ROUTE_LABEL,
-  INITIAL_TEMPLATE_LIMIT,
   LOCAL_HISTORY_LIMIT,
   PROMPT_PRESETS,
-  TEMPLATE_PAGE_SIZE,
   clearCurrentSessionCache,
   clearPersistedHistory,
   deletePersistedHistory,

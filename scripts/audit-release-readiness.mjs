@@ -38,6 +38,46 @@ function dockerDaemonAvailable() {
   }
 }
 
+function goToolchainAvailable() {
+  try {
+    run('go', ['version']);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function goTest(relDir) {
+  try {
+    run('go', ['test', '-count=1', './...'], { cwd: relDir, stdio: 'inherit' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (goToolchainAvailable()) {
+  add(
+    'Go server tests (apps/server-go)',
+    goTest('apps/server-go') ? 'pass' : 'fail',
+    'go test -count=1 ./... inside apps/server-go (production SQLite WAL, netguard, httpapi).',
+    'cd apps/server-go && go test -count=1 ./...'
+  );
+  add(
+    'Go desktop tests (apps/desktop-go)',
+    goTest('apps/desktop-go') ? 'pass' : 'fail',
+    'go test -count=1 ./... inside apps/desktop-go (bridge, config, engine).',
+    'cd apps/desktop-go && go test -count=1 ./...'
+  );
+} else {
+  add(
+    'Go server & desktop tests',
+    'blocked',
+    'Go toolchain not found on PATH; server-go and desktop-go tests were skipped.',
+    'cd apps/server-go && go test -count=1 ./...'
+  );
+}
+
 add(
   'local pre-release gate',
   npmScript('check:local') ? 'pass' : 'fail',

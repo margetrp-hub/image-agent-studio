@@ -117,14 +117,9 @@
   white-space: nowrap;
 }
 
-.creationDesk.composerOpen .composerSessionContext {
-  max-width: 280px !important;
-  min-height: 24px !important;
-}
 
-.creationDesk.composerOpen .composerSessionContext span {
-  max-width: 132px !important;
-}
+
+
 
 .creationDesk.composerOpen .composerPanelHead {
   overflow: hidden;
@@ -141,16 +136,9 @@
   max-width: 100% !important;
 }
 
-.creationDesk.composerOpen .composerSessionContext {
-  min-width: 0 !important;
-  max-width: clamp(120px, 24vw, 280px) !important;
-  overflow: hidden;
-}
 
-.creationDesk.composerOpen .composerSessionContext span {
-  min-width: 0 !important;
-  max-width: 96px !important;
-}
+
+
 
 .creationDesk.composerOpen .composerThread {
   padding: 0 2px 2px !important;
@@ -237,10 +225,7 @@
   min-width: 40px !important;
 }
 
-.creationDesk.composerOpen .composerAssistantAction span,
-.creationDesk.composerOpen .composerGenerateAction span {
-  display: none !important;
-}
+
 
 .creationDesk.composerOpen .composerParamShelf,
 .creationDesk.composerOpen .composerParamShelf.isCollapsed {
@@ -566,9 +551,7 @@
   opacity: 0.92;
 }
 
-.creationDesk.composerOpen .composerSessionContext {
-  max-width: min(360px, 38vw);
-}
+
 
 .creationDesk.composerOpen .composerPromptRow {
   min-height: 56px !important;
@@ -610,10 +593,7 @@
   align-self: end;
 }
 
-.creationDesk.composerOpen .composerAssistantAction span,
-.creationDesk.composerOpen .composerGenerateAction span {
-  display: none !important;
-}
+
 
 .creationDesk.composerOpen .composerParamSummary {
   min-height: 28px !important;
@@ -756,60 +736,19 @@
   gap: 8px !important;
 }
 
-.creationDesk.composerOpen .promptBlocks {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
 
-.creationDesk.composerOpen .promptBlocks div {
-  min-height: 52px !important;
-  max-height: 76px !important;
-  overflow: hidden !important;
-}
 
-.creationDesk.composerOpen .finalPromptBox {
-  gap: 6px !important;
-}
 
-.creationDesk.composerOpen .finalPromptSections {
-  max-height: 132px;
-  padding: 7px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  overflow: auto;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--studio-surface-strong) 86%, transparent);
-}
 
-.creationDesk.composerOpen .finalPromptSections section {
-  min-width: 0;
-  padding: 7px 8px;
-  display: grid;
-  gap: 4px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--studio-surface-soft) 72%, transparent);
-}
 
-.creationDesk.composerOpen .finalPromptSections b {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--studio-primary);
-  font-size: 10px;
-  font-weight: 950;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.creationDesk.composerOpen .finalPromptSections p {
-  max-height: 42px !important;
-  margin: 0;
-  overflow: auto;
-  font-size: 11px !important;
-  line-height: 1.42 !important;
-}
+
+
+
+
+
+
+
 
 .creationDesk.composerOpen .promptSuggestionActions {
   padding-top: 2px;
@@ -831,32 +770,13 @@
   overflow: auto !important;
 }
 
-.creationDesk.composerOpen .promptSuggestion .finalPromptBox {
-  min-height: 58px !important;
-  max-height: 96px !important;
-  padding: 6px 8px !important;
-  display: grid !important;
-  gap: 4px !important;
-  overflow: auto !important;
-  border-radius: 12px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 78%, transparent) !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks {
-  max-height: 126px !important;
-  overflow: hidden !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks div {
-  min-height: 48px !important;
-  max-height: 60px !important;
-  padding: 6px 8px !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks p {
-  max-height: 34px !important;
-  overflow: hidden !important;
-}
+
+
+
+
 
 /* Final lock for the prompt suggestion card: visible, compact, and scroll-safe. */
 .creationDesk.composerOpen .composerThread .promptSuggestion.composerMessage {
@@ -876,11 +796,7 @@
   overflow: hidden !important;
 }
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks {
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: hidden !important;
-}
+
 
 .creationDesk.composerOpen .promptSuggestion .promptSuggestionActions {
   min-height: 28px !important;
@@ -934,10 +850,7 @@
   font-size: 10px !important;
 }
 
-.creationDesk.composerOpen .composerSessionContext {
-  transform: scale(0.96);
-  transform-origin: right center;
-}
+
 
 .creationDesk.composerOpen .composerPromptRow,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
@@ -1399,17 +1312,9 @@
   min-width: 0 !important;
 }
 
-.creationDesk.composerOpen .composerSessionContext {
-  max-width: min(420px, 46vw) !important;
-}
 
-.creationDesk.composerOpen .composerSessionContext span,
-.creationDesk.composerOpen .composerSessionContext em {
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
+
+
 
 .creationDesk.composerOpen .composerAssistantAction span,
 .creationDesk.composerOpen .composerGenerateAction span {
@@ -1533,16 +1438,7 @@
   color: var(--studio-muted) !important;
 }
 
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerSessionContext,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerSessionContext {
-  max-width: min(520px, 45vw) !important;
-  height: 24px !important;
-  padding: 0 8px !important;
-  gap: 6px !important;
-  transform: none !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 8%, transparent) !important;
-}
+
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow,
@@ -1886,18 +1782,7 @@
   white-space: nowrap !important;
 }
 
-.creationDesk.composerOpen .composerSessionContext,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerSessionContext,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerSessionContext {
-  justify-self: end !important;
-  max-width: min(360px, 38vw) !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 8px !important;
-  gap: 6px !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 8%, transparent) !important;
-}
+
 
 .creationDesk.composerOpen .composerThread {
   grid-row: 2 !important;
@@ -2296,54 +2181,17 @@
   box-shadow: none !important;
 }
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead {
-  min-height: 28px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead strong {
-  font-size: 12px !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead span {
-  display: none !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks,
-.creationDesk.composerOpen .promptSuggestion .finalPromptSections {
-  max-height: 92px !important;
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  overflow: auto !important;
-  border: 0 !important;
-  background: transparent !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks div,
-.creationDesk.composerOpen .promptSuggestion .finalPromptSections section {
-  min-height: 44px !important;
-  max-height: 64px !important;
-  padding: 6px 7px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 54%, transparent) !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 58%, transparent) !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .finalPromptBox {
-  min-height: 0 !important;
-  max-height: 106px !important;
-  padding: 0 !important;
-  gap: 6px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  background: transparent !important;
-}
+
+
+
+
+
+
 
 .creationDesk.composerOpen .promptSuggestion .promptSuggestionActions {
   min-height: 26px !important;

@@ -26,7 +26,7 @@ Response (`200 OK`):
 ```json
 {
   "ok": true,
-  "serviceVersion": "1.0.31",
+  "serviceVersion": "1.0.34",
   "authMode": "standalone",
   "readOnly": true,
   "user": { "id": "...", "email": "...", "name": "..." },

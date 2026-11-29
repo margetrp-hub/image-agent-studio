@@ -88,11 +88,6 @@
   gap: 4px !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPanelTitle strong {
-  font-size: 15px !important;
-  line-height: 1.12 !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPanelTitle span {
   max-width: 100% !important;
   overflow: hidden !important;
@@ -312,11 +307,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77)) !important;
   color: #fff !important;
   box-shadow: 0 16px 30px color-mix(in srgb, var(--studio-primary) 26%, transparent) !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction:hover,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction:hover {
-  transform: translateY(-1px) !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction span,
@@ -759,19 +749,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   color: var(--studio-muted) !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMessageBubble {
-  min-width: 0 !important;
-  display: grid !important;
-  gap: 8px !important;
-  justify-items: start !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMessage.user .composerMessageBubble {
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  justify-items: end !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMessage p,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMessageBubble p {
   min-width: 0 !important;
@@ -827,13 +804,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   line-height: 1.3 !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead small,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionFinalLabel {
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  line-height: 1.35 !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
   max-height: 118px !important;
   padding-right: 3px !important;
@@ -853,10 +823,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   gap: 10px !important;
   align-items: center !important;
   border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 28%, transparent) !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p:last-child {
-  border-bottom: 0 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText b,
@@ -912,10 +878,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   gap: 12px !important;
   align-items: start !important;
   border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 30%, transparent) !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p:last-child {
-  border-bottom: 0 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText em,
@@ -1105,11 +1067,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--studio-surface-strong) 96%, transparent), color-mix(in srgb, var(--studio-surface-soft) 82%, transparent)) !important;
   color: var(--studio-text-strong) !important;
-}
-
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction:hover,
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction:hover {
-  transform: translateY(-1px) !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction:active,

@@ -160,4 +160,10 @@ func TestBridgeInitScriptHidesSwitchModeAndPassesNonceLocally(t *testing.T) {
 	if !strings.Contains(script, "Object.freeze") || !strings.Contains(script, "Object.defineProperty") {
 		t.Fatalf("expected frozen non-configurable studioDesktop bridge")
 	}
+	if strings.Contains(script, "_hostCall.call(") {
+		t.Fatalf("bridge script must invoke _hostCall directly instead of Function.prototype.call")
+	}
+	if !strings.Contains(script, "if (!e.isTrusted) return;") {
+		t.Fatalf("bridge keydown shortcut must ignore untrusted synthetic events")
+	}
 }

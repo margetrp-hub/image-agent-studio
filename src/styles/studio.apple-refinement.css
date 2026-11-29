@@ -64,13 +64,13 @@ html, body { background: var(--studio-bg) !important; color: var(--studio-text);
 .studioLayout { --studio-shell-gap: 0px !important; --studio-radius-shell: 0px !important; --studio-radius-panel: 12px !important; --studio-radius-card: 10px !important; --studio-radius-field: 9px !important; --studio-radius-control: 9px !important; padding: 0 !important; gap: 0 !important; background: var(--studio-bg) !important; }
 .studioTopbar { height: 52px !important; padding: 0 16px !important; border-bottom: 1px solid var(--studio-border) !important; background: var(--studio-surface-strong) !important; box-shadow: none !important; }
 .templateRail { border: 0 !important; border-right: 1px solid var(--studio-border) !important; border-radius: 0 !important; background: var(--studio-surface-strong) !important; box-shadow: none !important; backdrop-filter: none !important; }
-.studioLayout .creationDesk { border: 0 !important; border-radius: 0 !important; background: var(--studio-bg) !important; box-shadow: none !important; }
+
 .studioLayout .creationDesk .workPreview.infiniteCanvas { border-radius: 0 !important; }
 .workbenchTopUtilityBtn, .mobileMenuButton { min-height: 34px !important; height: 34px !important; padding: 0 10px !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; color: var(--studio-muted) !important; font-size: 12.5px !important; font-weight: 550 !important; }
 .workbenchTopUtilityBtn:hover, .mobileMenuButton:hover { background: var(--studio-surface-soft) !important; color: var(--studio-text-strong) !important; }
 .mobileMenuButton { display: none !important; width: 34px !important; padding: 0 !important; justify-content: center !important; }
 .mobileRailBackdrop { display: none; }
-.sideProjectIndex { display: none !important; }
+
 .sideProjectItem { border: 0 !important; }
 .graphNode:not(.selected):not(:hover) .canvasNodeContinue { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) {
@@ -343,8 +343,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
   white-space: normal !important;
   overflow-wrap: anywhere !important;
 }
-
-
 
 @media (min-width: 861px) {
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,

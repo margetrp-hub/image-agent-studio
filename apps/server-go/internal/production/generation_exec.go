@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -48,7 +49,9 @@ func (g *GenerationManager) executeImage(ctx context.Context, auth AuthContext, 
 			if stored != "" {
 				urls = append(urls, stored)
 				if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
-					_ = g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored)
+					if recErr := g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored); recErr != nil {
+						slog.Warn("failed to record platform image edit output", "jobId", strField(job, "id"), "error", recErr)
+					}
 				}
 			}
 		}
@@ -88,7 +91,9 @@ func (g *GenerationManager) executeImage(ctx context.Context, auth AuthContext, 
 			if stored != "" {
 				resultURLs = append(resultURLs, stored)
 				if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
-					_ = g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored)
+					if recErr := g.authStore.RecordGenerationOutput(auth.User.ID, strField(job, "id"), stored); recErr != nil {
+						slog.Warn("failed to record platform image generation output", "jobId", strField(job, "id"), "error", recErr)
+					}
 				}
 			}
 		}
@@ -223,7 +228,9 @@ func (g *GenerationManager) executeVideo(ctx context.Context, auth AuthContext, 
 		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_SAVE_FAILED")
 	}
 	if rt.APIKeySource == "platform" && g.authStore != nil && auth.User != nil {
-		_ = g.authStore.RecordGenerationOutput(auth.User.ID, jobID, stored)
+		if recErr := g.authStore.RecordGenerationOutput(auth.User.ID, jobID, stored); recErr != nil {
+			slog.Warn("failed to record platform video generation output", "jobId", jobID, "error", recErr)
+		}
 	}
 	return []string{stored}, []string{taskID}, nil, nil
 }

@@ -5,7 +5,12 @@ function run(command, args, options = {}) {
   execFileSync(command, args, { stdio: 'inherit', ...options });
 }
 
-const composeArgs = ['compose', '--env-file', process.env.STUDIO_ENV_FILE || '.env'];
+const composeArgs = [
+  'compose',
+  ...(process.env.STUDIO_COMPOSE_FILE ? ['-f', process.env.STUDIO_COMPOSE_FILE] : []),
+  '--env-file',
+  process.env.STUDIO_ENV_FILE || '.env'
+];
 const shouldBackup = process.env.STUDIO_SKIP_BACKUP !== 'true';
 const shouldPull = process.env.STUDIO_SKIP_PULL !== 'true';
 

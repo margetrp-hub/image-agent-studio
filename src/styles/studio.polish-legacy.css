@@ -79,10 +79,7 @@
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton:hover img,
-.studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton:focus-visible img {
-  transform: scale(1.035) !important;
-}
+
 
 @media (max-width: 760px) {
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
@@ -175,40 +172,16 @@
 }
 
 /* Canvas edit clarity lock: inline editing should not visually blur nearby nodes. */
-.canvasInlineEditor {
-  background: color-mix(in srgb, var(--studio-surface-strong) 98%, transparent) !important;
-  backdrop-filter: none !important;
-  box-shadow:
-    0 12px 30px rgba(15, 23, 42, 0.14),
-    0 0 0 1px color-mix(in srgb, var(--studio-primary) 16%, transparent) inset !important;
-}
 
-.graphNode.editing {
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--studio-primary) 18%, transparent),
-    0 20px 54px rgba(10, 163, 156, 0.18) !important;
-}
 
-.canvasLinks.hasSelection .canvasLinkGroup.idle .canvasLinkPath,
-.canvasLinks.hasSelection .canvasLinkGroup.idle .canvasLinkJoint,
-.canvasLinks.hasSelection .canvasLinkGroup.idle .canvasLinkLabel {
-  opacity: 0.26 !important;
-}
 
-.canvasLinkGroup.active .canvasLinkPath,
-.canvasLinkGroup.active .canvasLinkJoint {
-  filter: none !important;
-}
+
+
+
 
 /* === merged from studio.polish-concept-composer.css === */
 ﻿/* Concept fidelity final lock: keep the approved wide bottom composer as the last cascade winner. */
-.creationDesk.composerOpen,
-.creationDesk.referencesOpen.composerOpen,
-.creationDesk.composerOpen.composerParamsCollapsed,
-.creationDesk.composerOpen.paramRailCollapsed,
-.creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed {
-  grid-template-rows: minmax(0, 1fr) !important;
-}
+
 
 .creationDesk.composerOpen .bottomComposerBar,
 .creationDesk.referencesOpen.composerOpen .bottomComposerBar,
@@ -258,29 +231,9 @@
     box-shadow 180ms ease !important;
 }
 
-.creationDesk.referencesOpen.composerOpen .bottomComposerBar,
-.creationDesk.referencesOpen.composerOpen .bottomComposerBar.noThread,
-.creationDesk.referencesOpen.composerOpen .bottomComposerBar.noThread.noReferences,
-.creationDesk.referencesOpen.composerOpen .bottomComposerBar.hasThread {
-  left: 50% !important;
-  width: min(1180px, calc(100% - 96px)) !important;
-  min-width: min(860px, calc(100% - 96px)) !important;
-}
 
-.creationDesk.composerOpen .composerPanelHead,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelHead,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelHead {
-  grid-row: 1 !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  gap: 14px !important;
-  align-items: center !important;
-  border: 0 !important;
-  background: transparent !important;
-}
+
+
 
 .creationDesk.composerOpen .composerSessionIdentity,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerSessionIdentity {
@@ -291,86 +244,21 @@
   align-items: center !important;
 }
 
-.creationDesk.composerOpen .composerSessionIcon {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  background:
-    radial-gradient(circle at 72% 24%, color-mix(in srgb, #fff 48%, transparent), transparent 32%),
-    color-mix(in srgb, var(--studio-primary) 13%, var(--studio-surface-soft)) !important;
-  color: var(--studio-primary) !important;
-}
 
-.creationDesk.composerOpen .composerPanelTitle,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle {
-  min-width: 0 !important;
-  display: grid !important;
-  gap: 4px !important;
-}
 
-.creationDesk.composerOpen .composerPanelTitle strong,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle strong,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle strong {
-  color: var(--studio-text-strong) !important;
-  font-size: 16px !important;
-  font-weight: 920 !important;
-  line-height: 1.1 !important;
-}
 
-.creationDesk.composerOpen .composerPanelTitle span,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle span,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle span {
-  display: block !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  color: var(--studio-muted) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
 
-.creationDesk.composerOpen .composerHeaderActions {
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 8px !important;
-}
 
-.creationDesk.composerOpen .composerHeaderPill,
-.creationDesk.composerOpen .composerIconPill {
-  height: 34px !important;
-  min-height: 34px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 70%, transparent) !important;
-  border-radius: 11px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 70%, transparent) !important;
-  color: var(--studio-text) !important;
-  box-shadow: none !important;
-  font-size: 12px !important;
-  font-weight: 760 !important;
-  white-space: nowrap !important;
-}
 
-.creationDesk.composerOpen .composerHeaderPill {
-  padding: 0 12px !important;
-}
 
-.creationDesk.composerOpen .composerIconPill {
-  width: 34px !important;
-  padding: 0 !important;
-}
+
+
+
+
+
+
+
+
 
 .creationDesk.composerOpen .composerHeaderPill:hover,
 .creationDesk.composerOpen .composerIconPill:hover {
@@ -380,432 +268,85 @@
   transform: translateY(-1px) !important;
 }
 
-.creationDesk.composerOpen .composerThread {
-  grid-row: 2 !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  height: 100% !important;
-  padding: 8px 4px 4px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  overflow: auto !important;
-  border: 0 !important;
-  background: transparent !important;
-  scrollbar-width: thin !important;
-}
 
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerThread,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerThread {
-  display: flex !important;
-}
 
-.creationDesk.composerOpen .bottomComposerBar.noThread::after,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences::after {
-  content: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage,
-.creationDesk.composerOpen .composerGenerationCard,
-.creationDesk.composerOpen .promptSuggestion.composerMessage {
-  width: min(760px, 100%) !important;
-  max-width: 100% !important;
-  flex: 0 0 auto !important;
-}
 
-.creationDesk.composerOpen .composerMessage {
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: 36px minmax(0, 1fr) !important;
-  gap: 10px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage > span {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft)) !important;
-  color: var(--studio-primary) !important;
-  font-size: 11px !important;
-  font-weight: 920 !important;
-}
 
-.creationDesk.composerOpen .composerMessage p {
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 10px 0 !important;
-  color: var(--studio-text) !important;
-  font-size: 13.5px !important;
-  line-height: 1.62 !important;
-  white-space: pre-wrap !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user {
-  align-self: flex-end !important;
-  width: fit-content !important;
-  max-width: min(640px, 72%) !important;
-  min-width: 0 !important;
-  display: block !important;
-  padding: 10px 16px !important;
-  border-radius: 14px !important;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 78%, #048a84)) !important;
-  color: #fff !important;
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--studio-primary) 24%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user > span {
-  display: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user p {
-  padding: 0 !important;
-  color: #fff !important;
-  font-size: 13.5px !important;
-  line-height: 1.42 !important;
-}
 
-.creationDesk.composerOpen .composerGenerationCard {
-  padding: 10px 12px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent) !important;
-  border-radius: 16px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 58%, transparent) !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .composerPromptRow,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerPromptRow,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerPromptRow {
-  grid-row: 3 !important;
-  height: 78px !important;
-  min-height: 78px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 150px !important;
-  gap: 12px !important;
-  border: 0 !important;
-  background: transparent !important;
-}
 
-.creationDesk.composerOpen .bottomComposerInput {
-  min-width: 0 !important;
-}
 
-.creationDesk.composerOpen .bottomComposerInput textarea,
-.creationDesk.composerOpen .bottomComposerBar.noThread .bottomComposerInput textarea,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .bottomComposerInput textarea,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .bottomComposerInput textarea,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .bottomComposerInput textarea {
-  width: 100% !important;
-  height: 78px !important;
-  min-height: 78px !important;
-  max-height: 78px !important;
-  padding: 20px 22px !important;
-  resize: none !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
-  border-radius: 18px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 86%, var(--studio-surface-soft)) !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 74%, transparent) !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
-  line-height: 1.45 !important;
-}
 
-.creationDesk.composerOpen .composerActionGroup,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerActionGroup,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerActionGroup,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerActionGroup {
-  width: 150px !important;
-  height: 78px !important;
-  display: grid !important;
-  grid-template-columns: 64px 76px !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-}
 
-.creationDesk.composerOpen .composerAssistantAction,
-.creationDesk.composerOpen .composerGenerateAction,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerAssistantAction,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerAssistantAction,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-  width: auto !important;
-  min-width: 0 !important;
-  height: 78px !important;
-  min-height: 78px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  border-radius: 16px !important;
-  font-size: 11px !important;
-  font-weight: 860 !important;
-  line-height: 1 !important;
-}
 
-.creationDesk.composerOpen .composerAssistantAction {
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 76%, transparent) !important;
-  color: var(--studio-text) !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .composerGenerateAction {
-  border: 0 !important;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77)) !important;
-  color: #fff !important;
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--studio-primary) 24%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerAssistantAction span,
-.creationDesk.composerOpen .composerGenerateAction span {
-  display: inline !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
 
-.creationDesk.composerOpen .composerParamShelf,
-.creationDesk.composerOpen .composerParamShelf.isCollapsed,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf.isCollapsed,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf.isCollapsed,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf.isCollapsed {
-  grid-row: 4 !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: auto minmax(0, 1fr) auto !important;
-  gap: 10px !important;
-  align-items: center !important;
-  overflow: hidden !important;
-  opacity: 1 !important;
-  border: 0 !important;
-  background: transparent !important;
-}
 
-.creationDesk.composerOpen .composerParamSummary,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerParamSummary,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary {
-  width: 100% !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 14px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerParamLane {
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  overflow: hidden !important;
-}
 
-.creationDesk.composerOpen .composerParamFoldButton,
-.creationDesk.composerOpen .composerReferenceParamButton {
-  height: 36px !important;
-  min-height: 36px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 64%, transparent) !important;
-  border-radius: 12px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 66%, transparent) !important;
-  color: var(--studio-text) !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .composerReferenceParamButton {
-  padding: 0 12px !important;
-  font-size: 12px !important;
-  font-weight: 820 !important;
-}
 
-.creationDesk.composerOpen .composerModeSegment,
-.creationDesk.composerOpen .composerMiniSegment {
-  min-width: 0 !important;
-  height: 36px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  padding: 3px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent) !important;
-  border-radius: 12px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 58%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerModeSegment button,
-.creationDesk.composerOpen .composerMiniSegment button {
-  min-width: 34px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 9px !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: transparent !important;
-  color: var(--studio-muted) !important;
-  box-shadow: none !important;
-  font-size: 11px !important;
-  font-weight: 820 !important;
-}
 
-.creationDesk.composerOpen .composerModeSegment button.active,
-.creationDesk.composerOpen .composerMiniSegment button.active {
-  background: var(--studio-surface-strong) !important;
-  color: var(--studio-primary) !important;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07) !important;
-}
 
-.creationDesk.composerOpen .composerParamField {
-  min-width: 150px !important;
-  height: 36px !important;
-  display: grid !important;
-  grid-template-columns: auto minmax(96px, 1fr) !important;
-  align-items: center !important;
-  gap: 7px !important;
-}
 
-.creationDesk.composerOpen .composerParamField span,
-.creationDesk.composerOpen .composerCountField span {
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-}
 
-.creationDesk.composerOpen .composerParamField select {
-  min-width: 0 !important;
-  height: 34px !important;
-  padding: 0 26px 0 10px !important;
-  border-radius: 11px !important;
-  font-size: 12px !important;
-}
 
-.creationDesk.composerOpen .composerCountField {
-  min-width: 140px !important;
-  height: 36px !important;
-  display: grid !important;
-  grid-template-columns: auto minmax(56px, 1fr) auto !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
 
-.referenceSidePanel {
-  z-index: 30 !important;
-  top: 18px !important;
-  right: 14px !important;
-  width: min(332px, calc(100% - 104px)) !important;
-  min-height: 360px !important;
-  max-height: calc(100% - 152px) !important;
-  padding: 14px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 74%, transparent) !important;
-  border-radius: 20px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 96%, transparent) !important;
-  box-shadow:
-    0 24px 64px rgba(15, 23, 42, 0.14),
-    0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset !important;
-  backdrop-filter: blur(16px) !important;
-}
 
-.referenceSideHead {
-  height: 42px !important;
-  min-height: 42px !important;
-  padding-bottom: 10px !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 34px !important;
-  align-items: center !important;
-  gap: 10px !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
-}
 
-.referenceSideBody.hasReferenceItems {
-  min-height: 288px !important;
-  display: grid !important;
-  grid-template-rows: 52px minmax(0, 1fr) !important;
-  gap: 12px !important;
-  overflow: hidden !important;
-}
 
-.referenceSideBody .sideUploadDrop,
-.referenceSideBody.hasReferenceItems .sideUploadDrop {
-  min-height: 52px !important;
-  height: 52px !important;
-  border-radius: 14px !important;
-}
 
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-  min-height: 0 !important;
-  max-height: none !important;
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 12px !important;
-  overflow: auto !important;
-  padding: 1px 2px 12px !important;
-}
 
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-  min-height: 92px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: 118px minmax(0, 1fr) 28px !important;
-  grid-template-rows: auto auto !important;
-  gap: 7px 10px !important;
-  align-items: center !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 66%, transparent) !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent) !important;
-}
 
-.referenceSideBody.hasReferenceItems .referencePreviewButton {
-  grid-row: 1 / 3 !important;
-  width: 118px !important;
-  height: 78px !important;
-  min-height: 78px !important;
-  margin-left: 7px !important;
-  overflow: hidden !important;
-  border-radius: 10px !important;
-  background: var(--studio-surface-strong) !important;
-}
 
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs img {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  object-fit: contain !important;
-}
 
-.referenceSideBody.hasReferenceItems .sideReferenceThumbs .referenceThumbActions {
-  grid-column: 3 !important;
-  grid-row: 1 / 3 !important;
-  position: static !important;
-  opacity: 1 !important;
-  display: grid !important;
-  gap: 5px !important;
-  transform: none !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width: 1080px) {
   .creationDesk.referencesOpen.composerOpen .bottomComposerBar,
@@ -1073,36 +614,11 @@
   color: var(--studio-primary) !important;
 }
 
-.creationDesk.composerOpen .composerPanelTitle,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle {
-  min-width: 0 !important;
-  display: grid !important;
-  gap: 4px !important;
-}
 
-.creationDesk.composerOpen .composerPanelTitle strong,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle strong,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle strong {
-  color: var(--studio-text-strong) !important;
-  font-size: 16px !important;
-  font-weight: 920 !important;
-  line-height: 1.1 !important;
-}
 
-.creationDesk.composerOpen .composerPanelTitle span,
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelTitle span,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelTitle span {
-  display: block !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  color: var(--studio-muted) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
+
+
+
 
 .composerHeaderActions {
   min-width: 0 !important;
@@ -1151,96 +667,25 @@
   justify-self: end !important;
 }
 
-.creationDesk.composerOpen .composerThread {
-  grid-row: 2 !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  height: 100% !important;
-  padding: 8px 4px 4px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  overflow: auto !important;
-  border: 0 !important;
-  background: transparent !important;
-  scrollbar-width: thin !important;
-}
 
-.creationDesk.composerOpen .bottomComposerBar.noThread .composerThread,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerThread {
-  display: flex !important;
-}
 
-.creationDesk.composerOpen .bottomComposerBar.noThread::after,
-.creationDesk.composerOpen .bottomComposerBar.noThread.noReferences::after {
-  content: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage,
-.creationDesk.composerOpen .composerGenerationCard,
-.creationDesk.composerOpen .promptSuggestion.composerMessage {
-  width: min(760px, 100%) !important;
-  max-width: 100% !important;
-  flex: 0 0 auto !important;
-}
 
-.creationDesk.composerOpen .composerMessage {
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: 36px minmax(0, 1fr) !important;
-  gap: 10px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage > span {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft)) !important;
-  color: var(--studio-primary) !important;
-  font-size: 11px !important;
-  font-weight: 920 !important;
-}
 
-.creationDesk.composerOpen .composerMessage p {
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 10px 0 !important;
-  color: var(--studio-text) !important;
-  font-size: 13.5px !important;
-  line-height: 1.62 !important;
-  white-space: pre-wrap !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user {
-  align-self: flex-end !important;
-  width: fit-content !important;
-  max-width: min(640px, 72%) !important;
-  min-width: 0 !important;
-  display: block !important;
-  padding: 10px 16px !important;
-  border-radius: 14px !important;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 78%, #048a84)) !important;
-  color: #fff !important;
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--studio-primary) 24%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user > span {
-  display: none !important;
-}
 
-.creationDesk.composerOpen .composerMessage.user p {
-  padding: 0 !important;
-  color: #fff !important;
-  font-size: 13.5px !important;
-  line-height: 1.42 !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 .creationDesk.composerOpen .composerMessage button {
   justify-self: start !important;
@@ -1252,13 +697,7 @@
   font-size: 11px !important;
 }
 
-.creationDesk.composerOpen .composerGenerationCard {
-  padding: 10px 12px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent) !important;
-  border-radius: 16px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 58%, transparent) !important;
-  box-shadow: none !important;
-}
+
 
 .creationDesk.composerOpen .composerPromptRow,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
@@ -1349,21 +788,9 @@
   color: var(--studio-text) !important;
 }
 
-.creationDesk.composerOpen .composerGenerateAction {
-  border: 0 !important;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77)) !important;
-  color: #fff !important;
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--studio-primary) 24%, transparent) !important;
-}
 
-.creationDesk.composerOpen .composerAssistantAction span,
-.creationDesk.composerOpen .composerGenerateAction span {
-  display: inline !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
+
+
 
 .creationDesk.composerOpen .composerParamShelf,
 .creationDesk.composerOpen .composerParamShelf.isCollapsed,
@@ -1406,13 +833,7 @@
   background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent) !important;
 }
 
-.creationDesk.composerOpen .composerParamLane {
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  overflow: hidden !important;
-}
+
 
 .creationDesk.composerOpen .composerParamLane.primary {
   grid-column: 2 !important;
@@ -1437,27 +858,9 @@
   box-shadow: none !important;
 }
 
-.composerReferenceParamButton {
-  grid-column: 3 !important;
-  padding: 0 12px !important;
-  font-size: 12px !important;
-  font-weight: 820 !important;
-}
 
-.composerReferenceParamButton em {
-  min-width: 18px !important;
-  height: 18px !important;
-  padding: 0 5px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 12%, transparent) !important;
-  color: var(--studio-primary) !important;
-  font-size: 10px !important;
-  font-style: normal !important;
-  font-weight: 920 !important;
-}
+
+
 
 .creationDesk.composerOpen .composerModeSegment,
 .creationDesk.composerOpen .composerMiniSegment {
@@ -1867,103 +1270,25 @@
 }
 
 /* Prompt suggestion final lock: keep it as an inline assistant section, not a card inside a card. */
-.creationDesk.composerOpen .composerThread .promptSuggestion.composerMessage {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 2px 2px !important;
-  display: grid !important;
-  grid-template-columns: 22px minmax(0, 1fr) !important;
-  gap: 8px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion.composerMessage > span {
-  width: 22px !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  margin-top: 2px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 20%, transparent) !important;
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-strong)) !important;
-  color: var(--studio-primary) !important;
-  font-size: 10px !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionBody {
-  min-height: 0 !important;
-  max-height: min(214px, 32vh) !important;
-  padding: 8px 10px !important;
-  display: grid !important;
-  grid-template-rows: auto minmax(0, auto) minmax(0, auto) auto !important;
-  gap: 8px !important;
-  overflow: auto !important;
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 18%, var(--studio-border)) !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 72%, transparent) !important;
-  box-shadow: none !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead {
-  min-height: 28px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead strong {
-  font-size: 12px !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionHead span {
-  display: none !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks,
-.creationDesk.composerOpen .promptSuggestion .finalPromptSections {
-  max-height: 92px !important;
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  overflow: auto !important;
-  border: 0 !important;
-  background: transparent !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptBlocks div,
-.creationDesk.composerOpen .promptSuggestion .finalPromptSections section {
-  min-height: 44px !important;
-  max-height: 64px !important;
-  padding: 6px 7px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 54%, transparent) !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 58%, transparent) !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .finalPromptBox {
-  min-height: 0 !important;
-  max-height: 106px !important;
-  padding: 0 !important;
-  gap: 6px !important;
-  overflow: visible !important;
-  border: 0 !important;
-  background: transparent !important;
-}
 
-.creationDesk.composerOpen .promptSuggestion .promptSuggestionActions {
-  min-height: 26px !important;
-  padding: 0 !important;
-  display: flex !important;
-  gap: 6px !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* 1.0 beta chat readability lock: user messages stay right-aligned without collapsing into vertical text. */
 .creationDesk.composerOpen .composerMessage.user {
@@ -2161,10 +1486,7 @@
   color: var(--studio-primary);
 }
 
-.keyPill {
-  max-width: 220px;
-  white-space: nowrap;
-}
+
 
 .keyPill span,
 .connectionPill span,
@@ -2214,14 +1536,9 @@
   overflow: visible;
 }
 
-.railHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
 
-.railTabs {
-  width: 100%;
-}
+
+
 
 .railTabs button,
 .clearHistoryButton,
@@ -2297,19 +1614,11 @@ label span,
   color: var(--studio-on-dark);
 }
 
-.searchField input {
-  background: var(--studio-surface-soft);
-}
 
-.searchField svg {
-  color: var(--studio-muted);
-}
 
-.caseList,
-.historyList {
-  scrollbar-width: thin;
-  scrollbar-color: var(--studio-border-strong) transparent;
-}
+
+
+
 
 .categoryTile,
 .caseTile,
@@ -2387,11 +1696,7 @@ label span,
   color: var(--studio-muted);
 }
 
-.categoryTile {
-  min-height: 126px;
-  grid-template-columns: 104px minmax(0, 1fr);
-  box-shadow: none;
-}
+
 
 .categoryTile:hover,
 .categoryTile.selected,
@@ -2570,10 +1875,7 @@ label span,
   min-height: 0;
 }
 
-.caseList,
-.historyList {
-  min-height: 0;
-}
+
 
 .railAccountCard {
   flex-shrink: 0;
@@ -2596,13 +1898,7 @@ label span,
   overflow: auto;
 }
 
-.workbenchSectionToggle {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding-bottom: 8px;
-  background: linear-gradient(var(--studio-surface) 78%, transparent);
-}
+
 
 .workbenchSectionToggle button,
 .collapsedWorkbenchBlock,
@@ -2810,11 +2106,7 @@ label span,
   box-shadow: var(--studio-shadow-soft);
 }
 
-.sideRecentBlock {
-  margin-top: 18px;
-  display: grid;
-  gap: 9px;
-}
+
 
 .sideSectionLabel {
   padding: 0 8px;
@@ -2823,280 +2115,73 @@ label span,
   font-weight: 850;
 }
 
-.sideRecentItem {
-  min-height: 48px;
-  padding: 6px 8px;
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 6px;
-  gap: 9px;
-  align-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--studio-text);
-  text-align: left;
-}
 
-.sideRecentItem:hover {
-  background: var(--studio-surface-soft);
-}
 
-.sideRecentThumb {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 7px;
-  background:
-    linear-gradient(135deg, rgba(10, 163, 156, 0.16), transparent 54%),
-    var(--studio-surface-soft);
-  color: var(--studio-primary);
-}
 
-.sideRecentThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 
-.sideRecentItem strong,
-.sideRecentItem em {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.sideRecentItem strong {
-  color: var(--studio-text-strong);
-  font-size: 12px;
-}
 
-.sideRecentItem em,
-.sideRecentEmpty {
-  color: var(--studio-muted);
-  font-size: 11px;
-  font-style: normal;
-}
 
-.sideRecentItem i {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--studio-primary);
-  opacity: 0;
-}
 
-.sideRecentItem:first-of-type i {
-  opacity: 1;
-}
 
-.sideRecentEmpty {
-  padding: 10px 8px;
-}
 
-.sideLibraryBlock {
-  margin-top: 18px;
-  display: grid;
-  gap: 8px;
-}
 
-.sideLibraryItem {
-  min-height: 34px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--studio-muted);
-  font-size: 12px;
-  font-weight: 900;
-  text-align: left;
-}
 
-.sideLibraryItem em {
-  margin-left: auto;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 6px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--studio-surface-soft);
-  color: var(--studio-primary);
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 950;
-}
 
-.sideLibraryItem:hover {
-  background: var(--studio-surface-soft);
-  color: var(--studio-primary);
-}
 
-.sideLibraryItem.active {
-  background: var(--studio-surface-hover);
-  color: var(--studio-text-strong);
-}
 
-.sideLibraryDrawer {
-  position: fixed;
-  left: 128px;
-  top: 54px;
-  z-index: 20;
-  width: min(430px, calc(100vw - 156px));
-  height: min(760px, calc(100vh - 88px));
-  margin-top: 0;
-  padding: 12px;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  gap: 9px;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface-strong);
-  box-shadow: var(--studio-shadow);
-  overflow: hidden;
-}
 
-.sideLibraryDrawerHead {
-  min-height: 30px;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 28px;
-  gap: 7px;
-  align-items: center;
-}
 
-.sideLibraryDrawerHead span {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--studio-surface-hover);
-  color: var(--studio-primary);
-}
 
-.sideLibraryDrawerHead strong {
-  color: var(--studio-text-strong);
-  font-size: 12px;
-  font-weight: 950;
-}
 
-.sideLibraryDrawerHead button {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 7px;
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-}
 
-.sideLibrarySearch {
-  min-height: 34px;
-  padding: 0 9px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 7px;
-  align-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-}
 
-.sideLibrarySearch input {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--studio-text);
-  font-size: 12px;
-  outline: none;
-}
 
-.sideLibraryFilters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
 
-.sideLibraryFilters button {
-  min-height: 30px;
-  padding: 0 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--studio-border);
-  border-radius: 999px;
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-  font-size: 11px;
-  font-weight: 900;
-}
 
-.sideLibraryFilters button.active {
-  border-color: var(--studio-border-strong);
-  color: var(--studio-primary);
-}
 
-.sideLibraryDrawerList {
-  min-height: 0;
-  display: grid;
-  gap: 8px;
-  overflow: auto;
-  padding-right: 3px;
-}
 
-.sideLibraryDrawerList .categoryTile,
-.sideLibraryDrawerList .caseTile,
-.sideLibraryDrawerList .videoInspirationTile {
-  border-radius: 8px;
-}
 
-.sideLibraryDrawerList .categoryTile {
-  min-height: 88px;
-  grid-template-columns: 72px minmax(0, 1fr);
-}
 
-.sideLibraryDrawerList .categoryThumbs,
-.sideLibraryDrawerList .categoryThumbs img {
-  width: 72px;
-  height: 72px;
-}
 
-.sideLibraryDrawerList .caseTileMain {
-  grid-template-columns: 64px 36px minmax(0, 1fr);
-  min-height: 78px;
-}
 
-.sideLibraryDrawerList .caseTile img,
-.sideLibraryDrawerList .caseMedia {
-  width: 64px;
-  height: 64px;
-}
 
-.sideLibraryLoadMore {
-  width: 100%;
-}
 
-.sideLibraryLicense {
-  padding-top: 7px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  border-top: 1px solid var(--studio-border);
-  color: var(--studio-muted);
-  font-size: 10px;
-  font-weight: 800;
-}
 
-.sideLibraryLicense a {
-  color: var(--studio-primary);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .railHead,
 .searchField,
@@ -3108,23 +2193,11 @@ label span,
   display: none;
 }
 
-.templateRail.historyMode .railHead {
-  display: flex;
-}
 
-.templateRail.historyMode .historyList {
-  min-height: 0;
-  display: grid;
-  gap: 12px;
-  overflow: auto;
-  padding: 2px 4px 10px 0;
-}
 
-.templateRail.historyMode .sideRecentBlock,
-.templateRail.historyMode .sideLibraryBlock,
-.templateRail.historyMode .sideLibraryDrawer {
-  display: none;
-}
+
+
+
 
 .railBottomBar {
   margin-top: auto;
@@ -3259,149 +2332,39 @@ html[lang="en"] .promptTools::before {
   content: "Prompt";
 }
 
-.instructionField {
-  gap: 0;
-}
 
-.instructionField span {
-  display: none;
-}
 
-.instructionField input {
-  height: 48px;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-}
 
-.ghostAction {
-  min-width: 94px;
-  min-height: 38px;
-  border: 0;
-  background: var(--studio-surface-soft);
-}
 
-.promptEditor {
-  grid-column: 1;
-  grid-row: 1;
-  min-height: 168px;
-  height: 168px;
-  margin: 0;
-  padding: 16px 12px 12px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-soft);
-}
 
-.promptEditor span {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--studio-text-strong);
-  font-size: 13px;
-  font-weight: 900;
-}
 
-.promptEditor textarea {
-  min-height: 106px;
-  height: 106px;
-  padding: 15px 138px 42px 42px;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface-strong);
-  color: var(--studio-text);
-  font-size: 13px;
-  opacity: 1;
-  pointer-events: auto;
-  resize: none;
-}
 
-.promptEditor textarea::placeholder {
-  color: #a8b0ba;
-}
 
-.promptSummaryCard {
-  grid-column: 1;
-  grid-row: 1;
-  min-height: 150px;
-  height: auto;
-  pointer-events: auto;
-  padding: 16px 12px 12px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 9px;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-soft);
-}
 
-.miniPanelHead {
-  min-height: 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
-  gap: 8px;
-  align-items: center;
-}
 
-.miniPanelHead strong {
-  color: var(--studio-text-strong);
-  font-size: 13px;
-  font-weight: 950;
-}
 
-.miniPanelHead button {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 7px;
-  background: var(--studio-surface-strong);
-  color: var(--studio-muted);
-}
 
-.miniPanelHead button:hover {
-  color: var(--studio-primary);
-}
 
-.promptSummaryCard p {
-  margin: 0;
-  padding: 12px;
-  min-height: 0;
-  overflow: auto;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface-strong);
-  color: var(--studio-text);
-  font-size: 13px;
-  line-height: 1.55;
-}
 
-.promptSummaryCard small {
-  color: var(--studio-muted);
-  font-size: 11px;
-  font-weight: 800;
-}
 
-.referenceBox {
-  grid-column: 1;
-  grid-row: 1;
-  min-height: 150px;
-  height: auto;
-  pointer-events: auto;
-  padding: 16px 12px 12px;
-  border: 1px solid var(--studio-border);
-  border-radius: 8px;
-  background: var(--studio-surface);
-  box-shadow: var(--studio-shadow-soft);
-}
 
-.referenceBox::before {
-  content: none;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .uploadDrop {
   min-height: 98px;
@@ -3528,15 +2491,9 @@ html[lang="en"] .promptTools::before {
   height: 100%;
 }
 
-.workPreviewEmpty {
-  min-height: 100%;
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-}
 
-.workPreviewEmpty strong {
-  color: var(--studio-text-strong);
-}
+
+
 
 .bottomComposerToggle {
   display: none;
@@ -3644,16 +2601,7 @@ html[lang="en"] .bottomComposerBar::before {
   color: var(--studio-text-strong) !important;
 }
 
-.paramRailBadge {
-  min-width: 22px;
-  min-height: 18px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 4px;
-  color: var(--studio-muted);
-  font-size: 11px;
-}
+
 
 /* Final prompt-first fidelity pass for the approved reference composition. */
 .creationDesk .bottomComposerBar {
@@ -3756,99 +2704,31 @@ html[lang="en"] .bottomComposerBar::before {
   backdrop-filter: blur(18px);
 }
 
-.paramDrawerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
 
-.paramDrawerHead strong {
-  color: var(--studio-text-strong);
-  font-size: 13px;
-  font-weight: 950;
-}
 
-.paramDrawerHead button {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 7px;
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-}
 
-.paramDrawerBody {
-  display: grid;
-  gap: 10px;
-}
 
-.paramField,
-.paramRange {
-  display: grid;
-  gap: 7px;
-}
 
-.paramField span,
-.paramRange span,
-.paramHint {
-  color: var(--studio-muted);
-  font-size: 11px;
-  font-weight: 850;
-}
 
-.paramField select {
-  width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--studio-border);
-  border-radius: 7px;
-  background: var(--studio-surface);
-  color: var(--studio-text);
-  font-size: 12px;
-  font-weight: 800;
-}
 
-.paramSegment {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
 
-.paramSegment button {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--studio-border);
-  border-radius: 7px;
-  background: var(--studio-surface);
-  color: var(--studio-text);
-  font-size: 12px;
-  font-weight: 900;
-}
 
-.paramSegment button.active {
-  border-color: var(--studio-border-strong);
-  background: var(--studio-surface-hover);
-  color: var(--studio-primary);
-}
 
-.paramRange {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
 
-.paramRange input {
-  grid-column: 1 / -1;
-  width: 100%;
-}
 
-.paramRange strong {
-  color: var(--studio-primary);
-  font-size: 13px;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width: 760px) {
   .studioLayout,
@@ -4002,18 +2882,7 @@ html[lang="en"] .bottomComposerBar::before {
   display: block;
 }
 
-.sideProjectIndex {
-  position: absolute;
-  left: 5px;
-  bottom: 5px;
-  padding: 2px 5px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.68);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 950;
-  line-height: 1.1;
-}
+
 
 .sideProjectText {
   min-width: 0;
@@ -4156,15 +3025,9 @@ html[lang="en"] .bottomComposerBar::before {
   -webkit-box-orient: vertical;
 }
 
-.sideRecentBlock {
-  margin-top: 18px;
-}
 
-.sideLibraryBlock {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--studio-border);
-}
+
+
 
 .railBottomBar {
   padding-top: 10px;

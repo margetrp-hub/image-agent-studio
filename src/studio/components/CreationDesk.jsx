@@ -11,10 +11,8 @@ import {
   categoryLabel,
   collectStateBlobUrls,
   connectionReady,
-  imageMimeExtension,
   imageUrlToFile,
   providerSetupMessage,
-  readFileAsDataUrl,
   revokeBlobUrls
 } from '../util/studioHelpers.js';
 import { SingleGenerationWorkspace } from './SingleGenerationWorkspace.jsx';
@@ -48,10 +46,12 @@ import { useCanvasNodes } from '../hooks/useCanvasNodes.js';
 import { useCanvasView } from '../hooks/useCanvasView.js';
 import { useCanvasInteraction } from '../hooks/useCanvasInteraction.js';
 import { useGenerationQueue } from '../hooks/useGenerationQueue.js';
-import { extractPngMetadata } from '../util/pngMetadata.js';
 import { buildGenerationTask as buildGenerationTaskPure, generationFilesForJob as generationFilesForJobPure, waitForServerJob as waitForServerJobPure } from '../generation/taskBuilder.js';
 import { platformModelSupports, platformPriceLabel } from '../providers/platformCatalog.js';
-import { buildCanvasContinuationPlan, composeCanvasContinuationPrompt } from '../generation/promptComposition.js';
+import {
+  buildCanvasContinuationPlan,
+  composeCanvasContinuationPrompt
+} from '../generation/promptComposition.js';
 import { resolveProviderRequest } from '../generation/modelSync.js';
 import { modelBillingLabel, modelBillingUnitLabel, payloadUsageSummary } from '../util/billing.js';
 import {
@@ -61,35 +61,20 @@ import {
   endpointForGenerationTask,
   imageGenerationRouteForMode
 } from '../generation/executor.js';
-import { canvasEdgeLineageClass, canvasFitViewForNodes, canvasViewForNodes, nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
+import { canvasEdgeLineageClass, canvasFitViewForNodes, nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
 import {
-  CANVAS_DRAG_CLICK_TOLERANCE,
   CANVAS_NODE_HEIGHT,
   CANVAS_NODE_HORIZONTAL_GAP,
-  CANVAS_NODE_MAX_HEIGHT,
-  CANVAS_NODE_MAX_WIDTH,
-  CANVAS_NODE_MIN_HEIGHT,
-  CANVAS_NODE_MIN_WIDTH,
   CANVAS_NODE_VERTICAL_GAP,
   CANVAS_NODE_WIDTH,
   CANVAS_PERFORMANCE_EDGE_THRESHOLD,
   CANVAS_PERFORMANCE_NODE_THRESHOLD,
-  CANVAS_PLANE_HEIGHT,
-  CANVAS_PLANE_WIDTH,
   CANVAS_PROTECTED_ASSET_RESOLVE_LIMIT,
   CANVAS_VIRTUALIZATION_MARGIN
 } from '../util/canvasConstants.js';
-import {
-  buildStudioDownloadFilename,
-  downloadMetaFromHistoryItem,
-  OUTPUT_FORMAT_LABELS,
-  RESOLUTION_TIER_LABELS,
-  resultExtension,
-  resultVideoExtension
-} from '../util/resultFiles.js';
-import { buildCommunityInspirationDraft, prepareCommunityInspirationDraft, prepareShareImage } from '../util/share.js';
+import { RESOLUTION_TIER_LABELS } from '../util/resultFiles.js';
+import { prepareCommunityInspirationDraft } from '../util/share.js';
 import { PROMPT_MAX_LENGTH } from '../util/promptLimits.js';
-import { historyResultItems } from '../util/historyView.js';
 import {
   CURRENT_PROJECT_QUEUE_STATUSES,
   GENERATION_CONCURRENCY,
@@ -104,7 +89,6 @@ import {
   generationErrorMessage,
   hasRestorableLocalQueueTask,
   isActiveServerJobStatus,
-  isFinalServerJobStatus,
   isVisibleServerJob,
   markRemoteGenerationJobTask,
   removeGenerationQueueItem,
@@ -117,8 +101,7 @@ import {
   serverJobTimingPatch,
   upsertRemoteGenerationJobTask
 } from '../util/generationJobs.js';
-import { compact, storedResultUrls, textSignature, wantsPromptRewrite } from '../util/formatters.js';
-import { parseAssistantReply, parseOptimizedPrompt } from '../util/assistantReply.js';
+import { storedResultUrls } from '../util/formatters.js';
 import { CREATIVE_RECIPE_PREFIX, stripCreativeRecipePrompt } from '../util/recipes.js';
 import { clearDraft, loadDraft, saveDraft } from '../storage/draftStorage.js';
 import { loadWorkbenchLayout, saveWorkbenchLayout } from '../storage/workbenchLayoutStorage.js';
@@ -151,21 +134,20 @@ import {
   normalizeVideoStyle,
   videoSizeFromAspect
 } from '../util/videoOptions.js';
-import { IMAGE_REFERENCE_LIMIT, createReferenceItem, filePreviewUrl, supportedReferenceFiles } from '../util/reference.js';
+import { IMAGE_REFERENCE_LIMIT, createReferenceItem, supportedReferenceFiles } from '../util/reference.js';
 import { fileToDataUrl } from '../util/mask.js';
-import { hasMeaningfulSessionContent } from '../util/sessionPredicates.js';
 import { createHistoryClient } from '../runtime/clients.js';
 import { useSessionAutosave } from '../hooks/useSessionAutosave.js';
+import { useDeskSessionSync } from '../hooks/useDeskSessionSync.js';
+import { useDeskReferences } from '../hooks/useDeskReferences.js';
+import { usePromptAssistant } from '../hooks/usePromptAssistant.js';
 import {
   DESK_MODES,
   IMAGE_MODELS,
   PROMPT_PRESETS,
   VIDEO_MODELS,
-  buildCanvasNodeFromHistoryItem,
   hasRestorableServerGeneration,
-  loadActiveCurrentSession,
   loadCurrentSession,
-  prepareCurrentSessionForServer,
   saveCurrentSession,
   serializeAssistantMessage,
   serializeGenerationQueueItem,
@@ -299,8 +281,6 @@ export function CreationDesk({
     : { stage: 'idle', percent: 0, completed: 0, total: 1 });
   const [timing, setTiming] = useState(() => restoredSession?.timing || null);
   const [composerNow, setComposerNow] = useState(() => Date.now());
-  const [copied, setCopied] = useState(false);
-  const [promptInstruction, setPromptInstruction] = useState('');
   const [promptSuggestion, setPromptSuggestion] = useState(() => serializePromptSuggestion(restoredSession?.promptSuggestion));
   const [assistantMessages, setAssistantMessages] = useState(() => (
     Array.isArray(restoredSession?.assistantMessages)
@@ -309,7 +289,6 @@ export function CreationDesk({
   ));
   const [activeRecipeId, setActiveRecipeId] = useState('');
   const [composerInspirationOpen, setComposerInspirationOpen] = useState(false);
-  const [optimizingPrompt, setOptimizingPrompt] = useState(false);
   const [caseResolving, setCaseResolving] = useState(false);
   const [referenceItems, setReferenceItems] = useState([]);
   const [referencePreviews, setReferencePreviews] = useState([]);
@@ -325,7 +304,6 @@ export function CreationDesk({
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [compareState, setCompareState] = useState(null);
   const [detectedPngMeta, setDetectedPngMeta] = useState(null);
-  const [reversingPrompt, setReversingPrompt] = useState(false);
   const [consistencyAnchors, setConsistencyAnchors] = useState({ character: '', scene: '', style: '' });
   const [maxConcurrency, setMaxConcurrency] = useState(() => {
     try {
@@ -862,41 +840,49 @@ export function CreationDesk({
     });
   });
 
-  function commitCurrentSessionPatch(patch) {
-    // Generation transitions must be durable immediately, ahead of autosave.
-    sessionAutosave.cancel();
-    const snapshot = saveCurrentSession({
-      ...currentSessionRef.current,
-      sessionId,
-      ...patch
-    });
-    currentSessionRef.current = snapshot;
-    return notifySessionSnapshotChange(snapshot, {
-      encodePayload: sessionSnapshotComparePayload,
-      lastEncodedRef: lastSessionSnapshotPayloadRef,
-      onSessionSnapshot
-    });
-  }
-
-  function commitGenerationQueue(nextQueue) {
-    generationQueueRef.current = nextQueue;
-    setGenerationQueue(nextQueue);
-    commitCurrentSessionPatch({ generationQueue: nextQueue });
-  }
-
-  useEffect(() => {
-    if (!remoteSession) return;
-    const remoteSessionMarker = remoteSession.updatedAt || sessionSnapshotComparePayload(remoteSession);
-    if (!remoteSessionMarker) return;
-    if (appliedRemoteSessionRef.current === remoteSessionMarker) return;
-    const remoteUpdated = Date.parse(remoteSession.updatedAt) || 0;
-    const localSession = currentSessionRef.current;
-    const localUpdated = Date.parse(localSession?.updatedAt || '') || 0;
-    if (localUpdated && localUpdated > remoteUpdated && hasMeaningfulSessionContent(localSession)) return;
-    appliedRemoteSessionRef.current = remoteSessionMarker;
-    currentSessionRef.current = remoteSession;
-    applySessionSnapshot(remoteSession);
-  }, [remoteSession]);
+  const { commitCurrentSessionPatch, commitGenerationQueue } = useDeskSessionSync({
+    sessionId,
+    activeWorkspace,
+    remoteSession,
+    selectedHistory,
+    sessionAutosave,
+    currentSessionRef,
+    appliedRemoteSessionRef,
+    lastSessionSnapshotPayloadRef,
+    generationQueueRef,
+    onSessionSnapshot,
+    applySessionSnapshot,
+    setGenerationQueue,
+    setMode,
+    setPrompt,
+    setModel,
+    setAspect,
+    setCustomSize,
+    setQuality,
+    setResolutionTier,
+    setOutputFormat,
+    setModeration,
+    setCount,
+    videoModel,
+    setVideoModel,
+    setVideoAspect,
+    setVideoDuration,
+    setVideoFps,
+    setVideoMotion,
+    setVideoStyle,
+    setVideoQuality,
+    setNegativePrompt,
+    setResults,
+    setVideoResults,
+    setResultBatchMeta,
+    setCanvasNodes,
+    setSelectedCanvasNodeId,
+    setCanvasView,
+    setStatus,
+    setPromptSuggestion,
+    setProgress,
+    setMessage
+  });
 
   useEffect(() => {
     const element = workPreviewRef.current;
@@ -1690,202 +1676,42 @@ export function CreationDesk({
     onAppendTemplateConsumed?.(appendTemplateRequest.id);
   }, [appendTemplateRequest?.id]);
 
-  useEffect(() => {
-    const previews = referenceItems.map((item) => filePreviewUrl(item.file));
-    setReferencePreviews(previews);
-    return () => previews.forEach((url) => URL.revokeObjectURL(url));
-  }, [referenceItems]);
-
-  useEffect(() => () => {
-    if (maskExportUrl) URL.revokeObjectURL(maskExportUrl);
-  }, [maskExportUrl]);
-
-  useEffect(() => {
-    const previews = videoReferenceFiles.map(filePreviewUrl);
-    setVideoReferencePreviews(previews);
-    return () => previews.forEach((url) => URL.revokeObjectURL(url));
-  }, [videoReferenceFiles]);
-
-  function appendReferenceImages(files) {
-    const nextFiles = supportedReferenceFiles(files, IMAGE_REFERENCE_LIMIT);
-    if (!nextFiles.length) {
-      setStatus('error');
-      setMessage(t('statusMessages.referenceUnsupported', '只支持 PNG / JPG / WebP 参考图。'));
-      return;
-    }
-    if (mode === 'image') setMode('edit');
-    setReferenceItems((current) => [
-      ...current,
-      ...nextFiles.map((file, index) => createReferenceItem(file, current.length + index === 0 ? 'identity' : 'style'))
-    ].slice(0, IMAGE_REFERENCE_LIMIT));
-    setStatus('idle');
-    setMessage('');
-    const pngFile = nextFiles.find((file) => /\.png$/i.test(file?.name || '') || file?.type === 'image/png');
-    if (pngFile?.arrayBuffer) {
-      pngFile.arrayBuffer()
-        .then((buffer) => extractPngMetadata(new Uint8Array(buffer)))
-        .then((meta) => {
-          if (meta && (meta.prompt || meta.model || meta.aspect || meta.size || meta.quality || meta.resolutionTier)) {
-            setDetectedPngMeta({ fileName: pngFile.name, ...meta });
-          }
-        })
-        .catch(() => {});
-    }
-  }
-
-  function applyDetectedPngMeta() {
-    if (!detectedPngMeta) return;
-    if (detectedPngMeta.prompt) setPrompt(detectedPngMeta.prompt);
-    if (detectedPngMeta.aspect) {
-      const normalizedAspect = normalizeAspect(detectedPngMeta.aspect, customSize);
-      setAspect(normalizedAspect);
-      const matched = imageAspectOptions.find((item) => item.value === normalizedAspect);
-      if (matched?.size) setCustomSize(matched.size);
-    }
-    if (detectedPngMeta.size) setCustomSize(normalizeSize(detectedPngMeta.size));
-    if (detectedPngMeta.quality) setQuality(normalizeQuality(detectedPngMeta.quality));
-    if (detectedPngMeta.resolutionTier) setResolutionTier(normalizeResolutionTier(detectedPngMeta.resolutionTier));
-    setDetectedPngMeta(null);
-    setStatus('success');
-    setMessage(t('references.pngMetaApplied', '已导入图片内嵌的提示词与创作参数。'));
-  }
-
-  function appendVideoReferenceImage(files) {
-    const nextFiles = supportedReferenceFiles(files, 1);
-    if (!nextFiles.length) {
-      setStatus('error');
-      setMessage(t('statusMessages.referenceUnsupported', '只支持 PNG / JPG / WebP 参考图。'));
-      return;
-    }
-    setVideoReferenceFiles(nextFiles);
-    setStatus('idle');
-    setMessage('');
-  }
-
-  function referencePasteFiles(event) {
-    const files = supportedReferenceFiles(event.clipboardData?.files, IMAGE_REFERENCE_LIMIT);
-    if (!files.length) return;
-    event.preventDefault();
-    appendReferenceImages(files);
-  }
-
-  function videoReferencePasteFiles(event) {
-    const files = supportedReferenceFiles(event.clipboardData?.files, 1);
-    if (!files.length) return;
-    event.preventDefault();
-    appendVideoReferenceImage(files);
-  }
-
-  function removeReferenceImage(index) {
-    setReferenceItems((current) => current.filter((_, itemIndex) => itemIndex !== index));
-    if (referenceItems.length <= 1 && mode === 'edit') setMode('image');
-  }
-
-  function clearReferenceImages() {
-    setReferenceItems([]);
-    if (mode === 'edit') setMode('image');
-    if (maskExportUrl) {
-      URL.revokeObjectURL(maskExportUrl);
-      setMaskExportUrl('');
-    }
-  }
-
-  function handleMaskExportReady(url) {
-    if (maskExportUrl) URL.revokeObjectURL(maskExportUrl);
-    setMaskExportUrl(url);
-    setStatus('success');
-    setMessage(t('statusMessages.maskExported', 'Mask 已导出，可用于本次局部重绘。'));
-    window.setTimeout(() => setStatus('idle'), 1400);
-  }
-
-  function moveReferenceImage(index, direction) {
-    setReferenceItems((current) => {
-      const nextIndex = index + direction;
-      if (nextIndex < 0 || nextIndex >= current.length) return current;
-      const next = [...current];
-      [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
-      return next;
-    });
-  }
-
-  function updateReferenceRole(index, role) {
-    setReferenceItems((current) => current.map((item, itemIndex) => (
-      itemIndex === index ? { ...item, role } : item
-    )));
-  }
-
-  function removeVideoReferenceImage() {
-    setVideoReferenceFiles([]);
-  }
-
-  useEffect(() => {
-    function handleWindowPaste(event) {
-      const target = event.target;
-      if (target?.closest?.('textarea, input:not([type="file"]), [contenteditable="true"]')) return;
-      if (mode === 'edit' || mode === 'mask') {
-        const files = supportedReferenceFiles(event.clipboardData?.files, IMAGE_REFERENCE_LIMIT);
-        if (!files.length) return;
-        event.preventDefault();
-        appendReferenceImages(files);
-      }
-      if (mode === 'video') {
-        const files = supportedReferenceFiles(event.clipboardData?.files, 1);
-        if (!files.length) return;
-        event.preventDefault();
-        appendVideoReferenceImage(files);
-      }
-    }
-    window.addEventListener('paste', handleWindowPaste);
-    return () => window.removeEventListener('paste', handleWindowPaste);
-  }, [mode]);
-
-  useEffect(() => {
-    if (!selectedHistory) return;
-    if (activeWorkspace !== 'history') {
-      setMode(activeWorkspace === 'video' ? 'video' : selectedHistory.mode === 'mask' ? 'mask' : selectedHistory.mode === 'edit' ? 'edit' : 'image');
-    }
-    const selectedResultItems = historyResultItems(selectedHistory);
-    const primaryPrompt = selectedResultItems[0]?.generationPrompt || selectedResultItems[0]?.prompt || selectedHistory.prompt || '';
-    setPrompt(primaryPrompt);
-    setModel(selectedHistory.model || IMAGE_MODELS[0]);
-    const nextSize = normalizeSize(selectedHistory.size || '1024x1024');
-    setAspect(normalizeAspect(selectedHistory.aspect || selectedHistory.aspectRatio, nextSize));
-    setCustomSize(normalizeSize(selectedHistory.customSize || nextSize));
-    setQuality(normalizeQuality(selectedHistory.quality));
-    setResolutionTier(normalizeResolutionTier(selectedHistory.resolutionTier));
-    setOutputFormat(normalizeOutputFormat(selectedHistory.outputFormat));
-    setModeration(normalizeModeration(selectedHistory.moderation));
-    setCount(normalizeCount(selectedHistory.count));
-    setVideoModel(selectedHistory.mode === 'video' ? selectedHistory.model || selectedHistory.videoModel || VIDEO_MODELS[0] : videoModel);
-    setVideoAspect(normalizeVideoAspect(selectedHistory.videoAspect || selectedHistory.aspect || selectedHistory.aspectRatio));
-    setVideoDuration(normalizeVideoDuration(selectedHistory.videoDuration || selectedHistory.duration));
-    setVideoFps(normalizeVideoFps(selectedHistory.videoFps || selectedHistory.fps));
-    setVideoMotion(normalizeVideoMotion(selectedHistory.videoMotion));
-    setVideoStyle(normalizeVideoStyle(selectedHistory.videoStyle));
-    setVideoQuality(normalizeVideoQuality(selectedHistory.videoQuality));
-    setNegativePrompt(selectedHistory.negativePrompt || '');
-    const nextUrls = selectedResultItems.length
-      ? selectedResultItems.map((result) => result.displayUrl || result.url).filter(Boolean)
-      : Array.isArray(selectedHistory.displayResultUrls)
-        ? selectedHistory.displayResultUrls
-        : Array.isArray(selectedHistory.resultUrls)
-          ? selectedHistory.resultUrls
-          : [];
-    setResults(selectedHistory.mode === 'video' ? [] : nextUrls);
-    setVideoResults(selectedHistory.mode === 'video' ? nextUrls : []);
-    setResultBatchMeta(downloadMetaFromHistoryItem(selectedHistory, selectedHistory.mode === 'video'));
-    if (nextUrls.length) {
-      const nextNodes = (selectedResultItems.length ? selectedResultItems : nextUrls)
-        .map((result, index) => buildCanvasNodeFromHistoryItem(selectedHistory, result, index));
-      setCanvasNodes(nextNodes);
-      setSelectedCanvasNodeId(nextNodes[0]?.id || '');
-      setCanvasView(canvasViewForNodes(nextNodes, nextNodes[0]?.id || ''));
-    }
-    setStatus('idle');
-    setPromptSuggestion(null);
-    setProgress({ stage: 'idle', percent: 0, completed: 0, total: normalizeCount(selectedHistory.count) });
-    setMessage('');
-  }, [selectedHistory?.id]);
+  const {
+    appendReferenceImages,
+    applyDetectedPngMeta,
+    appendVideoReferenceImage,
+    referencePasteFiles,
+    videoReferencePasteFiles,
+    removeReferenceImage,
+    clearReferenceImages,
+    handleMaskExportReady,
+    moveReferenceImage,
+    updateReferenceRole,
+    removeVideoReferenceImage
+  } = useDeskReferences({
+    mode,
+    setMode,
+    customSize,
+    setAspect,
+    setCustomSize,
+    setQuality,
+    setResolutionTier,
+    setPrompt,
+    setStatus,
+    setMessage,
+    imageAspectOptions,
+    referenceItems,
+    setReferenceItems,
+    setReferencePreviews,
+    videoReferenceFiles,
+    setVideoReferenceFiles,
+    setVideoReferencePreviews,
+    maskExportUrl,
+    setMaskExportUrl,
+    detectedPngMeta,
+    setDetectedPngMeta,
+    t
+  });
 
   useEffect(() => {
     if (!focusSignal || !canvasNodes.length) return;
@@ -1977,7 +1803,6 @@ export function CreationDesk({
 
   function applyCreativeRecipe(recipe) {
     if (!recipe) return;
-    setMode((current) => current === 'video' ? current : current);
     const nextSize = normalizeSize(recipe.size);
     setAspect(normalizeAspect(recipe.aspect, nextSize));
     setCustomSize(nextSize);
@@ -2016,234 +1841,47 @@ export function CreationDesk({
     }
   }
 
-  async function copyPrompt() {
-    await navigator.clipboard.writeText(prompt);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
-  }
-
-  async function optimizeCurrentPrompt() {
-    // Use the same prompt-composition path the generator uses, so that
-    // optimizing while a canvas node is selected (and the composer is
-    // empty) optimizes the node's prompt instead of erroring out. The
-    // previous implementation only read `prompt.trim()`, which made the
-    // "optimize" button unusable from the canvas-continuation flow even
-    // though the error message promised it would work.
-    const currentPrompt = composedGenerationPrompt().trim();
-    if (!currentPrompt) {
-      setStatus('error');
-      setMessage(caseResolving
-        ? t('statusMessages.templateLoading', '模板提示词正在读取，请稍后。')
-        : t('statusMessages.promptRequired', '请先填写提示词，或先选中一个画布节点继续。'));
-      return;
-    }
-    if (caseResolving) {
-      setStatus('error');
-      setMessage(t('statusMessages.templateLoading', '模板提示词正在读取，请稍后。'));
-      return;
-    }
-    if (optimizingPrompt) return;
-    if (usesGatewayAccount(promptAssistantSettings) && !isAuthenticated) {
-      saveDraft({
-        caseId: selectedCase?.id || null,
-        mode,
-        prompt: currentPrompt,
-        model,
-        ...draftParameters(),
-        ...videoDraftParameters()
-      });
-      onRequireLogin();
-      return;
-    }
-    const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
-    if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage('平台供应商暂不支持提示词助手。');
-      return;
-    }
-    if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
-      setStatus('error');
-      setMessage(providerSetupMessage(promptAssistantSettings, providerRequest, t));
-      onOpenSettings();
-      return;
-    }
-    setOptimizingPrompt(true);
-    setStatus('loading');
-    setMessage(t('statusMessages.optimizingPrompt', '正在优化提示词'));
-    try {
-      const result = await promptAssistantClient.optimizePrompt({
-        ...providerRequest,
-        model: promptAssistantSettings.responsesModel,
-        prompt: currentPrompt,
-        instruction: promptInstruction.trim(),
-        size,
-        aspectRatio: aspect,
-        quality,
-        resolutionTier: RESOLUTION_TIER_LABELS[resolutionTier] || resolutionTier,
-        onPartial: (text) => {
-          const parsed = parseOptimizedPrompt(text);
-          if (parsed) setPromptSuggestion(parsed);
-          setMessage(t('statusMessages.receivingSuggestion', '正在接收优化建议'));
-        }
-      });
-      setPromptSuggestion(parseOptimizedPrompt(result.prompt));
-      setStatus('success');
-      setMessage(t('statusMessages.suggestionReady', '已生成优化建议，可合并或替换。'));
-      window.setTimeout(() => setStatus('idle'), 1200);
-    } catch (error) {
-      setStatus('error');
-      setMessage(error?.message || t('statusMessages.optimizeFailed', '优化失败'));
-    } finally {
-      setOptimizingPrompt(false);
-    }
-  }
-
-  async function sendAssistantMessage() {
-    const userText = assistantUserInstruction();
-    if (!userText) {
-      setStatus('error');
-      setMessage(t('statusMessages.assistantInputRequired', '请先输入你想让 AI 帮你整理的创作想法。'));
-      return;
-    }
-    if (caseResolving) {
-      setStatus('error');
-      setMessage(t('statusMessages.templateLoading', '模板提示词正在读取，请稍后。'));
-      return;
-    }
-    if (optimizingPrompt) return;
-    if (usesGatewayAccount(promptAssistantSettings) && !isAuthenticated) {
-      saveDraft({
-        caseId: selectedCase?.id || null,
-        mode,
-        prompt: userText,
-        model,
-        ...draftParameters(),
-        ...videoDraftParameters()
-      });
-      onRequireLogin();
-      return;
-    }
-    const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
-    if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
-      setStatus('error');
-      setMessage(providerSetupMessage(promptAssistantSettings, providerRequest, t));
-      onOpenSettings();
-      return;
-    }
-
-    const userMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: userText
-    };
-    const pendingMessage = {
-      id: `assistant-${Date.now()}`,
-      role: 'assistant',
-      content: t('statusMessages.assistantPending', '正在整理创作提示词...'),
-      pending: true
-    };
-    const nextMessages = [...assistantMessages, userMessage];
-    setAssistantMessages([...nextMessages, pendingMessage]);
-    setOptimizingPrompt(true);
-    setStatus('loading');
-    setMessage(t('statusMessages.assistantCalling', '正在调用对话模型'));
-    try {
-      const result = await promptAssistantClient.chatPromptAssistant({
-        ...providerRequest,
-        model: promptAssistantSettings.responsesModel,
-        prompt: selectedCanvasNode ? userText : composedGenerationPrompt(),
-        basePrompt: wantsPromptRewrite(userText) ? '' : assistantBasePrompt(),
-        userInstruction: userText,
-        selectedCanvasLabel: selectedCanvasNode ? `#${selectedCanvasNode.canvasIndex || ''}` : '',
-        messages: nextMessages.map((item) => ({ role: item.role, content: item.content })),
-        size,
-        aspectRatio: aspect,
-        quality,
-        resolutionTier: RESOLUTION_TIER_LABELS[resolutionTier] || resolutionTier,
-        onPartial: (text) => {
-          const parsed = parseAssistantReply(text);
-          setAssistantMessages((current) => current.map((item) => item.id === pendingMessage.id ? {
-            ...item,
-            content: parsed?.reply || text || t('statusMessages.assistantPending', '正在整理创作提示词...'),
-            pending: true
-          } : item));
-        }
-      });
-      const parsed = parseAssistantReply(result.text);
-      if (parsed?.finalPrompt) {
-        setPromptSuggestion({
-          finalPrompt: parsed.finalPrompt,
-          raw: result.text
-        });
-      }
-      setAssistantMessages((current) => current.map((item) => item.id === pendingMessage.id ? {
-        ...item,
-        content: parsed?.reply || result.text,
-        finalPrompt: parsed?.finalPrompt || '',
-        pending: false
-      } : item));
-      setStatus('success');
-      setMessage(parsed?.finalPrompt
-        ? t('statusMessages.assistantReady', '已整理为可生成提示词。')
-        : t('statusMessages.assistantReplied', '助手已回复。'));
-      window.setTimeout(() => setStatus('idle'), 1200);
-    } catch (error) {
-      setAssistantMessages((current) => current.map((item) => item.id === pendingMessage.id ? {
-        ...item,
-        content: error?.message || t('statusMessages.assistantFailed', '对话模型调用失败'),
-        pending: false,
-        failed: true
-      } : item));
-      setStatus('error');
-      setMessage(error?.message || t('statusMessages.assistantFailed', '对话模型调用失败'));
-    } finally {
-      setOptimizingPrompt(false);
-    }
-  }
-
-  function mergeSuggestion() {
-    const nextPrompt = promptSuggestion?.finalPrompt || promptSuggestion?.raw || '';
-    if (!nextPrompt) return;
-    setPrompt(`${prompt.trim()}\n\n${t('statusMessages.suggestionMergePrefix', '补充优化：')}\n${nextPrompt}`.trim());
-    setPromptSuggestion(null);
-  }
-
-  function replaceSuggestion() {
-    const nextPrompt = promptSuggestion?.finalPrompt || promptSuggestion?.raw || '';
-    if (!nextPrompt) return;
-    setPrompt(nextPrompt);
-    setPromptSuggestion(null);
-  }
-
-  async function copySuggestion() {
-    const nextPrompt = promptSuggestion?.finalPrompt || promptSuggestion?.raw || '';
-    if (!nextPrompt) return;
-    await navigator.clipboard.writeText(nextPrompt);
-    setStatus('success');
-    setMessage(t('statusMessages.suggestionCopied', '优化建议已复制。'));
-    window.setTimeout(() => setStatus('idle'), 1200);
-  }
-
-  function useSuggestionForGenerate() {
-    const nextPrompt = promptSuggestion?.finalPrompt || promptSuggestion?.raw || '';
-    if (!nextPrompt) return;
-    setPrompt(nextPrompt);
-    setPromptSuggestion(null);
-    setPendingSuggestionGenerate({
-      prompt: nextPrompt,
-      requestId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    });
-  }
-
-  async function videoReferenceDataUrl() {
-    const file = videoReferenceFiles[0];
-    if (!file) return '';
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('REFERENCE_IMAGE_READ_FAILED'));
-      reader.readAsDataURL(file);
-    });
-  }
+  const {
+    optimizingPrompt,
+    reversingPrompt,
+    optimizeCurrentPrompt,
+    sendAssistantMessage,
+    replaceSuggestion,
+    useSuggestionForGenerate,
+    handleReversePromptFromReference
+  } = usePromptAssistant({
+    promptAssistantClient,
+    promptAssistantSettings,
+    apiKey,
+    isAuthenticated,
+    selectedCase,
+    selectedCanvasNode,
+    mode,
+    model,
+    size,
+    aspect,
+    quality,
+    resolutionTier,
+    caseResolving,
+    assistantMessages,
+    setAssistantMessages,
+    promptSuggestion,
+    setPromptSuggestion,
+    setPrompt,
+    setStatus,
+    setMessage,
+    onRequireLogin,
+    onOpenSettings,
+    setPendingSuggestionGenerate,
+    composedGenerationPrompt,
+    assistantUserInstruction,
+    assistantBasePrompt,
+    draftParameters,
+    videoDraftParameters,
+    referenceItems,
+    videoReferenceFiles,
+    t
+  });
 
   function buildGenerationTask(overrides = {}) {
     const taskMode = overrides.mode || mode;
@@ -2560,12 +2198,6 @@ export function CreationDesk({
 
   async function generationFilesForJob(files) {
     return generationFilesForJobPure(files, IMAGE_REFERENCE_LIMIT);
-  }
-
-
-  function syncServerJobTiming(job) {
-    if (!job?.timing || typeof job.timing !== 'object') return;
-    setTiming((current) => serverJobTimingPatch(job, current));
   }
 
   async function waitForServerJob(historyClient, jobId, { signal, total }) {
@@ -3429,58 +3061,6 @@ export function CreationDesk({
       updateLayoutSections({ flowMode: 'canvas', bottomComposer: true, composerFolded: false });
     }
   };
-  async function handleReversePromptFromReference() {
-    if (reversingPrompt) return;
-    const primaryFile = referenceItems[0]?.file || videoReferenceFiles[0] || null;
-    const fallbackUrl = selectedCanvasNode?.kind !== 'video' ? selectedCanvasNode?.url : '';
-    if (!primaryFile && !fallbackUrl) {
-      setStatus('error');
-      setMessage(t('composer.reversePromptNeedReference', '请先上传一张参考图，或先选中画布上的参考节点。'));
-      return;
-    }
-    if (usesGatewayAccount(promptAssistantSettings) && !isAuthenticated) {
-      onRequireLogin();
-      return;
-    }
-    const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
-    if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage('平台供应商暂不支持提示词助手。');
-      return;
-    }
-    if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
-      setStatus('error');
-      setMessage(providerSetupMessage(promptAssistantSettings, providerRequest, t));
-      onOpenSettings();
-      return;
-    }
-    setReversingPrompt(true);
-    setStatus('loading');
-    setMessage(t('composer.reversePromptRunning', '正在分析参考图并反推提示词...'));
-    try {
-      const imageDataUrl = primaryFile
-        ? await readFileAsDataUrl(primaryFile)
-        : (fallbackUrl.startsWith('data:') ? fallbackUrl : await readFileAsDataUrl(await imageUrlToFile(fallbackUrl, 'reverse-source.png')));
-      const result = await promptAssistantClient.reversePromptFromImage({
-        ...providerRequest,
-        model: promptAssistantSettings.responsesModel,
-        imageDataUrl,
-        language: (document.documentElement.lang || 'zh').startsWith('en') ? 'en' : 'zh'
-      });
-      if (result?.prompt) {
-        setPrompt(result.prompt);
-        setStatus('success');
-        setMessage(t('composer.reversePromptDone', '已根据参考图反推并填入提示词，可继续微调后生成。'));
-      } else {
-        setStatus('error');
-        setMessage(t('composer.reversePromptEmpty', '未能从图片识别出有效提示词，请换一张或手动描述。'));
-      }
-    } catch (error) {
-      setStatus('error');
-      setMessage(error?.message || t('composer.reversePromptFailed', '图片反推提示词失败，请检查对话模型是否支持视觉输入。'));
-    } finally {
-      setReversingPrompt(false);
-    }
-  }
   const switchWorkbenchMode = (nextWorkspace) => {
     if (nextWorkspace === activeWorkspace) return;
     if (nextWorkspace === 'image') setMode((current) => (current === 'video' ? 'image' : current));
@@ -3524,18 +3104,6 @@ export function CreationDesk({
     hasCanvasReference: Boolean(selectedCanvasNode?.url),
     endpoints: routeEndpoints
   });
-  const composerContextTitle = selectedCanvasNode
-    ? t('composer.contextContinue', '基于 #{index} 继续创作', { index: selectedCanvasNode.canvasIndex || '' })
-    : selectedCase?.title
-      ? t('composer.contextTemplate', '来自模板：{title}', { title: selectedCase.title })
-      : t('composer.contextNew', '新的创作会话');
-  const composerContextMeta = selectedCanvasNode
-    ? composerUsesEditRoute
-      ? t('composer.contextUsesReference', '当前会把选中图片作为参考图')
-      : t('composer.contextLineageOnly', '当前只继承提示词和画布关系')
-    : mode === 'video'
-      ? t('composer.contextVideo', '视频参数在底部参数栏设置')
-      : t('composer.title', '把想法说出来，先整理，再生成');
   const composerGenerationVisible = status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review' || (status === 'error' && Boolean(message));
   const composerThreadHasContent = Boolean(assistantMessages.length);
   const activeGenerationQueueItems = generationQueue.filter((item) => CURRENT_PROJECT_QUEUE_STATUSES.has(item.status));
@@ -3616,11 +3184,9 @@ export function CreationDesk({
   const copySidePrompt = async () => {
     if (!sidePromptText) return;
     await navigator.clipboard.writeText(sidePromptText);
-    setCopied(true);
     setStatus('success');
     setMessage(t('statusMessages.promptCopied', '提示词已复制。'));
     window.setTimeout(() => {
-      setCopied(false);
       setStatus('idle');
     }, 1200);
   };

@@ -72,9 +72,7 @@ GET    /studio-api/assets/{digest}
 - uses sequences scoped to the user/job pair;
 - sends a heartbeat every 15 seconds.
 
-Replay is stored in process memory. It is lost on restart. The JSON job record remains durable, but event history does not.
-
-SSE is a transport contract, not evidence that generation is running. The current Go service publishes local job-state events only and has no provider worker.
+Replay is stored in process memory and bounded per user/job pair. In the default production runtime (`internal/production`), Go runs real OpenAI, Gemini, xAI, image-edit, and async video workers while streaming progress over `/studio-api/generation-jobs/stream`; the legacy `internal/httpapi` contract track publishes local job-state SSE frames without running upstream provider workers.
 
 ## Provider Ownership
 
@@ -141,7 +139,7 @@ POST /studio-api/generation-jobs/{id}/execute
 
 This route is available only when `STUDIO_GO_EXECUTION_ENABLED=true`. It sends the sanitized OpenAI-compatible `/images/generations` plan with the server-held credential, refuses redirects, bounds the response body, and advances the durable job through `dispatching`, `upstream`, optional `saving`, and a terminal state. Base64 results are saved in the current user's private asset store. Valid remote result URLs are recorded but are not downloaded in this revision.
 
-This is a controlled migration slice, not the production queue worker. It does not provide retries, restart recovery, image edits, video generation, or numeric upstream progress.
+This `internal/httpapi` path is a legacy single-shot migration endpoint (no retries, edits, or video); for full multi-protocol workers, retries, restart recovery, and SQLite WAL persistence, use the default `internal/production` runtime (`STUDIO_AUTH_MODE=local|gateway|standalone` or `STUDIO_RUNTIME_MODE=production`).
 
 ## Asset Store
 
@@ -162,9 +160,9 @@ HTTP uploads allow only `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `i
 
 The storage package supports variant relationships, but no complete thumbnail generator or generated-result media pipeline is claimed.
 
-## JSON Compatibility Layer
+## Legacy JSON Track (`internal/httpapi`) vs. Default SQLite WAL Runtime
 
-Current metadata layout:
+The legacy `internal/httpapi` contract layer inspects and preserves compatibility with the JSON workspace layout:
 
 ```text
 {STUDIO_DATA_DIR}/
@@ -183,14 +181,7 @@ Current metadata layout:
     assets.json
 ```
 
-Writes use temporary files and rename replacement, but this remains a JSON compatibility repository. It is not SQLite or PostgreSQL and does not provide multi-record transactions or multi-instance coordination.
-
-The intended repository split keeps domain and HTTP contracts stable while adding:
-
-- SQLite for desktop and controlled single-node installations;
-- PostgreSQL for multi-user server deployments and concurrent workers;
-- filesystem or object storage for large content-addressed binaries;
-- explicit import and verification from the JSON layout before cutover.
+When using `internal/httpapi` directly in bare contract mode, writes use atomic temp-file replacement over those JSON files rather than SQLite; all production container and desktop builds (`cmd/studio-server` and `apps/desktop-go`) activate the default `internal/production` + `internal/sqliteauth` WAL runtime described next.
 
 ## Full Production Runtime & Desktop Engine (`v1.0.34+`)
 

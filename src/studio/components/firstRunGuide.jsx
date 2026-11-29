@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
 import '../../styles/studio.first-run.css';
 
@@ -49,13 +49,53 @@ export function FirstRunGuide({
   const [feedback, setFeedback] = useState({ type: 'error', text: '' });
   const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
+    const previousActive = document.activeElement;
+    const dialogEl = dialogRef.current;
+    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusables = dialogEl ? Array.from(dialogEl.querySelectorAll(focusableSelector)) : [];
+    (focusables[0] || dialogEl)?.focus?.();
+    return () => {
+      if (previousActive && typeof previousActive.focus === 'function') {
+        previousActive.focus();
+      }
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const onKeyDown = (event) => {
       if (event.key === 'Escape' && !busy) {
         event.preventDefault();
         onClose?.();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const dialogEl = dialogRef.current;
+        if (!dialogEl) return;
+        const focusables = Array.from(dialogEl.querySelectorAll(focusableSelector))
+          .filter((el) => !el.disabled && el.getAttribute('aria-hidden') !== 'true');
+        if (!focusables.length) {
+          event.preventDefault();
+          dialogEl.focus?.();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!dialogEl.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogEl)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -203,7 +243,7 @@ export function FirstRunGuide({
         }
       }}
     >
-      <section className="firstRunDialog" role="dialog" aria-modal="true" aria-label={t('onboarding.title', '创建第一张图片')}>
+      <section ref={dialogRef} tabIndex={-1} className="firstRunDialog" role="dialog" aria-modal="true" aria-label={t('onboarding.title', '创建第一张图片')}>
         <header className="firstRunHeader">
           <div className="firstRunBrand">
             <span><Sparkles size={17} /></span>
@@ -215,7 +255,7 @@ export function FirstRunGuide({
               </div>
             </div>
           </div>
-          <button type="button" className="firstRunClose" onClick={onClose} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
+          <button type="button" className="firstRunClose" onClick={onClose} disabled={busy} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </header>
 
         {step === 0 && platformCatalog ? (
@@ -245,6 +285,7 @@ export function FirstRunGuide({
                     key={preset.id}
                     type="button"
                     className={`firstRunPresetChip ${selectedPresetId === preset.id ? 'isSelected' : ''}`}
+                    aria-pressed={selectedPresetId === preset.id}
                     onClick={() => applyQuickPreset(preset)}
                   >
                     {t(preset.labelKey, preset.fallbackLabel)}
@@ -263,7 +304,7 @@ export function FirstRunGuide({
                 <span>{t('settings.gateway', '接口地址')}</span>
                 <input
                   value={baseUrl}
-                  onChange={(event) => { setBaseUrl(event.target.value); setEndpointNotice(''); }}
+                  onChange={(event) => { setBaseUrl(event.target.value); setSelectedPresetId(''); setEndpointNotice(''); }}
                   onBlur={(event) => applyNormalizedEndpoint(event.target.value)}
                   placeholder={endpointPlaceholder}
                   autoComplete="url"
@@ -297,7 +338,7 @@ export function FirstRunGuide({
                 <input
                   list={testedModels.length ? 'first-run-model-options' : undefined}
                   value={imageModel}
-                  onChange={(event) => setImageModel(event.target.value)}
+                  onChange={(event) => { setImageModel(event.target.value); setSelectedPresetId(''); }}
                   placeholder="gpt-image-2"
                 />
                 {testedModels.length ? (
@@ -368,7 +409,7 @@ export function FirstRunGuide({
                 <ArrowLeft size={15} />{t('onboarding.back', '返回')}
               </button>
             ) : (
-              <button type="button" className="firstRunSkip" onClick={onClose}>
+              <button type="button" className="firstRunSkip" onClick={onClose} disabled={busy}>
                 {t('onboarding.skipForNow', '先跳过，随便看看')}
               </button>
             )}

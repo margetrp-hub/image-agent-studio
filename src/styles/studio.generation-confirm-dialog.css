@@ -309,7 +309,7 @@
 .generationConfirmPrimary {
   border-color: transparent;
   background: var(--studio-cta-bg, var(--studio-primary));
-  color: #fff;
+  color: var(--studio-on-primary, #fff);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 

@@ -49,6 +49,32 @@ cd /opt/image-agent-studio-repo
 sudo BACKUP_FIRST=0 bash deploy/upgrade.sh
 ```
 
+## Pure-Go Binary (`studio-server`) Systemd Example
+
+To run the prebuilt pure-Go binary (`image-agent-studio-server-go-v<version>-linux-amd64.tar.gz`) directly without Node.js:
+
+```ini
+[Unit]
+Description=Image Agent Studio Pure-Go Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/image-agent-studio
+ExecStart=/opt/image-agent-studio/studio-server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/image-agent-studio
+
+[Install]
+WantedBy=multi-user.target
+```
+
 ## Consolidating Legacy Drop-Ins
 
 If the server previously had manual overrides (`10-runtime.conf`, `20-staging.conf`) or retired unit names, archive them safely without deleting user data:

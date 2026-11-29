@@ -100,3 +100,57 @@ See [Docker Deployment Guide](./DOCKER.md) for the **All-in-One Go Quickstart** 
 npm run check:docker
 npm run smoke:docker
 ```
+
+---
+
+## 6. Docker Gateway & Host Providers
+
+When connecting to an OpenAI-compatible gateway running on the Linux host `127.0.0.1:8080`, configure `AI_GATEWAY_BASE_URL=http://host.docker.internal:8080`, enable `extra_hosts: ["host.docker.internal:host-gateway"]` in `docker-compose.yml`, and set `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` in trusted private networks.
+
+For remote gateways, set `AI_GATEWAY_BASE_URL=https://gateway.example.com`.
+
+## 7. Generation Routes
+
+Recommended upstream routes:
+
+```text
+Text-to-image:   POST /v1/images/generations
+Reference/Mask:  POST /v1/images/edits
+Prompt assist:   POST /v1/chat/completions
+```
+
+`/v1/responses` is reserved for explicit compatibility testing only.
+
+## 8. Library Assets & Anti-Scraping
+
+Frontend assets and static JSON cannot stay confidential in client code alone. In production:
+
+- Avoid exposing raw private galleries or prompts on static routes.
+- Serve authenticated libraries via `/studio-api/library` (`VITE_STUDIO_LIBRARY_AUTH_REQUIRED=true`).
+- Apply `X-Robots-Tag: noindex, nofollow, noarchive` (included in `deploy/nginx-image-agent-studio.conf`).
+
+## 9. Optional Gateway Contract Check
+
+Legacy Sub2API account checks can be verified (no paid generation is invoked):
+
+```bash
+AI_GATEWAY_BASE_URL=https://gateway.example.com \
+AI_GATEWAY_EMAIL=you@example.com \
+AI_GATEWAY_PASSWORD='your-password' \
+npm run check:gateway
+```
+
+## 10. Pre-Release Verification Checklist
+
+```bash
+npm run build
+npm run check:deploy
+npm run check:docker
+npm run check:env
+npm run check:docs
+npm run check:studio-build
+git diff --check
+git status --short --ignored
+```
+
+With Docker daemon available, also run `npm run smoke:docker`.

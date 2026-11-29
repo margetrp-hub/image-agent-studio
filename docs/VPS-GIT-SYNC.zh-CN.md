@@ -180,6 +180,32 @@ curl -I https://studio.example.com/studio-api/health
 
 如果 JS/CSS 返回 `text/html`，说明 Nginx fallback 或静态路径错了，会导致白屏。先修静态目录和 `/studio/studio-assets/` alias。
 
+## 纯 Go 二进制（`studio-server`）systemd 示例
+
+若希望脱离 Node 运行时，直接使用预编译的纯 Go 服务端（`image-agent-studio-server-go-v<version>-linux-amd64.tar.gz` / `linux-arm64.tar.gz` 解压至 `/opt/image-agent-studio/studio-server`）：
+
+```ini
+[Unit]
+Description=Image Agent Studio Pure-Go Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/image-agent-studio
+ExecStart=/opt/image-agent-studio/studio-server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/image-agent-studio
+
+[Install]
+WantedBy=multi-user.target
+```
+
 ## 原则
 
 - GitHub 仓库是唯一代码来源。

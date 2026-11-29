@@ -136,7 +136,7 @@ export function notifySessionSnapshotChange(snapshot, {
   if (lastEncodedRef.current !== encoded) {
     lastEncodedRef.current = encoded;
     if (onSessionSnapshot) {
-      window.queueMicrotask(() => onSessionSnapshot(snapshot));
+      globalThis.queueMicrotask(() => onSessionSnapshot(snapshot));
     }
   }
   return snapshot;

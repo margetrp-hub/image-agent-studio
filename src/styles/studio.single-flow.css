@@ -726,13 +726,12 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleStatusPanel .generationTimingPanel dl {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
 }
 
 .singleStatusPanel .generationTimingPanel dl div {
-  flex: 1 1 56px;
   min-width: 0;
   padding: 5px 6px;
   border-radius: 8px;

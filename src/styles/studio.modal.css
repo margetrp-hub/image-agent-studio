@@ -78,6 +78,6 @@
   width: auto !important; max-width: 100% !important; min-width: 0 !important;
   height: 24px !important; min-height: 24px !important; padding: 0 4px !important;
   display: block !important; overflow: hidden !important; text-overflow: ellipsis !important;
-  white-space: nowrap !important; font-size: 11px !important; color: #b22732 !important;
+  white-space: nowrap !important; font-size: 11px !important; color: var(--studio-danger, #b22732) !important;
   transform: none !important; text-align: left !important;
 }

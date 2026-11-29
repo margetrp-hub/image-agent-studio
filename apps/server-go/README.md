@@ -75,7 +75,7 @@ GET /studio-api/generation-jobs/{id}/events
 
 The SSE response begins with the current job snapshot. Sequenced events can be replayed with `Last-Event-ID` or `?after=`, and the server sends a heartbeat every 15 seconds. These events report Studio job state; they do not imply that an upstream provider exposes exact model progress.
 
-Replay history is bounded in process memory. It is lost when the Go process restarts; only the job record itself is durable in the current JSON store.
+Replay history is bounded in process memory. In default `internal/production` mode, Go runs background generation workers and persists active state into SQLite/files; in standalone `internal/httpapi` contract mode, job JSON records are persisted without background upstream workers.
 
 ## Provider Boundaries
 
@@ -115,13 +115,14 @@ Native Gemini connections are deliberately separate from OpenAI-compatible conne
 
 Do not configure a native Gemini endpoint as `openai-compatible` merely because it also exposes a model list. That profile sends image requests through OpenAI routes and cannot reliably generate Gemini image models.
 
-## Current Persistence
+## Storage Layout (`internal/production` SQLite WAL + Legacy `internal/httpapi` JSON)
 
-The Go server currently uses atomic JSON files for compatibility and inspection:
+User workspaces use atomic per-user files alongside embedded SQLite WAL (`auth.sqlite`):
 
 ```text
 {STUDIO_DATA_DIR}/
-  studio-go/auth/                    users and sessions
+  auth.sqlite                        first-party accounts, sessions, billing/CDK & admin tables (WAL mode)
+  studio-go/auth/                    legacy contract auth/session metadata
   studio-go/config/                  shared admin provider links
   studio-go/assets/                  content-addressed objects and manifests
   users/{sha256("studio:" + userId)}/
@@ -134,14 +135,7 @@ The Go server currently uses atomic JSON files for compatibility and inspection:
     assets.json
 ```
 
-JSON is the current compatibility repository, not the final database design. The next persistence layer should keep the same domain and HTTP contracts while adding:
-
-- SQLite for single-node and desktop installations;
-- PostgreSQL for multi-user server deployments;
-- filesystem or object storage for large binary assets, addressed by digest;
-- explicit importers from the JSON layout before any production cutover.
-
-The database should index metadata and ownership; it should not turn large image or video binaries into ordinary project JSON fields.
+When invoked directly through the bare `internal/httpapi` contract router, those JSON files act as the persistence layout; in normal server and desktop deployments (`STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE=local|gateway|standalone`), SQLite WAL + `users/<userId>` serves as the active storage track while binaries remain content-addressed in the asset store.
 
 ## Dry-run Dispatch
 
@@ -151,15 +145,13 @@ GET /studio-api/generation-jobs/{id}/dispatch-plan
 
 This endpoint builds a sanitized OpenAI-compatible image request from an allowed shared provider link or the current user's enabled personal connection. It reports whether a server credential is configured, but never returns that credential and never sends the request upstream. A queued Go job is durable planning state, not proof that generation has started.
 
-## Opt-in Image Execution
+## Opt-in Legacy Contract Execution (`internal/httpapi`)
 
 ```text
 POST /studio-api/generation-jobs/{id}/execute
 ```
 
-Execution is available only when `STUDIO_GO_EXECUTION_ENABLED=true`. It supports the OpenAI-compatible `/images/generations` transport, keeps credentials server-side, refuses redirects, limits response bytes, and advances the durable job through `dispatching`, `upstream`, optional `saving`, and a terminal state. Base64 images are saved into the authenticated user's content-addressed asset store. Remote result URLs are validated but are not downloaded in this revision.
-
-This is a controlled migration path, not a production queue worker. It does not add retries, video, image edits, restart recovery, or numeric upstream progress.
+When running the bare `internal/httpapi` contract router explicitly (`STUDIO_GO_EXECUTION_ENABLED=true`), this route dispatches a single-shot `/images/generations` call with server-held credentials, refuses redirects, limits response bytes, and writes Base64 images into content-addressed storage. For full queue workers, edits, video polling, Gemini/xAI adapters, and restart recovery, run the default `internal/production` runtime below (`STUDIO_RUNTIME_MODE=production` or `STUDIO_AUTH_MODE=local|gateway|standalone`).
 
 ## Production Runtime (`v1.0.34+`)
 

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -146,7 +147,9 @@ func (g *GenerationManager) Close() {
 				}
 			}
 			if changed {
-				_ = g.store.WriteJobs(item.auth.UserDir, jobs)
+				if err := g.store.WriteJobs(item.auth.UserDir, jobs); err != nil {
+					slog.Warn("failed to persist shutdown job cancellation", "userDir", item.auth.UserDir, "error", err)
+				}
 			}
 		}
 		unlock()
@@ -208,7 +211,9 @@ func (g *GenerationManager) RecoverInterruptedJobs() {
 				changed = true
 			}
 			if changed {
-				_ = g.store.WriteJobs(userDir, jobs)
+				if err := g.store.WriteJobs(userDir, jobs); err != nil {
+					slog.Warn("failed to persist interrupted job recovery", "userDir", userDir, "error", err)
+				}
 			}
 		}
 		unlock()

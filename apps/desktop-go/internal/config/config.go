@@ -21,7 +21,7 @@ type DesktopConfig struct {
 	WindowHeight int    `json:"windowHeight"`
 }
 
-func executableDir() string {
+var executableDir = func() string {
 	exe, err := os.Executable()
 	if err != nil || strings.TrimSpace(exe) == "" {
 		return ""

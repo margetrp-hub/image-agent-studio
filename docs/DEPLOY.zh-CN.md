@@ -165,6 +165,9 @@ http://localhost:8080/studio/
 
 ```env
 AI_GATEWAY_BASE_URL=http://host.docker.internal:8080
+# Linux 宿主机需在 docker-compose.yml 启用 extra_hosts: ["host.docker.internal:host-gateway"]，
+# 并仅在可信内网下显式设置以允许私网出站：
+STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true
 ```
 
 远程网关：

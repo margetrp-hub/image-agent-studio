@@ -183,7 +183,9 @@ export function LeftRail({
                 compactRailText(item.model || item.providerId || '', 12)
               ].filter(Boolean).join(' · ');
               const resultLabel = item.canvasCount
-                ? t('rail.nodeCount', '{count} 节点', { count: item.canvasCount })
+                ? (item.canvasCount === 1
+                  ? t('rail.nodeCountOne', '1 节点')
+                  : t('rail.nodeCount', '{count} 节点', { count: item.canvasCount }))
                 : isVideo
                   ? t('rail.video', '视频')
                   : count

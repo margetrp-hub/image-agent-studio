@@ -44,7 +44,7 @@ To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
-docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
+docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---
