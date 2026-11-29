@@ -1,0 +1,1 @@
+# Placeholder so //go:embed all:dist always succeeds in clean checkouts before packaging.

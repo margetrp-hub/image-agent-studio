@@ -2,7 +2,7 @@
 
 # Dependencies and local build output
 node_modules/
-dist/
+/dist/
 .vercel/
 
 # Local environment and runtime data
