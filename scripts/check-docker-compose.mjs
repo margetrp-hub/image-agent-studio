@@ -41,7 +41,9 @@ assert(web.healthcheck?.test?.join(' ').includes('/studio/'), 'studio-web health
 assert(web.healthcheck?.interval === '30s' && web.healthcheck?.timeout === '5s' && web.healthcheck?.retries === 5, 'studio-web healthcheck must keep production timing.', web.healthcheck);
 
 const webPort = web.ports?.[0];
-assert(webPort?.target === 80 && String(webPort.published) === '8080', 'studio-web must publish host 8080 to container 80 by default.', web.ports);
+assert(webPort?.target === 8080 && String(webPort.published) === '8080', 'studio-web must publish host 8080 to container 8080 by default.', web.ports);
+assert(web.security_opt?.includes('no-new-privileges:true'), 'studio-web must enforce no-new-privileges.', web.security_opt);
+assert(web.cap_drop?.includes('ALL'), 'studio-web must drop all Linux capabilities.', web.cap_drop);
 
 assert(web.build?.args?.VITE_STUDIO_STANDALONE === 'false', 'studio-web must not enable Studio accounts by default.', web.build?.args);
 assert(web.build?.args?.VITE_STUDIO_GATEWAY_PROXY === 'true', 'studio-web must use the same-origin gateway connector.', web.build?.args);
@@ -52,7 +54,7 @@ assert('AI_GATEWAY_BASE_URL' in history.environment, 'history service must recei
 assert(history.environment?.STUDIO_AUTH_REGISTRATION_MODE === 'open', 'studio-history must default to user self-registration.', history.environment);
 assert(history.environment?.STUDIO_PROVIDER_TYPE === 'openai-compatible', 'studio-history must expose the provider family setting.', history.environment);
 assert(history.environment?.STUDIO_DATA_DIR === '/data', 'studio-history must write persisted data to /data.', history.environment);
-assert(history.environment?.STUDIO_VERSION === '1.0.0', 'studio-history must expose the documented service version.', history.environment);
+assert(history.environment?.STUDIO_VERSION === '1.0.33', 'studio-history must expose the documented service version.', history.environment);
 assert(history.environment?.STUDIO_GATEWAY_FETCH_TIMEOUT_MS === '2640000', 'studio-history must allow slow native image jobs to outlast the default fetch timeout.', history.environment);
 assert(history.environment?.STUDIO_JOB_CONCURRENCY === '0', 'studio-history must default to no Workbench-side concurrency cap with an explicit environment override.', history.environment);
 assert(history.environment?.STUDIO_ALLOWED_ORIGINS === 'https://studio.example.com', 'studio-history must read allowed origins from .env.example.', history.environment);
@@ -67,7 +69,7 @@ assert(serverGoPort?.target === 8788 && String(serverGoPort.published) === '8788
 assert(serverGo.environment?.STUDIO_GO_HOST === '0.0.0.0', 'studio-server-go must listen on all container interfaces.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_PORT) === '8788', 'studio-server-go must listen on container port 8788.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_DATA_DIR === '/data/server-go', 'studio-server-go must isolate gradual data below the shared volume.', serverGo.environment);
-assert(serverGo.environment?.STUDIO_VERSION === '1.0.0', 'studio-server-go must expose the documented service version.', serverGo.environment);
+assert(serverGo.environment?.STUDIO_VERSION === '1.0.33', 'studio-server-go must expose the documented service version.', serverGo.environment);
 assert('STUDIO_MASTER_KEY' in (serverGo.environment || {}), 'studio-server-go must accept the server-side master key.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_MASTER_KEY_VERSION === 'v1', 'studio-server-go must expose the master key version.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_ALLOW_PRIVATE_PROVIDER_URLS) === 'false', 'studio-server-go must block private provider URLs by default.', serverGo.environment);
@@ -97,15 +99,37 @@ assert(dockerDoc.includes('npm run ops:self-check'), 'Docker doc must include th
 assert(dockerDoc.includes('npm run ops:upgrade'), 'Docker doc must document the upgrade helper.');
 assert(dockerDoc.includes('STUDIO_SKIP_BACKUP=true'), 'Docker doc must mention the explicit backup bypass flag.');
 assert(dockerDoc.includes('STUDIO_SKIP_PULL=true'), 'Docker doc must mention the local-image pull bypass flag.');
-assert(dockerDoc.includes('STUDIO_VERSION=1.0.0'), 'Docker doc must document the Docker service version.');
+assert(dockerDoc.includes('STUDIO_VERSION=1.0.33'), 'Docker doc must document the Docker service version.');
 assert(dockerDoc.includes('image-agent-studio-web:local') && dockerDoc.includes('image-agent-studio-history:local'), 'Docker doc must use the Image Agent Studio image names.');
 assert(deployDoc.includes('npm run check:docker') && deployDoc.includes('npm run smoke:docker'), 'Deploy doc must include Docker verification commands.');
 for (const route of ['location /v1/', 'location /api/', 'location /login']) {
   assert(!nginxTemplate.includes(route), `standalone Docker Nginx must not expose ${route}.`);
 }
+assert(nginxTemplate.includes('listen 8080;'), 'Docker Nginx template must listen on unprivileged port 8080.');
 assert(nginxTemplate.includes('proxy_pass ${STUDIO_HISTORY_UPSTREAM};'), 'standalone Docker Nginx must keep the Node history upstream as the default.', nginxTemplate);
 assert(upgradeScript.includes('ops-backup.mjs') && upgradeScript.includes('ops-self-check.mjs'), 'Upgrade script must run backup before deploy and self-check after deploy.');
 assert(upgradeScript.includes('STUDIO_SKIP_BACKUP') && upgradeScript.includes('STUDIO_SKIP_PULL'), 'Upgrade script must keep explicit backup/pull bypass flags.');
 assert(selfCheckScript.includes('/studio-api/health') && selfCheckScript.includes('/studio/'), 'Self-check script must verify Studio and history health endpoints.');
+
+// Validate quickstart Go all-in-one & lite compose files cleanly
+const quickstartArgs = process.platform === 'win32'
+  ? ['/d', '/c', 'docker', 'compose', '-f', 'deploy/quickstart/docker-compose.go.yml', 'config', '--format', 'json']
+  : ['compose', '-f', 'deploy/quickstart/docker-compose.go.yml', 'config', '--format', 'json'];
+const quickstartCfg = JSON.parse(execFileSync(process.platform === 'win32' ? 'cmd.exe' : 'docker', quickstartArgs, { encoding: 'utf8' }));
+const quickStudio = quickstartCfg.services?.studio;
+assert(quickStudio?.build?.target === 'studio-go-allinone', 'quickstart compose must build studio-go-allinone.', quickStudio);
+const quickstartRaw = fs.readFileSync('deploy/quickstart/docker-compose.go.yml', 'utf8');
+assert(!quickstartRaw.includes('${STUDIO_AUTH_MODE:-'), 'quickstart compose must not override env_file STUDIO_AUTH_MODE via environment.');
+assert(quickStudio.security_opt?.includes('no-new-privileges:true'), 'quickstart compose must enforce no-new-privileges.', quickStudio.security_opt);
+
+const liteArgs = process.platform === 'win32'
+  ? ['/d', '/c', 'docker', 'compose', '-f', 'deploy/lite/compose.yml', 'config', '--format', 'json']
+  : ['compose', '-f', 'deploy/lite/compose.yml', 'config', '--format', 'json'];
+const liteCfg = JSON.parse(execFileSync(process.platform === 'win32' ? 'cmd.exe' : 'docker', liteArgs, {
+  encoding: 'utf8',
+  env: { ...process.env, AI_GATEWAY_BASE_URL: 'https://gateway.example.com' }
+}));
+const liteWebPort = liteCfg.services?.['studio-web']?.ports?.[0];
+assert(liteWebPort?.target === 8080, 'lite studio-web must expose unprivileged container port 8080.', liteCfg.services?.['studio-web']?.ports);
 
 console.log('Docker Compose check passed.');

@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
@@ -74,6 +75,8 @@ type GenerationManager struct {
 	sseClients        map[string]map[*sseClient]struct{}
 	activeControllers map[string]context.CancelFunc
 	queues            map[string]*userJobQueue
+	shutdownCh        chan struct{}
+	closed            bool
 }
 
 func NewGenerationManager(cfg Config, store *UserStore, authStore *sqliteauth.Store) *GenerationManager {
@@ -81,10 +84,30 @@ func NewGenerationManager(cfg Config, store *UserStore, authStore *sqliteauth.St
 		cfg:               cfg,
 		store:             store,
 		authStore:         authStore,
-		httpClient:        sqliteauth.NewSafeHTTPClient(cfg.AllowPrivateProviderURLs, cfg.GatewayFetchTimeout),
+		httpClient:        netguard.NewSafeHTTPClient(cfg.AllowPrivateProviderURLs, cfg.GatewayFetchTimeout),
 		sseClients:        make(map[string]map[*sseClient]struct{}),
 		activeControllers: make(map[string]context.CancelFunc),
 		queues:            make(map[string]*userJobQueue),
+		shutdownCh:        make(chan struct{}),
+	}
+}
+
+// Close closes SSE channels and cancels active generation controllers during graceful shutdown.
+func (g *GenerationManager) Close() {
+	g.mu.Lock()
+	if !g.closed {
+		g.closed = true
+		close(g.shutdownCh)
+	}
+	cancels := make([]context.CancelFunc, 0, len(g.activeControllers))
+	for _, cancel := range g.activeControllers {
+		if cancel != nil {
+			cancels = append(cancels, cancel)
+		}
+	}
+	g.mu.Unlock()
+	for _, cancel := range cancels {
+		cancel()
 	}
 }
 
@@ -167,6 +190,8 @@ func (g *GenerationManager) ServeStream(w http.ResponseWriter, r *http.Request, 
 
 	for {
 		select {
+		case <-g.shutdownCh:
+			return
 		case <-r.Context().Done():
 			return
 		case msg := <-client.ch:
@@ -885,7 +910,8 @@ func readGatewayJSON(resp *http.Response, apiKey string) (map[string]any, string
 		if errObj, ok := payload["error"].(map[string]any); ok {
 			msg = firstNonEmpty(strField(errObj, "message"), msg)
 		}
-		if msg == "" {
+		msg = limitText(redactSecret(sanitizeErrorText(msg, apiKey)), 320)
+		if msg == "" || strings.HasPrefix(strings.ToLower(msg), "<html") || strings.HasPrefix(strings.ToLower(msg), "<!doctype") {
 			msg = fmt.Sprintf("GATEWAY_HTTP_%d", resp.StatusCode)
 		}
 		return payload, reqID, errAPI(resp.StatusCode, msg, msg)
@@ -1067,7 +1093,7 @@ func sanitizeErrorText(text, secret string) string {
 	if secret != "" {
 		text = strings.ReplaceAll(text, secret, "[REDACTED]")
 	}
-	return text
+	return redactSecret(text)
 }
 
 func compactNonEmpty(items ...string) []string {

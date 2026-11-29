@@ -4,11 +4,17 @@ package gui
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/config"
 )
 
-func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
+// ShowError reports fatal desktop startup errors to stderr on non-Windows platforms.
+func ShowError(title, body string) {
+	fmt.Fprintf(os.Stderr, "%s: %s\n", title, body)
+}
+
+func Run(cfg config.DesktopConfig, localBaseURL, _ string, version string) error {
 	target := localBaseURL + "/studio.html"
 	if cfg.Mode == config.ModeRemote && cfg.RemoteURL != "" {
 		target = cfg.RemoteURL

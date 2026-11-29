@@ -27,7 +27,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

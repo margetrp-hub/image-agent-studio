@@ -36,6 +36,50 @@ var (
 	unsafeWinCharsPattern = regexp.MustCompile(`[<>:"|?*\x00-\x1f]`)
 )
 
+const maxBackupSnapshotBytes int64 = 128 << 20
+
+var allowedBackupAssetExts = map[string]bool{
+	"png": true, "jpg": true, "jpeg": true, "webp": true, "mp4": true, "webm": true,
+}
+
+func isSensitiveStorageKey(key string) bool {
+	switch strings.ToLower(strings.TrimSpace(key)) {
+	case "apikey", "gatewaybaseurl", "accesstoken", "refreshtoken", "password", "secret", "authorization":
+		return true
+	default:
+		return false
+	}
+}
+
+func sanitizeMapSecrets(src map[string]any) map[string]any {
+	if src == nil {
+		return nil
+	}
+	out := make(map[string]any, len(src))
+	for k, v := range src {
+		if isSensitiveStorageKey(k) {
+			continue
+		}
+		out[k] = sanitizeAnySecrets(v)
+	}
+	return out
+}
+
+func sanitizeAnySecrets(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		return sanitizeMapSecrets(x)
+	case []any:
+		arr := make([]any, len(x))
+		for i, item := range x {
+			arr[i] = sanitizeAnySecrets(item)
+		}
+		return arr
+	default:
+		return v
+	}
+}
+
 type AuthContext struct {
 	User    *sqliteauth.PublicUser
 	GwUser  map[string]any
@@ -705,7 +749,7 @@ func (u *UserStore) RestoreUserBackup(auth AuthContext, payload map[string]any) 
 		if !ok {
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_DATA_INVALID", "")
 		}
-		legacySess = m
+		legacySess = sanitizeMapSecrets(m)
 	}
 
 	records := make([]map[string]any, 0, len(recArr))
@@ -720,7 +764,7 @@ func (u *UserStore) RestoreUserBackup(auth AuthContext, payload map[string]any) 
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_DATA_INVALID", "")
 		}
 		recSeen[rid] = true
-		records = append(records, m)
+		records = append(records, sanitizeMapSecrets(m))
 	}
 
 	var sessions []map[string]any
@@ -740,7 +784,7 @@ func (u *UserStore) RestoreUserBackup(auth AuthContext, payload map[string]any) 
 				return nil, errAPI(http.StatusBadRequest, "BACKUP_DATA_INVALID", "")
 			}
 			sessSeen[strings.ToLower(sid)] = true
-			sessions = append(sessions, m)
+			sessions = append(sessions, sanitizeMapSecrets(m))
 		}
 	}
 
@@ -909,6 +953,8 @@ type backupAsset struct {
 
 func readAssetSnapshot(assetsRoot string) ([]backupAsset, error) {
 	out := []backupAsset{}
+	var totalBytes int64
+	var walkLimitErr error
 	_ = filepath.WalkDir(assetsRoot, func(full string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -921,36 +967,61 @@ func readAssetSnapshot(assetsRoot string) ([]backupAsset, error) {
 		if safe == "" {
 			return nil
 		}
+		ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(safe), "."))
+		if !allowedBackupAssetExts[ext] {
+			return nil
+		}
+		info, statErr := d.Info()
+		if statErr == nil {
+			if totalBytes+info.Size() > maxBackupSnapshotBytes {
+				walkLimitErr = errAPI(http.StatusRequestEntityTooLarge, "BACKUP_TOO_LARGE", "")
+				return walkLimitErr
+			}
+		}
 		raw, readErr := os.ReadFile(full)
 		if readErr != nil {
 			return nil
 		}
+		if totalBytes+int64(len(raw)) > maxBackupSnapshotBytes {
+			walkLimitErr = errAPI(http.StatusRequestEntityTooLarge, "BACKUP_TOO_LARGE", "")
+			return walkLimitErr
+		}
+		totalBytes += int64(len(raw))
 		out = append(out, backupAsset{
 			Path: safe, Size: len(raw), Data: base64.StdEncoding.EncodeToString(raw),
 		})
 		return nil
 	})
+	if walkLimitErr != nil {
+		return nil, walkLimitErr
+	}
 	return out, nil
 }
 
 func validateAssetSnapshot(arr []any) ([]backupAsset, error) {
 	seen := map[string]bool{}
 	out := make([]backupAsset, 0, len(arr))
+	var totalBytes int64
 	for _, rawItem := range arr {
 		m, ok := rawItem.(map[string]any)
 		if !ok {
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_ASSET_INVALID", "")
 		}
 		safe := safeBackupAssetPath(strField(m, "path"))
+		ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(safe), "."))
 		dataStr, okData := m["data"].(string)
 		byteCount := intField(m, "bytes", -1)
-		if safe == "" || seen[strings.ToLower(safe)] || !okData || byteCount < 0 {
+		if safe == "" || !allowedBackupAssetExts[ext] || seen[strings.ToLower(safe)] || !okData || byteCount < 0 {
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_ASSET_INVALID", "")
+		}
+		if totalBytes+int64(byteCount) > maxBackupSnapshotBytes {
+			return nil, errAPI(http.StatusRequestEntityTooLarge, "BACKUP_TOO_LARGE", "")
 		}
 		buf, err := base64.StdEncoding.DecodeString(dataStr)
 		if err != nil || len(buf) != byteCount || base64.StdEncoding.EncodeToString(buf) != dataStr {
 			return nil, errAPI(http.StatusBadRequest, "BACKUP_ASSET_INVALID", "")
 		}
+		totalBytes += int64(len(buf))
 		seen[strings.ToLower(safe)] = true
 		out = append(out, backupAsset{Path: safe, Bytes: buf, Size: byteCount, Data: dataStr})
 	}
@@ -1024,13 +1095,7 @@ func (u *UserStore) SanitizeSession(auth AuthContext, body map[string]any) (map[
 			if !ok {
 				continue
 			}
-			cloned := make(map[string]any, len(m))
-			for k, v := range m {
-				if k == "apiKey" || k == "gatewayBaseUrl" {
-					continue
-				}
-				cloned[k] = v
-			}
+			cloned := sanitizeMapSecrets(m)
 			genQueue = append(genQueue, cloned)
 		}
 	}
@@ -1048,10 +1113,7 @@ func (u *UserStore) SanitizeSession(auth AuthContext, body map[string]any) (map[
 			if !ok {
 				continue
 			}
-			cloned := make(map[string]any, len(m))
-			for k, v := range m {
-				cloned[k] = v
-			}
+			cloned := sanitizeMapSecrets(m)
 			if img := strField(cloned, "imageUrl"); img != "" {
 				cloned["imageUrl"] = nextURL(img)
 			}
@@ -1065,13 +1127,7 @@ func (u *UserStore) SanitizeSession(auth AuthContext, body map[string]any) (map[
 		canvasNodes = []any{}
 	}
 
-	out := make(map[string]any, len(body))
-	for k, v := range body {
-		if k == "apiKey" || k == "gatewayBaseUrl" {
-			continue
-		}
-		out[k] = v
-	}
+	out := sanitizeMapSecrets(body)
 	out["sessionId"] = sessionID
 	out["referenceImages"] = refs
 	out["generationQueue"] = genQueue
@@ -1102,13 +1158,7 @@ func (u *UserStore) SanitizeRecord(auth AuthContext, body map[string]any) (map[s
 	if resultURLs == nil {
 		resultURLs = []string{}
 	}
-	out := make(map[string]any, len(body))
-	for k, v := range body {
-		if k == "apiKey" || k == "gatewayBaseUrl" {
-			continue
-		}
-		out[k] = v
-	}
+	out := sanitizeMapSecrets(body)
 	out["id"] = id
 	out["resultUrls"] = resultURLs
 	if strField(out, "createdAt") == "" {
@@ -1218,9 +1268,11 @@ func (u *UserStore) ServeUserAsset(w http.ResponseWriter, r *http.Request, baseA
 		return
 	}
 	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(fileName)), ".")
-	mime := "image/png"
+	mime := "application/octet-stream"
 	switch ext {
-	case "jpg":
+	case "png":
+		mime = "image/png"
+	case "jpg", "jpeg":
 		mime = "image/jpeg"
 	case "webp":
 		mime = "image/webp"
@@ -1235,6 +1287,8 @@ func (u *UserStore) ServeUserAsset(w http.ResponseWriter, r *http.Request, baseA
 	}
 	w.Header().Set("Content-Type", mime)
 	w.Header().Set("Cache-Control", cc)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow, noarchive")
 	http.ServeContent(w, r, fileName, stat.ModTime(), f)
 }
 
@@ -1281,7 +1335,7 @@ func atomicWriteFile(filePath string, data []byte) error {
 		return err
 	}
 	tmp := filepath.Join(dir, fmt.Sprintf(".%s.%d.%s.tmp", filepath.Base(filePath), os.Getpid(), newHexID(4)))
-	if err := os.WriteFile(tmp, data, 0o640); err != nil {
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return err
 	}
 	var lastErr error

@@ -40,7 +40,17 @@ export default defineConfig(({ mode }) => {
   const standalone = String(env.VITE_STUDIO_STANDALONE).toLowerCase() === 'true';
   return {
   base: process.env.STUDIO_BASE_PATH || process.env.VITE_BASE_PATH,
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(process.env.STUDIO_DEV_LOCAL === 'true'
+      ? [{
+        name: 'studio-dev-local-auth-meta',
+        transformIndexHtml(html) {
+          return html.replace('<head>', '<head><meta name="studio-auth-mode" content="local">');
+        }
+      }]
+      : [])
+  ],
   publicDir: 'public',
   server: {
     proxy: devProxy,

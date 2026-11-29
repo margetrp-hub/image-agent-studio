@@ -1,312 +1,97 @@
 # Image Agent Studio
 
-独立 AI 图像与视频创作工作站（内置 Go 服务端与纯 Go Edge WebView2 桌面端），提供提示词管理、参考图生图、Mask 局部重绘、多分支历史、图库资产与任务队列。
+[![CI](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](./apps/server-go/go.mod)
+[![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
+[![Release](https://img.shields.io/github/v/release/margetrp-hub/image-agent-studio)](https://github.com/margetrp-hub/image-agent-studio/releases)
 
-## 30 秒快速开始
+**[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
 
-| 使用场景 | 启动方式 | 文档 |
-| :--- | :--- | :--- |
-| **本地极简单容器（新手推荐）** | `docker compose -f deploy/quickstart/docker-compose.go.yml --env-file deploy/quickstart/.env.quickstart up --build -d` | [3 分钟快速上手](docs/QUICKSTART.zh-CN.md) |
-| **标准 Docker 生产 / 网关模式** | `cp .env.example .env && docker compose up --build -d` | [Docker 部署](docs/DOCKER.zh-CN.md) |
-| **预构建轻量发布包** | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-lite-<版本>.tar.gz` | [轻量发布](docs/LITE-RELEASE.md) |
-| **Windows 桌面端** | 从 Releases 下载 `desktop-go` 压缩包，或本地运行 `npm run package:desktop:go` | [Windows 桌面端](docs/WINDOWS-DESKTOP.zh-CN.md) |
+开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.33` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
 
-- **首次使用极简引导**：打开工作站后，在引导弹窗中一键选择预设服务商（**OpenAI 官方** / **Google Gemini** / **xAI** / **NewAPI / OneAPI** / **自定义兼容接口**），填入 API Key 即可直接开始创作，并内置示例提示词胶囊可供一键体验。
-- **按 Key / 账号隔离**：在 `gateway` 轻量模式下，账号、API Key 与计费保留在 Sub2API / New API；默认按 Key 隔离历史（只留在当前标签页会话），可选 `STUDIO_GATEWAY_AUTH=account` 使用网关账号保存历史。
-- **在线演示**：[studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/) · English README: [README.md](./README.md)
+![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
-## 交流与支持
+---
 
-欢迎加入 QQ 交流群 `260789529`，交流 AI 生图工作流、OpenAI 兼容接口、NewAPI / Sub2API 适配、Docker 部署与桌面端使用经验。
+## 60 秒快速上手
 
-> 核心项目 **不依赖 Sub2API 或 NewAPI**，它们只是可选网关形态；工作站可直连 OpenAI 官方接口、Gemini、xAI、NewAPI 或任意 OpenAI 兼容网关。它与 Image Agent Canvas Codex 插件互相独立，不内置该插件。
+无需复杂配置或外部数据库，任选以下一种方式即可开始使用：
 
-## 中文搜索关键词
+| 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
+| :--- | :--- | :--- | :--- |
+| **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
+| **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`），执行 `docker compose up --build -d` | [供应商与适配](./docs/PROVIDERS.md) |
 
-AI 图像工作站、AI 生图工作台、图片生成工作流、提示词工作流、参考图生图、Mask 局部重绘、OpenAI 兼容接口、NewAPI 适配、Sub2API 适配、自托管生图平台、AI 创作画布、图片历史图库、图像生成队列、视频创作工作站。
+---
 
-## 当前架构（v1.0.33 Go 主线 + 兼容层）
+## 新手引导与开箱体验
 
-自 `v1.0.33` 起，生产服务端与桌面端已切换至 Go 核心运行时，同时保留兼容契约以支持平滑升级：
+打开工作站后，内置新手引导帮你 1 分钟内完成首次出图：
 
-- **Go 服务端核心（`apps/server-go`）**：统一承担生产态认证、历史/资产/项目 API、SSE 任务事件推送与模型路由（文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词助手 `POST /v1/chat/completions`，`xai-compatible` 支持持久化 base64 与异步视频轮询）。
-- **Go 原生桌面端（`apps/desktop-go`）**：基于 `CGO_ENABLED=0` 与系统 Edge WebView2 (`go-webview2`) 的纯 Go 桌面应用，内嵌前端产物与 Go 引擎，不再依赖 Electron 或 Node；仍兼容 `image-agent-studio-core-update-*.zip` 更新包与 `npm run check:local` 回归门禁。
-- **单容器与极简配置**：`Dockerfile` 新增 `studio-go-allinone` 目标，将 Go 服务与前端静态资源打包进单个容器；`.env.example` 已按 Quick Start / Deployment / Advanced 三段收敛整理。
-- **数据安全与可靠性**：个人 Provider 模型同步默认阻断私网/环回地址（需运维显式开启 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`）；资产上传校验白名单 MIME 并附带 `X-Content-Type-Options: nosniff`；主提示词支持最高 100,000 JavaScript 字符并在超限时明确提示；支持个人备份导入导出、进程中断恢复与私人/公开灵感隔离。
-
-架构与 Go 核心细节见 [docs/architecture-v1.md](./docs/architecture-v1.md) 和 [docs/GO-SERVER-CORE.md](./docs/GO-SERVER-CORE.md)。**Image Agent Canvas** 是独立的 Codex 插件仓库，不打包进本工作站。
-
-## 边界说明
-
-这个仓库刻意只做工作站这一层。它不是模型供应商、不是账号池、不是计费系统、不是网关后端。
-
-Image Agent Studio 负责：
-
-- 创作工作台界面。
-- 项目、场景、镜头，以及提示词/参考图连续性。
-- Provider 选择与路由规划。
-- 无限画布和图片分支关系。
-- 会话、任务、历史和生成资产持久化。
-- Docker、Nginx、VPS 部署示例。
-
-接入的官方 API、NewAPI、Sub2API 或自定义网关负责：
-
-- 账号和 API Key。
-- 模型可用性。
-- 额度与计费。
-- 上游路由、Provider 侧重试和失败处理。
-- Provider 自己的内容策略和审核行为。
-
-更多边界见 [SECURITY.md](./SECURITY.md) 和 [docs/PROVIDERS.md](./docs/PROVIDERS.md)。
-
-## 截图
-
-以下截图来自最新版界面构建（使用脱敏演示配置与示例提示词）：
-
-![中文工作台](docs/screenshots/workstation-zh.png)
-
-![英文工作台](docs/screenshots/workstation-en.png)
+- **7 个一键服务商预设**：**OpenAI 官方**、**Google Gemini**、**xAI Grok**、**OpenRouter**、**NewAPI / 聚合站**、**Sub2API**、**自定义兼容接口** —— 自动填好地址与默认模型。
+- **URL 智能纠偏**：不小心粘贴了 `/v1/images/generations` 全路径、漏掉 `https://` 或多余尾斜杠，失焦或测试时自动整理。
+- **连通测试 & 密钥核对**：内置「测试连接」并针对 401 密钥错误 / 404 路径问题 / 跨域给出清晰中文诊断；密钥支持小眼睛切换核对，也可先点「先跳过，随便看看」。
+- **会话级密钥隔离**：手动填写真实 API Key 仅存当前标签页 `sessionStorage`，不会写入 `localStorage`、会话快照、历史记录或备份包。
 
 ![首次启动一键预设引导](docs/screenshots/onboarding-quickstart.png)
 
-## 本地运行
+---
+
+## 核心特性与架构（`v1.0.33+`）
+
+- **多协议智能路由**：
+  - 文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词优化与以图反推提示词走 `POST /v1/chat/completions`，异步视频轮询支持 `xai-compatible` / `video-compatible`，原生支持 Google Gemini `/v1beta/models/{model}:generateContent`。
+- **纯 Go 生产服务端（`apps/server-go`）**：
+  - `CGO_ENABLED=0` 单二进制运行时，内置纯 Go `modernc.org/sqlite` WAL 模式；支持 `local`（本地单人）、`gateway`（挂载网关身份）与 `standalone`（独立多用户 PBKDF2-SHA256 + AES-256-GCM 凭据加密 + 积分/CDK 账本）三种模式。
+  - 默认启用全栈 SSRF 防护（`netguard` 拦截内网、IPv4-mapped IPv6、CGNAT 与云元数据并执行 DNS Pinning 与重定向禁止）、受信任代理 `TrustedProxies` 限流、SVG CSP 沙盒、`0700/0600` 原子文件落盘与响应脱敏。
+- **纯 Go Windows 桌面端（`apps/desktop-go`）**：
+  - 通过 `//go:embed all:dist` 将前端产物直接打进可执行文件，借助系统内置 Edge WebView2 渲染；支持同级 `data/` / `portable.flag` 绿色便携模式、稳定端口探测（`18787..18799`）与 `Ctrl + Shift + D` 本地/远端无缝切换。
+- **专业创作工具链**：
+  - 单图工作流 + 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、PNG `tEXt` 元数据嵌入与解析、纯前端批量 ZIP 打包导出，以及全量 **简体中文 / English** 双语切换。
+
+---
+
+## 项目边界
+
+Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关、账号池或计费系统：
+
+| Studio 负责 | 接入的服务商 / 网关负责 |
+| :--- | :--- |
+| 创作界面、无限画布与派生链路 | 模型推理与模型可用性 |
+| 项目、提示词、参考图与 Mask 连续性 | 账号体系、API Key 与额度计费 |
+| 协议路由规划与 SSE 队列状态跟踪 | 上游通道调度、重试与内容策略 |
+| 本地/服务端会话、历史图库与资产持久化 | 上游 SLA 与价格政策 |
+
+说明：**Image Agent Canvas** 是独立的 Codex 插件仓库，不打包进本工作站。
+
+---
+
+## 部署与发布资产
+
+- **VPS Git 同步部署**：标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
+- **版本构建与离线升级包**：
+  - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux 服务端 tar.gz（附 `.sha256`）。
+  - `npm run package:release`：生成离线升级包 `image-agent-studio-core-update-*.zip` 与 `image-agent-studio-service-update-*.zip`。
+  - `node scripts/package-lite.mjs`：生成无后台管理页面的网关轻量版 `image-agent-studio-lite-*.tar.gz`（详见 [Lite 发布说明](./docs/LITE-RELEASE.md)）。
+
+---
+
+## 验证与社区协作
+
+完整文档请查看 **[文档总目录](./docs/README.md)**。常用回归校验命令：
 
 ```bash
-npm install
-cp .env.example .env.local
-npm run dev:studio
-```
+# 运行 Go 服务端与桌面端单元测试及静态检查
+cd apps/server-go && go test -count=1 ./... && go vet ./...
+cd ../desktop-go && go test -count=1 ./... && go vet ./...
 
-如果本地要测试真实云端网关，可以在 `.env.local` 里配置：
-
-```env
-VITE_DEV_AI_GATEWAY_PROXY_TARGET=https://your-gateway-domain
-```
-
-这样本地页面请求 `/v1`、`/api` 和 `/login` 时会经过 Vite 代理，避免浏览器 CORS 问题。
-
-## 生产构建
-
-部署在根路径：
-
-```bash
-npm run build
-```
-
-部署在 `/studio/` 子路径：
-
-```bash
-STUDIO_BASE_PATH=/studio/ npm run build
-```
-
-Windows PowerShell：
-
-```powershell
-$env:STUDIO_BASE_PATH="/studio/"
-npm run build
-Remove-Item Env:\STUDIO_BASE_PATH
-```
-
-上线时上传 `dist/` 里的文件，不要直接上传源码根目录的 `studio.html`。
-
-## 最小环境变量
-
-```env
-VITE_AI_GATEWAY_BASE_URL=https://gateway.example.com
-VITE_AI_GATEWAY_MODEL_BASE_URL=https://gateway.example.com
-VITE_AI_IMAGE_ROUTE=auto
-VITE_AI_RESPONSES_MODEL=gpt-5.5
-VITE_AI_GATEWAY_LOGIN_URL=https://studio.example.com/login
-VITE_STUDIO_HISTORY_BASE_URL=https://studio.example.com
-VITE_STUDIO_BACK_URL=/
-VITE_STUDIO_LIBRARY_AUTH_REQUIRED=false
-VITE_DEV_AI_GATEWAY_PROXY_TARGET=https://gateway.example.com
-```
-
-说明：
-
-- `VITE_AI_GATEWAY_BASE_URL` 用于登录、用户资料和 Key 列表。
-- `VITE_AI_GATEWAY_MODEL_BASE_URL` 用于 `/v1/models`、图片生成、图片编辑和提示词助手。
-- `VITE_AI_IMAGE_ROUTE=auto` 会让文生图走 `/v1/images/generations`，参考图和 Mask 走 `/v1/images/edits`。
-- 只有上游明确支持 `/v1/responses` 生图时，才把 `VITE_AI_IMAGE_ROUTE` 改成 `responses`。
-- `VITE_STUDIO_LIBRARY_AUTH_REQUIRED=true` 只适合已经接好 `/studio-api/library` 鉴权素材库的生产环境。
-
-## 标准 VPS 目录
-
-新的独立部署建议使用：
-
-```text
-/opt/image-agent-studio-repo/     # Git 仓库 checkout
-/var/www/image-agent-studio/      # 构建后的静态文件
-/opt/image-agent-studio/          # Go 服务端运行目录（或 Node 兼容包装）
-/var/lib/image-agent-studio/      # 历史、会话、队列、SQLite 数据库与生成资产
-```
-
-已有 VPS 若需沿用自定义目录（例如 `/var/www/ohlaoo-studio`、`/opt/image-sub2api-studio`、`/var/lib/image-sub2api-studio`），在执行 `deploy/sync-from-git.sh` 时显式传入对应环境变量即可。
-
-新服务器第一次安装：
-
-```bash
-sudo REPO_URL=https://github.com/margetrp-hub/image-agent-studio.git \
-  BRANCH=main \
-  bash -c 'git clone --branch "$BRANCH" "$REPO_URL" /opt/image-agent-studio-repo && bash /opt/image-agent-studio-repo/deploy/install.sh'
-```
-
-标准 Git 同步更新：
-
-```bash
-cd /opt/image-agent-studio-repo
-sudo bash deploy/upgrade.sh
-```
-
-相关文档：
-
-- [部署指南](docs/DEPLOY.zh-CN.md)
-- [Docker 生产部署](docs/DOCKER.zh-CN.md)
-- [VPS 直接同步 Git 仓库部署](docs/VPS-GIT-SYNC.zh-CN.md)
-- [服务器更新说明](deploy/UPDATE-SERVER.zh-CN.md)
-- [Provider 和适配器说明](docs/PROVIDERS.md)
-- [Release Notes](RELEASE_NOTES.md)
-
-## Release 包
-
-生产环境优先使用 Git 同步。无法直接从 GitHub 拉取时，可以生成 zip 包：
-
-```bash
-npm run package:release
-```
-
-会生成：
-
-- `image-agent-studio-core-update-*.zip`：静态前端文件。
-- `image-agent-studio-service-update-*.zip`：服务脚本和部署文档，标准目标目录是 `/opt/image-agent-studio`。
-
-## Docker 部署
-
-个人与新手开箱推荐使用单容器 Go 一体化镜像（`studio-go-allinone`，内置前端、Go 服务端与 SQLite WAL）：
-
-```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
-```
-
-如需独立 Nginx 反代或接入 Sub2API / NewAPI 网关，可使用根目录双容器 Compose（`studio-web` + `studio-history`）：
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-```
-
-默认访问：
-
-```text
-http://localhost:8080/studio/
-```
-
-持久化数据保存在 `studio-data` volume。不要执行 `docker compose down -v`，除非你明确要删除历史图库、队列和生成图片。
-
-宿主机上已有 OpenAI 兼容网关时：
-
-```env
-AI_GATEWAY_UPSTREAM=http://host.docker.internal:8080
-```
-
-远程网关：
-
-```env
-AI_GATEWAY_UPSTREAM=https://your-gateway-domain
-```
-
-完整说明见 [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md)。
-
-## 桌面端打包（纯 Go Edge WebView2）
-
-`v1.0.33+` 采用零 Node / 零 Electron 依赖的纯 Go Windows Edge WebView2 桌面端：
-
-```bash
-npm run package:desktop:go   # 产出 pure-Go desktop-go-windows-amd64.zip 与 server-go-linux-amd64.tar.gz
-```
-
-`.exe` 和 Release 产物不提交进 Git 仓库。更多见 [Windows 桌面说明](docs/WINDOWS-DESKTOP.zh-CN.md)。
-
-## 验证
-
-不消耗生图额度的本地检查：
-
-```bash
+# 运行前端单元测试、i18n、CSS 级联、部署契约与完整 Playwright 冒烟测试
 npm run check:local
 ```
 
-持久化、备份和弹窗的加固回归（已包含在 `check:local` 中）：
-
-```bash
-npm run check:hardening
-```
-
-覆盖并发写入、多行提示词与生成参数、分享资产副本、视频字节范围、备份预验证，以及带认证的分享预览和弹窗交互。使用本地模拟数据，不触发付费生成；Go 检查在缺少工具链时仅执行静态契约检查。
-
-部署相关的快速检查：
-
-```bash
-npm run check:deploy
-npm run check:docker
-npm run check:env
-npm run check:docs
-npm run check:studio-build
-```
-
-Docker 可用时：
-
-```bash
-npm run smoke:docker
-```
-
-Provider 路由检查：
-
-```bash
-npm run check:providers
-```
-
-账号型网关合约检查，不会发起付费生图：
-
-```bash
-AI_GATEWAY_BASE_URL=https://gateway.example.com \
-AI_GATEWAY_EMAIL=you@example.com \
-AI_GATEWAY_PASSWORD='your-password' \
-npm run check:gateway
-```
-
-## 项目结构
-
-```text
-apps/
-  server-go/                         Go 生产服务端核心（SQLite WAL）
-  desktop-go/                        纯 Go Edge WebView2 Windows 桌面端
-packages/
-  contracts/                         Provider 中立 JSON Schema
-  theme/                             多端语义主题 token
-src/
-  studio.jsx                         生产工作台 UI
-  studio/                            Provider、存储、错误和工作流工具
-scripts/
-  image-agent-studio-history-service.mjs     Node 兼容服务端入口
-  image-sub2api-studio-history-service.mjs   旧部署兼容包装
-deploy/
-  image-agent-studio-history.service
-  nginx-image-agent-studio.conf
-  quickstart/                        单容器 Go 极简部署模板
-  sync-from-git.sh
-docs/
-  architecture-v1.md                 架构与进度事实源
-  migration-v1.md                    分阶段迁移和回滚计划
-  adapters/                          Provider 适配契约
-public/
-  cases.json
-  inspirations.json
-  style-library.json
-```
-
-更多说明：[UI 与前端设计笔记](docs/UI-FRONTEND-CONFIG-NOTES.zh-CN.md) · [开源致谢](docs/ACKNOWLEDGEMENTS.zh-CN.md)
-
-## 授权
-
-代码使用 [MIT License](LICENSE)。社区提示词模板在适用时遵循 `CC BY 4.0`。第三方依赖、提示词来源、用户自行接入的素材库和外部 Provider 服务遵循各自的许可证或服务条款。
+- 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
+- 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](./SECURITY.md) 私密提交。
+- 欢迎加入社区交流 QQ 群：`260789529`。采用 [MIT License](./LICENSE) 开源。

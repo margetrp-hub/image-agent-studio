@@ -54,16 +54,27 @@
   box-shadow: none !important;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerThread.isHistoryCollapsed {
-  height: 34px !important;
-  max-height: 34px !important;
+@media (min-width: 761px) {
+  .studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerThread {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    align-self: stretch !important;
+  }
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerThread.isHistoryOpen {
-  height: 154px !important;
-  min-height: 154px !important;
-  max-height: 154px !important;
-  align-self: stretch !important;
+@media (max-width: 760px) {
+  .studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerThread.isHistoryCollapsed {
+    height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  .studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerThread.isHistoryOpen {
+    height: 154px !important;
+    min-height: 154px !important;
+    max-height: 154px !important;
+    align-self: stretch !important;
+  }
 }
 
 .composerHistoryToggle {

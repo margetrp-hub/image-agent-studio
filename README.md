@@ -1,323 +1,102 @@
 # Image Agent Studio
 
-> **New to Image Agent Studio?** Start with the [Quickstart Guide (ZH)](docs/QUICKSTART.zh-CN.md) — choose between the **Zero-Config Pure Go Windows Desktop App**, **Single-Container Go All-in-One Docker**, or **Gateway Lite Docker**.
+[![CI](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](./apps/server-go/go.mod)
+[![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
+[![Release](https://img.shields.io/github/v/release/margetrp-hub/image-agent-studio)](https://github.com/margetrp-hub/image-agent-studio/releases)
 
-## 30-Second Quick Start
+**[English](./README.md)** · **[简体中文](./README.zh-CN.md)** · **[Quick Start](./docs/QUICKSTART.md)** · **[Documentation Index](./docs/README.md)**
 
-| Option | Best For | Command / Download |
-| :--- | :--- | :--- |
-| **Pure Go Windows Desktop** | Personal creators (zero Node/Docker setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` |
-| **Go All-in-One Container** | Single-container self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` -> `http://localhost:8080/studio/` |
-| **Gateway Lite Docker** | Existing Sub2API / New API deployments | Copy `.env.example` to `.env`, set `AI_GATEWAY_BASE_URL`, then `docker compose up --build -d` (or use `image-agent-studio-lite-<ver>.tar.gz`) |
+Self-hosted AI image & video creation workstation — unifying prompt writing, reference-guided generation, Mask inpainting, infinite visual canvas branching, task queues, and durable local asset storage in one workspace, powered by a **pure-Go server (`apps/server-go` + SQLite WAL)** and **zero-Electron Edge WebView2 desktop app (`apps/desktop-go`)**.
 
-I built Image Agent Studio because image creation work was getting split across too many places. Prompts sat in one tab, reference images in another, parameters were hidden inside request payloads, and useful results could vanish after a refresh.
+![Image Agent Studio Workspace (EN)](docs/screenshots/workstation-en.png)
 
-This project keeps that loop in one durable workspace: write the brief, attach references, choose the model route, generate or edit, keep the result on a canvas, and continue from any image without losing the prompt, mask, branch, or history behind it.
+---
 
-The core project does **not** depend on Sub2API, NewAPI, or any single gateway. It connects to official OpenAI-style APIs, Google Gemini native APIs, xAI Grok, custom OpenAI-compatible endpoints, NewAPI-compatible deployments, and Sub2API-compatible deployments.
+## 60-Second Quick Start
 
-Image Agent Studio is a standalone workstation. It is not the Image Agent Canvas Codex plugin, and it does not embed that plugin.
+Pick the deployment path that matches your workflow — no database setup or external gateway is required to try it out:
 
-Demo: [studio.ohlao.cfd/studio/](https://studio.ohlao.cfd/studio/) · Chinese README: [README.zh-CN.md](./README.zh-CN.md) · QQ Group: `260789529`
+| Option | Best For | Command / Download | Guide |
+| :--- | :--- | :--- | :--- |
+| **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker compose -f deploy/quickstart/docker-compose.go.yml up -d` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
+| **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
+| **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`), `docker compose up --build -d` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
-Each published release automatically builds a matching lite bundle: prebuilt UI plus the necessary task service, with identity and billing owned by your gateway. See [lite releases](docs/LITE-RELEASE.md) for downloads, verification and retry behavior.
+---
 
-## Current Runtime & Architecture (`v1.0.33+`)
+## First-Run Experience & Supported Providers
 
-As of `v1.0.33`, Image Agent Studio ships a **production-parity Go server (`apps/server-go` with pure-Go `modernc.org/sqlite` WAL)**, a **zero-Electron Edge WebView2 Go Windows desktop client (`apps/desktop-go`)**, and the Node compatibility runtime (`scripts/image-agent-studio-history-service.mjs`):
+Open the studio and finish setup in under a minute using the built-in onboarding dialog:
 
-- Text-to-image uses `POST /v1/images/generations` by default; reference image and mask editing use `POST /v1/images/edits`.
-- Native Gemini endpoints use `/v1beta/models/{model}:generateContent`; `xai-compatible` supports durable base64 image results and asynchronous video polling.
-- Prompt helper requests use `POST /v1/chat/completions`; `/v1/responses` is an explicit compatibility path.
-- Docker defaults to gateway authentication (`STUDIO_AUTH_MODE=gateway`), with no Studio registration, billing or admin console. Standalone multi-user SQLite accounts and billing remain supported when `STUDIO_AUTH_MODE=standalone` is enabled (`.env.example` section 2).
-- Sessions, generation jobs, history records, and generated assets persist across refreshes and restarts; personal provider model sync blocks `localhost` and private IPs unless `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` is explicitly configured.
-- `apps/server-go` maintains PBKDF2-SHA256 user hashes, AES-256-GCM provider credential envelopes, SQLite billing/CDK ledgers, SSE job streams, and multi-protocol image/edit/video workers; `apps/desktop-go` embeds built web assets (`//go:embed all:dist`) and the Go local engine under `CGO_ENABLED=0`.
+- **7 One-Click Presets**: **Official OpenAI**, **Google Gemini**, **xAI Grok**, **OpenRouter**, **NewAPI / Aggregator**, **Sub2API**, and **Custom OpenAI-compatible** — automatically populating endpoint defaults and starter models.
+- **Smart URL Normalization**: Accidentally pasting a full path like `https://api.openai.com/v1/images/generations` or omitting `https://` is normalized automatically.
+- **Instant Connection Test & Key Reveal**: Verify connectivity, latency, and discovered model count before saving; inspect your pasted key with a toggle or click **Skip for now** to explore first.
+- **Session-Only Secret Safety**: Manually entered provider API keys stay in `sessionStorage` for the current browser tab only and are stripped recursively from `localStorage`, session snapshots, records, and backups.
 
-## Sharing and data durability
+![Onboarding quickstart dialog](docs/screenshots/onboarding-quickstart.png)
 
-- New inspiration saves are private by default. Explicitly confirming publication shares the prompt, generation parameters, and media with other signed-in users; only the author can withdraw it. Existing private shares are not automatically published.
-- Published media has its own copy. New remote links must be uploaded (the browser attempts conversion when readable); expired or inaccessible links can be replaced in the sharing dialog. Deleting old source history first preserves media referenced by existing private shares.
-- Main prompt fields accept up to 100,000 JavaScript characters; larger values are rejected explicitly, not silently truncated. Provider-specific request limits still apply.
-- Personal backups do not include global public shares, and restoring a backup does not republish them. Restore uses a journal and whole-operation rollback after errors or process interruption; this is not an fsync/power-loss guarantee.
+---
 
-The canonical status and ownership rules are in [docs/architecture-v1.md](./docs/architecture-v1.md) and [docs/GO-SERVER-CORE.md](./docs/GO-SERVER-CORE.md). **Image Agent Canvas** is a separate Codex plugin repository; its MCP and canvas runtime are not bundled into this workstation.
+## Key Capabilities & Runtime Architecture (`v1.0.33+`)
 
-## Boundary
+- **Protocol-Aware Multi-Model Routing**:
+  - Text-to-image (`POST /v1/images/generations`), Reference & Mask inpainting (`POST /v1/images/edits`), Video generation & async polling (`xai-compatible` / `video-compatible`), Prompt optimization & multimodal reverse prompt inference (`POST /v1/chat/completions`), plus explicit `/v1/responses` compatibility.
+  - Native **Google Gemini** image dispatch (`/v1beta/models/{model}:generateContent`).
+- **Pure-Go Production Core (`apps/server-go`)**:
+  - Single-binary `CGO_ENABLED=0` Go HTTP + SSE server backed by pure-Go `modernc.org/sqlite` (WAL mode), supporting `local`, `gateway`, and multi-user `standalone` (PBKDF2-SHA256 + AES-256-GCM credentials + SQLite credits/CDK ledger) modes.
+  - Full-stack SSRF protection (`netguard` IPv4/IPv6 + IPv4-mapped IPv6 + CGNAT/metadata blocking, DNS pinning, redirect refusal, proxy disabled), `TrustedProxies`-gated client IP rate limiting, recursive secret redaction, symlink-safe library serving with SVG CSP sandbox, and `0700`/`0600` atomic file writes.
+- **Pure-Go Windows Desktop (`apps/desktop-go`)**:
+  - Embeds the compiled workstation UI (`//go:embed all:dist`) inside an Edge WebView2 window (`go-webview2`), supports portable mode (`portable.flag` or adjacent `data/`), loopback port probing (`18787..18799`), and `Ctrl + Shift + D` hot-switching between local engine and remote servers.
+- **Creative Workspace Features**:
+  - Single-image and infinite canvas workflows with parent/child lineage graphs, A/B slider `CompareOverlay`, `Ctrl/Cmd + K` Command Palette, PNG `tEXt` metadata embedding & extraction, client-side ZIP batch export, and full **English / 简体中文** bilingual localization.
 
-This repository is deliberately narrow. It is not a model provider, gateway backend, billing system, quota manager, or account-pool router.
+---
 
-Image Agent Studio owns:
+## Project Boundaries
 
-- Creation UI.
-- Projects, scenes, shots, and prompt/reference continuity.
-- Provider selection and route planning.
-- Infinite canvas and visual lineage.
-- Session, task, history, and generated asset persistence.
-- Docker, Nginx, and VPS deployment examples.
+Image Agent Studio focuses strictly on the **creation workstation** layer. It is **not** a model host, billing gateway, or account-pool router.
 
-Each connected provider or gateway owns:
+| Studio Owns | Connected Provider / Gateway Owns |
+| :--- | :--- |
+| Creation UI, infinite canvas & visual lineage | Model inference & availability |
+| Projects, prompt/reference/mask continuity | Accounts, API keys & quota billing |
+| Protocol adapter routing & SSE job tracking | Upstream routing, retries & content moderation |
+| Local/server session, history & asset durability | Upstream SLA & pricing policies |
 
-- Accounts and API keys.
-- Model availability.
-- Quota and billing.
-- Upstream routing and provider-side retries.
-- Provider-specific policy and moderation behavior.
+Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bundled into this workstation.
 
-See [SECURITY.md](./SECURITY.md) and [docs/PROVIDERS.md](./docs/PROVIDERS.md) for the full security and integration boundary.
+---
 
-## Screenshots
+## Deployment & Release Options
 
-Captured from the latest UI build using masked demo settings and sample prompts:
+- **Git Sync & VPS Systemd**: Standard deployments use `/opt/image-agent-studio-repo`, `/var/www/image-agent-studio`, `/opt/image-agent-studio`, and `/var/lib/image-agent-studio` via `deploy/install.sh` and `deploy/upgrade.sh` (see [VPS Git Sync](./docs/VPS-GIT-SYNC.zh-CN.md) & [Deploy Presets](./deploy/README.md)).
+- **Release Archives**:
+  - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux Server Go tarball + `.sha256` checksums.
+  - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
+  - `node scripts/package-lite.mjs` builds `image-agent-studio-lite-*.tar.gz` for gateway deployments without admin UI (see [Lite Release Guide](./docs/LITE-RELEASE.md)).
 
-![Main studio workspace Chinese](docs/screenshots/workstation-zh.png)
+---
 
-![Main studio workspace English](docs/screenshots/workstation-en.png)
+## Documentation & Verification
 
-![First-run quickstart presets](docs/screenshots/onboarding-quickstart.png)
-
-## Local Run
-
-For the easiest self-hosted setup, copy `.env.example` to `.env`, set `AI_GATEWAY_BASE_URL` to your gateway site root, and choose `STUDIO_GATEWAY_TYPE=sub2api` or `newapi`. Then run `docker compose up --build -d` and open `http://localhost:8080/studio/`. Connect using your own inference API key. No Studio admin account or shared server API key is needed.
-
-The default `STUDIO_GATEWAY_AUTH=api-key` stores a private workspace per verified key. Credentials stay in the browser tab session; reconnect with the same key after closing it. Export a personal backup before rotating a key, then restore it after connecting with the new key. Quota and charges remain on the gateway. For stable account-based history, `STUDIO_GATEWAY_AUTH=account` accepts a Sub2API account access token or a New API account access token plus user ID. It reads existing inference keys; it never creates one automatically. See [Docker setup](docs/DOCKER.zh-CN.md).
-
-```bash
-npm install
-cp .env.example .env.local
-# Configure the gateway and set STUDIO_DATA_DIR=./.image-sub2api-studio-data
-# and STUDIO_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173 in .env.local.
-node --env-file=.env.local scripts/image-agent-studio-history-service.mjs
-# In a second terminal:
-npm run dev:studio
-```
-
-For local testing against a cloud OpenAI-compatible gateway:
-
-```env
-VITE_DEV_AI_GATEWAY_PROXY_TARGET=https://your-gateway-domain
-```
-
-The local Vite server will proxy `/v1`, `/api`, and `/login` to that gateway to avoid browser CORS during development.
-
-## Production Build
-
-Root path:
+Browse all guides in the **[Documentation Index](./docs/README.md)**, or run local verification:
 
 ```bash
-npm run build
-```
+# Run Go server & desktop tests
+cd apps/server-go && go test -count=1 ./... && go vet ./...
+cd ../desktop-go && go test -count=1 ./... && go vet ./...
 
-`/studio/` subpath:
-
-```bash
-STUDIO_BASE_PATH=/studio/ npm run build
-```
-
-Windows PowerShell:
-
-```powershell
-$env:STUDIO_BASE_PATH="/studio/"
-npm run build
-Remove-Item Env:\STUDIO_BASE_PATH
-```
-
-Upload files from `dist/`. Do not upload the source-root `studio.html` directly; production must use the built `dist/studio.html`.
-
-## Minimum Environment
-
-```env
-VITE_AI_GATEWAY_BASE_URL=https://gateway.example.com
-VITE_AI_GATEWAY_MODEL_BASE_URL=https://gateway.example.com
-VITE_AI_IMAGE_ROUTE=auto
-VITE_AI_RESPONSES_MODEL=gpt-5.5
-VITE_AI_GATEWAY_LOGIN_URL=https://studio.example.com/login
-VITE_STUDIO_HISTORY_BASE_URL=https://studio.example.com
-VITE_STUDIO_BACK_URL=/
-VITE_STUDIO_LIBRARY_AUTH_REQUIRED=false
-VITE_DEV_AI_GATEWAY_PROXY_TARGET=https://gateway.example.com
-```
-
-Notes:
-
-- `VITE_AI_GATEWAY_BASE_URL` is used for login, profile, and key-list APIs when the gateway exposes account APIs.
-- `VITE_AI_GATEWAY_MODEL_BASE_URL` is used for `/v1/models`, image generation, image editing, and prompt helper routes.
-- `VITE_AI_IMAGE_ROUTE=auto` keeps text-to-image on `/v1/images/generations` and reference/mask edits on `/v1/images/edits`.
-- Set `VITE_AI_IMAGE_ROUTE=responses` only when your upstream explicitly supports image generation through `/v1/responses`.
-- Set `VITE_STUDIO_LIBRARY_AUTH_REQUIRED=true` only after `/studio-api/library` is available behind authentication.
-
-## Standard VPS Layout
-
-New independent deployments should use the `image-agent-studio` layout:
-
-```text
-/opt/image-agent-studio-repo/     # Git checkout
-/var/www/image-agent-studio/      # Built static files
-/opt/image-agent-studio/          # Go server runtime (or Node compatibility wrapper)
-/var/lib/image-agent-studio/      # History, sessions, queues, SQLite DB, assets
-```
-
-Existing VPS installs can keep custom paths (such as `/var/www/ohlaoo-studio`, `/opt/image-sub2api-studio`, and `/var/lib/image-sub2api-studio`) by passing explicit environment variables to `deploy/sync-from-git.sh`.
-
-First install on a new server:
-
-```bash
-sudo REPO_URL=https://github.com/margetrp-hub/image-agent-studio.git \
-  BRANCH=main \
-  bash -c 'git clone --branch "$BRANCH" "$REPO_URL" /opt/image-agent-studio-repo && bash /opt/image-agent-studio-repo/deploy/install.sh'
-```
-
-Standard Git-sync update:
-
-```bash
-cd /opt/image-agent-studio-repo
-sudo bash deploy/upgrade.sh
-```
-
-Useful guides:
-
-- [Deployment guide](docs/DEPLOY.zh-CN.md)
-- [Docker production guide](docs/DOCKER.zh-CN.md)
-- [VPS Git sync guide](docs/VPS-GIT-SYNC.zh-CN.md)
-- [Server update guide](deploy/UPDATE-SERVER.zh-CN.md)
-- [Provider and adapter notes](docs/PROVIDERS.md)
-- [Naming lines and compatibility boundaries](docs/NAMING-LINES.md)
-- [Release notes](RELEASE_NOTES.md)
-
-## Release Packages
-
-Git sync is the preferred production update path. Zip packages remain available for temporary environments that cannot pull from GitHub:
-
-```bash
-npm run package:release
-```
-
-This creates:
-
-- `image-agent-studio-core-update-*.zip`: static front-end files.
-- `image-agent-studio-service-update-*.zip`: service files and deployment docs for `/opt/image-agent-studio`.
-
-## Docker Deployment
-
-For personal or quick self-hosting, use the single-container Go all-in-one setup (`studio-go-allinone` image with built UI + Go server + embedded SQLite):
-
-```bash
-docker compose -f deploy/quickstart/docker-compose.go.yml up -d
-```
-
-For production gateway setups, the root Docker Compose starts `studio-web` (Nginx static front-end and same-origin proxy) and `studio-history` (persistence & API service):
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-```
-
-Default URL:
-
-```text
-http://localhost:8080/studio/
-```
-
-Persistent data lives in the `studio-data` volume. Do not run `docker compose down -v` unless you intend to delete history, queued jobs, and generated assets.
-
-If your OpenAI-compatible gateway runs on the host at `127.0.0.1:8080`, keep:
-
-```env
-AI_GATEWAY_UPSTREAM=http://host.docker.internal:8080
-```
-
-If the gateway is remote:
-
-```env
-AI_GATEWAY_UPSTREAM=https://your-gateway-domain
-```
-
-See [docs/DOCKER.zh-CN.md](./docs/DOCKER.zh-CN.md) for the full Docker path.
-
-## Windows Desktop Packaging (Pure Go)
-
-Starting in `v1.0.33`, the Windows desktop client is the zero-Node/zero-Electron Go Edge WebView2 application (`apps/desktop-go`):
-
-```bash
-npm run package:desktop:go   # pure-Go Windows desktop zip + Linux Go server tarball
-```
-
-Built `.exe` artifacts stay out of source control and are published via GitHub Releases. See [Windows desktop notes](docs/WINDOWS-DESKTOP.zh-CN.md).
-
-## Verification
-
-No-paid-generation local gate:
-
-```bash
+# Run unit, i18n, CSS, security, and full Playwright smoke checks
 npm run check:local
 ```
 
-Focused checks for deployment work:
+## Contributing & Community
 
-```bash
-npm run check:deploy
-npm run check:docker
-npm run check:desktop
-npm run check:env
-npm run check:docs
-npm run check:studio-build
-```
+Contributions, bug reports, and provider adapter suggestions are welcome!
 
-When Docker is available:
-
-```bash
-npm run smoke:docker
-```
-
-Provider route guard:
-
-```bash
-npm run check:providers
-```
-
-Gateway account contract check, without paid image generation:
-
-```bash
-AI_GATEWAY_BASE_URL=https://gateway.example.com \
-AI_GATEWAY_EMAIL=you@example.com \
-AI_GATEWAY_PASSWORD='your-password' \
-npm run check:gateway
-```
-
-## Project Structure
-
-```text
-apps/
-  server-go/                         production-parity Go server core (SQLite WAL)
-  desktop-go/                        pure-Go Edge WebView2 Windows desktop client
-packages/
-  contracts/                         provider-neutral JSON Schemas
-  theme/                             shared semantic theme tokens
-src/
-  studio.jsx                         production-compatible workstation UI
-  studio/                            provider, storage, error, and workflow helpers
-scripts/
-  image-agent-studio-history-service.mjs     Node Studio service entry
-  image-sub2api-studio-history-service.mjs   legacy compatibility wrapper
-deploy/
-  image-agent-studio-history.service
-  nginx-image-agent-studio.conf
-  sync-from-git.sh
-docs/
-  architecture-v1.md                 canonical architecture and status
-  migration-v1.md                    staged cutover and rollback plan
-  adapters/                          provider-specific contracts
-public/
-  cases.json
-  inspirations.json
-  style-library.json
-```
-
-## Continuous Integration
-
-Pull requests and pushes to `main` run `.github/workflows/ci.yml`. The checks build both web entry points, run the existing contract and browser recovery suites, test the Go server with the race detector, and build and smoke-test Docker images. Upgrade ZIPs are built and inspected on Linux, including their matching core/service contents.
-
-These checks use local fixtures and disposable containers; they do not require provider credentials. Failed checks remain visible in the Actions logs. Rerun the failed job after fixing its cause. CI does not publish a release or deploy a VPS.
-
-## License
-
-Code is released under the [MIT License](LICENSE). Community prompt templates follow `CC BY 4.0` where applicable. Third-party dependencies, prompt sources, user-provided assets, and external provider services keep their own licenses or service terms.
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
+- Report security issues privately via [GitHub Security Advisories](./SECURITY.md).
+- Licensed under the [MIT License](./LICENSE).

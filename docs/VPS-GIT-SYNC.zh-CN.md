@@ -13,19 +13,11 @@
 /var/lib/image-agent-studio/      # 历史、会话、队列、生成图片和受保护素材库
 ```
 
-这个标准路径不依赖 Sub2API 或 NewAPI。它只是一个独立工作站，可以通过 `AI_GATEWAY_UPSTREAM`、`VITE_AI_*` 或浏览器里的 Provider 设置连接不同网关。
+这个标准路径不依赖 Sub2API 或 NewAPI。它只是一个独立工作站，可以通过 `AI_GATEWAY_BASE_URL`、`VITE_AI_*` 或浏览器里的 Provider 设置连接不同网关。
 
-## 旧 VPS 兼容路径
+## 兼容旧目录路径
 
-已有线上环境可以继续保留旧路径：
-
-```text
-/var/www/ohlaoo-studio/
-/opt/image-sub2api-studio/
-/var/lib/image-sub2api-studio/
-```
-
-这些旧路径是为了避免历史图库、当前会话、队列任务、生成图片和受保护素材库在更名后“看起来消失”。保留旧路径时，需要在同步脚本里显式传入 `STATIC_DIR`、`SERVICE_DIR`、`DATA_DIR` 和 `SERVICE_NAME`。
+已有旧环境如需沿用自定义路径（如 `/var/www/legacy-studio/`、`/opt/image-sub2api-studio/`、`/var/lib/image-sub2api-studio/`），可在运行同步脚本时显式传入 `STATIC_DIR`、`SERVICE_DIR`、`DATA_DIR` 和 `SERVICE_NAME` 参数以保持历史数据与受保护素材库不断链。
 
 ## 第一次标准安装
 
@@ -75,7 +67,7 @@ cd /opt/image-agent-studio-repo
 sudo CLEAN_STALE_DROPINS=1 \
   INSTALL_SYSTEMD_UNIT=1 \
   STUDIO_HISTORY_PORT=8787 \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
+  PUBLIC_STUDIO_URL=https://studio.example.com/studio/ \
   bash deploy/sync-from-git.sh
 ```
 
@@ -88,21 +80,21 @@ cd /opt/image-agent-studio-repo
 sudo BACKUP_FIRST=0 bash deploy/upgrade.sh
 ```
 
-## 旧 Oh Laoo VPS 更新
+## 旧目录兼容更新示例
 
-如果当前 Nginx 仍读取 `/var/www/ohlaoo-studio`，历史服务仍在 `/opt/image-sub2api-studio`，数据仍在 `/var/lib/image-sub2api-studio`，用下面命令保持兼容：
+如果当前部署使用自定义静态与服务目录，用下面命令保持兼容：
 
 ```bash
 cd /opt/image-agent-studio-repo
 
 sudo BRANCH=main \
   REPO_DIR=/opt/image-agent-studio-repo \
-  STATIC_DIR=/var/www/ohlaoo-studio \
+  STATIC_DIR=/var/www/legacy-studio \
   SERVICE_DIR=/opt/image-sub2api-studio \
   DATA_DIR=/var/lib/image-sub2api-studio \
   SERVICE_NAME=image-sub2api-studio-history \
   BASE_PATH=/studio/ \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
+  PUBLIC_STUDIO_URL=https://studio.example.com/studio/ \
   REQUIRE_LIBRARY=1 \
   bash deploy/sync-from-git.sh
 ```
@@ -145,7 +137,7 @@ DATA_DIR=/var/lib/image-sub2api-studio
 ## 素材库恢复示例
 
 ```bash
-OLD_PUBLIC=/home/margetrp/ohlaoo-home-overlay-v47-gallery-20260519-142434/public
+OLD_PUBLIC=/path/to/backup/public
 DATA_DIR=/var/lib/image-agent-studio
 NEW_LIBRARY="$DATA_DIR/library"
 
@@ -160,14 +152,6 @@ sudo chown -R www-data:www-data "$DATA_DIR"
 sudo find "$DATA_DIR" -type d -exec chmod 750 {} \;
 sudo find "$DATA_DIR" -type f -exec chmod 640 {} \;
 sudo systemctl restart image-agent-studio-history
-```
-
-旧完整素材索引曾出现过的位置：
-
-```text
-/home/margetrp/ohlaoo-home-overlay-v47-gallery-20260519-142434/public
-/home/margetrp/ohlaoo-studio-backup-20260518-202731
-/var/www/ohlaoo-overlay
 ```
 
 ## 验证

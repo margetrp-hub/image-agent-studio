@@ -95,13 +95,11 @@ In the browser settings panel:
 4. Wait for model sync. A healthy NewAPI connection should return model metadata from `/v1/models`.
 5. Select a model whose Image or Video invocation status is verified. Merely appearing in `/v1/models` is not enough.
 
-For a production VPS, prefer same-origin proxying so the front end can call your studio domain while Nginx forwards `/v1/*` to NewAPI:
+For a production deployment, configure the server-side gateway/provider URL so `/studio-api/*` handles model discovery and calls cleanly:
 
 ```env
-VITE_AI_GATEWAY_BASE_URL=https://studio.example.com
-VITE_AI_GATEWAY_MODEL_BASE_URL=https://studio.example.com
-VITE_AI_IMAGE_ROUTE=auto
-AI_GATEWAY_UPSTREAM=https://newapi.example.com
+AI_GATEWAY_BASE_URL=https://newapi.example.com
+STUDIO_GATEWAY_TYPE=newapi
 ```
 
 With that shape, the Studio service performs model discovery and provider calls without exposing the server-managed credential to the browser. If NewAPI returns `403` or an empty model list, check the token group, channel permission, model mapping, and whether the required image/video endpoint is enabled for that group.
@@ -195,7 +193,6 @@ VITE_AI_GATEWAY_MODEL_BASE_URL=
 VITE_AI_IMAGE_ROUTE=auto
 VITE_AI_RESPONSES_MODEL=
 VITE_AI_GATEWAY_LOGIN_URL=/login
-AI_GATEWAY_UPSTREAM=http://host.docker.internal:8080
 AI_GATEWAY_BASE_URL=https://gateway.example.com
 ```
 

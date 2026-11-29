@@ -22,13 +22,7 @@ VITE_AI_GATEWAY_MODEL_BASE_URL=https://studio.example.com
 VITE_AI_IMAGE_ROUTE=auto
 ```
 
-In production, prefer same-origin proxying:
-
-```env
-AI_GATEWAY_UPSTREAM=https://api.example.com
-```
-
-The browser calls your Studio domain, and Nginx forwards `/v1/*` to the upstream provider.
+In production, prefer same-origin proxying or server-managed provider URLs via `AI_GATEWAY_BASE_URL` / `STUDIO_PROVIDER_BASE_URL`. The browser calls `/studio-api/*` on your Studio domain, and the server routes requests to the upstream provider.
 
 ## Notes
 

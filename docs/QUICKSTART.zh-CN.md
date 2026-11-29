@@ -11,11 +11,11 @@ Image Agent Studio 从 `v1.0.33` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 1. 前往 [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v<版本>-windows-amd64.zip`。
 2. 解压后双击运行 `Image-Agent-Studio-Desktop.exe`。
 3. 在弹出的 **「创建第一张图片」** 新手向导中：
-   - 点选顶部的 **一键预设**（如 `OpenAI 官方`、`Google Gemini`、`xAI Grok`、`NewAPI / 聚合站` 或 `自定义兼容接口`），系统会自动填好接口地址与默认生图模型；
-   - 粘贴你的 API Key，点 **下一步**；
-   - 输入想法，或直接点击底部的 **新手示例提示词**，点击 **生成第一张** 即可出图！
+   - 点选顶部的 **7 个一键预设**（`OpenAI 官方`、`Google Gemini`、`xAI Grok`、`OpenRouter`、`NewAPI / 聚合站`、`Sub2API`、`自定义兼容接口`），系统会自动填好接口地址与默认生图模型；
+   - 粘贴你的 API Key（支持点击右侧小眼睛明文核对），也可直接点击 **测试连接** 检查连通性与可用模型数量；如果不小心粘贴了完整的 `/v1/images/generations` 或漏写了 `https://`，系统会自动帮你整理修正；
+   - 点 **下一步** 输入提示词（或点选底部 **新手示例提示词**），点击 **生成第一张** 即可出图；如果想先浏览界面，也可点击 **先跳过，随便看看**。
 
-> 提示：桌面端按 `Ctrl + Shift + D` 可随时在「本地离线工作区」与「远程服务器（如线上团队工作台）」之间切换。
+> 提示：桌面端支持在 `.exe` 同级新建 `data/` 文件夹或 `portable.flag` 开启绿色便携模式；运行时按 `Ctrl + Shift + D` 可随时在「本地离线工作区」与「远程服务器」之间切换。
 
 ![首次启动一键预设引导](screenshots/onboarding-quickstart.png)
 
@@ -67,7 +67,18 @@ http://localhost:8080/studio/
 | **OpenAI 官方** | `https://api.openai.com/v1` | `gpt-image-2` |
 | **Google Gemini** | `https://generativelanguage.googleapis.com` | `gemini-3.1-flash-image` |
 | **xAI Grok** | `https://api.x.ai/v1` | `grok-imagine-image` |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash-image-preview` |
 | **NewAPI / 聚合站** | `https://你的中转站域名`（可省略或保留 `/v1`） | `gpt-image-2` |
+| **Sub2API** | `https://你的网关域名` | `gpt-image-2` |
+
+## 方式四：本地源码一键启动（开发者推荐）
+
+```bash
+npm ci
+npm run dev:local
+```
+
+脚本会自动并行拉起 Go 本地后端（`127.0.0.1:8787`，无 Go 环境时自动回退至 Node 历史服务）与 Vite 前端开发服务，浏览器打开 `http://127.0.0.1:5173/studio.html` 即可开始调试。
 
 ---
 

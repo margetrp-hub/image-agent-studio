@@ -2,47 +2,30 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'r
 import { createRoot } from 'react-dom/client';
 import {
   Copy,
-  Download,
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
-  BotMessageSquare,
-  Brush,
   ChevronDown,
   Columns2,
   Command,
-  Eraser,
   History,
   ImageIcon,
   Images,
   KeyRound,
   LoaderCircle,
   LayoutList,
-  LogOut,
-  Languages,
   Menu,
   MessageSquareText,
-  Moon,
   Network,
   PanelLeftClose,
-  PanelLeftOpen,
-  Search,
   Server,
-  Share2,
   SlidersHorizontal,
   Sparkles,
-  Star,
-  Sun,
-  ThumbsDown,
-  ThumbsUp,
-  Undo2,
+  SquarePen,
   Redo2,
-  FlipHorizontal,
   ScanLine,
   ScanSearch,
-  SquarePen,
-  WandSparkles,
   Trash2,
+  WandSparkles,
   Upload,
   Video,
   X
@@ -6056,6 +6039,10 @@ function StudioApp() {
     workspaceProviderProfiles.push({ id: workspaceProviderId, name: `${providerSettings.providerName || '平台供应商'} · 当前不可用`, disabled: true });
   }
   const [firstRunOpen, setFirstRunOpen] = useState(false);
+  const localRuntimeDetected = !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY && typeof document !== 'undefined' && (
+    document.querySelector('meta[name="studio-auth-mode"]')?.getAttribute('content') === 'local'
+    || Boolean(window?.studioDesktop)
+  );
   const [firstRunRequest, setFirstRunRequest] = useState(null);
   const [inspirationUploadOpen, setInspirationUploadOpen] = useState(false);
   const [inspirationUploadDraft, setInspirationUploadDraft] = useState(null);
@@ -6353,6 +6340,20 @@ function StudioApp() {
     });
   }
 
+  async function handleFirstRunTestConnection({ providerId, baseUrl, apiKey: key }) {
+    const tempClient = createGatewayClient({
+      session,
+      providerSettings: {
+        ...providerSettings,
+        providerId,
+        apiKeySource: 'manual',
+        manualGatewayBaseUrl: baseUrl,
+        manualApiKey: key
+      }
+    });
+    return tempClient.testConnection({ apiKey: key, gatewayBaseUrl: baseUrl });
+  }
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
@@ -6394,14 +6395,16 @@ function StudioApp() {
   }, [session?.accessToken, embeddedAuthStatus]);
 
   useEffect(() => {
-    if (!STUDIO_STANDALONE || firstRunOpen) return;
+    if ((!STUDIO_STANDALONE && !localRuntimeDetected) || firstRunOpen) return;
     if (shouldOpenFirstRun({
       authenticated: Boolean(session?.accessToken),
-      connectionReady: connectionReady(providerSettings, apiKey, Boolean(session?.accessToken))
+      connectionReady: connectionReady(providerSettings, apiKey, Boolean(session?.accessToken)),
+      localRuntime: localRuntimeDetected
     })) {
       setFirstRunOpen(true);
     }
   }, [
+    localRuntimeDetected,
     session?.accessToken,
     apiKey?.key,
     providerSettings.providerProfileId,
@@ -7108,6 +7111,7 @@ function StudioApp() {
             : null}
           isAdmin={STUDIO_STANDALONE && profile?.role === 'admin'}
           onOpenSettings={() => setSettingsOpen(true)}
+          onOpenFirstRun={handleOpenFirstRun}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenAdmin={() => { window.location.href = STUDIO_ADMIN_URL; }}
           onLogout={session?.accessToken ? handleLogout : undefined}
@@ -7255,6 +7259,7 @@ function StudioApp() {
             open
             onClose={handleCloseFirstRun}
             onComplete={handleFirstRunComplete}
+            onTestConnection={handleFirstRunTestConnection}
             platformCatalog={platformCatalog}
             onSelectPlatform={handleFirstRunPlatformSelection}
             t={t}

@@ -50,12 +50,12 @@ ENV VITE_STUDIO_BACK_URL=$VITE_STUDIO_BACK_URL
 ENV VITE_STUDIO_LIBRARY_AUTH_REQUIRED=$VITE_STUDIO_LIBRARY_AUTH_REQUIRED
 RUN npm run build
 
-FROM nginx:1.27-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS web
 
 COPY deploy/docker-nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
 
 FROM node:22-alpine AS history
 
@@ -86,7 +86,7 @@ EXPOSE 8787
 
 CMD ["node", "scripts/image-agent-studio-history-service.mjs"]
 
-FROM golang:1.24-alpine AS server-go-builder
+FROM golang:1.26-alpine AS server-go-builder
 
 ENV GOTOOLCHAIN=auto
 
@@ -108,6 +108,7 @@ RUN apk add --no-cache ca-certificates \
 
 COPY --from=server-go-builder /out/studio-server /usr/local/bin/studio-server
 
+ENV STUDIO_RUNTIME_MODE=legacy-httpapi
 ENV STUDIO_GO_HOST=0.0.0.0
 ENV STUDIO_GO_PORT=8788
 ENV STUDIO_DATA_DIR=/data/server-go
@@ -133,6 +134,9 @@ COPY public /app/library
 
 ENV STUDIO_RUNTIME_MODE=production
 ENV STUDIO_AUTH_MODE=local
+ENV STUDIO_GATEWAY_TYPE=sub2api
+ENV STUDIO_GATEWAY_AUTH=api-key
+ENV STUDIO_BASE_PATH=/studio
 ENV STUDIO_STATIC_DIR=/app/www
 ENV STUDIO_HISTORY_HOST=0.0.0.0
 ENV STUDIO_HISTORY_PORT=8080

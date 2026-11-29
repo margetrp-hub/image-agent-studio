@@ -94,14 +94,20 @@ function normalizeApiBaseUrl(value) {
 }
 
 function normalizeGatewayBaseUrl(value) {
-  const raw = trimTrailingSlash(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin);
-  if (raw.endsWith('/v1')) return raw;
-  return `${raw}/v1`;
+  const input = String(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin).trim();
+  const cleaned = trimTrailingSlash(
+    input
+      .replace(/\/v1\/(?:images\/(?:generations|edits|variations)|chat\/completions|responses|models|videos)\/?$/i, '/v1')
+      .replace(/\/(?:images\/(?:generations|edits|variations)|chat\/completions|models)\/?$/i, '')
+  );
+  if (cleaned.endsWith('/v1')) return cleaned;
+  return `${cleaned}/v1`;
 }
 
 function normalizeGeminiGatewayBaseUrl(value) {
   return trimTrailingSlash(value || envGatewayBaseUrl || envBaseUrl || defaultDevSub2ApiOrigin() || window.location.origin)
-    .replace(/\/v1(?:beta)?$/i, '');
+    .replace(/\/v1beta(?:\/models(?:\/[^/?#]+(?::[A-Za-z0-9_]+)?)?)?$/i, '')
+    .replace(/\/v1$/i, '');
 }
 
 function imageAspectRatioFromSize(size) {

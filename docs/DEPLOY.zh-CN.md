@@ -121,34 +121,26 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-## 5. 旧 VPS 兼容部署
+## 5. 旧部署目录迁移与兼容说明
 
 已有 Studio 独立账号的部署需显式保留 `STUDIO_AUTH_MODE=standalone`、`VITE_STUDIO_STANDALONE=true` 和原数据目录；不要直接切换身份体系。切换到网关前先以原账号导出个人备份，再以新身份恢复。旧配置只用于迁移兼容，两种部署仍维护在同一仓库。
 
-如果线上已经使用旧目录，可以继续保留：
-
-```text
-/var/www/ohlaoo-studio/
-/opt/image-sub2api-studio/
-/var/lib/image-sub2api-studio/
-```
-
-更新时显式指定这些目录：
+如果线上沿用了早期的自定义目录布局（如 `/var/www/legacy-studio/`、`/opt/image-sub2api-studio/`、`/var/lib/image-sub2api-studio/`），可在同步脚本中显式指定：
 
 ```bash
 cd /opt/image-agent-studio-repo
 
 sudo BRANCH=main \
-  STATIC_DIR=/var/www/ohlaoo-studio \
+  STATIC_DIR=/var/www/legacy-studio \
   SERVICE_DIR=/opt/image-sub2api-studio \
   DATA_DIR=/var/lib/image-sub2api-studio \
   SERVICE_NAME=image-sub2api-studio-history \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
+  PUBLIC_STUDIO_URL=https://studio.example.com/studio/ \
   REQUIRE_LIBRARY=1 \
   bash deploy/sync-from-git.sh
 ```
 
-这样旧历史、会话、队列、生成图片和私有素材库不会因为更名而丢失。
+这样旧历史、会话、队列、生成图片和私有素材库不会因为目录升级而丢失。
 
 ## 6. Docker
 

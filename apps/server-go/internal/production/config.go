@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -74,6 +76,8 @@ type Config struct {
 	MaxImageBytes                int64
 	MaxVideoBytes                int64
 	AllowedOrigins               []string
+	BasePath                     string
+	TrustedProxies               []*net.IPNet
 	ManualUpdateDir              string
 	ManualUpdateRequestFile      string
 	ManualUpdateStatusFile       string
@@ -166,6 +170,8 @@ func LoadConfig() Config {
 		MaxImageBytes:                envInt64("STUDIO_MAX_IMAGE_BYTES", 32*1024*1024),
 		MaxVideoBytes:                envInt64("STUDIO_MAX_VIDEO_BYTES", 256*1024*1024),
 		AllowedOrigins:               allowedOrigins,
+		BasePath:                     normalizeBasePath(os.Getenv("STUDIO_BASE_PATH")),
+		TrustedProxies:               parseTrustedProxies(os.Getenv("STUDIO_TRUSTED_PROXIES")),
 		ManualUpdateDir:              manualUpdateDir,
 		ManualUpdateRequestFile:      manualUpdateReq,
 		ManualUpdateStatusFile:       manualUpdateStatus,
@@ -230,6 +236,46 @@ func parseOrigins(csv string) []string {
 		}
 	}
 	return out
+}
+
+func normalizeBasePath(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || trimmed == "/" {
+		return ""
+	}
+	if !strings.HasPrefix(trimmed, "/") {
+		trimmed = "/" + trimmed
+	}
+	trimmed = strings.TrimRight(trimmed, "/")
+	if trimmed == "" || trimmed == "/" {
+		return ""
+	}
+	return trimmed
+}
+
+func parseTrustedProxies(csv string) []*net.IPNet {
+	var nets []*net.IPNet
+	for _, raw := range strings.Split(csv, ",") {
+		item := strings.TrimSpace(raw)
+		if item == "" {
+			continue
+		}
+		if strings.Contains(item, "/") {
+			if _, cidr, err := net.ParseCIDR(item); err == nil && cidr != nil {
+				nets = append(nets, cidr)
+			}
+			continue
+		}
+		if ip := net.ParseIP(item); ip != nil {
+			bits := 128
+			if v4 := ip.To4(); v4 != nil {
+				ip = v4
+				bits = 32
+			}
+			nets = append(nets, &net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})
+		}
+	}
+	return nets
 }
 
 // --- APIError ---
@@ -609,12 +655,24 @@ func intField(m map[string]any, key string, fallback int) int {
 	return fallback
 }
 
+var (
+	secretBearerPattern    = regexp.MustCompile(`(?i)\b(Bearer\s+)[A-Za-z0-9._~+/-]{8,}`)
+	secretSkPattern        = regexp.MustCompile(`\b(sk|rk|pk)-[A-Za-z0-9_-]{8,}`)
+	secretGoogleKeyPattern = regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{12,}`)
+	secretGoogHdrPattern   = regexp.MustCompile(`(?i)(x-goog-api-key\s*[:=]\s*)[^\s,;"]+`)
+	secretQueryPattern     = regexp.MustCompile(`(?i)([?&](?:key|api_key|apikey|token|access_token|secret)=)[^&\s"'<>]+`)
+)
+
 func redactSecret(value string) string {
 	if value == "" {
 		return ""
 	}
-	// Scrub Authorization / sk- tokens if accidentally leaked
-	return value
+	out := secretBearerPattern.ReplaceAllString(value, "$1[REDACTED]")
+	out = secretSkPattern.ReplaceAllString(out, "$1-[REDACTED]")
+	out = secretGoogleKeyPattern.ReplaceAllString(out, "[REDACTED_API_KEY]")
+	out = secretGoogHdrPattern.ReplaceAllString(out, "$1[REDACTED]")
+	out = secretQueryPattern.ReplaceAllString(out, "$1[REDACTED]")
+	return out
 }
 
 func toErrorStatus(err error) (int, string, int64, map[string]any) {

@@ -10,6 +10,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -44,7 +45,7 @@ func DefaultBillingSettings() BillingSettings {
 		RechargeEnabled:          true,
 		CreditCodeEnabled:        true,
 		ProviderBindingEnabled:   true,
-		RechargeShopURL:          "https://catfk.com/shop/ohlao",
+		RechargeShopURL:          strings.TrimSpace(os.Getenv("STUDIO_RECHARGE_SHOP_URL")),
 	}
 }
 
@@ -616,7 +617,11 @@ func (s *Store) CreateCreditCode(amount int64, code, expiresAt, note, actorUserI
 	}
 	rawCode := strings.TrimSpace(code)
 	if rawCode == "" {
-		rawCode = "OHLAO" + strings.ToUpper(hex.EncodeToString(randomBytes(10)))
+		prefix := strings.ToUpper(strings.TrimSpace(os.Getenv("STUDIO_CREDIT_CODE_PREFIX")))
+		if prefix == "" || !creditCodePrefixPattern(prefix) {
+			prefix = "STUDIO"
+		}
+		rawCode = prefix + strings.ToUpper(hex.EncodeToString(randomBytes(10)))
 	}
 	normCode, err := normalizeCreditCode(rawCode)
 	if err != nil {
@@ -996,6 +1001,18 @@ func normalizeExpiry(v string) (*int64, error) {
 		return nil, newAuthError("INVALID_CREDIT_CODE_EXPIRY", "CDK expiry must be a future date.", http.StatusBadRequest)
 	}
 	return &ts, nil
+}
+
+func creditCodePrefixPattern(s string) bool {
+	if len(s) < 2 || len(s) > 12 {
+		return false
+	}
+	for _, ch := range s {
+		if (ch < 'A' || ch > 'Z') && (ch < '0' || ch > '9') {
+			return false
+		}
+	}
+	return true
 }
 
 func normalizeShopURL(v string) (string, error) {

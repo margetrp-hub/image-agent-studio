@@ -16,7 +16,28 @@ export function saveFirstRunState(state) {
   }
 }
 
-export function shouldOpenFirstRun({ authenticated = false, connectionReady = false } = {}) {
-  if (!authenticated || connectionReady) return false;
-  return !['completed', 'dismissed'].includes(loadFirstRunState());
+const WORKSPACE_STORAGE_KEYS = [
+  'image-sub2api-studio:provider-settings:v1',
+  'image-sub2api-studio:provider-library:v1',
+  'image-sub2api-studio:current-session:v1',
+  'image-sub2api-studio:session:v1',
+  'image-sub2api-studio:history:v2:guest',
+  'image-sub2api-studio:workbench-layout:v7'
+];
+
+export function hasExistingWorkspaceStorage() {
+  try {
+    return WORKSPACE_STORAGE_KEYS.some((key) => Boolean(localStorage.getItem(key)));
+  } catch {
+    return false;
+  }
+}
+
+const INITIAL_HAS_WORKSPACE_STORAGE = hasExistingWorkspaceStorage();
+
+export function shouldOpenFirstRun({ authenticated = false, connectionReady = false, localRuntime = false } = {}) {
+  if (connectionReady) return false;
+  if (['completed', 'dismissed'].includes(loadFirstRunState())) return false;
+  if (authenticated) return true;
+  return Boolean(localRuntime) && !INITIAL_HAS_WORKSPACE_STORAGE;
 }

@@ -236,6 +236,13 @@ body:has(.singleGenerationWorkspace),
   padding: 0 12px;
 }
 
+.singleField select {
+  padding-right: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .singleField:has(.singleKeyButton) {
   position: relative;
   grid-template-columns: 1fr;

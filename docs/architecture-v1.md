@@ -72,7 +72,7 @@ The service boundary owns protected and durable operations:
 - job events, cancellation, and eventual queue execution;
 - backup, restore, migrations, and operational diagnostics.
 
-The Node service currently supplies parts of this production behavior. Go is replacing it in verified slices rather than through a one-time rewrite.
+The `apps/server-go` production core implements full parity for these endpoints and security boundaries (while Node `scripts/studio-service` stays preserved for existing compatibility upgrades).
 
 ### Provider adapters
 
@@ -126,7 +126,7 @@ This supports `#1 -> #2 -> #3` image branches and the same pattern for video sce
 
 ## Provider and Secret Boundary
 
-The production compatibility runtime supports administrator-managed platform suppliers and per-user connections. The Go migration core has its own staged shared-link implementation; these stores are not interchangeable.
+Both `apps/server-go/internal/sqliteauth` (backed by pure-Go SQLite WAL) and the Node compatibility runtime support administrator-managed platform suppliers and per-user provider connections with compatible encryption envelopes (`STUDIO_MASTER_KEY`).
 
 ### Platform suppliers in the compatibility runtime
 

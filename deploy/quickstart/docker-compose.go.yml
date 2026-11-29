@@ -15,24 +15,25 @@ services:
     env_file:
       - path: .env.quickstart
         required: false
+    # 可覆盖变量（如 STUDIO_AUTH_MODE / AI_GATEWAY_BASE_URL / STUDIO_ALLOWED_ORIGINS 等）
+    # 统一由 Dockerfile 与 .env.quickstart 控制，避免 environment 强行覆写 env_file
     environment:
       STUDIO_RUNTIME_MODE: production
-      STUDIO_AUTH_MODE: ${STUDIO_AUTH_MODE:-local}
-      STUDIO_GATEWAY_TYPE: ${STUDIO_GATEWAY_TYPE:-sub2api}
-      STUDIO_GATEWAY_AUTH: ${STUDIO_GATEWAY_AUTH:-api-key}
-      AI_GATEWAY_BASE_URL: ${AI_GATEWAY_BASE_URL:-}
-      STUDIO_MASTER_KEY: ${STUDIO_MASTER_KEY:-}
+      STUDIO_BASE_PATH: /studio
       STUDIO_STATIC_DIR: /app/www
       STUDIO_HISTORY_HOST: 0.0.0.0
       STUDIO_HISTORY_PORT: 8080
       STUDIO_DATA_DIR: /data
       STUDIO_LIBRARY_DIR: /app/library
       STUDIO_LIBRARY_ASSET_DIR: /app/library/image-library
-      STUDIO_ALLOWED_ORIGINS: ${STUDIO_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
     ports:
       - "${STUDIO_PORT:-8080}:8080"
     volumes:
       - studio-go-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/studio-api/health >/dev/null"]

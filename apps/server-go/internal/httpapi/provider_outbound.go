@@ -5,26 +5,14 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strings"
+
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 )
 
 type providerLookupFunc func(context.Context, string) ([]net.IPAddr, error)
 type providerDialFunc func(context.Context, string, string) (net.Conn, error)
-
-var nonPublicProviderPrefixes = []netip.Prefix{
-	netip.MustParsePrefix("0.0.0.0/8"),
-	netip.MustParsePrefix("100.64.0.0/10"),
-	netip.MustParsePrefix("192.0.0.0/24"),
-	netip.MustParsePrefix("192.0.2.0/24"),
-	netip.MustParsePrefix("198.18.0.0/15"),
-	netip.MustParsePrefix("198.51.100.0/24"),
-	netip.MustParsePrefix("203.0.113.0/24"),
-	netip.MustParsePrefix("240.0.0.0/4"),
-	netip.MustParsePrefix("100::/64"),
-	netip.MustParsePrefix("2001:db8::/32"),
-}
 
 func newPersonalProviderHTTPClient(ctx context.Context, endpoint string, allowPrivate bool) (*http.Client, error) {
 	dialer := &net.Dialer{}
@@ -128,18 +116,5 @@ func pinnedProviderDialer(target *url.URL, addresses []net.IPAddr, dial provider
 }
 
 func isNonPublicProviderIP(ip net.IP) bool {
-	address, ok := netip.AddrFromSlice(ip)
-	if !ok {
-		return true
-	}
-	address = address.Unmap()
-	if !address.IsGlobalUnicast() || address.IsPrivate() || address.IsLoopback() || address.IsLinkLocalUnicast() || address.IsMulticast() || address.IsUnspecified() {
-		return true
-	}
-	for _, prefix := range nonPublicProviderPrefixes {
-		if prefix.Contains(address) {
-			return true
-		}
-	}
-	return false
+	return netguard.IsBlockedNetIP(ip)
 }

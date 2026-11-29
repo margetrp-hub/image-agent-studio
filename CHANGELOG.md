@@ -4,9 +4,11 @@
 
 ## 1.0.33 - 2026-11-29
 
-- Refactored the Studio workstation UI hierarchy: unified the 52px single-row topbar across desktop and 390px mobile, redesigned the single-flow prompt-first sticky-footer composer, removed light-mode black buttons and box-in-box nesting, prevented canvas/storyboard control collisions, improved Gallery/History card alignment, and delivered a crisp `login.html` sign-in card.
-- Implemented the full production Go server (`apps/server-go/internal/production` and `apps/server-go/internal/sqliteauth` with pure-Go `modernc.org/sqlite` WAL) achieving feature parity with the Node service across `standalone`, `gateway`, `local`, and `embed-auth` modes, PBKDF2-SHA256 / AES-256-GCM compatibility, SQLite billing/CDK ledgers, SSE job streaming, and multi-protocol image/edit/video workers.
-- Added the zero-Node/zero-Electron Windows native Go desktop client (`apps/desktop-go`, `CGO_ENABLED=0` Edge WebView2) embedding both the built workstation frontend (`//go:embed all:dist`) and the Go local production engine, with `Ctrl+Shift+D` local/remote server switching and `--headless-check` packaging (`npm run package:desktop:go`).
+- Refactored the Studio workstation UI hierarchy: unified the 52px single-row topbar across desktop and 390px mobile, redesigned the single-flow prompt-first sticky-footer composer, improved dark-theme contrast (`generationTimingPanel` semantic tokens, unified single-row rail controls), prevented canvas/storyboard control collisions, improved Gallery/History card alignment, and delivered a crisp `login.html` sign-in card.
+- Upgraded the zero-config onboarding experience (`FirstRunGuide`): expanded to 7 one-click presets (including OpenRouter & Sub2API), added smart URL normalization (`urlNormalize.js`), API key visibility toggle, live connection latency/model-count test with categorized error hints, skip option, full `zh-CN`/`en` i18n coverage, and auto-trigger for clean `local` Go containers and Desktop launches.
+- Implemented & hardened the pure-Go production server (`apps/server-go/internal/production`, `netguard`, and `sqliteauth` with `modernc.org/sqlite` WAL): unified SSRF/DNS-pinning outbound protection across all routes, `umask(0077)` + `0600` atomic storage, `TrustedProxies`-gated XFF IP resolution, recursive secret stripping across sessions/records/backups, SVG CSP sandbox headers, `STUDIO_BASE_PATH` support, and graceful SSE/worker shutdown.
+- Hardened the pure-Go Windows desktop client (`apps/desktop-go`, `CGO_ENABLED=0` Edge WebView2): removed private defaults, added portable mode (`data/` or `portable.flag`), preferred loopback port persistence (`18787..18799`), persisted workspace token, native startup error dialogs, and origin-checked pure-DOM `Ctrl+Shift+D` switcher.
+- Added `npm run dev:local`, upgraded Docker images (`golang:1.26-alpine`, `nginxinc/nginx-unprivileged:1.27-alpine`, `no-new-privileges:true`, `cap_drop: [ALL]`), fixed quickstart `env_file` precedence, added CI checks for `desktop-go` and `studio-go-allinone`, and added `release-go.yml` automation.
 
 ## 1.0.32 - 2026-11-28
 
@@ -30,8 +32,8 @@ Platform suppliers require administrator configuration and publication. This rel
 
 - Updated the production Undici runtime to 7.29.1 to address the published security advisories affecting provider requests.
 - Hardened the systemd service with filesystem, device, capability, kernel, and privilege restrictions while preserving the configured data directory.
-- Added HSTS to the standalone Nginx guidance and moved production checks to `studio.ohlao.cfd`.
-- Removed the retired `studio.ohlaoo.com` origin from deployment defaults.
+- Added HSTS to the standalone Nginx guidance and updated public route smoke examples to use placeholder production URLs.
+- Removed legacy public origin references from deployment defaults.
 
 ## 1.0.29 - 2026-10-01
 

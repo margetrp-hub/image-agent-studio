@@ -341,11 +341,11 @@ export function WorkPreviewResultActions({ url, index = 0, outputFormat = 'png',
     <div className="workPreviewActions">
       <button type="button" onClick={onPreview}>
         {isVideo ? <Video size={15} /> : <ImageIcon size={15} />}
-        预览
+        {t('lightbox.preview', '预览')}
       </button>
       <a href={url} download={downloadName}>
         <Download size={15} />
-        下载
+        {t('canvas.download', '下载')}
       </a>
       {onShare ? (
         <button type="button" onClick={() => onShare(url, index, downloadMeta)} aria-label={t('canvas.shareResult', '分享生成结果')} title={t('canvas.shareResult', '分享生成结果')}>

@@ -4,10 +4,10 @@ Image Agent Studio 从 `v1.0.33` 起采用纯 Go（`CGO_ENABLED=0`）原生 Wind
 
 ## 它包含什么
 
-- **原生桌面窗口**：通过 Edge WebView2 加载内嵌的前端工作站页面，支持 `Ctrl+Shift+D` 在本地离线发动机与远程服务器之间切换。
-- **内嵌 Go 服务核心**：保存用户账号、历史图库、生成任务状态、提示词与资产，兼容本地 SQLite WAL 数据存储。
-- **独立用户数据目录**：数据默认写入可执行文件同级或系统用户数据目录，不污染源码仓库。
-- **多种模型接入**：支持在界面内配置官方 OpenAI、Gemini、xAI、NewAPI / OneAPI 或自定义兼容接口，也支持绑定远端 Studio 服务器。
+- **原生桌面窗口**：通过 Edge WebView2 加载内嵌的前端工作站页面，支持 `Ctrl+Shift+D` 在本地离线引擎与远程服务器之间切换。
+- **绿色便携模式**：在 `.exe` 同级新建 `data/` 文件夹或空文件 `portable.flag`，即可把配置、SQLite 数据库与 WebView2 缓存全部保存在便携目录。
+- **内嵌 Go 服务核心**：默认优先监听 `127.0.0.1:18787..18799` 以保持浏览器本地状态连续性，并将工作区令牌安全持久至 `.desktop-workspace-token`；启动或缺少运行时直接弹出系统级错误框。
+- **多种模型接入**：支持在界面内配置官方 OpenAI、Google Gemini、xAI、OpenRouter、NewAPI / Sub2API 或自定义兼容接口，也支持 `--remote https://...` 直连远端工作台（此时自动跳过本地引擎）。
 
 ## 它不包含什么
 

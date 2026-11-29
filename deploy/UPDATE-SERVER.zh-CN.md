@@ -22,17 +22,17 @@ cd /opt/image-agent-studio-repo
 sudo bash deploy/upgrade.sh
 ```
 
-旧 Oh Laoo VPS 保留现有路径：
+旧目录迁移兼容更新示例：
 
 ```bash
 cd /opt/image-agent-studio-repo
 
 sudo BRANCH=main \
-  STATIC_DIR=/var/www/ohlaoo-studio \
+  STATIC_DIR=/var/www/legacy-studio \
   SERVICE_DIR=/opt/image-sub2api-studio \
   DATA_DIR=/var/lib/image-sub2api-studio \
   SERVICE_NAME=image-sub2api-studio-history \
-  PUBLIC_STUDIO_URL=https://studio.ohlao.cfd/studio/ \
+  PUBLIC_STUDIO_URL=https://studio.example.com/studio/ \
   REQUIRE_LIBRARY=1 \
   bash deploy/sync-from-git.sh
 ```
@@ -106,11 +106,11 @@ sudo find /var/www/image-agent-studio -type d -exec chmod 755 {} \;
 sudo find /var/www/image-agent-studio -type f -exec chmod 644 {} \;
 ```
 
-旧 Oh Laoo VPS 静态目录：
+兼容旧静态目录示例：
 
 ```bash
-sudo mkdir -p /var/www/ohlaoo-studio
-sudo unzip -o /home/user/image-agent-studio-core-update-YYYYMMDD-HHMMSS.zip -d /var/www/ohlaoo-studio
+sudo mkdir -p /var/www/legacy-studio
+sudo unzip -o /home/user/image-agent-studio-core-update-YYYYMMDD-HHMMSS.zip -d /var/www/legacy-studio
 ```
 
 静态目录必须和 Nginx `alias` 一致。

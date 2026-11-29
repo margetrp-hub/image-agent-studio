@@ -460,19 +460,18 @@
 }
 
 .railAccountCard {
-  min-height: 54px;
-  padding: 7px;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  min-height: 50px; padding: 6px 8px; gap: 7px;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   border: 0;
   background: transparent;
 }
 
 .railAvatar {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   background: var(--studio-surface-soft);
   color: var(--studio-text-strong);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .railAccountCard strong {

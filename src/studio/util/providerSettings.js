@@ -18,8 +18,8 @@ export function apiKeyDisplay(apiKey) {
 }
 
 export function apiKeyMeta(apiKey) {
-  const scope = apiKey?.scope || '默认权限';
-  const status = apiKey?.status === 1 || String(apiKey?.status || '').toLowerCase() === 'active' ? '可用' : apiKey?.status || '可用';
+  const scope = apiKey?.scope || 'Default';
+  const status = apiKey?.status === 1 || String(apiKey?.status || '').toLowerCase() === 'active' ? 'Active' : apiKey?.status || 'Active';
   return `${status} · ${scope}`;
 }
 
@@ -32,10 +32,10 @@ export function defaultProviderGatewayBaseUrl(settings) {
   return getConfiguredBaseUrls().gatewayBaseUrl;
 }
 
-export function providerLabel(settings, apiKey) {
-  if (settings.apiKeySource === 'platform') return settings.providerName || '平台供应商';
+export function providerLabel(settings, apiKey, t = (key, fallback) => fallback || key) {
+  if (settings.apiKeySource === 'platform') return settings.providerName || t('platform.providerLabel', '平台供应商');
   const provider = getImageProvider(settings.providerId, settings.apiKeySource);
   if (settings.apiKeySource === 'manual') return provider?.label || (settings.manualGatewayBaseUrl ? 'Custom API' : 'Manual provider');
-  if (settings.apiKeySource === 'linked') return settings.providerName || '已绑定供应商';
+  if (settings.apiKeySource === 'linked') return settings.providerName || t('settings.boundProvider', '绑定供应商');
   return apiKey?.name || provider?.label || 'Gateway Account';
 }

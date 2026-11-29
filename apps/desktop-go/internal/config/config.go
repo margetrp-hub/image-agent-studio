@@ -16,22 +16,50 @@ type DesktopConfig struct {
 	Mode         string `json:"mode"`
 	RemoteURL    string `json:"remoteUrl"`
 	DataDir      string `json:"dataDir"`
+	LocalPort    int    `json:"localPort"`
 	WindowWidth  int    `json:"windowWidth"`
 	WindowHeight int    `json:"windowHeight"`
+}
+
+func executableDir() string {
+	exe, err := os.Executable()
+	if err != nil || strings.TrimSpace(exe) == "" {
+		return ""
+	}
+	return filepath.Dir(exe)
+}
+
+// IsPortableMode returns true when portable.flag or a local data folder sits next to the executable.
+func IsPortableMode() bool {
+	dir := executableDir()
+	if dir == "" {
+		return false
+	}
+	if info, err := os.Stat(filepath.Join(dir, "portable.flag")); err == nil && !info.IsDir() {
+		return true
+	}
+	if info, err := os.Stat(filepath.Join(dir, "data")); err == nil && info.IsDir() {
+		return true
+	}
+	return false
 }
 
 func DefaultConfig() DesktopConfig {
 	dataDir := defaultDataDir()
 	return DesktopConfig{
 		Mode:         ModeLocal,
-		RemoteURL:    "https://studio.ohlao.cfd/studio/",
+		RemoteURL:    "",
 		DataDir:      dataDir,
+		LocalPort:    18787,
 		WindowWidth:  1400,
 		WindowHeight: 900,
 	}
 }
 
 func ConfigFilePath() string {
+	if IsPortableMode() {
+		return filepath.Join(executableDir(), "data", "desktop-config.json")
+	}
 	base, err := os.UserConfigDir()
 	if err != nil || strings.TrimSpace(base) == "" {
 		base = "."
@@ -40,6 +68,9 @@ func ConfigFilePath() string {
 }
 
 func defaultDataDir() string {
+	if IsPortableMode() {
+		return filepath.Join(executableDir(), "data")
+	}
 	if localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); localApp != "" {
 		return filepath.Join(localApp, "ImageAgentStudio", "data")
 	}
@@ -51,6 +82,9 @@ func defaultDataDir() string {
 }
 
 func WebViewUserDataDir() string {
+	if IsPortableMode() {
+		return filepath.Join(executableDir(), "data", "webview2")
+	}
 	if localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); localApp != "" {
 		return filepath.Join(localApp, "ImageAgentStudio", "webview2")
 	}
@@ -79,6 +113,9 @@ func Load() DesktopConfig {
 	}
 	if d := strings.TrimSpace(loaded.DataDir); d != "" {
 		cfg.DataDir = d
+	}
+	if loaded.LocalPort >= 1024 && loaded.LocalPort <= 65535 {
+		cfg.LocalPort = loaded.LocalPort
 	}
 	if loaded.WindowWidth >= 640 {
 		cfg.WindowWidth = loaded.WindowWidth

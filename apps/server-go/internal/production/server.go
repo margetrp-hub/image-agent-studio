@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
 
@@ -53,13 +54,14 @@ func NewServer(cfg Config) *Server {
 	s := &Server{
 		cfg:        cfg,
 		store:      NewUserStore(cfg),
-		httpClient: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+		httpClient: netguard.NewSafeHTTPClient(cfg.AllowPrivateProviderURLs, 15*time.Second),
 	}
 
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		s.startupErr = err
 		return s
 	}
+	_ = os.Chmod(cfg.DataDir, 0o700)
 
 	if cfg.AuthMode == "standalone" {
 		store, err := sqliteauth.Open(sqliteauth.StoreOptions{
@@ -72,7 +74,7 @@ func NewServer(cfg Config) *Server {
 			MasterKey:             cfg.MasterKey,
 			AllowPrivateURLs:      cfg.AllowPrivateProviderURLs,
 			BillingDefaults:       sqliteauth.BillingSettings{CreditsEnabled: cfg.CreditsEnabled},
-			HTTPClient:            sqliteauth.NewSafeHTTPClient(cfg.AllowPrivateProviderURLs, 30*time.Second),
+			HTTPClient:            netguard.NewSafeHTTPClient(cfg.AllowPrivateProviderURLs, 30*time.Second),
 		})
 		if err != nil {
 			s.startupErr = err
@@ -97,14 +99,31 @@ func (s *Server) AuthStore() *sqliteauth.Store {
 }
 
 func (s *Server) Close() error {
+	if s.gen != nil {
+		s.gen.Close()
+	}
 	if s.authStore != nil {
 		return s.authStore.Close()
 	}
 	return nil
 }
 
+func (s *Server) applySecurityHeaders(w http.ResponseWriter) {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("X-Permitted-Cross-Domain-Policies", "none")
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.applySecurityHeaders(w)
 	p := r.URL.Path
+	if s.cfg.BasePath != "" && strings.HasPrefix(p, s.cfg.BasePath+"/") {
+		trimmed := strings.TrimPrefix(p, s.cfg.BasePath)
+		if strings.HasPrefix(trimmed, "/studio-api") {
+			p = trimmed
+		}
+	}
 	if !strings.HasPrefix(p, "/studio-api") {
 		if s.serveStatic(w, r) {
 			return
@@ -1069,9 +1088,25 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 		if err != nil {
 			return err
 		}
-		user, err := s.authStore.ResetPassword(strField(body, "identifier"), strField(body, "token"), strField(body, "password"))
-		if err != nil {
+		ident := strField(body, "identifier")
+		ipKey := s.clientIP(r)
+		accKey := "reset:" + strings.ToLower(limitText(ident, 254))
+		if err := s.requireLoginCapacity(ipKey, accKey); err != nil {
 			return err
+		}
+		defer s.releaseLoginWork()
+		user, err := s.authStore.ResetPassword(ident, strField(body, "token"), strField(body, "password"))
+		if err != nil {
+			if s.ipLimiter != nil {
+				_, _ = s.ipLimiter.RecordFailure(ipKey)
+			}
+			if s.accountLimiter != nil {
+				_, _ = s.accountLimiter.RecordFailure(accKey)
+			}
+			return err
+		}
+		if s.accountLimiter != nil {
+			s.accountLimiter.Reset(accKey)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "user": user})
 		return nil
@@ -1087,7 +1122,7 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 			return err
 		}
 		ident := firstNonEmpty(strField(body, "email"), strField(body, "username"))
-		ipKey := clientIP(r)
+		ipKey := s.clientIP(r)
 		accKey := strings.ToLower(limitText(ident, 254))
 		if accKey == "" {
 			accKey = "<invalid>"
@@ -1117,7 +1152,7 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 			return err
 		}
 		ident := firstNonEmpty(strField(body, "identifier"), strField(body, "email"), strField(body, "username"))
-		ipKey := clientIP(r)
+		ipKey := s.clientIP(r)
 		accKey := strings.ToLower(limitText(ident, 254))
 		if accKey == "" {
 			accKey = "<invalid>"
@@ -1193,13 +1228,28 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 		return nil
 	}
 	if r.Method == http.MethodPost && len(parts) == 4 && parts[2] == "credits" && parts[3] == "redeem" {
-		body, err := s.readJSONBody(r, s.cfg.MaxBodyBytes)
+		body, err := s.readJSONBody(r, maxInt64(1024, s.cfg.AuthLoginMaxBodyBytes))
 		if err != nil {
 			return err
 		}
+		ipKey := s.clientIP(r)
+		accKey := "redeem:" + auth.User.ID
+		if err := s.requireLoginCapacity(ipKey, accKey); err != nil {
+			return err
+		}
+		defer s.releaseLoginWork()
 		res, err := s.authStore.RedeemCreditCode(auth.User.ID, strField(body, "code"))
 		if err != nil {
+			if s.ipLimiter != nil {
+				_, _ = s.ipLimiter.RecordFailure(ipKey)
+			}
+			if s.accountLimiter != nil {
+				_, _ = s.accountLimiter.RecordFailure(accKey)
+			}
 			return err
+		}
+		if s.accountLimiter != nil {
+			s.accountLimiter.Reset(accKey)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "credits": res})
 		return nil
@@ -1572,6 +1622,9 @@ func (s *Server) gatewayRequestMethod(ctx context.Context, method, ep, token, ba
 	if base == "" {
 		return nil, errAPI(http.StatusServiceUnavailable, "GATEWAY_AUTH_NOT_CONFIGURED", "")
 	}
+	if err := netguard.ValidateOutboundURL(base, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		return nil, errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
+	}
 	if token == "" || len(token) > 4096 {
 		return nil, errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
 	}
@@ -1650,8 +1703,12 @@ func (s *Server) resolveStandaloneProvider(reqMap map[string]any, userID string)
 			return jobRuntime{}, err
 		}
 		pType := NormalizeProviderType(firstNonEmpty(strField(reqMap, "providerType"), strField(reqMap, "providerId"), conn.ProviderType))
+		normalized := NormalizeGatewayBaseURL(conn.GatewayBaseURL, pType)
+		if err := netguard.ValidateOutboundURL(normalized, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+			return jobRuntime{}, errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
+		}
 		return jobRuntime{
-			APIKey: conn.APIKey, GatewayBaseURL: NormalizeGatewayBaseURL(conn.GatewayBaseURL, pType),
+			APIKey: conn.APIKey, GatewayBaseURL: normalized,
 			ConnectionID: conn.ConnectionID, APIKeySource: "linked", ProviderType: pType,
 		}, nil
 	}
@@ -1678,9 +1735,13 @@ func (s *Server) resolveStandaloneProvider(reqMap map[string]any, userID string)
 	if manual {
 		srcTag = "manual"
 	}
+	normalized := NormalizeGatewayBaseURL(baseURL, pType)
+	if err := netguard.ValidateOutboundURL(normalized, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		return jobRuntime{}, errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
+	}
 	return jobRuntime{
 		APIKey: apiKey, APIKeySource: srcTag,
-		GatewayBaseURL: NormalizeGatewayBaseURL(baseURL, pType),
+		GatewayBaseURL: normalized,
 		ProviderType:   pType,
 	}, nil
 }
@@ -1948,6 +2009,9 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 		return errAPI(http.StatusNotFound, "NOT_FOUND", "")
 	}
 
+	if err := netguard.ValidateOutboundURL(rt.GatewayBaseURL, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		return errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
+	}
 	payload, _, err := s.gen.postJSON(r.Context(), rt.GatewayBaseURL+"/chat/completions", rt.APIKey, map[string]any{
 		"model": chatModel, "messages": messages, "temperature": 0.7, "stream": false,
 	}, "studio-prompt-"+newUUIDStr(), "")
@@ -1963,6 +2027,9 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 }
 
 func (s *Server) fetchGatewayModels(ctx context.Context, apiKey, base, providerType string) (any, error) {
+	if err := netguard.ValidateOutboundURL(base, s.cfg.AllowPrivateProviderURLs, false); err != nil {
+		return nil, errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
+	}
 	ep := base + "/models"
 	if providerType == "gemini-compatible" {
 		ep = base + "/v1beta/models"
@@ -2026,6 +2093,9 @@ func annotateGatewayModels(payload any, providerType string) any {
 }
 
 func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
 	var fsys fs.FS
 	if s.cfg.StaticFS != nil {
 		fsys = s.cfg.StaticFS
@@ -2035,16 +2105,36 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 
-	p := strings.TrimPrefix(r.URL.Path, "/")
+	reqPath := r.URL.Path
+	if s.cfg.BasePath != "" {
+		if reqPath == s.cfg.BasePath {
+			http.Redirect(w, r, s.cfg.BasePath+"/", http.StatusFound)
+			return true
+		}
+		if reqPath == "/" {
+			http.Redirect(w, r, s.cfg.BasePath+"/", http.StatusFound)
+			return true
+		}
+		reqPath = strings.TrimPrefix(reqPath, s.cfg.BasePath)
+	} else if reqPath == "/studio" {
+		http.Redirect(w, r, "/studio/", http.StatusFound)
+		return true
+	}
+
+	p := strings.TrimPrefix(reqPath, "/")
 	p = strings.TrimPrefix(p, "studio/")
 	if p == "" || p == "studio" {
 		p = "studio.html"
 	}
 	clean := path.Clean(p)
-	if strings.HasPrefix(clean, "..") {
+	if strings.HasPrefix(clean, "..") || strings.HasPrefix(clean, "images/") || clean == "images" {
 		return false
 	}
 	f, err := fsys.Open(clean)
+	if err != nil && clean == "studio.html" {
+		clean = "index.html"
+		f, err = fsys.Open(clean)
+	}
 	if err != nil {
 		return false
 	}
@@ -2053,9 +2143,21 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
 	if err != nil || stat.IsDir() {
 		return false
 	}
-	ext := filepath.Ext(clean)
+	ext := strings.ToLower(filepath.Ext(clean))
 	if ct := mime.TypeByExtension(ext); ct != "" {
 		w.Header().Set("Content-Type", ct)
+	}
+	if strings.HasPrefix(clean, "assets/") {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	} else if ext == ".html" {
+		w.Header().Set("Cache-Control", "no-cache")
+		if s.cfg.AuthMode == "local" && (clean == "studio.html" || clean == "index.html") {
+			if raw, readErr := io.ReadAll(io.LimitReader(f, 4<<20)); readErr == nil {
+				injected := bytes.Replace(raw, []byte("<head>"), []byte(`<head><meta name="studio-auth-mode" content="local">`), 1)
+				http.ServeContent(w, r, clean, stat.ModTime(), bytes.NewReader(injected))
+				return true
+			}
+		}
 	}
 	if rs, ok := f.(io.ReadSeeker); ok {
 		http.ServeContent(w, r, clean, stat.ModTime(), rs)
@@ -2078,10 +2180,16 @@ func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	if !allowed {
-		if u, err := url.Parse(origin); err == nil && strings.EqualFold(u.Host, r.Host) {
-			allowed = true
-		} else if err == nil && (u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost") {
-			allowed = true
+		if u, err := url.Parse(origin); err == nil {
+			reqScheme := "http"
+			if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+				reqScheme = "https"
+			}
+			if r.Host != "" && strings.EqualFold(u.Scheme, reqScheme) && strings.EqualFold(u.Host, r.Host) {
+				allowed = true
+			} else if s.cfg.AuthMode == "local" && (u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost") {
+				allowed = true
+			}
 		}
 	}
 	if !allowed {
@@ -2255,18 +2363,45 @@ func bearerToken(r *http.Request) string {
 	return ""
 }
 
-func clientIP(r *http.Request) string {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		first := strings.TrimSpace(strings.Split(xff, ",")[0])
-		if first != "" {
-			return first
+func (s *Server) isTrustedProxy(ip net.IP) bool {
+	if ip == nil || len(s.cfg.TrustedProxies) == 0 {
+		return false
+	}
+	for _, network := range s.cfg.TrustedProxies {
+		if network.Contains(ip) {
+			return true
 		}
 	}
+	return false
+}
+
+func (s *Server) clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err == nil && host != "" {
-		return host
+	if err != nil || host == "" {
+		host = strings.TrimSpace(r.RemoteAddr)
 	}
-	return firstNonEmpty(r.RemoteAddr, "unknown")
+	remoteIP := net.ParseIP(host)
+	if remoteIP != nil && s.isTrustedProxy(remoteIP) {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			parts := strings.Split(xff, ",")
+			for i := len(parts) - 1; i >= 0; i-- {
+				cand := strings.TrimSpace(parts[i])
+				if cand == "" {
+					continue
+				}
+				parsed := net.ParseIP(cand)
+				if parsed != nil && !s.isTrustedProxy(parsed) {
+					return parsed.String()
+				}
+			}
+		}
+		if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
+			if parsed := net.ParseIP(xri); parsed != nil {
+				return parsed.String()
+			}
+		}
+	}
+	return firstNonEmpty(host, "unknown")
 }
 
 func cleanLibraryID(raw string) (string, error) {

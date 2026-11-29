@@ -19,8 +19,11 @@ func TestDefaultConfigAndLocalEngineLifecycle(t *testing.T) {
 	if cfg.Mode != config.ModeLocal {
 		t.Fatalf("expected default mode %q, got %q", config.ModeLocal, cfg.Mode)
 	}
-	if cfg.RemoteURL == "" {
-		t.Fatal("expected non-empty default RemoteURL")
+	if cfg.RemoteURL != "" {
+		t.Fatalf("expected empty default RemoteURL, got %q", cfg.RemoteURL)
+	}
+	if cfg.LocalPort <= 0 {
+		t.Fatalf("expected positive default LocalPort, got %d", cfg.LocalPort)
 	}
 	if cfg.WindowWidth < 640 || cfg.WindowHeight < 480 {
 		t.Fatalf("unexpected default window dimensions: %dx%d", cfg.WindowWidth, cfg.WindowHeight)
@@ -138,4 +141,32 @@ func TestDefaultConfigAndLocalEngineLifecycle(t *testing.T) {
 	if sid, _ := got.Session["sessionId"].(string); sid != "desktop-test-session" {
 		t.Fatalf("expected sessionId=desktop-test-session, got %q", sid)
 	}
+}
+
+func TestTokenPersistenceAndPreferredPortFallback(t *testing.T) {
+	dataDir := t.TempDir()
+
+	eng1, err := Start(dataDir, 19871, "1.0.33-test")
+	if err != nil {
+		t.Fatalf("Start eng1 failed: %v", err)
+	}
+	token1 := eng1.Token
+	base1 := eng1.BaseURL
+
+	// Starting a second engine while preferred port 19871 is busy should reuse the same persisted token
+	// and step to the next loopback port instead of failing.
+	eng2, err := Start(dataDir, 19871, "1.0.33-test")
+	if err != nil {
+		eng1.Close()
+		t.Fatalf("Start eng2 failed: %v", err)
+	}
+	defer eng2.Close()
+
+	if eng2.Token != token1 {
+		t.Fatalf("expected persisted desktop token %q across restarts, got %q", token1, eng2.Token)
+	}
+	if eng2.BaseURL == base1 {
+		t.Fatalf("expected occupied port to step to fallback port, both bound %q", base1)
+	}
+	eng1.Close()
 }

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Image as ImageIcon, KeyRound, Link2, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
 import '../../styles/studio.first-run.css';
 
 import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
+import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
 import { FirstRunPlatformChoice } from './firstRunPlatformChoice.jsx';
 
 function providerDefaults(providerId) {
@@ -22,7 +23,15 @@ function validEndpoint(value) {
   }
 }
 
-export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSelectPlatform, t = (key, fallback) => fallback || key }) {
+export function FirstRunGuide({
+  open,
+  onClose,
+  onComplete,
+  onTestConnection,
+  platformCatalog,
+  onSelectPlatform,
+  t = (key, fallback) => fallback || key
+}) {
   const providers = useMemo(() => orderedImageProviders().filter((provider) => provider.authMode === 'manual'), []);
   const initialProvider = providers.find((provider) => provider.id === 'openai-compatible') || providers[0];
   const initialModels = providerDefaults(initialProvider?.id);
@@ -32,9 +41,12 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
   const [providerId, setProviderId] = useState(initialProvider?.id || 'openai-compatible');
   const [baseUrl, setBaseUrl] = useState('');
   const [apiKey, setApiKey] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [imageModel, setImageModel] = useState(initialModels.imageGenerationModel);
   const [prompt, setPrompt] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [endpointNotice, setEndpointNotice] = useState('');
+  const [feedback, setFeedback] = useState({ type: 'error', text: '' });
+  const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (!open) return null;
@@ -42,12 +54,24 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
   const currentProvider = providers.find((provider) => provider.id === providerId) || initialProvider;
   const endpointPlaceholder = currentProvider?.descriptor?.baseUrlExample || 'https://gateway.example.com/v1';
 
+  const applyNormalizedEndpoint = (rawValue, nextProviderId = providerId) => {
+    const { url, corrected } = normalizeProviderEndpoint(rawValue, nextProviderId);
+    if (url !== rawValue) setBaseUrl(url);
+    if (corrected && url) {
+      setEndpointNotice(t('onboarding.urlAutoFixed', '已自动整理接口地址为：{url}', { url }));
+    } else {
+      setEndpointNotice('');
+    }
+    return url;
+  };
+
   const handleProviderChange = (nextProviderId) => {
     const defaults = providerDefaults(nextProviderId);
     setProviderId(nextProviderId);
     setImageModel(defaults.imageGenerationModel);
     setSelectedPresetId('');
-    setFeedback('');
+    setEndpointNotice('');
+    setFeedback({ type: 'error', text: '' });
   };
 
   const applyQuickPreset = (preset) => {
@@ -57,47 +81,95 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
     setProviderId(target?.id || preset.providerId);
     setBaseUrl(preset.baseUrl || '');
     setImageModel(preset.imageGenerationModel || defaults.imageGenerationModel);
-    setFeedback('');
+    setEndpointNotice('');
+    setFeedback({ type: 'error', text: '' });
   };
 
-  const goToPrompt = () => {
-    const cleanUrl = String(baseUrl || '').trim().replace(/\/+$/, '');
-    if (cleanUrl !== baseUrl) setBaseUrl(cleanUrl);
+  const diagnoseConnectionError = (error) => {
+    const status = Number(error?.status || 0);
+    const msg = String(error?.message || '');
+    if (status === 401 || status === 403 || /401|403|unauthorized|invalid.*key/i.test(msg)) {
+      return t('onboarding.testHint401', '密钥无效或权限不足（HTTP 401/403），请核对 API Key。');
+    }
+    if (status === 404 || /404|not found/i.test(msg)) {
+      return t('onboarding.testHint404', '未找到模型接口（HTTP 404），请检查是否只填写到域名或 /v1 根路径。');
+    }
+    if (/failed to fetch|network|cors|econnrefused|timed out/i.test(msg)) {
+      return t('onboarding.testHintNetwork', '无法访问接口地址，请检查网络、HTTPS 证书或跨域设置。');
+    }
+    return t('onboarding.testFailed', '连接测试失败：{reason}', { reason: msg || 'REQUEST_FAILED' });
+  };
+
+  const handleTestConnection = async () => {
+    const cleanUrl = applyNormalizedEndpoint(baseUrl);
     if (!validEndpoint(cleanUrl)) {
-      setFeedback(t('onboarding.urlInvalid', '请输入有效的 HTTP(S) 接口地址。'));
+      setFeedback({ type: 'error', text: t('onboarding.urlInvalid', '请输入有效的 HTTP(S) 接口地址。') });
       return;
     }
     if (!apiKey.trim()) {
-      setFeedback(t('onboarding.keyRequired', '请输入 API Key。'));
+      setFeedback({ type: 'error', text: t('onboarding.keyRequired', '请输入 API Key。') });
+      return;
+    }
+    setTesting(true);
+    setFeedback({ type: 'error', text: '' });
+    try {
+      const result = await onTestConnection?.({
+        providerId,
+        baseUrl: cleanUrl,
+        apiKey: apiKey.trim()
+      });
+      setFeedback({
+        type: 'success',
+        text: t('onboarding.testSuccess', '连通正常 · {latency}ms · {count} 个可用模型', {
+          latency: Number(result?.latencyMs || 0),
+          count: Number(result?.modelCount || 0)
+        })
+      });
+    } catch (error) {
+      setFeedback({ type: 'error', text: diagnoseConnectionError(error) });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const goToPrompt = () => {
+    const cleanUrl = applyNormalizedEndpoint(baseUrl);
+    if (!validEndpoint(cleanUrl)) {
+      setFeedback({ type: 'error', text: t('onboarding.urlInvalid', '请输入有效的 HTTP(S) 接口地址。') });
+      return;
+    }
+    if (!apiKey.trim()) {
+      setFeedback({ type: 'error', text: t('onboarding.keyRequired', '请输入 API Key。') });
       return;
     }
     if (!imageModel.trim()) {
-      setFeedback(t('onboarding.modelRequired', '请输入图片模型。'));
+      setFeedback({ type: 'error', text: t('onboarding.modelRequired', '请输入图片模型。') });
       return;
     }
-    setFeedback('');
+    setFeedback({ type: 'error', text: '' });
     setStep(1);
   };
 
   const startGeneration = async () => {
     if (!prompt.trim()) {
-      setFeedback(t('onboarding.promptRequired', '请输入第一张图片的提示词。'));
+      setFeedback({ type: 'error', text: t('onboarding.promptRequired', '请输入第一张图片的提示词。') });
       return;
     }
+    const cleanUrl = applyNormalizedEndpoint(baseUrl);
     setBusy(true);
-    setFeedback('');
+    setFeedback({ type: 'error', text: '' });
     try {
       const defaults = providerDefaults(providerId);
       await onComplete?.({
         providerId,
-        baseUrl: baseUrl.trim(),
+        baseUrl: cleanUrl,
         apiKey: apiKey.trim(),
         imageGenerationModel: imageModel.trim(),
         imageEditModel: defaults.imageEditModel || imageModel.trim(),
         prompt: prompt.trim()
       });
     } catch (error) {
-      setFeedback(String(error?.message || t('onboarding.startFailed', '保存失败，请检查配置。')));
+      setFeedback({ type: 'error', text: String(error?.message || t('onboarding.startFailed', '保存失败，请检查配置。')) });
       setBusy(false);
     }
   };
@@ -119,12 +191,20 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
           <button type="button" className="firstRunClose" onClick={onClose} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </header>
 
-        {step === 0 && platformCatalog ? <div className="firstRunSource" role="group" aria-label="供应商来源">
-          <button type="button" aria-pressed={source === 'manual'} onClick={() => { setSource('manual'); setFeedback(''); }}>使用自己的 Key</button>
-          <button type="button" aria-pressed={source === 'platform'} onClick={() => { setSource('platform'); setFeedback(''); }}>使用平台模型</button>
-        </div> : null}
+        {step === 0 && platformCatalog ? (
+          <div className="firstRunSource" role="group" aria-label={t('onboarding.sourceAria', '供应商来源')}>
+            <button type="button" aria-pressed={source === 'manual'} onClick={() => { setSource('manual'); setFeedback({ type: 'error', text: '' }); }}>
+              {t('onboarding.useOwnKey', '使用自己的 Key')}
+            </button>
+            <button type="button" aria-pressed={source === 'platform'} onClick={() => { setSource('platform'); setFeedback({ type: 'error', text: '' }); }}>
+              {t('onboarding.usePlatformModel', '使用平台模型')}
+            </button>
+          </div>
+        ) : null}
 
-        {source === 'platform' && platformCatalog ? <FirstRunPlatformChoice catalogState={platformCatalog} onSelect={onSelectPlatform} /> : step === 0 ? (
+        {source === 'platform' && platformCatalog ? (
+          <FirstRunPlatformChoice catalogState={platformCatalog} onSelect={onSelectPlatform} t={t} />
+        ) : step === 0 ? (
           <div className="firstRunBody">
             <div className="firstRunStepTitle">
               <span><Link2 size={16} /></span>
@@ -154,13 +234,35 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
               </label>
               <label>
                 <span>{t('settings.gateway', '接口地址')}</span>
-                <input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} placeholder={endpointPlaceholder} autoComplete="url" title={t('onboarding.endpointHint', '支持官方或兼容网关根地址')} />
+                <input
+                  value={baseUrl}
+                  onChange={(event) => { setBaseUrl(event.target.value); setEndpointNotice(''); }}
+                  onBlur={(event) => applyNormalizedEndpoint(event.target.value)}
+                  placeholder={endpointPlaceholder}
+                  autoComplete="url"
+                  title={t('onboarding.endpointHint', '支持官方或兼容网关根地址')}
+                />
               </label>
               <label>
                 <span>{t('settings.key', '密钥')}</span>
                 <div className="firstRunSecretField">
                   <KeyRound size={15} />
-                  <input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="sk-..." autoComplete="off" />
+                  <input
+                    type={showKey ? 'text' : 'password'}
+                    value={apiKey}
+                    onChange={(event) => setApiKey(event.target.value)}
+                    placeholder="sk-..."
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    className="firstRunSecretToggle"
+                    onClick={() => setShowKey((current) => !current)}
+                    aria-label={showKey ? t('onboarding.hideKey', '隐藏密钥') : t('onboarding.showKey', '显示密钥')}
+                    title={showKey ? t('onboarding.hideKey', '隐藏密钥') : t('onboarding.showKey', '显示密钥')}
+                  >
+                    {showKey ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
                 </div>
               </label>
               <label className="firstRunWideField">
@@ -168,7 +270,15 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
                 <input value={imageModel} onChange={(event) => setImageModel(event.target.value)} placeholder="gpt-image-2" />
               </label>
             </div>
-            <div className="firstRunSecurity"><Check size={13} />{t('onboarding.sessionKey', 'Key 仅保留在本次浏览器会话')}</div>
+            {endpointNotice ? <div className="firstRunEndpointHint">{endpointNotice}</div> : null}
+            <div className="firstRunFooterRow">
+              <div className="firstRunSecurity"><Check size={13} />{t('onboarding.sessionKey', 'Key 仅保留在本次浏览器会话')}</div>
+              {onTestConnection ? (
+                <button type="button" className="firstRunTestButton" onClick={handleTestConnection} disabled={testing}>
+                  <Wifi size={14} />{testing ? t('onboarding.testingConnection', '正在测试...') : t('onboarding.testConnection', '测试连接')}
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : (
           <div className="firstRunBody">
@@ -194,7 +304,7 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
                     className="firstRunStarterChip"
                     onClick={() => {
                       setPrompt(t(item.promptKey, item.fallbackPrompt));
-                      setFeedback('');
+                      setFeedback({ type: 'error', text: '' });
                     }}
                   >
                     {t(item.titleKey, item.fallbackTitle)}
@@ -205,16 +315,30 @@ export function FirstRunGuide({ open, onClose, onComplete, platformCatalog, onSe
           </div>
         )}
 
-        {feedback ? <div className="firstRunFeedback" role="alert">{feedback}</div> : null}
+        {feedback.text ? <div className={`firstRunFeedback ${feedback.type === 'success' ? 'isSuccess' : ''}`} role="alert">{feedback.text}</div> : null}
 
-        {source === 'manual' ? <footer className="firstRunActions">
-          {step === 1 ? <button type="button" className="firstRunBack" onClick={() => { setStep(0); setFeedback(''); }} disabled={busy}><ArrowLeft size={15} />{t('onboarding.back', '返回')}</button> : <span />}
-          {step === 0 ? <button type="button" className="firstRunPrimary" onClick={goToPrompt}>{t('onboarding.next', '下一步')}<ArrowRight size={15} /></button> : (
-            <button type="button" className="firstRunPrimary" onClick={startGeneration} disabled={busy}>
-              <Sparkles size={15} />{busy ? t('onboarding.starting', '正在开始') : t('onboarding.generateFirst', '生成第一张')}
-            </button>
-          )}
-        </footer> : null}
+        {source === 'manual' ? (
+          <footer className="firstRunActions">
+            {step === 1 ? (
+              <button type="button" className="firstRunBack" onClick={() => { setStep(0); setFeedback({ type: 'error', text: '' }); }} disabled={busy}>
+                <ArrowLeft size={15} />{t('onboarding.back', '返回')}
+              </button>
+            ) : (
+              <button type="button" className="firstRunSkip" onClick={onClose}>
+                {t('onboarding.skipForNow', '先跳过，随便看看')}
+              </button>
+            )}
+            {step === 0 ? (
+              <button type="button" className="firstRunPrimary" onClick={goToPrompt}>
+                {t('onboarding.next', '下一步')}<ArrowRight size={15} />
+              </button>
+            ) : (
+              <button type="button" className="firstRunPrimary" onClick={startGeneration} disabled={busy}>
+                <Sparkles size={15} />{busy ? t('onboarding.starting', '正在开始') : t('onboarding.generateFirst', '生成第一张')}
+              </button>
+            )}
+          </footer>
+        ) : null}
       </section>
     </div>
   );

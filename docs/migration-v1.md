@@ -15,19 +15,12 @@ Architecture definitions belong in [`architecture-v1.md`](./architecture-v1.md).
 
 ## Current Baseline
 
-The production-compatible line remains:
+The active release baseline (`v1.0.33+`) runs on:
 
-- root `src/` workstation;
-- Node Studio service under `scripts/`;
-- current Docker, Nginx, systemd, and VPS wrappers;
-- existing session, history, job, library, and generated-asset data.
-
-The migration line now includes:
-
-- active project-oriented entry under `apps/web`;
-- provider-neutral schemas under `packages/contracts`;
-- Go auth, projects, job records, SSE, content-addressed assets, provider links, encrypted per-user provider connections, and model sync;
-- atomic JSON repositories that can be reopened and inspected.
+- root `src/` workstation (`studio.html`, `login.html`, `admin.html`) with shared domain contracts under `packages/contracts`;
+- pure-Go `apps/server-go` (`internal/production`, `internal/sqliteauth`, `internal/netguard`, `internal/httpapi`) backed by `modernc.org/sqlite` WAL, serving as the primary runtime (`studio-go-allinone`, `apps/desktop-go`, and `cmd/studio-server`);
+- Node compatibility wrappers under `scripts/` (`image-agent-studio-history-service.mjs`) preserved for smooth upgrades of existing Docker / VPS / Lite deployments;
+- earlier prototype directories (`apps/web`, Electron `apps/desktop`) have been retired cleanly.
 
 ## Phase Status
 
@@ -45,62 +38,19 @@ npm run check:boundaries
 npm run check:naming
 ```
 
-### 2. Go domain foundations: implemented, not cut over
+### 2. Go domain & production server parity: implemented
 
-- Project aggregate and lifecycle rules exist.
-- Per-user project persistence and isolation tests exist.
-- Job event broker, replay, and SSE endpoint exist.
-- Content-addressed asset store and authenticated routes exist.
-- AES-256-GCM secret envelopes and per-user provider connections exist.
+- Full production server (`internal/production` + `internal/sqliteauth`) delivers authentication, PBKDF2-SHA256 user storage, AES-256-GCM encrypted provider connections, billing/CDK ledgers, SSE streaming, atomic session/history/job/backup storage, SSRF-hardened outbound transport (`netguard`), and image/edit/video workers.
+- `go run ./cmd/studio-migrate` handles binary-asset SHA-256 deduplication and symlink-safe import with dry-run defaults.
 
-Remaining before cutover:
+### 3. Web workstation & desktop client: integrated & released
 
-- repository interfaces backed by SQLite and PostgreSQL;
-- existing-data import and reconciliation;
-- backup/restore parity.
+- Root `src/` serves the bilingual workstation (`zh-CN` / `en`), first-run onboarding guide, URL normalization, command palette, and infinite canvas.
+- `apps/desktop-go` (`CGO_ENABLED=0`) embeds `dist` + `studioengine` into a zero-Node/zero-Electron Edge WebView2 application.
 
-### 3. Web workstation: integration in progress
+### 4. Production cutover & compatibility preservation
 
-- `apps/web` mounts the new project workstation.
-- Studio auth/project and SSE client code exists.
-- Single, canvas, and storyboard layouts exist.
-
-Remaining:
-
-- remove fixture dependence from the main creative path;
-- persist full project/canvas state through Studio API;
-- connect references and content-addressed assets;
-- connect generation execution and result lineage;
-- verify loading, unauthenticated, failure, reconnect, and recovery states in a real browser.
-
-### 4. Go generation execution: opt-in image slice
-
-The Go API can explicitly execute an OpenAI-compatible image job when `STUDIO_GO_EXECUTION_ENABLED=true`. It uses server-held credentials, durable state transitions, SSE events, cancellation, and private persistence for base64 results. The default remains disabled, and this is not production image/video parity.
-
-Required:
-
-- optional per-user worker cap and dedupe; set it to `0` to remove the Workbench-side cap while preserving provider and network limits;
-- adapter dispatch for image, edit, and video contracts;
-- retry and timeout ownership;
-- uncertain-outcome handling after disconnect or restart;
-- durable result assets and history writes;
-- end-to-end provider smoke tests without credential leakage.
-
-The repository now includes `go run ./cmd/studio-migrate` for the binary-asset slice. It defaults to dry-run, imports only with `--apply`, deduplicates by SHA-256, rejects symlink escapes, and emits path-to-digest mappings. It does not claim ownership migration: linking a digest to a current Studio user still requires an explicit reconciliation step with verified user mapping.
-
-### 5. Database repositories: not started
-
-Keep domain and HTTP behavior stable while adding:
-
-- SQLite for desktop and single-node use;
-- PostgreSQL for multi-user deployments and concurrent workers;
-- migrations and transactional indexes;
-- content-addressed filesystem/object storage for large assets;
-- JSON importers with counts, ownership, and digest reconciliation.
-
-### 6. Production cutover: not started
-
-The Node service remains authoritative until the Go service passes API parity, real generation, restart recovery, data import, backup/restore, reverse-proxy, and rollback tests on a test deployment.
+The pure-Go core is the default single-container (`studio-go-allinone`), local (`npm run dev:local`), and desktop (`apps/desktop-go`) runtime, while preserving Node compatibility services and legacy deployment wrappers so existing VPS/gateway installs upgrade without breaking persisted history or credentials.
 
 ## Compatibility to Preserve
 

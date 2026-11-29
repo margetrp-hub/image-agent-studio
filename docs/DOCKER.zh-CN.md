@@ -25,7 +25,7 @@ VITE_AI_IMAGE_ROUTE=auto
 STUDIO_AUTH_MODE=gateway
 VITE_STUDIO_STANDALONE=false
 VITE_STUDIO_GATEWAY_PROXY=true
-STUDIO_VERSION=1.0.0
+STUDIO_VERSION=1.0.33
 ```
 
 `VITE_AI_IMAGE_ROUTE=auto` 表示：
@@ -315,4 +315,4 @@ extra_hosts:
   - "host.docker.internal:host-gateway"
 ```
 
-如果仍失败，直接把 `AI_GATEWAY_UPSTREAM` 改成网关的内网 IP 或域名。旧的 `SUB2API_UPSTREAM` 仍可作为兼容别名使用。
+如果仍失败，直接在 `.env` 把 `AI_GATEWAY_BASE_URL` 改成网关的内网 IP 或域名（若指向宿主机或内网服务，请显式设置 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`）。旧的 `SUB2API_BASE_URL` 仍可作为兼容别名使用。

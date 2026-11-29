@@ -1,0 +1,78 @@
+# 3-Minute Quick Start
+
+Starting with `v1.0.33`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
+
+Pick the setup that fits you best (takes 30 seconds to 3 minutes):
+
+---
+
+## Option 1: Windows Pure-Go Desktop App (Easiest, Zero Config)
+
+Ideal for creators running locally without Docker or terminal setup:
+
+1. Download `image-agent-studio-desktop-go-v<version>-windows-amd64.zip` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
+2. Extract and double-click `Image-Agent-Studio-Desktop.exe`.
+   - **Portable mode tip**: Create a `data/` folder or an empty `portable.flag` file next to the `.exe` to keep all workspace data and WebView2 state inside the portable folder.
+3. In the **Create your first image** onboarding dialog:
+   - Click any of the **7 quick provider presets** (`Official OpenAI`, `Google Gemini`, `xAI Grok`, `OpenRouter`, `NewAPI / Aggregator`, `Sub2API`, or `Custom OpenAI-compatible`).
+   - Paste your API key (click the eye icon if you want to verify it), click **Test connection** if desired, then click **Next**.
+   - Even if you accidentally paste a full endpoint such as `https://api.openai.com/v1/images/generations` or omit `https://`, the Studio automatically normalizes it for you.
+   - Type a prompt or click one of the **starter prompt chips**, then click **Generate first image**.
+   - Or click **Skip for now** to browse the interface and templates first.
+
+> Shortcut: Press `Ctrl + Shift + D` anytime in the Desktop app to switch between the local embedded Go engine and a remote Studio server.
+
+![Onboarding quickstart presets](./screenshots/onboarding-quickstart.png)
+
+---
+
+## Option 2: Single-Container Go All-in-One Docker
+
+One lightweight container (`studio-go-allinone`) bundling the compiled frontend, Go server, and persistent SQLite volume — no Nginx configuration required:
+
+```bash
+docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+```
+
+Open in your browser:
+
+```text
+http://localhost:8080/studio/
+```
+
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or configure a proxy base path, edit `deploy/quickstart/.env.quickstart`.
+
+---
+
+## Option 3: Local Developer Setup (1 Command)
+
+For contributors or users running from source:
+
+```bash
+npm ci
+npm run dev:local
+```
+
+This starts the local Go server (`http://127.0.0.1:8787`, automatically falling back to Node if Go is unavailable) and Vite dev server (`http://127.0.0.1:5173`), then open `http://127.0.0.1:5173/studio.html`.
+
+---
+
+## Quick Provider Reference
+
+| Preset | Example Base URL | Default Image Model |
+| :--- | :--- | :--- |
+| **Official OpenAI** | `https://api.openai.com/v1` | `gpt-image-2` |
+| **Google Gemini** | `https://generativelanguage.googleapis.com` | `gemini-3.1-flash-image` |
+| **xAI Grok** | `https://api.x.ai/v1` | `grok-imagine-image` |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash-image-preview` |
+| **NewAPI / Aggregator** | `https://your-relay.example` | `gpt-image-2` |
+| **Sub2API** | `https://your-gateway.example` | `gpt-image-2` |
+| **Custom OpenAI-compatible** | Any HTTP(S) compatible endpoint | `gpt-image-2` |
+
+---
+
+## Troubleshooting (Top 3)
+
+1. **`ORIGIN_NOT_ALLOWED` (HTTP 403)**: Add the exact `scheme://host:port` from your browser's address bar into `STUDIO_ALLOWED_ORIGINS` (comma-separated) and restart.
+2. **Model list is empty after sync**: Some relays do not expose `/v1/models`; type the model ID directly into the **Image model** field and generate as normal.
+3. **Connecting to localhost / LAN providers (e.g., Ollama, ComfyUI) from Docker or Go server**: Outbound private/loopback IPs are blocked by default for SSRF protection. Set `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true` only in trusted private networks.

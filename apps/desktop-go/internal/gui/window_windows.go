@@ -29,14 +29,23 @@ func enableDPIAwareness() {
 	}
 }
 
-func showErrorBox(title, body string) {
+// ShowError displays a native Windows modal dialog for fatal startup/runtime errors.
+func ShowError(title, body string) {
 	tPtr, _ := syscall.UTF16PtrFromString(title)
 	bPtr, _ := syscall.UTF16PtrFromString(body)
 	const mbOKIconError = 0x00000010
 	_, _, _ = procMessageBoxW.Call(0, uintptr(unsafe.Pointer(bPtr)), uintptr(unsafe.Pointer(tPtr)), mbOKIconError)
 }
 
-func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
+func validateRemoteURL(raw string) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", fmt.Errorf("请输入有效的 http(s) 服务器地址")
+	}
+	return u.String(), nil
+}
+
+func Run(cfg config.DesktopConfig, localBaseURL, localToken, version string) error {
 	enableDPIAwareness()
 
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
@@ -51,9 +60,9 @@ func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
 		},
 	})
 	if w == nil {
-		showErrorBox(
+		ShowError(
 			"Image Agent Studio - 缺少 WebView2 运行时",
-			"未检测到系统 Microsoft Edge WebView2 运行时。\n请从 Microsoft 官网下载并安装 EverGreen WebView2 Runtime 后重新打开：\nhttps://developer.microsoft.com/microsoft-edge/webview2/",
+			"未检测到系统 Microsoft Edge WebView2 运行时。\n请从 Microsoft 官网下载并安装 Evergreen WebView2 Runtime 后重新打开：\nhttps://developer.microsoft.com/microsoft-edge/webview2/",
 		)
 		return fmt.Errorf("Edge WebView2 runtime is not available")
 	}
@@ -73,6 +82,12 @@ func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
 				"dataDir":      currentCfg.DataDir,
 			})
 			return string(b)
+		case "getWorkspaceToken":
+			if currentCfg.Mode != config.ModeLocal || localBaseURL == "" || localToken == "" {
+				return `{"ok":false,"error":"WORKSPACE_TOKEN_UNAVAILABLE"}`
+			}
+			b, _ := json.Marshal(map[string]any{"ok": true, "token": localToken})
+			return string(b)
 		case "switchMode":
 			var req struct {
 				Mode      string `json:"mode"`
@@ -80,16 +95,20 @@ func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
 			}
 			_ = json.Unmarshal([]byte(payloadJSON), &req)
 			nextMode := config.ModeLocal
+			if localBaseURL == "" && req.Mode != config.ModeRemote {
+				b, _ := json.Marshal(map[string]any{"ok": false, "error": "当前以纯远端模式启动，请先重启去掉 --remote 参数后切换回本机工作站"})
+				return string(b)
+			}
 			target := localBaseURL + "/studio.html"
 			if req.Mode == config.ModeRemote {
-				u, err := url.Parse(strings.TrimSpace(req.RemoteURL))
-				if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-					b, _ := json.Marshal(map[string]any{"ok": false, "error": "请输入有效的 http(s) 服务器地址"})
+				validURL, err := validateRemoteURL(req.RemoteURL)
+				if err != nil {
+					b, _ := json.Marshal(map[string]any{"ok": false, "error": err.Error()})
 					return string(b)
 				}
 				nextMode = config.ModeRemote
-				currentCfg.RemoteURL = u.String()
-				target = u.String()
+				currentCfg.RemoteURL = validURL
+				target = validURL
 			}
 			currentCfg.Mode = nextMode
 			_ = config.Save(currentCfg)
@@ -99,6 +118,9 @@ func Run(cfg config.DesktopConfig, localBaseURL, version string) error {
 			b, _ := json.Marshal(map[string]any{"ok": true, "mode": nextMode, "targetUrl": target})
 			return string(b)
 		case "openDataDir":
+			if currentCfg.Mode != config.ModeLocal {
+				return `{"ok":false,"error":"LOCAL_ONLY"}`
+			}
 			_ = exec.Command("explorer.exe", currentCfg.DataDir).Start()
 			return `{"ok":true}`
 		default:
@@ -129,42 +151,98 @@ func buildBridgeInitScript(cfg config.DesktopConfig, localBaseURL, version strin
 	return fmt.Sprintf(`(function() {
   if (window.studioDesktop) return;
   var initial = %s;
+  function isLocalOrigin() {
+    if (!initial.localBaseUrl) return false;
+    try {
+      return window.location.origin === new URL(initial.localBaseUrl).origin;
+    } catch (_) {
+      return false;
+    }
+  }
   window.studioDesktop = {
     getVersion: function() { return initial.version; },
     getConfig: function() { return window.studioDesktopHost("getInfo", "").then(JSON.parse); },
     getMode: function() { return initial.mode; },
+    getWorkspaceToken: function() {
+      if (!isLocalOrigin()) return Promise.resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
+      return window.studioDesktopHost("getWorkspaceToken", "").then(JSON.parse);
+    },
     switchMode: function(mode, remoteUrl) {
       return window.studioDesktopHost("switchMode", JSON.stringify({ mode: mode, remoteUrl: remoteUrl || "" })).then(JSON.parse);
     },
-    openDataDir: function() { return window.studioDesktopHost("openDataDir", "").then(JSON.parse); }
+    openDataDir: function() {
+      if (!isLocalOrigin()) return Promise.resolve({ ok: false, error: "FORBIDDEN_ORIGIN" });
+      return window.studioDesktopHost("openDataDir", "").then(JSON.parse);
+    }
   };
+  function el(tag, style, text) {
+    var node = document.createElement(tag);
+    if (style) node.style.cssText = style;
+    if (typeof text === "string") node.textContent = text;
+    return node;
+  }
   function openSwitcher() {
     if (document.getElementById("__studioDesktopSwitcher")) return;
     window.studioDesktop.getConfig().then(function(info) {
-      var wrap = document.createElement("div");
+      var wrap = el("div", "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.52);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-family:'Segoe UI Variable Text','Microsoft YaHei UI',sans-serif;");
       wrap.id = "__studioDesktopSwitcher";
-      wrap.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.52);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-family:'Segoe UI Variable Text','Microsoft YaHei UI',sans-serif;";
-      var card = document.createElement("div");
-      card.style.cssText = "width:min(440px,92vw);background:#fff;color:#161614;border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.28);border:1px solid rgba(22,22,20,0.1);";
-      card.innerHTML = "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'><strong style='font-size:15px'>Image Agent Studio 桌面运行模式</strong><button id='__sdClose' style='border:0;background:transparent;font-size:18px;cursor:pointer;color:#666'>&times;</button></div>"
-        + "<p style='margin:0 0 12px;font-size:12.5px;color:#666;line-height:1.5'>快捷键 <code>Ctrl+Shift+D</code> 可随时呼出此面板，在「本机零依赖工作站」与「直连远端服务器」之间无缝切换。</p>"
-        + "<div style='display:grid;gap:8px;margin-bottom:14px'>"
-        + "<button id='__sdLocal' style='text-align:left;padding:10px 12px;border-radius:9px;border:1px solid " + (info.mode === "local" ? "#146c63" : "#ddd") + ";background:" + (info.mode === "local" ? "rgba(20,108,99,0.08)" : "#fafafa") + ";cursor:pointer'><strong>本机独立工作站（Go 内嵌引擎）</strong><div style='font-size:11.5px;color:#666;margin-top:2px'>数据本地保存在：" + info.dataDir.replace(/</g,"&lt;") + "</div></button>"
-        + "<div style='padding:10px 12px;border-radius:9px;border:1px solid " + (info.mode === "remote" ? "#146c63" : "#ddd") + ";background:" + (info.mode === "remote" ? "rgba(20,108,99,0.08)" : "#fafafa") + "'>"
-        + "<strong style='font-size:13px'>连接远端 Studio 服务器</strong>"
-        + "<div style='display:flex;gap:6px;margin-top:8px'><input id='__sdUrl' type='url' value='" + (info.remoteUrl || "https://studio.ohlao.cfd/studio/").replace(/'/g,"&#39;") + "' style='flex:1;min-width:0;height:32px;padding:0 8px;border:1px solid #ccc;border-radius:7px;font-size:12.5px'><button id='__sdGoRemote' style='height:32px;padding:0 12px;border:0;border-radius:7px;background:#146c63;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer'>连接</button></div></div></div>"
-        + "<div style='display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#888'><span>Desktop Go v" + info.version + "</span><button id='__sdOpenDir' style='border:1px solid #ddd;background:#fff;border-radius:7px;padding:4px 10px;font-size:11.5px;cursor:pointer;color:#333'>打开本地数据目录</button></div>";
+      var card = el("div", "width:min(440px,92vw);background:#fff;color:#161614;border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.28);border:1px solid rgba(22,22,20,0.1);");
+
+      var header = el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px");
+      var title = el("strong", "font-size:15px", "Image Agent Studio 桌面运行模式");
+      var closeBtn = el("button", "border:0;background:transparent;font-size:18px;cursor:pointer;color:#666", "\u00d7");
+      header.appendChild(title);
+      header.appendChild(closeBtn);
+      card.appendChild(header);
+
+      var desc = el("p", "margin:0 0 12px;font-size:12.5px;color:#666;line-height:1.5");
+      desc.appendChild(document.createTextNode("快捷键 "));
+      var kbd = el("code", "", "Ctrl+Shift+D");
+      desc.appendChild(kbd);
+      desc.appendChild(document.createTextNode(" 可随时呼出此面板，在「本机独立工作站」与「直连远端服务器」之间无缝切换。"));
+      card.appendChild(desc);
+
+      var body = el("div", "display:grid;gap:8px;margin-bottom:14px");
+      var localBtn = el("button", "text-align:left;padding:10px 12px;border-radius:9px;border:1px solid " + (info.mode === "local" ? "#146c63" : "#ddd") + ";background:" + (info.mode === "local" ? "rgba(20,108,99,0.08)" : "#fafafa") + ";cursor:pointer");
+      localBtn.appendChild(el("strong", "display:block;font-size:13px", "本机独立工作站（Go 内嵌引擎）"));
+      localBtn.appendChild(el("div", "font-size:11.5px;color:#666;margin-top:2px;word-break:break-all", "数据本地保存在：" + (info.dataDir || "")));
+      body.appendChild(localBtn);
+
+      var remoteBox = el("div", "padding:10px 12px;border-radius:9px;border:1px solid " + (info.mode === "remote" ? "#146c63" : "#ddd") + ";background:" + (info.mode === "remote" ? "rgba(20,108,99,0.08)" : "#fafafa"));
+      remoteBox.appendChild(el("strong", "display:block;font-size:13px", "连接远端 Studio 服务器"));
+      var remoteRow = el("div", "display:flex;gap:6px;margin-top:8px");
+      var urlInput = el("input", "flex:1;min-width:0;height:32px;padding:0 8px;border:1px solid #ccc;border-radius:7px;font-size:12.5px");
+      urlInput.type = "url";
+      urlInput.placeholder = "https://your-studio-domain.example/studio/";
+      urlInput.value = info.remoteUrl || "";
+      var goBtn = el("button", "height:32px;padding:0 12px;border:0;border-radius:7px;background:#146c63;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer", "连接");
+      remoteRow.appendChild(urlInput);
+      remoteRow.appendChild(goBtn);
+      remoteBox.appendChild(remoteRow);
+      body.appendChild(remoteBox);
+      card.appendChild(body);
+
+      var footer = el("div", "display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#888");
+      footer.appendChild(el("span", "", "Desktop Go v" + (info.version || "")));
+      if (isLocalOrigin()) {
+        var openDirBtn = el("button", "border:1px solid #ddd;background:#fff;border-radius:7px;padding:4px 10px;font-size:11.5px;cursor:pointer;color:#333", "打开本地数据目录");
+        openDirBtn.onclick = function() { window.studioDesktop.openDataDir(); };
+        footer.appendChild(openDirBtn);
+      }
+      card.appendChild(footer);
+
       wrap.appendChild(card);
       document.body.appendChild(wrap);
       var close = function() { wrap.remove(); };
-      document.getElementById("__sdClose").onclick = close;
+      closeBtn.onclick = close;
       wrap.onclick = function(ev) { if (ev.target === wrap) close(); };
-      document.getElementById("__sdLocal").onclick = function() { window.studioDesktop.switchMode("local", ""); close(); };
-      document.getElementById("__sdGoRemote").onclick = function() {
-        var val = document.getElementById("__sdUrl").value;
-        window.studioDesktop.switchMode("remote", val).then(function(r) { if (!r.ok) alert(r.error || "切换失败"); else close(); });
+      localBtn.onclick = function() { window.studioDesktop.switchMode("local", ""); close(); };
+      goBtn.onclick = function() {
+        window.studioDesktop.switchMode("remote", urlInput.value).then(function(r) {
+          if (!r.ok) alert(r.error || "切换失败");
+          else close();
+        });
       };
-      document.getElementById("__sdOpenDir").onclick = function() { window.studioDesktop.openDataDir(); };
     });
   }
   window.addEventListener("keydown", function(e) {

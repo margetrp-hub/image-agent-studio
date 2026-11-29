@@ -13,14 +13,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/provider"
 )
 
@@ -1199,70 +1198,18 @@ func normalizeConnectionURL(raw, providerType string, allowPrivate bool) (origin
 }
 
 func validateOutboundURL(raw string, allowPrivate, allowQuery bool) error {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || u.Fragment != "" || (!allowQuery && u.RawQuery != "") {
-		return newAuthError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http.StatusBadRequest)
-	}
-	if !allowPrivate && IsPrivateHost(u.Hostname()) {
+	if err := netguard.ValidateOutboundURL(raw, allowPrivate, allowQuery); err != nil {
 		return newAuthError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http.StatusBadRequest)
 	}
 	return nil
 }
 
 func IsPrivateHost(hostname string) bool {
-	h := strings.TrimSuffix(strings.Trim(strings.ToLower(strings.TrimSpace(hostname)), "[]"), ".")
-	if h == "" {
-		return true
-	}
-	if addr, err := netip.ParseAddr(h); err == nil {
-		return addr.IsLoopback() || addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified()
-	}
-	if !strings.Contains(h, ".") || h == "localhost" || strings.HasSuffix(h, ".localhost") || strings.HasSuffix(h, ".local") || strings.HasSuffix(h, ".internal") || strings.HasSuffix(h, ".home") || strings.HasSuffix(h, ".lan") || h == "metadata.google.internal" {
-		return true
-	}
-	return false
+	return netguard.IsPrivateHost(hostname)
 }
 
 func NewSafeHTTPClient(allowPrivate bool, timeout time.Duration) *http.Client {
-	dialer := &net.Dialer{Timeout: 15 * time.Second}
-	tr := &http.Transport{
-		Proxy: nil,
-		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-			if allowPrivate {
-				return dialer.DialContext(ctx, network, addr)
-			}
-			host, port, err := net.SplitHostPort(addr)
-			if err != nil {
-				return nil, err
-			}
-			if ip, err := netip.ParseAddr(host); err == nil {
-				if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
-					return nil, newAuthError("INVALID_PROVIDER_URL", "Blocked private IP address.", http.StatusBadRequest)
-				}
-				return dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
-			}
-			ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-			if err != nil || len(ips) == 0 {
-				return nil, newAuthError("INVALID_PROVIDER_URL", "DNS lookup failed.", http.StatusBadGateway)
-			}
-			for _, ip := range ips {
-				if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
-					return nil, newAuthError("INVALID_PROVIDER_URL", "DNS resolved to private IP address.", http.StatusBadRequest)
-				}
-			}
-			return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].String(), port))
-		},
-	}
-	if timeout <= 0 {
-		timeout = 30 * time.Second
-	}
-	return &http.Client{
-		Timeout:   timeout,
-		Transport: tr,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
-	}
+	return netguard.NewSafeHTTPClient(allowPrivate, timeout)
 }
 
 func computeModelCapabilities(providerID, modelID string) PlatformModelCapabilities {

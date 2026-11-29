@@ -26,6 +26,7 @@ import {
   usesGatewayAccount
 } from '../util/providerSettings.js';
 import { modelOptionsForProfile, providerSettingsFromProfile } from '../util/providerLibrary.js';
+import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
 import { PlatformProviderPicker } from './platformProviderPicker.jsx';
 
 const MANUAL_MODEL_OPTION = '__manual_model__';
@@ -101,8 +102,8 @@ function blankProviderSettings(providerId = DEFAULT_MANUAL_IMAGE_PROVIDER_ID) {
   };
 }
 
-function profileEndpoint(profile) {
-  return profile.manualGatewayBaseUrl || profile.providerId || '未配置地址';
+function profileEndpoint(profile, t) {
+  return profile.manualGatewayBaseUrl || profile.providerId || t('settings.endpointNotSet', '未配置地址');
 }
 
 export function SettingsPanel({
@@ -312,7 +313,7 @@ export function SettingsPanel({
       manualApiKey: '',
       manualGatewayBaseUrl: ''
     });
-    if (!draftName.trim()) setDraftName(connection.externalUsername || connection.baseUrl || '绑定供应商');
+    if (!draftName.trim()) setDraftName(connection.externalUsername || connection.baseUrl || t('settings.boundProvider', '绑定供应商'));
     setBindingFeedback('');
   };
 
@@ -369,7 +370,10 @@ export function SettingsPanel({
       setFeedback(t('settings.providerNameRequired', '请先填写供应商名称。'));
       return;
     }
-    if (draft.apiKeySource === 'manual' && !String(draft.manualGatewayBaseUrl || '').trim()) {
+    const normalizedGatewayUrl = draft.apiKeySource === 'manual'
+      ? normalizeProviderEndpoint(draft.manualGatewayBaseUrl, draft.providerId).url
+      : draft.manualGatewayBaseUrl;
+    if (draft.apiKeySource === 'manual' && !String(normalizedGatewayUrl || '').trim()) {
       setFeedback(t('settings.providerUrlRequired', '请先填写接口地址。'));
       return;
     }
@@ -377,11 +381,15 @@ export function SettingsPanel({
       setFeedback(t('settings.providerConnectionRequired', '请先绑定供应商账号。'));
       return;
     }
-    const profileId = selectedProfileId || draft.providerProfileId || '';
+    const nextDraft = { ...draft, manualGatewayBaseUrl: normalizedGatewayUrl };
+    if (normalizedGatewayUrl !== draft.manualGatewayBaseUrl) {
+      setDraft(nextDraft);
+    }
+    const profileId = selectedProfileId || nextDraft.providerProfileId || '';
     onSaveProvider?.({
       id: profileId,
       name,
-      settings: { ...draft, providerProfileId: profileId },
+      settings: { ...nextDraft, providerProfileId: profileId },
       activate: true
     });
     setFeedback(t('settings.providerSaved', '供应商已保存并启用。'));
@@ -451,7 +459,7 @@ export function SettingsPanel({
           <button type="button" className="iconButton" onClick={onClose} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </div>
 
-        {!editing && STUDIO_STANDALONE && platformCatalog ? <PlatformProviderPicker {...platformCatalog} selectedId={providerSettings.apiKeySource === 'platform' ? providerSettings.platformProviderId : ''} onSelect={onSelectPlatformProvider} onRefresh={platformCatalog.refresh} /> : null}
+        {!editing && STUDIO_STANDALONE && platformCatalog ? <PlatformProviderPicker {...platformCatalog} selectedId={providerSettings.apiKeySource === 'platform' ? providerSettings.platformProviderId : ''} onSelect={onSelectPlatformProvider} onRefresh={platformCatalog.refresh} t={t} /> : null}
         {!editing ? <section className="providerLibrary" aria-label={t('settings.libraryTitle', '供应商库')}>
           <div className="providerLibraryHead">
             <div>
@@ -483,7 +491,7 @@ export function SettingsPanel({
                     <span className="providerLibraryItemIcon"><Server size={15} /></span>
                     <span className="providerLibraryItemText">
                       <strong>{profile.name}</strong>
-                      <small>{getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId} · {profileEndpoint(profile)}</small>
+                      <small>{getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId} · {profileEndpoint(profile, t)}</small>
                     </span>
                     {active ? <span className="providerLibraryActive"><Check size={13} />{t('settings.activeProvider', '使用中')}</span> : null}
                   </button>
@@ -663,7 +671,16 @@ export function SettingsPanel({
           <div className="manualFields">
             <label>
               <span>{t('settings.gateway', '接口地址')}</span>
-              <input className="providerGatewayInput" value={draft.manualGatewayBaseUrl} onChange={(event) => updateDraft({ manualGatewayBaseUrl: event.target.value })} placeholder={baseUrlPlaceholder} />
+              <input
+                className="providerGatewayInput"
+                value={draft.manualGatewayBaseUrl}
+                onChange={(event) => updateDraft({ manualGatewayBaseUrl: event.target.value })}
+                onBlur={(event) => {
+                  const { url } = normalizeProviderEndpoint(event.target.value, draft.providerId);
+                  if (url !== draft.manualGatewayBaseUrl) updateDraft({ manualGatewayBaseUrl: url });
+                }}
+                placeholder={baseUrlPlaceholder}
+              />
             </label>
             <label>
               <span>{t('settings.key', '密钥')}</span>

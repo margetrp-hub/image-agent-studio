@@ -33,11 +33,33 @@ export const QUICK_PROVIDER_PRESETS = Object.freeze([
     requiresCustomEndpoint: false
   }),
   Object.freeze({
+    id: 'openrouter',
+    labelKey: 'presets.openrouter',
+    fallbackLabel: 'OpenRouter',
+    providerId: 'openai-compatible',
+    defaultName: 'OpenRouter',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    imageGenerationModel: 'google/gemini-2.5-flash-image-preview',
+    imageEditModel: 'google/gemini-2.5-flash-image-preview',
+    requiresCustomEndpoint: false
+  }),
+  Object.freeze({
     id: 'newapi',
     labelKey: 'presets.newapi',
     fallbackLabel: 'NewAPI / 聚合站',
     providerId: 'newapi-compatible',
     defaultName: 'NewAPI',
+    baseUrl: '',
+    imageGenerationModel: 'gpt-image-2',
+    imageEditModel: 'gpt-image-2',
+    requiresCustomEndpoint: true
+  }),
+  Object.freeze({
+    id: 'sub2api',
+    labelKey: 'presets.sub2api',
+    fallbackLabel: 'Sub2API',
+    providerId: 'sub2api-compatible',
+    defaultName: 'Sub2API',
     baseUrl: '',
     imageGenerationModel: 'gpt-image-2',
     imageEditModel: 'gpt-image-2',

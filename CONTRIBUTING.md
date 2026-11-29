@@ -1,0 +1,58 @@
+# Contributing to Image Agent Studio
+
+Thank you for helping make **Image Agent Studio** easier to self-host, safer to run, and smoother for creators!
+
+## Prerequisites
+
+- **Node.js**: 22+ (`npm ci`)
+- **Go**: 1.26+ (`apps/server-go` and `apps/desktop-go`, pure-Go SQLite via `modernc.org/sqlite`, no CGO required for server builds)
+- **Docker** (optional, for quickstart container & compose verification)
+
+## Local Development (Recommended 1-Command Setup)
+
+Start both the pure-Go backend (`127.0.0.1:8787`, local mode) and Vite frontend (`127.0.0.1:5173`) together:
+
+```bash
+npm ci
+npm run dev:local
+```
+
+Then open `http://127.0.0.1:5173/studio.html`.
+If Go is not installed on your machine, `npm run dev:local` automatically falls back to the Node compatibility service.
+
+## Running Checks & Tests
+
+Before submitting a Pull Request, verify your changes locally:
+
+```bash
+# 1. Go server & desktop tests + static analysis
+cd apps/server-go && go test -count=1 ./... && go vet ./...
+cd ../desktop-go && go test -count=1 ./... && go vet ./...
+
+# 2. Frontend, unit, i18n, CSS, and deployment contract checks
+npm run check:unit
+npm run check:i18n
+npm run check:css
+npm run check:deploy
+npm run check:docs
+npm run check:naming
+
+# 3. Full pre-release suite (requires Chromium via `npx playwright install chromium`)
+npm run check:local
+```
+
+## Coding & Documentation Guidelines
+
+1. **Bilingual completeness**: User-facing strings must use `t('namespace.key', '中文默认文案')` and keep `zh-CN` and `en` dictionaries in `src/studio/i18n.js` strictly symmetric (`npm run check:i18n` enforces this).
+2. **Security boundaries**:
+   - Outbound provider requests in `apps/server-go` must go through `netguard` (`ValidateOutboundURL` + `NewSafeHTTPClient`). Never re-introduce unvalidated `http.DefaultClient` calls or fallback proxies.
+   - Never persist raw API keys or tokens into `localStorage`, `records.json`, `session.json`, `jobs.json`, or backups.
+   - Never commit real credentials, private deployment domains, `.env`, `data/`, or built executables.
+3. **Architecture boundaries**: Read [docs/architecture-v1.md](./docs/architecture-v1.md) and [docs/NAMING-LINES.md](./docs/NAMING-LINES.md) before altering provider adapters or public copy.
+
+## Pull Request Process
+
+1. Fork the repository and create a branch from `main`.
+2. Make focused changes with clear commit messages.
+3. Update documentation or screenshots if UX or configuration changed.
+4. Fill out the [Pull Request Template](./.github/PULL_REQUEST_TEMPLATE.md) checklist and verify CI is green.

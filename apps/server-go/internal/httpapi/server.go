@@ -1731,16 +1731,32 @@ func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
 	if origin == "" {
 		return true
 	}
-	for _, allowed := range s.cfg.AllowedOrigins {
-		if origin == allowed {
-			w.Header().Set("Access-Control-Allow-Origin", origin)
-			w.Header().Set("Vary", "Origin")
-			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Studio-Bootstrap-Token")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-			return true
+	allowed := false
+	for _, candidate := range s.cfg.AllowedOrigins {
+		if origin == candidate {
+			allowed = true
+			break
 		}
 	}
-	return false
+	if !allowed {
+		if u, err := url.Parse(origin); err == nil && r.Host != "" {
+			reqScheme := "http"
+			if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+				reqScheme = "https"
+			}
+			if strings.EqualFold(u.Scheme, reqScheme) && strings.EqualFold(u.Host, r.Host) {
+				allowed = true
+			}
+		}
+	}
+	if !allowed {
+		return false
+	}
+	w.Header().Set("Access-Control-Allow-Origin", origin)
+	w.Header().Set("Vary", "Origin")
+	w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Studio-Bootstrap-Token")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+	return true
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, target any) bool {
@@ -1763,6 +1779,19 @@ func queryInt(r *http.Request, key string, fallback int) int {
 		return fallback
 	}
 	return value
+}
+
+func isSafeErrorCode(s string) bool {
+	if s == "" || len(s) > 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_') {
+			return false
+		}
+	}
+	return true
 }
 
 func writeError(w http.ResponseWriter, err error) {
@@ -1796,6 +1825,11 @@ func writeError(w http.ResponseWriter, err error) {
 		status = http.StatusFailedDependency
 	case "PARENT_PROMPT_REQUIRED", "CHANGE_PROMPT_REQUIRED":
 		status = http.StatusBadRequest
+	default:
+		if !isSafeErrorCode(message) {
+			status = http.StatusInternalServerError
+			message = "INTERNAL_ERROR"
+		}
 	}
 	writeJSON(w, status, map[string]any{"ok": false, "error": message})
 }

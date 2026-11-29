@@ -340,12 +340,8 @@
 
 .railPreferenceRow {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
   gap: 8px !important;
-}
-
-.railPreferenceRow:not(:has(.railAdminButton)) {
-  grid-template-columns: 1fr 1fr !important;
 }
 
 .railPreferenceRow .railThemeButton {

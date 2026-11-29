@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	_ "modernc.org/sqlite"
 )
 
@@ -283,12 +284,7 @@ func Open(opts StoreOptions) (*Store, error) {
 	}
 	httpClient := opts.HTTPClient
 	if httpClient == nil {
-		httpClient = &http.Client{
-			Timeout: 30 * time.Second,
-			CheckRedirect: func(*http.Request, []*http.Request) error {
-				return http.ErrUseLastResponse
-			},
-		}
+		httpClient = netguard.NewSafeHTTPClient(opts.AllowPrivateURLs, 30*time.Second)
 	}
 
 	db, err := sql.Open("sqlite", dbPath)

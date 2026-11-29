@@ -11,6 +11,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Rocket,
   Sparkles,
   Sun,
   ShieldCheck,
@@ -42,6 +43,7 @@ export function LeftRail({
   accountCredits,
   isAdmin,
   onOpenSettings,
+  onOpenFirstRun,
   onOpenBilling,
   onOpenAdmin,
   onLogout,
@@ -239,7 +241,7 @@ export function LeftRail({
                       }
                       onDeleteHistory(item);
                     }}
-                    aria-label={`删除 ${title}`}
+                    aria-label={t('rail.deleteNamed', '删除 {title}', { title })}
                     title={item.current ? t('rail.clearCurrent', '清空当前会话') : t('rail.delete', '删除')}
                   >
                     <Trash2 size={13} />
@@ -268,7 +270,8 @@ export function LeftRail({
           <KeyRound size={15} />
         </button>
         <div className="railPreferenceRow">
-          {accountCredits !== null && accountCredits !== undefined ? <button type="button" className="railThemeButton" onClick={onOpenBilling} aria-label="积分充值" title="积分充值"><WalletCards size={16} /></button> : null}
+          {accountCredits !== null && accountCredits !== undefined ? <button type="button" className="railThemeButton" onClick={onOpenBilling} aria-label={t('rail.billing', '积分充值')} title={t('rail.billing', '积分充值')}><WalletCards size={16} /></button> : null}
+          {onOpenFirstRun ? <button type="button" className="railThemeButton" onClick={() => { onOpenFirstRun(); onCloseMobile?.(); }} aria-label={t('rail.quickSetup', '快速向导')} title={t('rail.quickSetup', '快速向导')}><Rocket size={15} /></button> : null}
           <button
             type="button"
             className="railThemeButton railLanguageButton"

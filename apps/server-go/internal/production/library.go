@@ -101,18 +101,38 @@ func (u *UserStore) readLibraryJSON(name string) map[string]any {
 	return map[string]any{"cases": []any{}}
 }
 
+var allowedLibraryExts = map[string]bool{
+	"png":  true,
+	"jpg":  true,
+	"jpeg": true,
+	"webp": true,
+	"svg":  true,
+}
+
 func (u *UserStore) resolveLibraryAssetFile(segments []string) string {
 	if len(segments) == 0 {
 		return ""
 	}
+	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(segments[len(segments)-1]), "."))
+	if !allowedLibraryExts[ext] {
+		return ""
+	}
 	for _, dir := range u.cfg.LibraryAssetDirs {
-		full := filepath.Join(append([]string{dir}, segments...)...)
-		rel, err := filepath.Rel(dir, full)
-		if err != nil || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+		evalDir, err := filepath.EvalSymlinks(dir)
+		if err != nil {
 			continue
 		}
-		if info, err := os.Stat(full); err == nil && !info.IsDir() {
-			return full
+		full := filepath.Join(append([]string{dir}, segments...)...)
+		evalFull, err := filepath.EvalSymlinks(full)
+		if err != nil {
+			continue
+		}
+		rel, err := filepath.Rel(evalDir, evalFull)
+		if err != nil || rel == "." || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+			continue
+		}
+		if info, err := os.Stat(evalFull); err == nil && info.Mode().IsRegular() {
+			return evalFull
 		}
 	}
 	return ""
@@ -462,14 +482,17 @@ func (u *UserStore) ServeLibraryAsset(w http.ResponseWriter, r *http.Request, pa
 
 func serveImmutableLibraryReader(w http.ResponseWriter, r *http.Request, name string, size int64, mtimeMS int64, body io.ReadSeeker) {
 	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(name), "."))
-	mime := "image/png"
+	mime := "application/octet-stream"
 	switch ext {
+	case "png":
+		mime = "image/png"
 	case "jpg", "jpeg":
 		mime = "image/jpeg"
 	case "webp":
 		mime = "image/webp"
 	case "svg":
 		mime = "image/svg+xml"
+		w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'")
 	}
 	etag := fmt.Sprintf(`"%x-%x"`, size, mtimeMS)
 	w.Header().Set("Content-Type", mime)
