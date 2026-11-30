@@ -3,28 +3,63 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "npm"
     directory: "/deploy/service-runtime"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "npm"
     directory: "/packages/contracts"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "gomod"
     directory: "/apps/server-go"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "gomod"
     directory: "/apps/desktop-go"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "monthly"
+    rebase-strategy: "disabled"
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]

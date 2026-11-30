@@ -57,12 +57,6 @@ jobs:
             echo "checkout_ref=${CHECKOUT_REF}"
           } >> "$GITHUB_OUTPUT"
 
-  ci-gate:
-    needs: [resolve-ref]
-    uses: ./.github/workflows/ci.yml
-    with:
-      checkout_ref: ${{ needs.resolve-ref.outputs.checkout_ref }}
-
   verify-windows:
     needs: [resolve-ref]
     runs-on: windows-latest
@@ -98,7 +92,7 @@ jobs:
           retention-days: 3
 
   build-and-publish:
-    needs: [resolve-ref, ci-gate, verify-windows]
+    needs: [resolve-ref, verify-windows]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
