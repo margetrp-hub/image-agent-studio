@@ -20,9 +20,11 @@ import { useDeskSnapshotHelpers } from '../hooks/useDeskSnapshotHelpers.js';
 import { useDeskTemplateAndCaseSync } from '../hooks/useDeskTemplateAndCaseSync.js';
 import { useCreationDeskState } from '../hooks/useCreationDeskState.js';
 import { useDeskViewModels } from '../hooks/useDeskViewModels.js';
+import { unpackCreationDeskProps } from '../state/deskPropsContract.js';
 import { saveCurrentSession, sessionSnapshotComparePayload } from '../runtime/studioShared.js';
 
-export function CreationDesk(props) {
+export function CreationDesk({ sessionState, libraryState, providerState, onboardingState, deskActions }) {
+  const unpackedProps = unpackCreationDeskProps({ sessionState, libraryState, providerState, onboardingState, deskActions });
   const {
     sessionId,
     activeWorkspace,
@@ -52,9 +54,9 @@ export function CreationDesk(props) {
     canClientGenerationFallback = false,
     language = 'zh-CN',
     t
-  } = props;
+  } = unpackedProps;
 
-  const state = useCreationDeskState(props);
+  const state = useCreationDeskState(unpackedProps);
   const {
     draftRef, currentSessionRef, sessionCreatedAtRef, generationRef, batchTaskResultsRef,
     maskEditorRef, composerThreadRef, lastSessionSnapshotPayloadRef, workPreviewRef,
@@ -228,7 +230,7 @@ export function CreationDesk(props) {
       caseResolving
     },
     providerRuntime: {
-      providerSettings, apiKey, client, modelOptions, modelsStatus: props.modelsStatus,
+      providerSettings, apiKey, client, modelOptions, modelsStatus: unpackedProps.modelsStatus,
       hasSyncedVideoModels, usesPlatformProvider, isAuthenticated, remoteSessionReady, persistenceKey,
       canClientGenerationFallback, currentGenerationPlan, currentEditPlan
     },
@@ -332,7 +334,7 @@ export function CreationDesk(props) {
       toggleLayoutSection,
       canvasPerformanceMode: state.canvasPerformanceMode
     },
-    props,
+    props: unpackedProps,
     actions: {
       switchWorkflowMode,
       switchWorkflowView,
@@ -410,7 +412,12 @@ export function CreationDesk(props) {
             )}
           </div>
           <div className="workbenchTopRight">
-            <button type="button" className="workbenchTopUtilityBtn" onClick={() => setCommandPaletteOpen(true)} title="Ctrl/Cmd + K">
+            <button
+              type="button"
+              className="workbenchTopUtilityBtn"
+              onClick={() => setCommandPaletteOpen(true)}
+              title={typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '') ? '⌘ + K' : 'Ctrl + K'}
+            >
               <Command size={14} />
               <span>{t('commandPalette.button', '命令')}</span>
             </button>

@@ -122,6 +122,7 @@ function StudioApp() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.iasTheme = theme;
     document.documentElement.style.colorScheme = theme;
     saveTheme(theme);
   }, [theme]);
@@ -262,51 +263,61 @@ function StudioApp() {
           <StudioErrorBoundary scope="panel" t={t}>
             <CreationDesk
               key={lib.deskSessionId}
-              sessionId={lib.deskSessionId}
-              activeWorkspace={activeWorkspace}
-              selectedCase={lib.selectedCase}
-              selectedHistory={lib.selectedHistory}
-              onResolveCase={lib.resolveLibraryCase}
-              apiKey={auth.apiKey}
-              client={auth.client}
-              assistantClient={auth.assistantClient}
-              assistantProviderSettings={auth.assistantProviderSettings}
-              providerSettings={auth.providerSettings}
-              onProviderChange={auth.handleProviderChange}
-              providerProfiles={auth.workspaceProviderProfiles}
-              activeProviderProfileId={auth.workspaceProviderId}
-              onSelectProvider={auth.handleSelectProvider}
-              modelOptions={auth.modelOptions}
-              modelsStatus={auth.modelsStatus}
-              usageSummary={auth.usageSummary}
-              isAuthenticated={Boolean(auth.session?.accessToken)}
-              onRequireLogin={auth.handleRequireLogin}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onOpenMissingConnection={() => {
-                if (!['completed', 'dismissed'].includes(loadFirstRunState())) auth.handleOpenFirstRun();
-                else setSettingsOpen(true);
+              sessionState={{
+                sessionId: lib.deskSessionId,
+                activeWorkspace,
+                remoteSession: lib.remoteSession,
+                remoteSessionReady: lib.remoteSessionReady,
+                persistenceKey: lib.persistenceKey,
+                sessionSnapshot: lib.currentSessionSnapshot,
+                promptPresets: lib.siteData?.promptPresets || PROMPT_PRESETS,
+                focusSignal: canvasFocusSignal,
+                language,
+                t
               }}
-              onProfileRefresh={auth.refreshProfile}
-              onHistoryAdd={lib.handleHistoryAdd}
-              remoteSession={lib.remoteSession}
-              remoteSessionReady={lib.remoteSessionReady}
-              persistenceKey={lib.persistenceKey}
-              onSessionSnapshot={lib.handleSessionSnapshot}
-              sessionSnapshot={lib.currentSessionSnapshot}
-              promptPresets={lib.siteData?.promptPresets || PROMPT_PRESETS}
-              appendTemplateRequest={lib.appendTemplateRequest}
-              onAppendTemplateConsumed={(requestId) => {
-                lib.setAppendTemplateRequest((current) => (current?.id === requestId ? null : current));
+              libraryState={{
+                selectedCase: lib.selectedCase,
+                selectedHistory: lib.selectedHistory,
+                appendTemplateRequest: lib.appendTemplateRequest
               }}
-              onOpenWorkspace={(workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true })}
-              firstRunRequest={auth.firstRunRequest}
-              onFirstRunRequestConsumed={(requestId) => auth.setFirstRunRequest((current) => (current?.id === requestId ? null : current))}
-              onShareResult={lib.handleOpenCommunityShare}
-              focusSignal={canvasFocusSignal}
-              onOpenMobileRail={() => setMobileRailOpen(true)}
-              canClientGenerationFallback={canUseClientGenerationFallback()}
-              language={language}
-              t={t}
+              providerState={{
+                apiKey: auth.apiKey,
+                client: auth.client,
+                assistantClient: auth.assistantClient,
+                assistantProviderSettings: auth.assistantProviderSettings,
+                providerSettings: auth.providerSettings,
+                providerProfiles: auth.workspaceProviderProfiles,
+                activeProviderProfileId: auth.workspaceProviderId,
+                modelOptions: auth.modelOptions,
+                modelsStatus: auth.modelsStatus,
+                usageSummary: auth.usageSummary,
+                isAuthenticated: Boolean(auth.session?.accessToken),
+                canClientGenerationFallback: canUseClientGenerationFallback()
+              }}
+              onboardingState={{
+                firstRunRequest: auth.firstRunRequest
+              }}
+              deskActions={{
+                onResolveCase: lib.resolveLibraryCase,
+                onProviderChange: auth.handleProviderChange,
+                onSelectProvider: auth.handleSelectProvider,
+                onRequireLogin: auth.handleRequireLogin,
+                onOpenSettings: () => setSettingsOpen(true),
+                onOpenMissingConnection: () => {
+                  if (!['completed', 'dismissed'].includes(loadFirstRunState())) auth.handleOpenFirstRun();
+                  else setSettingsOpen(true);
+                },
+                onProfileRefresh: auth.refreshProfile,
+                onHistoryAdd: lib.handleHistoryAdd,
+                onSessionSnapshot: lib.handleSessionSnapshot,
+                onAppendTemplateConsumed: (requestId) => {
+                  lib.setAppendTemplateRequest((current) => (current?.id === requestId ? null : current));
+                },
+                onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
+                onFirstRunRequestConsumed: (requestId) => auth.setFirstRunRequest((current) => (current?.id === requestId ? null : current)),
+                onShareResult: lib.handleOpenCommunityShare,
+                onOpenMobileRail: () => setMobileRailOpen(true)
+              }}
             />
           </StudioErrorBoundary>
         ) : activeWorkspace === 'inspiration' ? (

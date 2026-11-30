@@ -32,6 +32,7 @@ import {
   Video,
   X
 } from 'lucide-react';
+import '../../styles/studio.gallery-workspace-base.css';
 import '../../styles/studio.gallery-cards.css';
 
 import { compact, templateKey } from '../util/formatters.js';

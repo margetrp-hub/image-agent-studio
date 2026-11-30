@@ -205,3 +205,46 @@ func TestHostBridgeConfirmSwitchBlocksUnconfirmedRemoteToLocalEscape(t *testing.
 		t.Fatalf("expected canceled switch to avoid starting local engine, res=%s started=%v", res, started)
 	}
 }
+
+func TestHostBridgeDynamicRemoteOriginSyncAfterLocalSwitch(t *testing.T) {
+	nonce, _ := generateHostNonce()
+	cfg := config.DefaultConfig()
+	cfg.Mode = config.ModeLocal
+	cfg.DataDir = "/tmp/local-data"
+
+	b := newHostBridge(
+		cfg, "http://127.0.0.1:18787", "tok", "1.0.34-test", nonce,
+		nil, func() {}, func(string) {}, nil,
+	)
+	b.saveConfig = func(config.DesktopConfig) error { return nil }
+
+	// Initially in local mode: remote origin must not be trusted.
+	initCheck := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://studio.example.com"}`)
+	if !strings.Contains(initCheck, `"trusted":false`) {
+		t.Fatalf("expected remote origin untrusted while in local mode, got %s", initCheck)
+	}
+
+	// Switch to remote; now checkRemoteOrigin must trust exact remote origin and reject unrelated origins.
+	swRes := b.HandleHostCall(nonce, "switchMode", `{"mode":"remote","remoteUrl":"https://studio.example.com/studio/"}`)
+	if !strings.Contains(swRes, `"ok":true`) {
+		t.Fatalf("expected switchMode remote succeed, got %s", swRes)
+	}
+	trustedRes := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://studio.example.com"}`)
+	if !strings.Contains(trustedRes, `"trusted":true`) {
+		t.Fatalf("expected switched remote origin to be trusted dynamically, got %s", trustedRes)
+	}
+	evilRes := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://evil.example.com"}`)
+	if !strings.Contains(evilRes, `"trusted":false`) {
+		t.Fatalf("expected foreign origin rejected, got %s", evilRes)
+	}
+}
+
+func TestBridgeInitScriptContainsOriginSyncAndNoopenerGuard(t *testing.T) {
+	script := buildBridgeInitScript(config.DefaultConfig(), "1.0.34-test", "deadbeefnonce")
+	if !strings.Contains(script, "ensureSwitcherTrusted") || !strings.Contains(script, "checkRemoteOrigin") {
+		t.Fatalf("expected dynamic remote origin sync inside bridge init script")
+	}
+	if !strings.Contains(script, "noopener") || !strings.Contains(script, "noreferrer") {
+		t.Fatalf("expected target=_blank noopener noreferrer hardening inside bridge init script")
+	}
+}

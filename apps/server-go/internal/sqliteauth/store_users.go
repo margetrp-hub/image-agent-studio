@@ -51,8 +51,10 @@ func (s *Store) createUserInternal(email, username, password, role string, grant
 	userID := newUUID()
 	nowTS := s.now()
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return PublicUser{}, err
+	}
+	defer s.unlockWrite()
 
 	var bonusAmount int64
 	if grantBonus {
@@ -232,19 +234,21 @@ func (s *Store) CreateSessionForUser(userID string) (LoginResult, error) {
 	if err != nil {
 		return LoginResult{}, err
 	}
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return LoginResult{}, err
+	}
 	var active int
 	err = s.db.QueryRow(`SELECT active FROM users WHERE id = ?`, id).Scan(&active)
 	if errors.Is(err, sql.ErrNoRows) {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return LoginResult{}, newAuthError("USER_NOT_FOUND", "User not found.", http.StatusNotFound)
 	}
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return LoginResult{}, err
 	}
 	if active == 0 {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return LoginResult{}, newAuthError("ACCOUNT_DISABLED", "This account is disabled.", http.StatusForbidden)
 	}
 
@@ -258,7 +262,7 @@ func (s *Store) CreateSessionForUser(userID string) (LoginResult, error) {
 		`INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
 		sessionID, id, hashToken(token), nowTS, expiresAt,
 	)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return LoginResult{}, err
 	}
@@ -280,7 +284,9 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 	if err != nil {
 		return VerifySessionResult{}, err
 	}
-	s.mu.RLock()
+	if err := s.lockRead(); err != nil {
+		return VerifySessionResult{}, err
+	}
 	var sessionID, userID string
 	var sessionCreatedAt, sessionExpiresAt int64
 	var active int
@@ -290,7 +296,7 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 		JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = ?
 	`, tokenHash).Scan(&sessionID, &sessionCreatedAt, &sessionExpiresAt, &userID, &active)
-	s.mu.RUnlock()
+	s.unlockRead()
 	if errors.Is(err, sql.ErrNoRows) {
 		return VerifySessionResult{}, newAuthError("INVALID_SESSION", "The session is invalid.", http.StatusUnauthorized)
 	}
@@ -298,15 +304,17 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 		return VerifySessionResult{}, err
 	}
 	if sessionExpiresAt <= s.now() {
-		s.mu.Lock()
-		_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
-		s.mu.Unlock()
+		if err := s.lockWrite(); err == nil {
+			_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
+			s.unlockWrite()
+		}
 		return VerifySessionResult{}, newAuthError("SESSION_EXPIRED", "The session has expired.", http.StatusUnauthorized)
 	}
 	if active == 0 {
-		s.mu.Lock()
-		_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
-		s.mu.Unlock()
+		if err := s.lockWrite(); err == nil {
+			_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
+			s.unlockWrite()
+		}
 		return VerifySessionResult{}, newAuthError("ACCOUNT_DISABLED", "This account is disabled.", http.StatusForbidden)
 	}
 
@@ -330,8 +338,10 @@ func (s *Store) Logout(token string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return false, err
+	}
+	defer s.unlockWrite()
 	res, err := s.db.Exec(`DELETE FROM sessions WHERE token_hash = ?`, tokenHash)
 	if err != nil {
 		return false, err
@@ -356,8 +366,10 @@ func (s *Store) CreatePasswordResetToken(userID, actorUserID string, ttl time.Du
 		return "", "", PublicUser{}, newAuthError("INVALID_RESET_TTL", "The reset token lifetime is invalid.", http.StatusBadRequest)
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return "", "", PublicUser{}, err
+	}
+	defer s.unlockWrite()
 
 	var actorRole string
 	err = s.db.QueryRow(`SELECT role FROM users WHERE id = ?`, actorID).Scan(&actorRole)
@@ -415,7 +427,9 @@ func (s *Store) ResetPassword(identifier, token, newPassword string) (PublicUser
 	}
 
 	nowTS := s.now()
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return PublicUser{}, err
+	}
 	var tokenID, userID string
 	var active int
 	err = s.db.QueryRow(`
@@ -428,61 +442,63 @@ func (s *Store) ResetPassword(identifier, token, newPassword string) (PublicUser
 		  AND (u.email = ? OR u.username = ?)
 	`, hashToken(resetToken), nowTS, loginID, loginID).Scan(&tokenID, &userID, &active)
 	if errors.Is(err, sql.ErrNoRows) || active == 0 {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, newAuthError("RESET_TOKEN_INVALID", "The password reset token is invalid or expired.", http.StatusBadRequest)
 	}
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 
 	salt := randomBytes(PasswordSaltBytes)
 	hash, err := pbkdf2.Key(sha256.New, normPass, salt, s.passwordIterations, PasswordKeyBytes)
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	tx, err := s.db.Begin()
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	res, err := tx.Exec(`UPDATE password_reset_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL AND expires_at > ?`, nowTS, tokenID, nowTS)
 	if err != nil {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	affected, _ := res.RowsAffected()
 	if affected != 1 {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, newAuthError("RESET_TOKEN_INVALID", "The password reset token is invalid or expired.", http.StatusBadRequest)
 	}
 	if _, err := tx.Exec(`
 		UPDATE users SET password_algorithm = ?, password_hash = ?, password_salt = ?, password_iterations = ?, updated_at = ? WHERE id = ?
 	`, PasswordAlgorithm, hash, salt, s.passwordIterations, nowTS, userID); err != nil {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	if _, err := tx.Exec(`DELETE FROM sessions WHERE user_id = ?`, userID); err != nil {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	if err := tx.Commit(); err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
-	s.mu.Unlock()
+	s.unlockWrite()
 	s.SecureDatabaseFiles()
 	return s.GetUserWithBilling(userID)
 }
 
 func (s *Store) GetUserByID(userID string) (PublicUser, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return PublicUser{}, err
+	}
+	defer s.unlockRead()
 	row := s.reader().QueryRow(`SELECT id, email, username, role, active, created_at, updated_at, disabled_at FROM users WHERE id = ?`, userID)
 	u, err := scanPublicUser(row)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -505,8 +521,10 @@ func (s *Store) GetUserWithBilling(userID string) (PublicUser, error) {
 }
 
 func (s *Store) ListUsersWithBilling(includeDisabled bool) ([]PublicUser, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	query := `
 		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at,
 		       COALESCE(ca.balance, 0), COALESCE(ca.lifetime_earned, 0), COALESCE(ca.lifetime_spent, 0),
@@ -569,31 +587,33 @@ func (s *Store) DisableUser(userID string) (PublicUser, error) {
 		return PublicUser{}, err
 	}
 	nowTS := s.now()
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return PublicUser{}, err
+	}
 	tx, err := s.db.Begin()
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	res, err := tx.Exec(`UPDATE users SET active = 0, disabled_at = COALESCE(disabled_at, ?), updated_at = ? WHERE id = ?`, nowTS, nowTS, id)
 	if err != nil {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	affected, _ := res.RowsAffected()
 	if affected == 0 {
 		_ = tx.Rollback()
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, newAuthError("USER_NOT_FOUND", "User not found.", http.StatusNotFound)
 	}
 	_, _ = tx.Exec(`DELETE FROM sessions WHERE user_id = ?`, id)
 	if err := tx.Commit(); err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicUser{}, err
 	}
 	user, err := s.getUserByIDLocked(id)
-	s.mu.Unlock()
+	s.unlockWrite()
 	return user, err
 }
 
@@ -610,8 +630,10 @@ func (s *Store) LinkProvider(userID, provider, providerUserID string) (map[strin
 	if err != nil {
 		return nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return nil, err
+	}
+	defer s.unlockWrite()
 
 	var exists string
 	if err := s.db.QueryRow(`SELECT id FROM users WHERE id = ?`, id).Scan(&exists); errors.Is(err, sql.ErrNoRows) {
@@ -647,8 +669,10 @@ func (s *Store) ResolveProviderLink(provider, providerUserID string) (*PublicUse
 	if err != nil {
 		return nil, err
 	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	row := s.reader().QueryRow(`
 		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at
 		FROM provider_links p
@@ -708,8 +732,10 @@ func (r *credentialRow) toPublic() PublicUser {
 }
 
 func (s *Store) findCredentialRow(identifier string) (*credentialRow, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	query := `SELECT id, email, username, password_algorithm, password_hash, password_salt, password_iterations, role, active, created_at, updated_at, disabled_at FROM users WHERE username = ?`
 	if strings.Contains(identifier, "@") {
 		query = `SELECT id, email, username, password_algorithm, password_hash, password_salt, password_iterations, role, active, created_at, updated_at, disabled_at FROM users WHERE email = ?`

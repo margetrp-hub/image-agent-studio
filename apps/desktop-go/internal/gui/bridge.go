@@ -122,6 +122,25 @@ func (b *hostBridge) HandleHostCall(nonce, action, payloadJSON string) string {
 			"dataDir":      dataDir,
 		})
 
+	case "checkRemoteOrigin":
+		var req struct {
+			Origin string `json:"origin"`
+		}
+		_ = json.Unmarshal([]byte(payloadJSON), &req)
+		origin := strings.TrimSpace(req.Origin)
+		b.mu.Lock()
+		mode := b.cfg.Mode
+		remoteURL := b.cfg.RemoteURL
+		b.mu.Unlock()
+		trusted := false
+		if mode == config.ModeRemote && origin != "" && strings.TrimSpace(remoteURL) != "" {
+			if parsed, pErr := url.Parse(strings.TrimSpace(remoteURL)); pErr == nil && parsed.Scheme != "" && parsed.Host != "" {
+				expectedOrigin := parsed.Scheme + "://" + parsed.Host
+				trusted = subtle.ConstantTimeCompare([]byte(origin), []byte(expectedOrigin)) == 1
+			}
+		}
+		return jsonMarshalString(map[string]any{"ok": true, "trusted": trusted})
+
 	case "getWorkspaceToken":
 		var req struct {
 			Origin string `json:"origin"`
@@ -305,6 +324,22 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
       return _parse(raw);
     });
   }
+  function ensureSwitcherTrusted(onTrusted) {
+    if (isTrustedDesktopPage()) {
+      onTrusted();
+      return;
+    }
+    var proto = window.location.protocol;
+    if (proto !== "http:" && proto !== "https:") return;
+    _hostCall(hostNonce, "checkRemoteOrigin", _stringify({ origin: window.location.origin })).then(function(raw) {
+      var res = _parse(raw);
+      if (res && res.ok && res.trusted === true) {
+        initial.mode = "remote";
+        initial.remoteUrl = window.location.origin;
+        onTrusted();
+      }
+    }).catch(function() {});
+  }
   var desktopAPI = _freeze({
     getVersion: _freeze(function() { return initial.version; }),
     getConfig: _freeze(function() { return callHost("getInfo", null); }),
@@ -407,11 +442,19 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
       };
     });
   }
+  document.addEventListener("click", function(e) {
+    var target = e.target && e.target.closest ? e.target.closest("a[target='_blank']") : null;
+    if (!target) return;
+    var rel = String(target.getAttribute("rel") || "");
+    if (!/\bnoopener\b/i.test(rel)) rel = (rel ? rel + " " : "") + "noopener";
+    if (!/\bnoreferrer\b/i.test(rel)) rel += " noreferrer";
+    target.setAttribute("rel", rel.trim());
+  }, true);
   window.addEventListener("keydown", function(e) {
     if (!e.isTrusted) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "D" || e.key === "d")) {
       e.preventDefault();
-      openSwitcher();
+      ensureSwitcherTrusted(openSwitcher);
     }
   });
 })();`, cfgJSON, nonceJSON)

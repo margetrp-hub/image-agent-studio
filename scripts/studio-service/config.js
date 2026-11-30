@@ -73,7 +73,7 @@ export function createServiceConfig({ scriptsDir, env = process.env, startedAt =
     VIDEO_POLL_MAX_TRANSIENT_FAILURES: Math.max(1, Number(env.STUDIO_VIDEO_POLL_MAX_TRANSIENT_FAILURES || 450)),
     SERVICE_STARTED_AT: startedAt,
     SERVICE_VERSION: env.STUDIO_VERSION || env.npm_package_version || '1.0.0',
-    MAX_BODY_BYTES: Number(env.STUDIO_MAX_BODY_BYTES || 96 * 1024 * 1024),
+    MAX_BODY_BYTES: Number(env.STUDIO_MAX_BODY_BYTES || 120 * 1024 * 1024),
     MAX_IMAGE_BYTES: Number(env.STUDIO_MAX_IMAGE_BYTES || 32 * 1024 * 1024),
     MAX_VIDEO_BYTES: Number(env.STUDIO_MAX_VIDEO_BYTES || 256 * 1024 * 1024),
     ALLOWED_ORIGINS: String(env.STUDIO_ALLOWED_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5205,http://localhost:5205,http://127.0.0.1:5174,http://localhost:5174')

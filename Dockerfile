@@ -76,6 +76,8 @@ EXPOSE 8080
 
 FROM node:22-alpine AS history
 
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 COPY deploy/service-runtime/package*.json ./

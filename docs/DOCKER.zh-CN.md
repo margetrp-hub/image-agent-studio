@@ -10,7 +10,27 @@ Image Agent Studio 提供两种官方 Docker 部署形态，覆盖极简个人�
 ## 1. 单容器 Go 极简一体版（推荐个人与小团队）
 
 ```bash
+# 仓库源码 Compose 一键版
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
+
+# 或免编译直接拉取 GHCR 官方多架构镜像（含只读根文件系统与全权剥离加固）
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+**Windows PowerShell**（GHCR `standalone` 多用户积分站免编译示例）：
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
 - **默认访问地址**：`http://localhost:8080/studio/`
@@ -73,9 +93,11 @@ npm run check:docker
 # 全流程容器端到端回归（含构建、会话持久化与重启恢复）
 npm run smoke:docker
 
-# 生产升级前后自动备份与状态自检
+# 生产升级前后自动备份与状态自检（若管理单容器 quickstart 环境请使用 :quickstart 变体）
 npm run ops:self-check
 npm run ops:upgrade
+npm run ops:self-check:quickstart
+npm run ops:upgrade:quickstart
 
 # 显式跳过备份或跳过镜像拉取的离线升级标志（仅在已自行备份时使用）
 STUDIO_SKIP_BACKUP=true STUDIO_SKIP_PULL=true npm run ops:upgrade

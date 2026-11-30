@@ -1,3 +1,4 @@
+@layer workbench {
 /* Last-resort state guard. Keep owned layout rules in their feature CSS modules. */
 .templateRail,
 .referenceSidePanel,
@@ -463,4 +464,5 @@
     width: min(100%, calc(100% - 28px));
     min-width: 0;
   }
+}
 }

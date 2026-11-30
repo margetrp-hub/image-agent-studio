@@ -12,6 +12,15 @@
 
 ![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
+<details>
+<summary>亮色主题对照截图（点击展开）</summary>
+
+<p align="center">
+  <img src="docs/screenshots/workstation-light-zh.png" alt="Image Agent Studio 亮色主题工作台（中文）" width="100%" />
+</p>
+
+</details>
+
 <p align="center">
   <img src="docs/screenshots/canvas-workflow-zh.png" alt="Image Agent Studio 无限画布分支派生工作流" width="100%" />
 </p>
@@ -20,14 +29,55 @@
 
 ## 60 秒快速上手
 
-无需复杂配置或外部数据库，任选以下一种方式即可开始使用：
+**2 问极简决策树** —— 5 秒选出最适合你的启动方式：
+
+1. **平时使用 Docker 吗？**
+   - **不用（Windows 本机直接画图）** → 下载 **Windows 纯 Go 桌面绿包 `.zip`**（方式 1，双击即用）。
+   - **用 Docker** → 看第 2 问。
+2. **需要内置多用户账号与积分后台吗？**
+   - **不需要（个人使用或已挂载 Sub2API / NewAPI 网关）** → 运行 **Go 单容器极简版**（方式 2）或 **网关模式 Compose**（方式 4）。
+   - **需要（团队多用户账号、加密上游渠道密钥与积分/CDK 账本）** → 启动下方 **免编译 GHCR 独立多用户容器**，访问 `/studio/admin.html` 初始化管理员。
 
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；纯 `docker run` 开放局域网/公网请将 `-p 127.0.0.1:8080:8080` 改为 `-p 8080:8080` 并设 `-e STUDIO_ALLOWED_ORIGINS=...`，Compose 用户则配置 `STUDIO_BIND_HOST=0.0.0.0`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
-| **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
+| **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL` 与 `STUDIO_ALLOWED_ORIGINS`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
+
+<details>
+<summary>免编译 GHCR 独立多用户积分站一键启动（支持 Bash 与 Windows PowerShell）</summary>
+
+> 容器安全加固提示：默认建议保留 `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true`。若需对局域网或反代外放端口，请将 `-p 127.0.0.1:8080:8080` 改为 `-p 8080:8080` 并追加 `-e STUDIO_ALLOWED_ORIGINS=...`。
+
+**Linux / macOS / Git Bash (`bash`)**：
+
+```bash
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
+  -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+**Windows (`PowerShell`)**：
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
+  -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员创建（若使用仓库 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 自检与 `npm run ops:upgrade:quickstart` 一键升级）。
+
+</details>
 
 ### 三种运行模式对比（`local` / `gateway` / `standalone`）
 

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildQuickstartSubprocessArgs, loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
+import { buildQuickstartSubprocessArgs, loadOpsEnv, parseEnvFile, parseOpsCliArgs } from './ops-env.mjs';
 
 const trackedKeys = ['STUDIO_ENV_FILE', 'STUDIO_PORT', 'STUDIO_GATEWAY_TYPE', 'STUDIO_AUTH_MODE', 'AI_GATEWAY_BASE_URL'];
 
@@ -94,4 +94,17 @@ test('buildQuickstartSubprocessArgs forwards --quickstart only when quickstart m
   assert.deepEqual(buildQuickstartSubprocessArgs('scripts/ops-self-check.mjs', false), [
     'scripts/ops-self-check.mjs'
   ]);
+});
+
+test('parseEnvFile strips inline comments on unquoted values while preserving hashes inside quotes', () => {
+  const parsed = parseEnvFile([
+    'STUDIO_PORT=8080 # local port override',
+    'STUDIO_BASE_PATH="/app-studio/" # subpath comment',
+    "STUDIO_SECRET='sec#ret#123' # trailing comment",
+    'AI_GATEWAY_BASE_URL=https://api.example.com/v1#keep-fragment'
+  ].join('\n'));
+  assert.equal(parsed.STUDIO_PORT, '8080');
+  assert.equal(parsed.STUDIO_BASE_PATH, '/app-studio/');
+  assert.equal(parsed.STUDIO_SECRET, 'sec#ret#123');
+  assert.equal(parsed.AI_GATEWAY_BASE_URL, 'https://api.example.com/v1#keep-fragment');
 });

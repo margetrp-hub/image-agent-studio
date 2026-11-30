@@ -1,3 +1,4 @@
+@layer workbench {
 /* Bottom composer layout guardrails. Keep after studio.css until legacy duplicates are removed. */
 .bottomComposerReopenDock {
   position: absolute;
@@ -219,4 +220,5 @@
     min-width: 36px;
     border-radius: 13px;
   }
+}
 }

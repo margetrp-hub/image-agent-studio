@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -224,12 +225,22 @@ func (g *GenerationManager) persistVideoResult(ctx context.Context, auth AuthCon
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, nil, nil, fmt.Errorf("VIDEO_DOWNLOAD_HTTP_%d", resp.StatusCode)
 	}
+	ct := strings.ToLower(strings.TrimSpace(strings.Split(resp.Header.Get("Content-Type"), ";")[0]))
+	if ct != "" && ct != "application/octet-stream" && ct != "binary/octet-stream" && !strings.HasPrefix(ct, "video/") {
+		return nil, nil, nil, fmt.Errorf("INVALID_VIDEO_MEDIA")
+	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, g.cfg.MaxVideoBytes+1))
 	if err != nil || int64(len(data)) > g.cfg.MaxVideoBytes {
 		return nil, nil, nil, fmt.Errorf("VIDEO_ASSET_TOO_LARGE")
 	}
 	videoMIME, ok := detectSupportedVideoMIME(data)
 	if !ok {
+		return nil, nil, nil, fmt.Errorf("INVALID_VIDEO_MEDIA")
+	}
+	if ct == "video/webm" && videoMIME != "video/webm" {
+		return nil, nil, nil, fmt.Errorf("INVALID_VIDEO_MEDIA")
+	}
+	if (ct == "video/mp4" || ct == "video/quicktime") && videoMIME != "video/mp4" {
 		return nil, nil, nil, fmt.Errorf("INVALID_VIDEO_MEDIA")
 	}
 	stored, err := g.store.WriteAssetBuffer(auth.UserDir, jobID, data, videoMIME, 0)
@@ -302,11 +313,44 @@ func parseEBMLDocType(buf []byte) (string, bool) {
 	return "", false
 }
 
+var blockedISOBMFFImageBrands = map[string]bool{
+	"heic": true, "heix": true, "hevc": true, "hevx": true,
+	"mif1": true, "msf1": true, "avif": true, "avis": true,
+	"tiff": true, "jp2 ": true,
+}
+
+var allowedISOBMFFVideoBrands = map[string]bool{
+	"isom": true, "iso2": true, "iso3": true, "iso4": true, "iso5": true, "iso6": true,
+	"mp41": true, "mp42": true, "avc1": true, "hvc1": true, "hev1": true, "av01": true,
+	"qt  ": true, "m4v ": true, "f4v ": true, "msnv": true, "dash": true, "mp71": true,
+	"3gp4": true, "3gp5": true, "3gp6": true,
+}
+
 func detectSupportedVideoMIME(buf []byte) (string, bool) {
-	if len(buf) >= 12 && string(buf[4:8]) == "ftyp" {
+	if len(buf) >= 16 && string(buf[4:8]) == "ftyp" {
+		boxSize := binary.BigEndian.Uint32(buf[0:4])
+		if boxSize != 0 && boxSize != 1 && boxSize < 16 {
+			return "", false
+		}
 		majorBrand := strings.ToLower(string(buf[8:12]))
-		switch majorBrand {
-		case "heic", "heix", "hevc", "hevx", "mif1", "msf1", "avif", "avis", "tiff", "jp2 ":
+		if blockedISOBMFFImageBrands[majorBrand] {
+			return "", false
+		}
+		brandMatched := allowedISOBMFFVideoBrands[majorBrand]
+		boxEnd := len(buf)
+		if boxSize >= 16 && int(boxSize) < boxEnd {
+			boxEnd = int(boxSize)
+		}
+		for pos := 16; pos+4 <= boxEnd; pos += 4 {
+			compat := strings.ToLower(string(buf[pos : pos+4]))
+			if blockedISOBMFFImageBrands[compat] {
+				return "", false
+			}
+			if allowedISOBMFFVideoBrands[compat] {
+				brandMatched = true
+			}
+		}
+		if !brandMatched {
 			return "", false
 		}
 		return "video/mp4", true

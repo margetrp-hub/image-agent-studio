@@ -12,6 +12,15 @@ Self-hosted AI image & video creation workstation — unifying prompt writing, r
 
 ![Image Agent Studio Workspace (EN)](docs/screenshots/workstation-en.png)
 
+<details>
+<summary>Light theme preview (click to expand)</summary>
+
+<p align="center">
+  <img src="docs/screenshots/workstation-light-en.png" alt="Image Agent Studio Light Theme Workspace (EN)" width="100%" />
+</p>
+
+</details>
+
 <p align="center">
   <img src="docs/screenshots/canvas-workflow-en.png" alt="Infinite Canvas Lineage & Branching Workflow (EN)" width="100%" />
 </p>
@@ -20,14 +29,55 @@ Self-hosted AI image & video creation workstation — unifying prompt writing, r
 
 ## 60-Second Quick Start
 
-Pick the deployment path that matches your workflow — no database setup or external gateway is required to try it out:
+**2-Question Picker** — find your fastest path in 5 seconds:
+
+1. **Do you use Docker?**
+   - **No (Windows local use)** → Download the **Windows Pure-Go Desktop** `.zip` (Option 1 below, zero setup).
+   - **Yes** → Go to Question 2.
+2. **Do you need built-in multi-user accounts & credits?**
+   - **No (Solo / existing Sub2API or NewAPI relay)** → Run **Single-Container Go Docker (`local`)** (Option 2) or **Gateway Compose** (Option 4).
+   - **Yes (Team accounts, encrypted upstream keys & credits)** → Run **Standalone Multi-User Quickstart** below and bootstrap at `/studio/admin.html`.
 
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
 | **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` _(binds loopback `127.0.0.1`; for LAN/public `docker run` access replace `-p 127.0.0.1:8080:8080` with `-p 8080:8080` and pass `-e STUDIO_ALLOWED_ORIGINS=...`, or set `STUDIO_BIND_HOST=0.0.0.0` when using Compose)_ | [Docker Guide](./docs/DOCKER.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
-| **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`; for local test set `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
+| **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL` & `STUDIO_ALLOWED_ORIGINS`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
+
+<details>
+<summary>Prebuilt GHCR Standalone Multi-User Quick Start (Zero Build · Bash & PowerShell)</summary>
+
+> Container hardening notes: Keep `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true`. Bind `127.0.0.1:8080:8080` behind TLS reverse proxies; for direct LAN access switch to `-p 8080:8080` and include the exact origin in `-e STUDIO_ALLOWED_ORIGINS=...`.
+
+**Linux / macOS / Git Bash (`bash`)**:
+
+```bash
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
+  -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+**Windows (`PowerShell`)**:
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
+  -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+Then open `http://localhost:8080/studio/admin.html` to create your administrator account (or use `npm run ops:self-check:quickstart` when managing Compose via `deploy/quickstart/docker-compose.go.yml`).
+
+</details>
 
 ### Runtime Modes (`local` / `gateway` / `standalone`)
 

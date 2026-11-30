@@ -118,8 +118,10 @@ func DecryptSecret(key []byte, ciphertextB64, ivB64, tagB64, ownerID, connection
 }
 
 func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnection, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	rows, err := s.reader().Query(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
@@ -139,12 +141,17 @@ func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnecti
 		}
 		out = append(out, c)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
 func (s *Store) GetProviderConnection(userID, connectionID string) (*PublicProviderConnection, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	row := s.reader().QueryRow(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
@@ -165,14 +172,16 @@ func (s *Store) GetProviderConnectionRuntime(userID, connectionID string) (Provi
 	if !s.MasterKeyConfigured() {
 		return ProviderConnectionRuntime{}, newAuthError("PROVIDER_CONNECTIONS_NOT_CONFIGURED", "Provider connections require STUDIO_MASTER_KEY.", http.StatusServiceUnavailable)
 	}
-	s.mu.RLock()
+	if err := s.lockRead(); err != nil {
+		return ProviderConnectionRuntime{}, err
+	}
 	var id, pType, cipherText, iv, tag string
 	err := s.reader().QueryRow(`
 		SELECT id, provider_type, secret_ciphertext, secret_iv, secret_tag
 		FROM studio_provider_connections
 		WHERE user_id = ? AND id = ? AND active = 1
 	`, userID, connectionID).Scan(&id, &pType, &cipherText, &iv, &tag)
-	s.mu.RUnlock()
+	s.unlockRead()
 	if errors.Is(err, sql.ErrNoRows) {
 		return ProviderConnectionRuntime{}, newAuthError("PROVIDER_CONNECTION_NOT_FOUND", "Provider connection not found.", http.StatusNotFound)
 	}
@@ -257,14 +266,16 @@ func (s *Store) BindProviderConnection(ctx context.Context, in BindProviderConne
 		return PublicProviderConnection{}, err
 	}
 
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return PublicProviderConnection{}, err
+	}
 	_, err = s.db.Exec(`
 		INSERT INTO studio_provider_connections
 			(id, user_id, provider_type, base_url, external_user_id, external_username,
 			 secret_ciphertext, secret_iv, secret_tag, active, last_checked_at, last_error, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '', ?, ?)
 	`, connID, ownerID, pType, origin, extUserID, extUsername, cipherB64, ivB64, tagB64, nowTS, nowTS, nowTS)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return PublicProviderConnection{}, err
 	}
@@ -276,9 +287,11 @@ func (s *Store) BindProviderConnection(ctx context.Context, in BindProviderConne
 }
 
 func (s *Store) RemoveProviderConnection(userID, connectionID string) error {
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return err
+	}
 	res, err := s.db.Exec(`DELETE FROM studio_provider_connections WHERE user_id = ? AND id = ?`, userID, connectionID)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return err
 	}
@@ -312,10 +325,11 @@ func (s *Store) TestProviderConnection(ctx context.Context, userID, connectionID
 		return PublicProviderConnection{}, newAuthError("PROVIDER_CONNECTION_TEST_FAILED", fmt.Sprintf("Provider returned HTTP %d.", resp.StatusCode), http.StatusBadGateway)
 	}
 	nowTS := s.now()
-	s.mu.Lock()
-	_, _ = s.db.Exec(`UPDATE studio_provider_connections SET last_checked_at = ?, last_error = '', updated_at = ? WHERE id = ? AND user_id = ?`,
-		nowTS, nowTS, connectionID, userID)
-	s.mu.Unlock()
+	if err := s.lockWrite(); err == nil {
+		_, _ = s.db.Exec(`UPDATE studio_provider_connections SET last_checked_at = ?, last_error = '', updated_at = ? WHERE id = ? AND user_id = ?`,
+			nowTS, nowTS, connectionID, userID)
+		s.unlockWrite()
+	}
 	conn, err := s.GetProviderConnection(userID, connectionID)
 	if err != nil || conn == nil {
 		return PublicProviderConnection{}, err

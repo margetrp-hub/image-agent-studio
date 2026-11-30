@@ -15,8 +15,10 @@ import (
 )
 
 func (s *Store) ListPlatformProviders() ([]PublicPlatformProvider, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	rows, err := s.reader().Query(`
 		SELECT id, name, provider_id, base_url, enabled, secret_ciphertext, models_json, last_synced_at, created_at, updated_at
 		FROM studio_platform_providers
@@ -33,6 +35,9 @@ func (s *Store) ListPlatformProviders() ([]PublicPlatformProvider, error) {
 			return nil, err
 		}
 		out = append(out, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -75,8 +80,10 @@ func (s *Store) SavePlatformProvider(input map[string]any, existingID string) (P
 	if input == nil {
 		return PublicPlatformProvider{}, newAuthError("INVALID_PLATFORM_PROVIDER", "INVALID_PLATFORM_PROVIDER", http.StatusBadRequest)
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return PublicPlatformProvider{}, err
+	}
+	defer s.unlockWrite()
 
 	var oldRow *platformRow
 	if existingID != "" {
@@ -253,8 +260,10 @@ func (s *Store) SavePlatformProvider(input map[string]any, existingID string) (P
 }
 
 func (s *Store) RemovePlatformProvider(id string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return err
+	}
+	defer s.unlockWrite()
 	if _, err := s.getPlatformRowLocked(id); err != nil {
 		return err
 	}
@@ -263,9 +272,11 @@ func (s *Store) RemovePlatformProvider(id string) error {
 }
 
 func (s *Store) SyncPlatformProvider(ctx context.Context, id string) (PublicPlatformProvider, error) {
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return PublicPlatformProvider{}, err
+	}
 	row, err := s.getPlatformRowLocked(id)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return PublicPlatformProvider{}, err
 	}
@@ -400,22 +411,24 @@ func (s *Store) SyncPlatformProvider(ctx context.Context, id string) (PublicPlat
 	encoded, _ := json.Marshal(nextModels)
 	nowTS := s.now()
 
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return PublicPlatformProvider{}, err
+	}
 	res, err := s.db.Exec(`
 		UPDATE studio_platform_providers SET models_json = ?, last_synced_at = ?, updated_at = ?, revision = revision + 1
 		WHERE id = ? AND revision = ?
 	`, string(encoded), nowTS, nowTS, id, row.revision)
 	if err != nil {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicPlatformProvider{}, err
 	}
 	affected, _ := res.RowsAffected()
 	if affected != 1 {
-		s.mu.Unlock()
+		s.unlockWrite()
 		return PublicPlatformProvider{}, newAuthError("PLATFORM_PROVIDER_CHANGED", "PLATFORM_PROVIDER_CHANGED", http.StatusConflict)
 	}
 	updated, err := s.getPlatformRowLocked(id)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return PublicPlatformProvider{}, err
 	}
@@ -426,9 +439,11 @@ func (s *Store) PlatformProviderRuntime(platformProviderID, modelID, mode, route
 	if !creditsEnabled {
 		return PlatformRuntime{}, newAuthError("PLATFORM_CREDITS_DISABLED", "PLATFORM_CREDITS_DISABLED", http.StatusForbidden)
 	}
-	s.mu.RLock()
+	if err := s.lockRead(); err != nil {
+		return PlatformRuntime{}, err
+	}
 	row, err := s.getPlatformRowFromDB(s.reader(), platformProviderID)
-	s.mu.RUnlock()
+	s.unlockRead()
 	if err != nil {
 		return PlatformRuntime{}, err
 	}

@@ -45,6 +45,7 @@ export function RightContextPanel({
   } = promptState;
   const { videoModel, model } = providerState;
   const { setPreviewImage } = resultState;
+  const collapsedCount = mode === 'video' ? videoReferenceFiles.length : referenceFiles.length;
   return (
     <aside className={`referenceSidePanel contextSidePanel ${layoutSections.references ? 'isOpen' : 'isCollapsed'} promptWorkspaceDocked`} aria-label={t('context.title', '创作上下文')}>
       {layoutSections.references ? (
@@ -52,7 +53,7 @@ export function RightContextPanel({
           <div className="referenceSideHead">
             <div>
               <strong>{t('context.title', '创作上下文')}</strong>
-              <span>{`${mode === 'mask' ? 'Mask / edits' : referenceFiles.length || videoReferenceFiles.length ? t('references.selected', '已选择 {count} 张', { count: mode === 'video' ? videoReferenceFiles.length : referenceFiles.length }) : t('references.sideHint', '拖拽、粘贴或上传')} · ${sidePromptText ? sidePromptSource : t('context.promptEmpty', '空')}`}</span>
+              <span>{`${mode === 'mask' ? t('context.maskEdits', '蒙版与局部重绘') : referenceFiles.length || videoReferenceFiles.length ? t('references.selected', '已选择 {count} 张', { count: mode === 'video' ? videoReferenceFiles.length : referenceFiles.length }) : t('references.sideHint', '拖拽、粘贴或上传')} · ${sidePromptText ? sidePromptSource : t('context.promptEmpty', '空')}`}</span>
             </div>
             <button type="button" onClick={() => toggleLayoutSection('references')} aria-label={t('references.collapse', '收起参考图')}>
               <PanelLeftClose size={15} />
@@ -317,6 +318,7 @@ export function RightContextPanel({
       ) : (
         <button type="button" className="referenceSideCollapsed" onClick={() => toggleLayoutSection('references')}>
           <Images size={17} />
+          {collapsedCount > 0 ? <em className="referenceSideCollapsedBadge">{collapsedCount}</em> : null}
           <span>{t('context.title', '创作上下文')}</span>
         </button>
       )}

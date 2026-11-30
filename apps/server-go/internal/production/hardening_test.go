@@ -3,6 +3,7 @@ package production
 import (
 	"bytes"
 	"encoding/base64"
+	"fmt"
 	"io"
 	"mime/multipart"
 	"net"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -1191,5 +1193,155 @@ func TestRecoverInterruptedJobsReconcilesPendingRefundOnCanceledJob(t *testing.T
 	}
 	if _, stillPending := billing["refundPending"]; stillPending {
 		t.Fatalf("expected refundPending marker cleared after reconciliation")
+	}
+}
+
+func TestRecoverInterruptedJobsReconcilesPendingRefundOnFailedJob(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	authStore, err := sqliteauth.Open(sqliteauth.StoreOptions{
+		DatabasePath:       filepath.Join(cfg.DataDir, "auth.sqlite"),
+		PasswordIterations: 100000,
+	})
+	if err != nil {
+		t.Fatalf("sqliteauth.Open failed: %v", err)
+	}
+	defer authStore.Close()
+
+	user, err := authStore.CreateUser("failedrefund@example.com", "failedrefund", "refund-pass-12345", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	if _, err := authStore.AdjustCredits(user.ID, 30, "seed", "seed-failed-refund"); err != nil {
+		t.Fatalf("AdjustCredits failed: %v", err)
+	}
+	if _, err := authStore.ReserveCredits(user.ID, 10, "generation:job_failed_pending", map[string]any{"jobId": "job_failed_pending"}, false); err != nil {
+		t.Fatalf("ReserveCredits failed: %v", err)
+	}
+
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", user.ID)
+	_ = os.MkdirAll(userDir, 0o700)
+	if err := store.WriteJobs(userDir, []map[string]any{
+		{
+			"id":     "job_failed_pending",
+			"status": "failed",
+			"billing": map[string]any{
+				"userId":          user.ID,
+				"amount":          10,
+				"status":          "reserved",
+				"refundPending":   true,
+				"chargeReference": "generation:job_failed_pending",
+				"refundReference": "generation-refund:job_failed_pending",
+			},
+		},
+	}); err != nil {
+		t.Fatalf("WriteJobs failed: %v", err)
+	}
+
+	gm := NewGenerationManager(cfg, store, authStore)
+	gm.RecoverInterruptedJobs()
+
+	summary, err := authStore.GetCreditSummary(user.ID)
+	if err != nil || summary.Balance != 30 {
+		t.Fatalf("expected reconciled balance 30 on failed job, got %+v err=%v", summary, err)
+	}
+	jobs, _ := store.ReadJobs(userDir)
+	billing, _ := jobs[0]["billing"].(map[string]any)
+	if billing["status"] != "refunded" {
+		t.Fatalf("expected failed job billing status refunded, got %+v", billing)
+	}
+	if _, stillPending := billing["refundPending"]; stillPending {
+		t.Fatalf("expected refundPending marker cleared on failed job")
+	}
+}
+
+func TestConcurrentJobCreationPreservesAllJobsAndCredits(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "standalone"
+	cfg.CreditsEnabled = true
+	cfg.AllowPrivateProviderURLs = true
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	releaseUpstream := make(chan struct{})
+	var releaseOnce sync.Once
+	closeUpstream := func() {
+		releaseOnce.Do(func() { close(releaseUpstream) })
+	}
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-releaseUpstream:
+		case <-r.Context().Done():
+		}
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer upstream.Close()
+	defer closeUpstream()
+
+	user, err := srv.authStore.CreateUser("concurrentjobs@example.com", "concurrentjobs", "StrongPass123", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	if _, err := srv.authStore.AdjustCredits(user.ID, 100, "seed", "seed-concurrent-jobs"); err != nil {
+		t.Fatalf("AdjustCredits failed: %v", err)
+	}
+	sess, err := srv.authStore.CreateSessionForUser(user.ID)
+	if err != nil {
+		t.Fatalf("CreateSessionForUser failed: %v", err)
+	}
+
+	const workers = 8
+	var wg sync.WaitGroup
+	errs := make(chan error, workers)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			payload := strings.NewReader(fmt.Sprintf(
+				`{"mode":"image","route":"generations","count":1,"apiKeySource":"manual","apiKey":"sk-test-key","gatewayBaseUrl":%q,"model":"gpt-image-2","prompt":"concurrent prompt %c","sessionId":"sess-conc"}`,
+				upstream.URL+"/v1",
+				'A'+idx,
+			))
+			req := httptest.NewRequest(http.MethodPost, "/studio-api/generation-jobs", payload)
+			req.Header.Set("Authorization", "Bearer "+sess.Token)
+			rr := httptest.NewRecorder()
+			srv.ServeHTTP(rr, req)
+			if rr.Code != http.StatusAccepted {
+				errs <- fmt.Errorf("worker %d status=%d body=%s", idx, rr.Code, rr.Body.String())
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(errs)
+	for e := range errs {
+		if e != nil {
+			t.Fatalf("unexpected non-202 response during concurrent job creation: %v", e)
+		}
+	}
+
+	userDir := filepath.Join(cfg.DataDir, "users", user.ID)
+	jobs, err := srv.store.ReadJobs(userDir)
+	if err != nil || len(jobs) != workers {
+		t.Fatalf("expected %d jobs preserved without RMW loss, got %d err=%v", workers, len(jobs), err)
+	}
+	sum, err := srv.authStore.GetCreditSummary(user.ID)
+	if err != nil || sum.Balance >= 100 {
+		t.Fatalf("expected credits reserved for all %d concurrent jobs, got %+v err=%v", workers, sum, err)
+	}
+	closeUpstream()
+}
+
+func TestDetectSupportedVideoMIMEEnforcesMP4BoundsAndBrands(t *testing.T) {
+	if _, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x08, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0, 0}); ok {
+		t.Fatal("expected undersized ftyp boxSize < 16 to be rejected")
+	}
+	if _, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'e', 'v', 'i', 'l', 0, 0, 0, 0}); ok {
+		t.Fatal("expected unknown non-video MP4 brand to be rejected")
+	}
+	if _, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'a', 'v', 'i', 'f', 'm', 'p', '4', '1'}); ok {
+		t.Fatal("expected compatible image brand avif to be rejected")
+	}
+	if mime, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'i', 's', 'o', '2', 'm', 'p', '4', '1'}); !ok || mime != "video/mp4" {
+		t.Fatalf("expected valid mp4 ftyp box to pass, got mime=%q ok=%v", mime, ok)
 	}
 }

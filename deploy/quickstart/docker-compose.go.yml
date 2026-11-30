@@ -21,6 +21,7 @@ services:
     # 统一由 Dockerfile 与 .env.quickstart 控制，避免 environment 强行覆写 env_file
     environment:
       STUDIO_RUNTIME_MODE: production
+      STUDIO_BASE_PATH: ${STUDIO_BASE_PATH:-/studio/}
       STUDIO_STATIC_DIR: /app/www
       STUDIO_HISTORY_HOST: 0.0.0.0
       STUDIO_HISTORY_PORT: 8080

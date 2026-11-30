@@ -10,6 +10,7 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
@@ -27,11 +28,17 @@ export function CommandPalette({
   }, [commands, query]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
+    const previousActive = document.activeElement;
     setQuery('');
     setActiveIndex(0);
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (previousActive && typeof previousActive.focus === 'function') {
+        previousActive.focus();
+      }
+    };
   }, [open]);
 
   useEffect(() => {
@@ -50,10 +57,33 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) return undefined;
+    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose?.();
+      } else if (event.key === 'Tab') {
+        const dialogEl = dialogRef.current;
+        if (!dialogEl) return;
+        const focusables = Array.from(dialogEl.querySelectorAll(focusableSelector))
+          .filter((el) => !el.disabled && el.getAttribute('aria-hidden') !== 'true');
+        if (!focusables.length) {
+          event.preventDefault();
+          dialogEl.focus?.();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!dialogEl.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((current) => (filtered.length ? (current + 1) % filtered.length : 0));
@@ -84,6 +114,8 @@ export function CommandPalette({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="commandPaletteDialog"
         role="dialog"
         aria-modal="true"

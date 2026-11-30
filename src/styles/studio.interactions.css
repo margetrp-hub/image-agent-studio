@@ -1,3 +1,4 @@
+@layer workbench {
 /* Interactive affordance pass: clickable controls should read differently from static content. */
 main button,
 main [role="button"],
@@ -291,4 +292,5 @@ main [role="button"]:active,
     transition-duration: 0.01ms;
     transform: none;
   }
+}
 }

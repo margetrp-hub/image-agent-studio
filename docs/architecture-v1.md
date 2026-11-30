@@ -176,7 +176,7 @@ upload bytes
 
 Authenticated reads verify that the current user owns a reference to the digest. Stable digest URLs allow long-lived private caching without coupling a project to a physical filesystem path.
 
-The upload API accepts only `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/avif`, `video/mp4`, `video/webm`, and `video/quicktime`. Missing or generic `application/octet-stream` values are detected from the first 512 bytes; other MIME values are rejected. Asset responses set `X-Content-Type-Options: nosniff` as well as private immutable cache headers.
+The upload API accepts up to `120 MiB` (`STUDIO_MAX_BODY_BYTES=125829120`) across `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/avif`, `video/mp4` (strict `ftyp` `boxSize >= 16` and video-brand allowlist rejecting still-image ISOBMFF brands), `video/webm` (`webm` EBML DocType), and `video/quicktime`. Missing or generic `application/octet-stream` values are detected from the first 512 bytes; other MIME values and mismatched content types are rejected. Asset responses set `X-Content-Type-Options: nosniff` as well as private immutable cache headers.
 
 Variants and thumbnails are related to the original digest. The storage package supports those relationships, but the repository does not yet claim a complete thumbnail generation or media transformation service.
 
@@ -184,7 +184,7 @@ Large image and video bytes remain in filesystem or future object storage. Proje
 
 ## Job State and SSE
 
-Generation jobs are durable user-scoped records. The Go API currently supports creation, listing, lookup, cancellation, dispatch-plan inspection, workflow continuation planning, and explicit opt-in OpenAI-compatible image execution. Production queue execution, retries, image edits, and video remain on the compatibility runtime.
+Generation jobs are durable user-scoped records. The pure-Go `internal/production` runtime natively executes production text-to-image, image edits (`/v1/images/edits`), multi-protocol async video jobs, cancellation, SSE streaming, workflow continuation planning, and startup crash reconciliation (including `refundPending` credit reconciliation on `canceled`, `failed`, and `unknown` jobs). The root `CreationDesk` UI receives five orthogonal domain-grouped prop bundles (`sessionState`, `libraryState`, `providerState`, `onboardingState`, `deskActions`) via `src/studio/state/deskPropsContract.js`, while `internal/sqliteauth` separates `closeMu` lifecycle locking from `writeMu` serialization so concurrent WAL `readDB` (`query_only(1)`) reads never block behind SQLite writers.
 
 The event stream is:
 

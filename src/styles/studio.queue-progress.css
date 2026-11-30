@@ -1,3 +1,4 @@
+@layer workbench {
 /* Canvas generation queue and live-progress guardrails. */
 
 .canvasQueueHead {
@@ -407,3 +408,4 @@
 .canvasQueueTools { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
 .canvasQueueConcurrencySelect { height: 24px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent); border-radius: 7px; background: var(--studio-surface-strong); color: var(--studio-text); font-size: 11px; font-weight: 600; cursor: pointer; }
 .canvasQueueClearDone { height: 24px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent); border-radius: 7px; background: var(--studio-surface-soft); color: var(--studio-muted); font-size: 11px; cursor: pointer; }
+}

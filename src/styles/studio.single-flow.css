@@ -1,3 +1,4 @@
+@layer workbench {
 .singleGenerationWorkspace,
 body:has(.singleGenerationWorkspace),
 #studio-root:has(.singleGenerationWorkspace) {
@@ -1022,3 +1023,4 @@ body:has(.singleGenerationWorkspace),
 .singleRefTitleActions { display: inline-flex; align-items: center; gap: 8px; }
 .singlePngMetaBanner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-surface-soft); font-size: 12px; }
 .singlePngMetaActions { display: inline-flex; gap: 6px; }
+}

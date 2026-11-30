@@ -423,3 +423,66 @@ func TestVerifySessionAndCreditReadsStayReadOnlyConcurrent(t *testing.T) {
 		}
 	}
 }
+
+func TestStoreWALReadPoolAndNonBlockingReadsUnderWriteLock(t *testing.T) {
+	store, err := Open(StoreOptions{
+		DatabasePath:          filepath.Join(t.TempDir(), "wal-concurrent.sqlite"),
+		PasswordIterations:    100_000,
+		MinimumPasswordLength: 8,
+		BillingDefaults:       BillingSettings{CreditsEnabled: true},
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer store.Close()
+
+	if store.readDB == store.db {
+		t.Fatalf("expected dedicated readDB pool for file-backed WAL database")
+	}
+
+	user, err := store.CreateUser("wal-nonblock@example.com", "walnonblock", "strong-reader-pass-123", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	sess, err := store.Login("walnonblock", "strong-reader-pass-123", "ip:wal-nonblock")
+	if err != nil {
+		t.Fatalf("Login failed: %v", err)
+	}
+
+	// Simulate an in-flight writer holding writeMu; concurrent readDB reads must not block on writeMu.
+	store.writeMu.Lock()
+	done := make(chan error, 16)
+	for i := 0; i < 16; i++ {
+		go func() {
+			verified, vErr := store.VerifySession(sess.Token)
+			if vErr != nil {
+				done <- vErr
+				return
+			}
+			if verified.User.ID != user.ID {
+				done <- fmt.Errorf("unexpected user id %q", verified.User.ID)
+				return
+			}
+			if _, cErr := store.GetCreditSummary(user.ID); cErr != nil {
+				done <- cErr
+				return
+			}
+			done <- nil
+		}()
+	}
+
+	timeout := time.After(3 * time.Second)
+	for i := 0; i < 16; i++ {
+		select {
+		case rErr := <-done:
+			if rErr != nil {
+				store.writeMu.Unlock()
+				t.Fatalf("non-blocking read failed under write lock: %v", rErr)
+			}
+		case <-timeout:
+			store.writeMu.Unlock()
+			t.Fatalf("timed out waiting for non-blocking readDB query while writeMu held")
+		}
+	}
+	store.writeMu.Unlock()
+}

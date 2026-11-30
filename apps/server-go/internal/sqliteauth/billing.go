@@ -52,8 +52,10 @@ func (s *Store) GetCreditSummary(userID string) (CreditSummary, error) {
 	if err != nil {
 		return CreditSummary{}, err
 	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return CreditSummary{}, err
+	}
+	defer s.unlockRead()
 	var balance, earned, spent, updatedAt int64
 	err = s.reader().QueryRow(`SELECT balance, lifetime_earned, lifetime_spent, updated_at FROM credit_accounts WHERE user_id = ?`, id).
 		Scan(&balance, &earned, &spent, &updatedAt)
@@ -99,8 +101,10 @@ func (s *Store) GrantRegistrationBonus(userID string) (CreditSummary, error) {
 	if err != nil {
 		return CreditSummary{}, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return CreditSummary{}, err
+	}
+	defer s.unlockWrite()
 	if err := s.ensureAccountLocked(id); err != nil {
 		return CreditSummary{}, err
 	}
@@ -133,8 +137,10 @@ func (s *Store) ListCreditTransactions(userID string, limit int) ([]CreditTransa
 	if limit > 200 {
 		limit = 200
 	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	rows, err := s.reader().Query(`
 		SELECT id, delta, balance_after, kind, reference_id, metadata_json, created_at
 		FROM credit_transactions
@@ -208,8 +214,10 @@ func (s *Store) ReserveCredits(userID string, amount int64, referenceID string, 
 	if err != nil {
 		return DeltaResult{}, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return DeltaResult{}, err
+	}
+	defer s.unlockWrite()
 	if amount == 0 && !recordZero {
 		summary, err := s.getCreditSummaryLocked(id)
 		if err != nil {
@@ -225,8 +233,10 @@ func (s *Store) RefundCredits(userID string, amount int64, referenceID, chargeRe
 	if err != nil {
 		return CreditSummary{}, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return CreditSummary{}, err
+	}
+	defer s.unlockWrite()
 	refundAmount := amount
 	if chargeReferenceID != "" {
 		cRef, err := normalizeReference(chargeReferenceID)
@@ -284,8 +294,10 @@ func (s *Store) SettleGenerationCharge(userID, jobID string) error {
 	if err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return err
+	}
+	defer s.unlockWrite()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -318,8 +330,10 @@ func (s *Store) AttachGenerationTask(userID, jobID, taskID string) error {
 	if err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return err
+	}
+	defer s.unlockWrite()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -349,8 +363,10 @@ func (s *Store) RecordGenerationOutput(userID, jobID, output string) error {
 	if err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return err
+	}
+	defer s.unlockWrite()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -407,8 +423,10 @@ func (s *Store) AdjustCredits(userID string, amount int64, reason, referenceID s
 	if strings.TrimSpace(ref) == "" {
 		ref = "admin:" + newUUID()
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return CreditSummary{}, err
+	}
+	defer s.unlockWrite()
 	res, err := s.applyDeltaLocked(id, amount, "admin_adjustment", ref, map[string]any{"reason": note})
 	if err != nil {
 		return CreditSummary{}, err

@@ -50,6 +50,14 @@ export function FirstRunGuide({
   const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
   const dialogRef = useRef(null);
+  const platformAvailable = Boolean(
+    platformCatalog
+    && (
+      platformCatalog.status === 'loading'
+      || platformCatalog.status === 'error'
+      || (platformCatalog.status === 'ready' && platformCatalog.catalog?.creditsEnabled && platformCatalog.catalog?.providers?.length)
+    )
+  );
 
   useEffect(() => {
     if (!open) return undefined;
@@ -258,18 +266,26 @@ export function FirstRunGuide({
           <button type="button" className="firstRunClose" onClick={onClose} disabled={busy} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </header>
 
-        {step === 0 && platformCatalog ? (
+        {step === 0 ? (
           <div className="firstRunSource" role="group" aria-label={t('onboarding.sourceAria', '供应商来源')}>
             <button type="button" aria-pressed={source === 'manual'} onClick={() => { setSource('manual'); setFeedback({ type: 'error', text: '' }); }}>
               {t('onboarding.useOwnKey', '使用自己的 Key')}
             </button>
-            <button type="button" aria-pressed={source === 'platform'} onClick={() => { setSource('platform'); setFeedback({ type: 'error', text: '' }); }}>
-              {t('onboarding.usePlatformModel', '使用平台模型')}
+            <button
+              type="button"
+              disabled={!platformAvailable}
+              aria-pressed={Boolean(platformAvailable && source === 'platform')}
+              title={!platformAvailable ? t('onboarding.standaloneOnlyHint', '需连接独立服务端并启用平台目录') : undefined}
+              onClick={() => { setSource('platform'); setFeedback({ type: 'error', text: '' }); }}
+            >
+              {platformAvailable
+                ? t('onboarding.usePlatformModel', '使用平台模型')
+                : `${t('onboarding.usePlatformModel', '使用平台模型')} (${t('onboarding.standaloneOnly', '仅独立服务')})`}
             </button>
           </div>
         ) : null}
 
-        {source === 'platform' && platformCatalog ? (
+        {source === 'platform' && platformAvailable ? (
           <FirstRunPlatformChoice catalogState={platformCatalog} onSelect={onSelectPlatform} onSkip={onClose} t={t} />
         ) : step === 0 ? (
           <div className="firstRunBody">

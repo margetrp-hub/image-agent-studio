@@ -40,7 +40,17 @@ async function measure(page, name) {
       row: pick('.composerPromptRow'), input: pick('.bottomComposerInput'), textarea: pick('.bottomComposerInput textarea'),
       actions: pick('.composerActionGroup'), generate: pick('.composerGenerateAction'), optimize: pick('.composerAssistantAction'),
       params: pick('.composerParamShelf'), thread: pick('.composerThread'),
-      singleInput: pick('.singlePromptBox textarea'), singleGenerate: pick('.singleGenerateButton')
+      singleInput: pick('.singlePromptBox textarea'), singleGenerate: pick('.singleGenerateButton'),
+      topBar: (() => {
+        const el = document.querySelector('.workbenchTopControls');
+        return el ? { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth } : null;
+      })(),
+      utilityBtns: [...document.querySelectorAll('.workbenchTopUtilityBtn, .mobileMenuButton')]
+        .map((el) => {
+          const box = el.getBoundingClientRect();
+          return { className: el.className, width: box.width, height: box.height, visible: el.getClientRects().length > 0 };
+        })
+        .filter((item) => item.visible)
     };
   });
   await page.screenshot({ path: `${output}/canvas-composer-${phase}-${name}.png` });
@@ -70,6 +80,18 @@ function checkLayout(result, { folded = false } = {}) {
     assert(result.row.y - contentTop <= 20, `No blank region above prompt. ${evidence}`);
   }
   assert(result.composer.bottom <= result.viewport.height + 1 && result.composer.y >= 0, `Composer must fit viewport. ${evidence}`);
+  if (result.viewport.width <= 420 && result.topBar) {
+    assert(
+      result.topBar.scrollWidth <= result.topBar.clientWidth + 1,
+      `Mobile topbar must not horizontally overflow. ${evidence}`
+    );
+    for (const btn of result.utilityBtns || []) {
+      assert(
+        btn.width >= 35.5 && btn.height >= 35.5,
+        `Mobile topbar touch target must be >= 36px. ${JSON.stringify(btn)}`
+      );
+    }
+  }
 }
 
 let browser;

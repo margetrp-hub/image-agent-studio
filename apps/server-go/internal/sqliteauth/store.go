@@ -117,7 +117,9 @@ type Store struct {
 	loginLimiter          *FailureLimiter
 	dummyPasswordHash     []byte
 	dummyPasswordSalt     []byte
-	mu                    sync.RWMutex
+	closeMu               sync.RWMutex
+	closed                bool
+	writeMu               sync.Mutex
 }
 
 func Open(opts StoreOptions) (*Store, error) {
@@ -260,10 +262,47 @@ func (s *Store) reader() *sql.DB {
 	return nil
 }
 
+func (s *Store) lockWrite() error {
+	s.closeMu.RLock()
+	if s.closed || s.db == nil {
+		s.closeMu.RUnlock()
+		return newAuthError("STORE_CLOSED", "Auth database is closed.", http.StatusServiceUnavailable)
+	}
+	s.writeMu.Lock()
+	return nil
+}
+
+func (s *Store) unlockWrite() {
+	s.writeMu.Unlock()
+	s.closeMu.RUnlock()
+}
+
+func (s *Store) lockRead() error {
+	s.closeMu.RLock()
+	if s.closed || s.db == nil {
+		s.closeMu.RUnlock()
+		return newAuthError("STORE_CLOSED", "Auth database is closed.", http.StatusServiceUnavailable)
+	}
+	return nil
+}
+
+func (s *Store) unlockRead() {
+	s.closeMu.RUnlock()
+}
+
 func (s *Store) Close() error {
 	if s == nil {
 		return nil
 	}
+	s.closeMu.Lock()
+	defer s.closeMu.Unlock()
+	if s.closed {
+		return nil
+	}
+	s.closed = true
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+
 	var firstErr error
 	if s.readDB != nil && s.readDB != s.db {
 		if err := s.readDB.Close(); err != nil {
@@ -279,9 +318,13 @@ func (s *Store) Close() error {
 }
 
 func (s *Store) Ping(ctx context.Context) error {
-	if s == nil || s.db == nil {
+	if s == nil {
 		return errors.New("auth database not initialized")
 	}
+	if err := s.lockRead(); err != nil {
+		return err
+	}
+	defer s.unlockRead()
 	if ctx == nil {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(context.Background(), time.Second)

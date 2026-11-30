@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
 import { buildDeskPanelProps } from './useDeskPanelProps.js';
+import { CREATION_DESK_PROP_GROUPS, buildCreationDeskProps, unpackCreationDeskProps } from '../state/deskPropsContract.js';
 
 const require = createRequire(import.meta.url);
 const React = (await import(pathToFileURL(fs.realpathSync.native(require.resolve('react'))).href)).default;
@@ -100,6 +101,74 @@ function createFixture() {
     derived
   });
 }
+
+test('buildCreationDeskProps enforces 5 orthogonal top-level domain groups and lossless unpack round-trip', () => {
+  const noop = () => {};
+  const t = (_k, fallback) => fallback || _k;
+  const grouped = buildCreationDeskProps({
+    sessionState: {
+      sessionId: 'sess-1',
+      activeWorkspace: 'image',
+      remoteSession: null,
+      remoteSessionReady: true,
+      persistenceKey: 'pk-1',
+      sessionSnapshot: null,
+      promptPresets: [],
+      focusSignal: 2,
+      language: 'en-US',
+      t
+    },
+    libraryState: {
+      selectedCase: { id: 'case-1' },
+      selectedHistory: null,
+      appendTemplateRequest: { id: 'req-1' }
+    },
+    providerState: {
+      apiKey: 'sk-demo',
+      client: { kind: 'client' },
+      assistantClient: null,
+      assistantProviderSettings: {},
+      providerSettings: { providerId: 'openai' },
+      providerProfiles: [{ id: 'p1' }],
+      activeProviderProfileId: 'p1',
+      modelOptions: ['gpt-image-2'],
+      modelsStatus: 'ready',
+      usageSummary: { total: 5 },
+      isAuthenticated: true,
+      canClientGenerationFallback: true
+    },
+    onboardingState: {
+      firstRunRequest: { id: 'first-1' }
+    },
+    deskActions: {
+      onResolveCase: noop,
+      onProviderChange: noop,
+      onSelectProvider: noop,
+      onRequireLogin: noop,
+      onOpenSettings: noop,
+      onOpenMissingConnection: noop,
+      onProfileRefresh: noop,
+      onHistoryAdd: noop,
+      onSessionSnapshot: noop,
+      onAppendTemplateConsumed: noop,
+      onOpenWorkspace: noop,
+      onFirstRunRequestConsumed: noop,
+      onShareResult: noop,
+      onOpenMobileRail: noop
+    }
+  });
+  assert.deepEqual(Object.keys(grouped), [...CREATION_DESK_PROP_GROUPS]);
+  const flat = unpackCreationDeskProps(grouped);
+  assert.equal(flat.sessionId, 'sess-1');
+  assert.equal(flat.selectedCase.id, 'case-1');
+  assert.equal(flat.apiKey, 'sk-demo');
+  assert.equal(flat.firstRunRequest.id, 'first-1');
+  assert.equal(flat.onOpenSettings, noop);
+  assert.equal(flat.focusSignal, 2);
+  assert.equal(flat.canClientGenerationFallback, true);
+  assert.equal(flat.language, 'en-US');
+  assert.equal(flat.t, t);
+});
 
 test('buildDeskPanelProps enforces strictly domain-grouped props on all 5 core panels without flat leakage', () => {
   const bundle = createFixture();

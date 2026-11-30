@@ -37,22 +37,36 @@ If Go is not installed on your machine, `npm run dev:local` automatically falls 
 Before submitting a Pull Request, verify your changes locally. For rapid iteration, start with the **fast checks (no Chromium required)**:
 
 ```bash
-# 1. Go server & desktop tests + static analysis + headless desktop smoke
+# 1. Go server (17 tested packages) & desktop (5 tested packages) tests + static analysis + headless desktop smoke
 cd apps/server-go && go test -count=1 ./... && go vet ./...
 cd ../desktop-go && go test -count=1 ./... && go vet ./...
 # Optional: package and verify Windows desktop executable headlessly without launching WebView2 UI
 npm run package:desktop:go -- --windows-only --headless-check
 
-# 2. Fast headless checks (no browser download needed, finishes in ~3s)
+# 2. Fast headless checks (no browser download needed)
 npm run help         # Print categorized developer & ops command cheat sheet
-npm test             # Run frontend unit tests (alias of check:unit)
-npm run check:fast   # Build + studio-build + AST/i18n/CSS/UI/contracts + unit tests
+npm test             # Run 51 frontend & ops unit tests (alias of check:unit)
+npm run check:fast   # Build + studio-build + 155-file AST + i18n/CSS/UI/contracts + unit tests
 npm run check:docker # Validate Docker Compose config & Nginx security headers
 
 # 3. Full pre-release browser & persistence suite
 # Requires Playwright Chromium (install once via `npx playwright install --with-deps chromium`)
 npm run check:local
 ```
+
+## Good First Issues & Starter Areas
+
+Looking for an approachable first contribution? Start here:
+
+- **Starter prompt presets & i18n copy (`src/studio/providers/presets.js`, `src/studio/i18n.js`)**: Improve English/Chinese phrasing or add curated starter prompts (`npm run check:i18n` validates 100% key symmetry automatically).
+- **Provider adapter metadata (`docs/adapters/README.md`)**: Document or extend capability defaults for emerging OpenAI-compatible or video relays (`npm run check:providers` verifies contracts).
+- **Component CSS token cleanup (`docs/CSS-ARCHITECTURE.md`)**: Replace legacy overrides inside `@layer workbench` with semantic `--studio-*` tokens (`npm run check:css` verifies zero unlayered leaks).
+
+## Windows Edge WebView2 Troubleshooting
+
+- **Missing WebView2 Runtime**: Windows 11 includes Edge WebView2 by default; on clean Windows 10 VMs, install the Evergreen WebView2 Runtime before launching `Image-Agent-Studio-Desktop.exe`.
+- **`DataDir` Single-Instance Lock**: Only one desktop instance can own a given `data/` folder at a time (`Local\ImageAgentStudio_<hash16>` mutex + `.desktop-instance.pid`). Close any existing window or point `--data-dir` / a second portable folder elsewhere.
+- **Headless CI / VM Verification**: On headless servers without a GPU session, run `npm run package:desktop:go -- --windows-only --headless-check` (invokes `--headless-check` to test the embedded frontend and config load safely).
 
 ## Coding & Documentation Guidelines
 

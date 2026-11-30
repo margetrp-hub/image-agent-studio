@@ -28,13 +28,19 @@ jobs:
     steps:
       - name: Resolve unified tag and checkout ref
         id: resolve
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TARGET_TAG="${{ github.ref_name }}"
             CHECKOUT_REF="${{ github.sha }}"
-          elif [[ -n "${{ inputs.tag }}" ]]; then
-            TARGET_TAG="${{ inputs.tag }}"
-            CHECKOUT_REF="refs/tags/${{ inputs.tag }}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            if [[ ! "${INPUT_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Invalid release tag format: ${INPUT_TAG}"
+              exit 1
+            fi
+            TARGET_TAG="${INPUT_TAG}"
+            CHECKOUT_REF="refs/tags/${INPUT_TAG}"
           else
             TARGET_TAG=""
             CHECKOUT_REF="${{ github.sha }}"

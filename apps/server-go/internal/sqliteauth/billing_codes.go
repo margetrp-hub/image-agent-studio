@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -131,8 +132,10 @@ type BillingStats struct {
 }
 
 func (s *Store) GetBillingSettings() BillingSettings {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return s.billingDefaults
+	}
+	defer s.unlockRead()
 	return s.getBillingSettingsFromDB(s.reader())
 }
 
@@ -144,12 +147,14 @@ func (s *Store) getBillingSettingsFromDB(q *sql.DB) BillingSettings {
 	settings := s.billingDefaults
 	rows, err := q.Query(`SELECT key, value FROM studio_settings`)
 	if err != nil {
+		slog.Warn("failed to query studio_settings; using billing defaults", "error", err)
 		return settings
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var k, raw string
 		if err := rows.Scan(&k, &raw); err != nil {
+			slog.Warn("failed to scan studio_settings row", "error", err)
 			continue
 		}
 		switch k {
@@ -175,12 +180,17 @@ func (s *Store) getBillingSettingsFromDB(q *sql.DB) BillingSettings {
 			_ = json.Unmarshal([]byte(raw), &settings.RechargeShopURL)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		slog.Warn("failed iterating studio_settings rows", "error", err)
+	}
 	return normalizeBillingSettings(settings)
 }
 
 func (s *Store) UpdateBillingSettings(patch map[string]any, actorUserID string) (BillingSettings, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return BillingSettings{}, err
+	}
+	defer s.unlockWrite()
 	current := s.getBillingSettingsLocked()
 	next := current
 	if v, ok := patch["creditsEnabled"].(bool); ok {
@@ -282,8 +292,10 @@ func (s *Store) CreateCreditCode(amount int64, code, expiresAt, note, actorUserI
 	nowTS := s.now()
 	mask := maskCreditCode(normCode)
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return CreditCode{}, err
+	}
+	defer s.unlockWrite()
 	var expVal any
 	if expiryMS != nil {
 		expVal = *expiryMS
@@ -322,8 +334,10 @@ func (s *Store) ListCreditCodes(limit int) ([]CreditCode, error) {
 	if limit > 500 {
 		limit = 500
 	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return nil, err
+	}
+	defer s.unlockRead()
 	rows, err := s.reader().Query(`
 		SELECT id, code_mask, amount, note, active, expires_at, redeemed_by, redeemed_at, created_at
 		FROM credit_codes
@@ -372,9 +386,11 @@ func (s *Store) DisableCreditCode(codeID string) (*CreditCode, error) {
 	if id == "" {
 		return nil, newAuthError("CREDIT_CODE_REQUIRED", "A CDK id is required.", http.StatusBadRequest)
 	}
-	s.mu.Lock()
+	if err := s.lockWrite(); err != nil {
+		return nil, err
+	}
 	res, err := s.db.Exec(`UPDATE credit_codes SET active = 0 WHERE id = ? AND redeemed_at IS NULL`, id)
-	s.mu.Unlock()
+	s.unlockWrite()
 	if err != nil {
 		return nil, err
 	}
@@ -407,8 +423,10 @@ func (s *Store) RedeemCreditCode(userID, code string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	if err := s.lockWrite(); err != nil {
+		return nil, err
+	}
+	defer s.unlockWrite()
 	if err := s.ensureAccountLocked(id); err != nil {
 		return nil, err
 	}
@@ -475,8 +493,10 @@ func (s *Store) RedeemCreditCode(userID, code string) (map[string]any, error) {
 }
 
 func (s *Store) GetBillingStats() (BillingStats, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	if err := s.lockRead(); err != nil {
+		return BillingStats{}, err
+	}
+	defer s.unlockRead()
 	var stats BillingStats
 	reader := s.reader()
 	_ = reader.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&stats.Users)

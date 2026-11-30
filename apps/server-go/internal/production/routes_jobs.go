@@ -47,6 +47,7 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 		if err != nil {
 			return true, err
 		}
+		// Per-user concurrency isolation is already acquired by routeAPI in server.go (userLocks.Acquire) for non-stream/non-cancel generation-jobs requests.
 		jobs, err := s.store.ReadJobs(auth.UserDir)
 		if err != nil {
 			return true, err

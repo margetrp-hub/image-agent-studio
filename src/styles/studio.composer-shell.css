@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.composer-final-guards.css === */
 /* Absolute last expanded composer guard: large dialog panel with a vertical action rail. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
@@ -1312,4 +1313,5 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveActions .composerRetryAction span {
     display: none !important;
   }
+}
 }

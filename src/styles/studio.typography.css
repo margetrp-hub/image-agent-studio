@@ -1,3 +1,4 @@
+@layer workbench {
 /* Atelier Slate typography: crisp CJK/Latin balance with tabular numeric alignment. */
 :root {
   --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -36,4 +37,5 @@ body textarea,
 
 .studioLayout :is(small, em, span, strong) {
   font-variant-numeric: tabular-nums;
+}
 }

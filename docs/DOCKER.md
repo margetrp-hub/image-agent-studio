@@ -10,7 +10,27 @@ Image Agent Studio supports two official Docker layouts:
 ## 1. All-in-One Go Quickstart (Recommended for Personal / Small Teams)
 
 ```bash
+# Compose quickstart (from repo)
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
+
+# Or zero-build GHCR run (hardened container, local loopback)
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
+```
+
+**Windows PowerShell** (GHCR `standalone` multi-user example):
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
 - Default URL: `http://localhost:8080/studio/`
@@ -72,9 +92,11 @@ npm run check:docker
 # End-to-end container smoke (builds & tests container persistence across restarts)
 npm run smoke:docker
 
-# Production self-check and backup-first upgrade helper
+# Production self-check and backup-first upgrade helper (append :quickstart when targeting deploy/quickstart)
 npm run ops:self-check
 npm run ops:upgrade
+npm run ops:self-check:quickstart
+npm run ops:upgrade:quickstart
 
 # Explicit flags when running air-gapped or pre-backed-up upgrades
 STUDIO_SKIP_BACKUP=true STUDIO_SKIP_PULL=true npm run ops:upgrade

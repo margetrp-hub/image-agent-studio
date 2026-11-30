@@ -27,6 +27,7 @@ const expectedCssImports = [
 const lazyCssImports = [
   './styles/studio.provider-settings.css',
   './styles/studio.provider-library.css',
+  './styles/studio.gallery-workspace-base.css',
   './styles/studio.gallery-cards.css',
   './styles/studio.gallery-filters.css',
   './styles/studio.prompt-lightbox.css',
@@ -48,7 +49,11 @@ const cssBudgets = {
     important: 0
   },
   'src/studio.css': {
-    lines: 1960,
+    lines: 1690,
+    important: 0
+  },
+  'src/styles/studio.gallery-workspace-base.css': {
+    lines: 325,
     important: 0
   },
   'src/styles/studio.polish-legacy.css': {
@@ -76,7 +81,7 @@ const cssBudgets = {
     important: 26
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1345,
+    lines: 1365,
     important: 26
   },
   'src/styles/studio.composer-conversation.css': {
@@ -136,7 +141,7 @@ const cssBudgets = {
     important: 252
   },
   'src/styles/studio.workstation-shell.css': {
-    lines: 948,
+    lines: 960,
     important: 52
   },
   'src/styles/studio.composer-state-polish.css': {
@@ -144,7 +149,7 @@ const cssBudgets = {
     important: 89
   },
   'src/styles/studio.apple-refinement.css': {
-    lines: 865,
+    lines: 925,
     important: 154
   },
   'src/styles/studio.workflow-board.css': {
@@ -152,7 +157,7 @@ const cssBudgets = {
     important: 7
   },
   'src/styles/studio.typography.css': {
-    lines: 42,
+    lines: 48,
     important: 0
   },
   'src/styles/studio.single-flow.css': {
@@ -207,14 +212,119 @@ const cssImports = Array.from(entryBody.matchAll(/import\s+['"](.+?\.css)['"];?/
 const baseImportIndex = cssImports.indexOf('./studio.css');
 const failures = [];
 
+function inspectTopLevelCssLayers(body) {
+  let i = 0;
+  let line = 1;
+  let depth = 0;
+  let prelude = '';
+  let preludeLine = 1;
+  const usedLayers = new Set();
+  const unlayeredSamples = [];
+
+  while (i < body.length) {
+    const ch = body[i];
+    if (ch === '\n') {
+      line++;
+      if (depth === 0 && prelude) prelude += ' ';
+      i++;
+      continue;
+    }
+    if (ch === '/' && body[i + 1] === '*') {
+      const end = body.indexOf('*/', i + 2);
+      const comment = end === -1 ? body.slice(i) : body.slice(i, end + 2);
+      line += countMatches(comment, /\n/g);
+      i = end === -1 ? body.length : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const q = ch;
+      let j = i + 1;
+      while (j < body.length) {
+        if (body[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (body[j] === '\n') line++;
+        if (body[j] === q) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      if (depth === 0) prelude += body.slice(i, j);
+      i = j;
+      continue;
+    }
+    if (ch === '{') {
+      if (depth === 0) {
+        const clean = prelude.trim();
+        const layerMatch = clean.match(/^@layer(?:\s+([a-zA-Z0-9_-]+))?$/);
+        if (layerMatch) {
+          if (layerMatch[1]) usedLayers.add(layerMatch[1]);
+        } else {
+          unlayeredSamples.push(`line ${preludeLine}: ${clean.slice(0, 64)}`);
+        }
+        prelude = '';
+      }
+      depth++;
+      i++;
+      continue;
+    }
+    if (ch === '}') {
+      depth = Math.max(0, depth - 1);
+      i++;
+      continue;
+    }
+    if (ch === ';' && depth === 0) {
+      const clean = prelude.trim();
+      const declMatch = clean.match(/^@layer\s+([a-zA-Z0-9_,\s-]+)$/);
+      if (declMatch) {
+        declMatch[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((name) => usedLayers.add(name));
+      } else if (clean) {
+        unlayeredSamples.push(`line ${preludeLine}: ${clean.slice(0, 64)};`);
+      }
+      prelude = '';
+      i++;
+      continue;
+    }
+    if (depth === 0) {
+      if (!prelude && !/\s/.test(ch)) {
+        preludeLine = line;
+      }
+      if (prelude || !/\s/.test(ch)) {
+        prelude += ch;
+      }
+    }
+    i++;
+  }
+
+  return { usedLayers: Array.from(usedLayers), unlayeredSamples };
+}
+
+const declaredLayers = ['mobile-canvas-composer', 'tokens', 'base', 'components', 'utilities', 'workbench'];
+const declaredLayerHeader = `@layer ${declaredLayers.join(', ')};`;
 const entryCss = readText('src/studio.css');
-if (!entryCss.includes('@layer tokens, base, components, utilities;')) {
-  failures.push('src/studio.css must declare @layer tokens, base, components, utilities;.');
+if (!entryCss.includes(declaredLayerHeader)) {
+  failures.push(`src/studio.css must declare ${declaredLayerHeader}`);
 }
 for (const layerName of ['tokens', 'base', 'components', 'utilities']) {
   const m = entryCss.match(new RegExp(`@layer\\s+${layerName}\\s*\\{([\\s\\S]*?)\\n\\}`));
   if (!m || !m[1].trim()) {
     failures.push(`src/studio.css must populate @layer ${layerName}.`);
+  }
+}
+
+for (const expectedImport of expectedCssImports) {
+  const relFile = expectedImport === './studio.css' ? 'src/studio.css' : `src/${expectedImport.slice(2)}`;
+  if (!fs.existsSync(path.join(root, relFile))) continue;
+  const inspection = inspectTopLevelCssLayers(readText(relFile));
+  if (inspection.unlayeredSamples.length > 0) {
+    failures.push(`${relFile} contains top-level unlayered CSS rules (${inspection.unlayeredSamples.slice(0, 3).join('; ')}). Wrap every entry stylesheet rule inside a declared @layer.`);
+  }
+  for (const usedLayer of inspection.usedLayers) {
+    if (!declaredLayers.includes(usedLayer)) {
+      failures.push(`${relFile} uses undeclared @layer "${usedLayer}". Register it in src/studio.css header.`);
+    }
   }
 }
 

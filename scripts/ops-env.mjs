@@ -11,8 +11,27 @@ export function parseEnvFile(body) {
     if (eqIndex <= 0) continue;
     const key = normalized.slice(0, eqIndex).trim();
     let value = normalized.slice(eqIndex + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
+    if (value.startsWith('"') || value.startsWith("'")) {
+      const quote = value[0];
+      let endIdx = -1;
+      for (let i = 1; i < value.length; i += 1) {
+        if (value[i] === '\\' && quote === '"') {
+          i += 1;
+          continue;
+        }
+        if (value[i] === quote) {
+          endIdx = i;
+          break;
+        }
+      }
+      if (endIdx !== -1) {
+        const inner = value.slice(1, endIdx);
+        value = quote === '"' ? inner.replace(/\\"/g, '"').replace(/\\\\/g, '\\') : inner;
+      } else {
+        value = value.slice(1);
+      }
+    } else {
+      value = value.replace(/\s+#.*$/, '').trim();
     }
     if (key) result[key] = value;
   }

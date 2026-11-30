@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.composer-codex.css === */
 /* Final Codex-style composer layer.
    The older composer styles still exist, so this file scopes the new surface
@@ -1893,4 +1894,5 @@
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded:has(.composerParamShelf.isExpanded) .composerParamShelf.isExpanded .composerParamField select {
     font-size: 11px !important;
   }
+}
 }

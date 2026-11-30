@@ -64,7 +64,12 @@ export function BottomComposerPanel({
           <div className="composerSessionIdentity">
             <span className="composerSessionIcon"><Sparkles size={17} /></span>
             <div className="composerPanelTitle">
-              <strong>{t('composer.conversation', '创作会话')}</strong>
+              <strong>
+                {t('composer.conversation', '创作会话')}
+                {selectedCanvasNode ? (
+                  <b className="composerBranchBadge">{t('composer.branchMode', '节点续写')}</b>
+                ) : null}
+              </strong>
               <span>
                 {selectedCanvasNode
                   ? t('composer.selected', '基于画布 #{index}', { index: selectedCanvasNode.canvasIndex || '' })

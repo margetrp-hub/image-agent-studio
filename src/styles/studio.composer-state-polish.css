@@ -1,4 +1,4 @@
-
+@layer workbench {
 /* Final compact composer state. Keep this small: it ships in the entry CSS. */
 .studioLayout {
   --studio-left-rail-width: 244px;
@@ -728,4 +728,5 @@ html[lang="en"] .creationDesk.paramRailCollapsed .paramRailHead::after {
 
 .singleGenerationWorkspace .singleActionBar {
   margin-top: auto;
+}
 }

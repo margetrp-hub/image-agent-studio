@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.polish-reference-chat.css === */
 ﻿/* UI polish pass: reference rail and chat readability. Queue styles live in styles/studio.queue-progress.css. */
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
@@ -1113,29 +1114,6 @@ label span,
   .deskPanel {
     max-height: none;
   }
-
-  .galleryWorkspacePanel {
-    padding: 18px;
-  }
-
-  .galleryWorkspaceHead {
-    display: grid;
-  }
-
-  .galleryWorkspaceActions,
-  .galleryWorkspaceToolbar {
-    justify-content: flex-start;
-  }
-
-  .historyGalleryGrid,
-  .inspirationCanvasGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .galleryLicenseLine {
-    grid-template-columns: 1fr;
-    border-radius: 10px;
-  }
 }
 
 /* === merged from studio.polish-prompt-first.css === */
@@ -1907,4 +1885,5 @@ html[lang="en"] .bottomComposerBar::before {
 .bottomComposerBar span,
 .creationDesk .bottomComposerBar span {
   color: var(--studio-text);
+}
 }

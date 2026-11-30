@@ -393,6 +393,7 @@ export const dictionaries = {
     },
     context: {
       title: '创作上下文',
+      maskEdits: '蒙版与局部重绘',
       prompt: '提示词',
       promptEmpty: '空',
       promptEmptyTitle: '还没有提示词',
@@ -413,6 +414,7 @@ export const dictionaries = {
       openConversationHint: '继续输入提示词、优化或生成',
       copy: '复制',
       title: '把想法说出来，先整理，再生成',
+      branchMode: '节点续写',
       selected: '基于画布 #{index}',
       defaultTitle: '提示词优化与生成',
       historyMessages: '历史消息',
@@ -794,6 +796,8 @@ export const dictionaries = {
       sourceAria: '供应商来源',
       useOwnKey: '使用自己的 Key',
       usePlatformModel: '使用平台模型',
+      standaloneOnly: '仅独立服务',
+      standaloneOnlyHint: '需连接独立服务端并启用平台目录',
       connectTitle: '连接图片供应商',
       promptTitle: '描述第一张图片',
       urlInvalid: '请输入有效的 HTTP(S) 接口地址。',
@@ -1267,7 +1271,9 @@ export const dictionaries = {
       hintReversePrompt: '使用多模态视觉识别生成可编辑提示词',
       hintCompare: '拖拽滑块对比原图与最新生成图',
       hintToggleFlow: '当前为快捷切换视图流',
-      hintClearCompleted: '仅移除已完成、已取消或失败项'
+      hintClearCompleted: '仅移除已完成、已取消或失败项',
+      stateOn: '已开启',
+      stateOff: '已关闭'
     },
     compare: {
       title: '前后对比',
@@ -1668,6 +1674,7 @@ export const dictionaries = {
     },
     context: {
       title: 'Creation context',
+      maskEdits: 'Mask & inpaint',
       prompt: 'Prompt',
       promptEmpty: 'Empty',
       promptEmptyTitle: 'No prompt yet',
@@ -1688,6 +1695,7 @@ export const dictionaries = {
       openConversationHint: 'Continue prompting, refining, or generating',
       copy: 'Copy',
       title: 'Describe it, refine it, then generate',
+      branchMode: 'Canvas branch',
       selected: 'Based on canvas #{index}',
       defaultTitle: 'Prompt refinement and generation',
       historyMessages: 'History',
@@ -2069,6 +2077,8 @@ export const dictionaries = {
       sourceAria: 'Provider source',
       useOwnKey: 'Use my own API key',
       usePlatformModel: 'Use platform models',
+      standaloneOnly: 'Standalone',
+      standaloneOnlyHint: 'Requires Standalone server with platform catalog',
       connectTitle: 'Connect an image provider',
       promptTitle: 'Describe your first image',
       urlInvalid: 'Enter a valid HTTP(S) API URL.',
@@ -2542,7 +2552,9 @@ export const dictionaries = {
       hintReversePrompt: 'Use vision model to extract prompt from reference',
       hintCompare: 'Compare reference/source image against latest output',
       hintToggleFlow: 'Switch between Single generation and Canvas',
-      hintClearCompleted: 'Remove done, canceled, or failed queue items'
+      hintClearCompleted: 'Remove done, canceled, or failed queue items',
+      stateOn: 'Enabled',
+      stateOff: 'Disabled'
     },
     compare: {
       title: 'Compare before & after',

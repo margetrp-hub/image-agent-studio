@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.workstation-shell.css === */
 /* Workstation shell: final layout boundaries for canvas, references, and composer. */
 .studioLayout {
@@ -899,13 +900,15 @@
 }
 
 :root[data-theme="dark"] .studioLayout .creationDesk {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 7%, transparent), transparent 34%), rgba(11, 18, 30, 0.92);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 6%, transparent), transparent 34%),
+    color-mix(in srgb, var(--studio-bg) 94%, #000);
 }
 
 :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel,
 :root[data-theme="dark"] .studioLayout .creationDesk.referencesOpen.composerOpen .bottomComposerBar.codexComposerPanel,
 :root[data-theme="dark"] .studioLayout .creationDesk .referenceSidePanel.isOpen {
-  background: rgba(15, 23, 42, 0.78) !important;
+  background: color-mix(in srgb, var(--studio-surface-strong) 86%, transparent) !important;
 }
 
 @media (max-width: 860px) {
@@ -940,4 +943,5 @@
 .studioLayout .creationDesk.singleFlowMode .workPreview.infiniteCanvas { inset: 0 !important; overflow: auto; cursor: default; touch-action: auto; user-select: text; background: var(--studio-bg) !important; }
 .studioLayout .creationDesk.singleFlowMode :is(.referenceSidePanel,.paramRail,.bottomComposerBar,.bottomComposerToggle),.studioLayout .creationDesk.singleFlowMode>:is(.routeStrip,.controlGrid,.billingStrip,.deskActions,.resultStage,.collapsedWorkbenchBlock,.statusLine){display:none!important}
 .studioLayout .creationDesk.singleFlowMode.singleFlowMode :is(.referenceSidePanel.referenceSidePanel,.paramRail.paramRail,.bottomComposerBar.bottomComposerBar,.bottomComposerToggle.bottomComposerToggle){display:none!important}
-.studioLayout .canvasLinks .canvasLinkPath{stroke-width:1.05;stroke-dasharray:none;opacity:.46;filter:none;animation:none}.studioLayout .canvasLinks .canvasLinkGroup:is(.active,.direct) .canvasLinkPath{stroke-width:1.45;opacity:.78}.studioLayout .canvasLinks .canvasLinkPreview{stroke-width:1.35;opacity:.72;filter:none}.studioLayout .canvasLinks .canvasLinkJoint{r:2.4;stroke-width:1;opacity:.44;filter:none}.studioLayout .canvasLinks .canvasLinkLabel{opacity:0}.studioLayout .canvasLinks .canvasLinkGroup.active .canvasLinkLabel{opacity:.56}
+.studioLayout .canvasLinks .canvasLinkPath{stroke-width:1.25;stroke-dasharray:6 6;opacity:.58;filter:none;animation:none}.studioLayout .canvasLinks .canvasLinkGroup:is(.active,.direct) .canvasLinkPath{stroke-width:1.65;stroke-dasharray:8 6;opacity:.88;animation:canvasLinkDash 14s linear infinite}@media (prefers-reduced-motion:reduce){.studioLayout .canvasLinks .canvasLinkGroup:is(.active,.direct) .canvasLinkPath{animation:none}}.studioLayout .canvasLinks .canvasLinkPreview{stroke-width:1.35;opacity:.72;filter:none}.studioLayout .canvasLinks .canvasLinkJoint{r:2.4;stroke-width:1;opacity:.44;filter:none}.studioLayout .canvasLinks .canvasLinkLabel{opacity:0}.studioLayout .canvasLinks .canvasLinkGroup.active .canvasLinkLabel{opacity:.88}
+}

@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.composer-compact-shell.css === */
 
 .creationDesk:not(.composerOpen) .bottomComposerToggle,
@@ -3381,4 +3382,5 @@
     min-height: 36px;
     border-radius: var(--studio-radius-control, 9px);
   }
+}
 }

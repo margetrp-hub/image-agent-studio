@@ -1,6 +1,11 @@
 # 3 分钟新手极简上手指南
 
-Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。根据你的使用方式任选其一即可，最快 **30 秒** 启动：
+Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。
+
+### 2 问极简决策树
+
+1. **平时使用 Docker 吗？** 不用 → **方式一（Windows 纯 Go 桌面绿包）**；用 → 看第 2 问。
+2. **需要独立账号与积分后台吗？** 不需要（或接现有 Sub2API/NewAPI）→ **方式二（单容器 `local`）** 或 **方式四（网关模式）**；需要 → 在方式二追加 `-e STUDIO_AUTH_MODE=standalone` 后访问 `/studio/admin.html`。
 
 ---
 
@@ -26,11 +31,27 @@ Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 只需 1 个轻量容器，同时托管前端静态页面、API 与 SQLite 数据卷，无需手写 Nginx 配置：
 
 ```bash
-# 方式 A：直接拉取 GHCR 官方多架构预构建镜像（免本地编译，最快启动）
-docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest
+# 方式 A：直接拉取 GHCR 官方多架构预构建镜像（免本地编译，带只读/降权安全加固）
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 
-# 方式 B：使用源码 Compose 构建并启动
+# 方式 B：使用源码 Compose 构建并启动（配套运维：npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart）
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
+```
+
+Windows PowerShell 免编译多用户站示例：
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
 打开浏览器访问：

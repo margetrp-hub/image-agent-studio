@@ -32,13 +32,14 @@ export function buildDeskPaletteCommands({
   clearCompletedQueueTasks,
   t
 }) {
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
   return [
     {
       id: 'cmd-generate',
       label: t('commandPalette.actionGenerate', '立即执行生成'),
       hint: t('commandPalette.hintGenerate', '使用当前提示词与参数开始生图'),
       group: t('commandPalette.groupActions', '操作'),
-      shortcut: 'Ctrl+Enter',
+      shortcut: isMac ? '⌘↵' : 'Ctrl+Enter',
       icon: Sparkles,
       disabled: generationActionDisabled,
       run: () => handleGenerateAction()
@@ -75,7 +76,7 @@ export function buildDeskPaletteCommands({
       label: t('commandPalette.actionToggleFlow', '切换单图 / 自由画布视图'),
       hint: t('commandPalette.hintToggleFlow', '当前为快捷切换视图流'),
       group: t('commandPalette.groupNavigation', '导航'),
-      shortcut: 'Ctrl+Shift+L',
+      shortcut: isMac ? '⌘⇧L' : 'Ctrl+Shift+L',
       icon: LayoutList,
       run: () => switchWorkflowMode(workspaceFlowMode === 'single' ? 'canvas' : 'single')
     },
@@ -103,7 +104,7 @@ export function buildDeskPaletteCommands({
     {
       id: 'cmd-skip-confirm',
       label: t('commandPalette.actionToggleSkipConfirm', '切换：单次生成免逐次确认弹窗'),
-      hint: skipSingleConfirm ? 'ON' : 'OFF',
+      hint: skipSingleConfirm ? t('commandPalette.stateOn', '已开启') : t('commandPalette.stateOff', '已关闭'),
       group: t('commandPalette.groupSettings', '设置'),
       icon: SlidersHorizontal,
       run: () => setSkipSingleConfirm((value) => !value)

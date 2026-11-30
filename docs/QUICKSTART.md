@@ -2,7 +2,10 @@
 
 Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
 
-Pick the setup that fits you best (takes 30 seconds to 3 minutes):
+### 2-Question Quick Picker
+
+1. **Do you use Docker?** No → **Option 1 (Windows Desktop `.zip`)**. Yes → Question 2.
+2. **Do you need built-in multi-user accounts & credit ledgers?** No → **Option 2 (`local` single-container)** or **Option 4 (existing Sub2API/NewAPI relay)**. Yes → add `-e STUDIO_AUTH_MODE=standalone` in Option 2 and open `/studio/admin.html`.
 
 ---
 
@@ -31,11 +34,27 @@ Ideal for creators running locally without Docker or terminal setup:
 One lightweight container (`studio-go-allinone`) bundling the compiled frontend, Go server, and persistent SQLite volume — no Nginx configuration required:
 
 ```bash
-# Option A: Pull prebuilt multi-arch image from GHCR (zero local build)
-docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest
+# Option A: Pull prebuilt multi-arch image from GHCR (zero local build, hardened rootfs)
+docker run -d --name image-agent-studio \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 
-# Option B: Build & run locally with Docker Compose
+# Option B: Build & run locally with Docker Compose (ops helpers: npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart)
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
+```
+
+For Windows PowerShell (`standalone` multi-user example without local build):
+
+```powershell
+$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+docker run -d --name image-agent-studio `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
 Open in your browser:

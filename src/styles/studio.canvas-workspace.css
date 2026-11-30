@@ -1,3 +1,4 @@
+@layer workbench {
 /* Canvas-first working page: actions live in the bottom conversation bar. */
 
 .workPreview {
@@ -2103,4 +2104,5 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   font-size: 10px;
   line-height: 1.25;
   text-align: left;
+}
 }

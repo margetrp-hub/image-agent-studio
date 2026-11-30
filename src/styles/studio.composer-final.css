@@ -1,3 +1,4 @@
+@layer workbench {
 /* === merged from studio.composer-final-base.css === */
 
 .creationDesk.composerOpen .composerReferenceStrip {
@@ -3213,4 +3214,5 @@
     height: calc(100% - 8px) !important;
     max-height: calc(100% - 8px) !important;
   }
+}
 }

@@ -117,6 +117,7 @@
   }
 }
 
+@layer workbench {
 /* === merged from studio.canvas-composer-refinement.css === */
 /* Canvas mode keeps the conversation surface focused on input. */
 .studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer {
@@ -668,69 +669,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
     max-height: min(380px, calc(100dvh - 20px)) !important;
     grid-template-rows: 42px 108px minmax(118px, auto) !important;
   }
-
-  .studioLayout .creationDesk .workbenchTopControls {
-    position: sticky !important;
-    top: 0;
-    flex: 0 0 52px;
-    height: 52px;
-    min-height: 52px;
-    padding: 0 8px !important;
-    justify-content: space-between;
-    gap: 4px !important;
-    overflow: hidden;
-  }
-
-  .studioLayout .creationDesk .workbenchTopLeft {
-    flex: 1 1 auto;
-    min-width: 0;
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-
-  .studioLayout .creationDesk .mobileMenuButton {
-    display: inline-flex !important;
-    flex: 0 0 32px;
-    width: 32px;
-    min-width: 32px;
-    padding: 0;
-  }
-
-  .studioLayout .creationDesk .workbenchTopControls > .workbenchTopLeft > :is(.workflowModeSwitch, .workbenchModeSwitch) {
-    position: static;
-    inset: auto;
-    transform: none;
-    flex: 0 1 auto;
-  }
-
-  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch) button {
-    padding: 0 6px;
-    font-size: 11px;
-    min-width: 0;
-    white-space: nowrap;
-    min-height: 28px;
-    height: 28px;
-  }
-
-  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch) button svg {
-    display: none !important;
-  }
-
-  .studioLayout .creationDesk .workbenchTopControls .workbenchTopRight {
-    flex: 0 0 auto;
-    gap: 2px;
-  }
-
-  .studioLayout .creationDesk .workbenchTopControls .workbenchTopUtilityBtn {
-    width: 28px;
-    min-width: 28px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .studioLayout .creationDesk .workbenchTopRight span {
-    display: none !important;
-  }
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel .bottomComposerInput textarea {
@@ -784,6 +722,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 
 .studioLayout .creationDesk .workbenchTopLeft {
   gap: 10px;
+}
+
+@media (min-width: 761px) {
+  .studioLayout .creationDesk .workbenchTopLeft > .workflowModeSwitch + :is(.workbenchModeSwitch, .workflowViewSwitch) {
+    position: relative;
+    margin-left: 6px;
+  }
+
+  .studioLayout .creationDesk .workbenchTopLeft > .workflowModeSwitch + :is(.workbenchModeSwitch, .workflowViewSwitch)::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    width: 1px;
+    height: 18px;
+    transform: translateY(-50%);
+    background: var(--studio-border-strong);
+    opacity: 0.72;
+    pointer-events: none;
+  }
 }
 
 .studioLayout .creationDesk .workbenchTopControls > .workbenchTopLeft > .workbenchModeSwitch {
@@ -849,4 +807,92 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 
 :root[data-theme="dark"] .creationDesk {
   box-shadow: none;
+}
+
+.composerBranchBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-primary) 12%, transparent);
+  color: var(--studio-primary);
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .studioLayout .creationDesk .workbenchTopControls {
+    position: sticky !important;
+    top: 0;
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 52px;
+    padding: 6px 8px !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px !important;
+    overflow: visible;
+  }
+
+  .studioLayout .creationDesk .workbenchTopLeft {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .studioLayout .creationDesk .mobileMenuButton {
+    display: inline-flex !important;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .studioLayout .creationDesk .workbenchTopControls > .workbenchTopLeft > :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) {
+    position: static;
+    inset: auto;
+    transform: none;
+    flex: 0 1 auto;
+  }
+
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button {
+    padding: 0 7px;
+    font-size: 11px;
+    min-width: 0;
+    white-space: nowrap;
+    min-height: 28px;
+    height: 28px;
+  }
+
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button svg {
+    display: none !important;
+  }
+
+  .studioLayout .creationDesk .workbenchTopControls .workbenchTopRight {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .studioLayout .creationDesk .workbenchTopControls .workbenchTopUtilityBtn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .studioLayout .creationDesk .workbenchTopRight span {
+    display: none !important;
+  }
+}
 }

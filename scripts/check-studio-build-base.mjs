@@ -130,6 +130,7 @@ function assertLazyCssSelector(selector, label) {
 
 assertLazyCssSelector('settingsOverlay', 'Provider/settings');
 assertLazyCssSelector('galleryWorkspacePanel.inspirationWorkspace', 'Gallery workspace');
+assertLazyCssSelector('galleryLicenseLine', 'Gallery workspace base');
 assertLazyCssSelector('regenerateDialogBackdrop', 'Regenerate dialog');
 
 console.log([
