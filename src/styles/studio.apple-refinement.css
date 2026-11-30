@@ -361,7 +361,13 @@ html, body { background: var(--studio-bg); color: var(--studio-text); }
 .mobileRailBackdrop { display: none; }
 .graphNode:not(.selected):not(:hover) .canvasNodeContinue { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) {
-  .mobileMenuButton { display: inline-flex; }
+  .mobileMenuButton {
+    display: inline-flex !important;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
   .mobileRailBackdrop { display: block; position: fixed; inset: 0; z-index: 88; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(4px); }
   .templateRail.mobileOpen { display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: 276px; min-width: 276px; max-width: 84vw; z-index: 90; box-shadow: var(--studio-shadow); }
 }

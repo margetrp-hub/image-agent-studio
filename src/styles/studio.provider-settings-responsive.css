@@ -1,3 +1,4 @@
+@layer workbench {
 @media (max-width: 720px) {
   .settingsOverlay {
     padding: 12px;
@@ -70,4 +71,5 @@
   .providerLibraryActive {
     display: none;
   }
+}
 }

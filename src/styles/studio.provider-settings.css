@@ -1,3 +1,4 @@
+@layer workbench {
 /* Provider/settings shell styles.
    Keep connection setup and model sync visuals here; generation/canvas styles stay in their owned modules. */
 
@@ -423,3 +424,4 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 .settingsDialog :is(label, .settingsGroup > span) { font-weight: 600; }
 .settingsModelSyncActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .settingsConnectionTestOk { color: var(--studio-primary); font-size: 11.5px; font-weight: 600; }
+}

@@ -1,3 +1,4 @@
+@layer workbench {
 .settingsOverlay {
   animation: providerOverlayIn 180ms var(--studio-ease, ease) both;
 }
@@ -563,4 +564,5 @@
   .settingsDialog {
     animation: none;
   }
+}
 }

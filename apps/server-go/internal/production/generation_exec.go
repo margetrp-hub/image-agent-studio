@@ -329,19 +329,31 @@ var allowedISOBMFFVideoBrands = map[string]bool{
 func detectSupportedVideoMIME(buf []byte) (string, bool) {
 	if len(buf) >= 16 && string(buf[4:8]) == "ftyp" {
 		boxSize := binary.BigEndian.Uint32(buf[0:4])
-		if boxSize != 0 && boxSize != 1 && boxSize < 16 {
+		brandPos := 8
+		compatStart := 16
+		boxEnd := len(buf)
+		switch {
+		case boxSize == 1:
+			// ISO BMFF 64-bit largesize box places extended size in buf[8:16] and major brand at buf[16:20].
+			if len(buf) < 24 {
+				return "", false
+			}
+			brandPos = 16
+			compatStart = 24
+		case boxSize == 0:
+		case boxSize >= 16:
+			if int(boxSize) < boxEnd {
+				boxEnd = int(boxSize)
+			}
+		default:
 			return "", false
 		}
-		majorBrand := strings.ToLower(string(buf[8:12]))
+		majorBrand := strings.ToLower(string(buf[brandPos : brandPos+4]))
 		if blockedISOBMFFImageBrands[majorBrand] {
 			return "", false
 		}
 		brandMatched := allowedISOBMFFVideoBrands[majorBrand]
-		boxEnd := len(buf)
-		if boxSize >= 16 && int(boxSize) < boxEnd {
-			boxEnd = int(boxSize)
-		}
-		for pos := 16; pos+4 <= boxEnd; pos += 4 {
+		for pos := compatStart; pos+4 <= boxEnd; pos += 4 {
 			compat := strings.ToLower(string(buf[pos : pos+4]))
 			if blockedISOBMFFImageBrands[compat] {
 				return "", false

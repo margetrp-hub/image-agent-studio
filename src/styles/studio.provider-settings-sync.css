@@ -1,3 +1,4 @@
+@layer workbench {
 .settingsModelSync {
   grid-column: 1 / -1 !important;
   min-height: 48px !important;
@@ -106,4 +107,5 @@
   .settingsModelSyncButton {
     width: 100%;
   }
+}
 }

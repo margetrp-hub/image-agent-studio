@@ -1,3 +1,4 @@
+@layer workbench {
 .providerConnectionBox {
   display: grid;
   gap: 10px;
@@ -221,4 +222,5 @@
 
 .settingsAdvancedCallGrid {
   margin-top: 10px;
+}
 }

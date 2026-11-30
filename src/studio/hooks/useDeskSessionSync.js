@@ -15,48 +15,57 @@ import { hasMeaningfulSessionContent } from '../util/sessionPredicates.js';
 import { normalizeVideoAspect, normalizeVideoDuration, normalizeVideoFps, normalizeVideoMotion, normalizeVideoQuality, normalizeVideoStyle } from '../util/videoOptions.js';
 
 export function useDeskSessionSync({
-  sessionId,
-  activeWorkspace,
-  remoteSession,
-  selectedHistory,
-  sessionAutosave,
-  currentSessionRef,
-  appliedRemoteSessionRef,
-  lastSessionSnapshotPayloadRef,
-  generationQueueRef,
-  onSessionSnapshot,
-  applySessionSnapshot,
-  setGenerationQueue,
-  setMode,
-  setPrompt,
-  setModel,
-  setAspect,
-  setCustomSize,
-  setQuality,
-  setResolutionTier,
-  setOutputFormat,
-  setModeration,
-  setCount,
-  videoModel,
-  setVideoModel,
-  setVideoAspect,
-  setVideoDuration,
-  setVideoFps,
-  setVideoMotion,
-  setVideoStyle,
-  setVideoQuality,
-  setNegativePrompt,
-  setResults,
-  setVideoResults,
-  setResultBatchMeta,
-  setCanvasNodes,
-  setSelectedCanvasNodeId,
-  setCanvasView,
-  setStatus,
-  setPromptSuggestion,
-  setProgress,
-  setMessage
+  sessionContext,
+  syncRefs,
+  setters
 }) {
+  const {
+    sessionId,
+    activeWorkspace,
+    remoteSession,
+    selectedHistory,
+    sessionAutosave,
+    videoModel,
+    onSessionSnapshot,
+    applySessionSnapshot
+  } = sessionContext;
+  const {
+    currentSessionRef,
+    appliedRemoteSessionRef,
+    lastSessionSnapshotPayloadRef,
+    generationQueueRef
+  } = syncRefs;
+  const {
+    setGenerationQueue,
+    setMode,
+    setPrompt,
+    setModel,
+    setAspect,
+    setCustomSize,
+    setQuality,
+    setResolutionTier,
+    setOutputFormat,
+    setModeration,
+    setCount,
+    setVideoModel,
+    setVideoAspect,
+    setVideoDuration,
+    setVideoFps,
+    setVideoMotion,
+    setVideoStyle,
+    setVideoQuality,
+    setNegativePrompt,
+    setResults,
+    setVideoResults,
+    setResultBatchMeta,
+    setCanvasNodes,
+    setSelectedCanvasNodeId,
+    setCanvasView,
+    setStatus,
+    setPromptSuggestion,
+    setProgress,
+    setMessage
+  } = setters;
   function commitCurrentSessionPatch(patch) {
     sessionAutosave.cancel();
     const snapshot = saveCurrentSession({

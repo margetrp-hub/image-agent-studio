@@ -1,3 +1,4 @@
+@layer workbench {
 .firstRunBackdrop {
   position: fixed;
   inset: 0;
@@ -478,4 +479,5 @@
   border-color: var(--studio-primary) !important;
   background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-strong)) !important;
   color: var(--studio-primary) !important;
+}
 }

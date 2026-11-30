@@ -182,6 +182,22 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
           const bundleMap = new Map();
           for (const [k, v] of fnBindings.entries()) bundleMap.set(k, v.keys);
           exportedFactoryBundles.set(`${relPath}#${fnName}`, bundleMap);
+        } else if (fnName === 'buildCreationDeskProps' || fnName === 'buildGalleryWorkspaceProps') {
+          const bodyStmts = stmt.declaration.body?.body || [];
+          const ret = bodyStmts.find((s) => s.type === 'ReturnStatement' && s.argument?.type === 'ObjectExpression');
+          if (ret) {
+            const schema = new Map();
+            for (const prop of ret.argument.properties) {
+              if (prop.type !== 'ObjectProperty' || prop.key?.type !== 'Identifier') continue;
+              if (prop.value?.type === 'ObjectExpression') {
+                const subKeys = extractObjectLiteralKeys(prop.value);
+                if (subKeys) schema.set(prop.key.name, subKeys);
+              } else {
+                schema.set(prop.key.name, null);
+              }
+            }
+            exportedFactoryBundles.set(`${relPath}#contract:${fnName}`, schema);
+          }
         }
       } else if (stmt.declaration?.type === 'VariableDeclaration') {
         for (const decl of stmt.declaration.declarations) {
@@ -282,6 +298,32 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
       }
       node.attributes.forEach(walkJsx);
       return;
+    }
+    if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' && importTargets.has(node.callee.name)) {
+      const imp = importTargets.get(node.callee.name);
+      const schema = exportedFactoryBundles.get(`${imp.targetRelPath}#contract:${imp.importedName}`);
+      if (schema && node.arguments?.[0]?.type === 'ObjectExpression') {
+        for (const prop of node.arguments[0].properties) {
+          if (prop.type !== 'ObjectProperty' || prop.computed || prop.key?.type !== 'Identifier') continue;
+          const groupName = prop.key.name;
+          const line = prop.loc?.start.line || node.loc?.start.line || 0;
+          if (!schema.has(groupName)) {
+            issues.push(`${relPath}:${line} unknown group "${groupName}" passed to ${node.callee.name}()`);
+            continue;
+          }
+          const allowedSubKeys = schema.get(groupName);
+          if (allowedSubKeys && prop.value?.type === 'ObjectExpression') {
+            for (const subProp of prop.value.properties) {
+              if (subProp.type === 'ObjectProperty' && !subProp.computed && subProp.key?.type === 'Identifier') {
+                if (!allowedSubKeys.has(subProp.key.name)) {
+                  const subLine = subProp.loc?.start.line || line;
+                  issues.push(`${relPath}:${subLine} unknown nested key "${groupName}.${subProp.key.name}" passed to ${node.callee.name}()`);
+                }
+              }
+            }
+          }
+        }
+      }
     }
     for (const k of Object.keys(node)) {
       if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {

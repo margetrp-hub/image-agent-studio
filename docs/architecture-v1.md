@@ -59,6 +59,8 @@ The browser owns interaction and presentation:
 
 The browser does not own raw server-managed credentials, durable job execution, account pools, billing, or upstream retry policy.
 
+Frontend shell boundaries follow explicit domain-grouped prop contracts (`src/studio/state/deskPropsContract.js`) validated by static two-level AST checks (`scripts/check-frontend-symbols.mjs`): `CreationDesk` receives five orthogonal bundles (`sessionState`, `libraryState`, `providerState`, `onboardingState`, `deskActions`), `GalleryWorkspacePanel` receives four (`viewState`, `catalogState`, `historyState`, `galleryActions`), and internal panel/snapshot hooks consume similarly scoped domain bundles rather than unwrapped flat objects.
+
 ### Studio API and Go migration core
 
 The service boundary owns protected and durable operations:
@@ -184,7 +186,7 @@ Large image and video bytes remain in filesystem or future object storage. Proje
 
 ## Job State and SSE
 
-Generation jobs are durable user-scoped records. The pure-Go `internal/production` runtime natively executes production text-to-image, image edits (`/v1/images/edits`), multi-protocol async video jobs, cancellation, SSE streaming, workflow continuation planning, and startup crash reconciliation (including `refundPending` credit reconciliation on `canceled`, `failed`, and `unknown` jobs). The root `CreationDesk` UI receives five orthogonal domain-grouped prop bundles (`sessionState`, `libraryState`, `providerState`, `onboardingState`, `deskActions`) via `src/studio/state/deskPropsContract.js`, while `internal/sqliteauth` separates `closeMu` lifecycle locking from `writeMu` serialization so concurrent WAL `readDB` (`query_only(1)`) reads never block behind SQLite writers.
+Generation jobs are durable user-scoped records. The default pure-Go `internal/production` runtime natively executes production text-to-image, image edits (`/v1/images/edits`), multi-protocol async video jobs, cancellation, SSE streaming, workflow continuation planning, and startup crash reconciliation (including `refundPending` credit reconciliation on `canceled`, `failed`, and `unknown` jobs). The isolated `STUDIO_RUNTIME_MODE=legacy-httpapi` path remains strictly for v1.x JSON store backward compatibility.
 
 The event stream is:
 
@@ -208,13 +210,14 @@ On browser reload or project change, the workstation requests jobs for that proj
 
 ## Persistence
 
-### Current compatibility storage
+### Production WAL SQLite & user workspace storage
 
-The Go core currently uses atomic JSON files because they are inspectable and compatible with the existing migration path:
+Production persistence combines SQLite WAL (`auth.sqlite` via `modernc.org/sqlite` in `internal/sqliteauth`, separating `closeMu` lifecycle locking from `writeMu` serialization so concurrent `readDB` `query_only(1)` reads never block behind writers) with atomic `0o600` per-user workspace files and content-addressed media assets (`internal/secrets` AES-256-GCM key vault primitives shared for credential encryption):
 
 ```text
 {STUDIO_DATA_DIR}/
-  studio-go/auth/
+  auth.sqlite                        WAL-mode users, sessions, billing/CDK ledgers & encrypted provider connections
+  studio-go/auth/                    legacy-httpapi compatibility metadata (when enabled)
   studio-go/config/
   studio-go/assets/                  content-addressed objects and manifests
   users/{sha256("studio:" + userId)}/
@@ -227,7 +230,7 @@ The Go core currently uses atomic JSON files because they are inspectable and co
     assets.json
 ```
 
-This layout is suitable for development, compatibility testing, and controlled single-node migration. It is not the intended multi-instance database.
+This single-node layout pairs durable transactional accounts/billing in SQLite WAL with inspectable per-user creative artifacts; external clustered databases are outside the current single-node scope.
 
 ### Repository target
 

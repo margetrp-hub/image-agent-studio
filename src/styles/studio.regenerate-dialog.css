@@ -1,3 +1,4 @@
+@layer workbench {
 .regenerateDialogBackdrop {
   position: fixed !important;
   inset: 0 !important;
@@ -171,4 +172,5 @@
     width: calc(100vw - 24px) !important;
     max-height: calc(100dvh - 24px) !important;
   }
+}
 }

@@ -1344,4 +1344,10 @@ func TestDetectSupportedVideoMIMEEnforcesMP4BoundsAndBrands(t *testing.T) {
 	if mime, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'i', 's', 'o', '2', 'm', 'p', '4', '1'}); !ok || mime != "video/mp4" {
 		t.Fatalf("expected valid mp4 ftyp box to pass, got mime=%q ok=%v", mime, ok)
 	}
+	if _, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 0x20, 'a', 'v', 'i', 'f', 0, 0, 0, 0, 'm', 'p', '4', '1'}); ok {
+		t.Fatal("expected 64-bit largesize box with avif major brand to be rejected")
+	}
+	if mime, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 0x20, 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'i', 's', 'o', '2', 'm', 'p', '4', '1'}); !ok || mime != "video/mp4" {
+		t.Fatalf("expected valid 64-bit largesize mp4 ftyp box to pass, got mime=%q ok=%v", mime, ok)
+	}
 }

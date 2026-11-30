@@ -316,7 +316,7 @@ export function RightContextPanel({
           </div>
         </>
       ) : (
-        <button type="button" className="referenceSideCollapsed" onClick={() => toggleLayoutSection('references')}>
+        <button type="button" className="referenceSideCollapsed" aria-label={t('context.title', '创作上下文')} onClick={() => toggleLayoutSection('references')}>
           <Images size={17} />
           {collapsedCount > 0 ? <em className="referenceSideCollapsedBadge">{collapsedCount}</em> : null}
           <span>{t('context.title', '创作上下文')}</span>

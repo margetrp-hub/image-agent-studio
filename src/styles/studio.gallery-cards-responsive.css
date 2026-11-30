@@ -1,3 +1,4 @@
+@layer workbench {
 .inspirationUploadPanel { width: min(680px, calc(100vw - 28px)) !important; }
 .inspirationUploadPanel textarea { resize: vertical !important; }
 
@@ -26,4 +27,5 @@
   .inspirationWorkspace .caseTileActions button,
   .inspirationWorkspace .communityPromptStats button { min-width: 40px; height: 40px; }
   .inspirationWorkspace .galleryLoadMore { min-height: 44px; }
+}
 }

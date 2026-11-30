@@ -40,6 +40,7 @@ import { displayResultUrl } from '../util/assets.js';
 import { prepareCommunityInspirationDraft } from '../util/share.js';
 import { createZipBlob } from '../util/zipExport.js';
 import { COMMUNITY_LICENSE_NOTICE } from '../util/library.js';
+import { unpackGalleryWorkspaceProps } from '../state/deskPropsContract.js';
 import {
   groupHistorySessions,
   historyResultItems,
@@ -504,41 +505,47 @@ function HistoryDetailPanel({ item, onOpenWorkspace, onShare, onClose, t = (key,
 }
 
 export function GalleryWorkspacePanel({
-  type,
-  cases,
-  categoryGroups,
-  selected,
-  onSelect,
-  query,
-  setQuery,
-  category,
-  setCategory,
-  totalCaseCount,
-  loading,
-  videoInspirations,
-  historyItems,
-  historyStatus,
-  historyHasMore,
-  historyLoadingMore,
-  selectedHistoryId,
-  onSelectHistory,
-  onDeleteHistory,
-  onClearHistory,
-  onLoadMoreHistory,
-  favoriteTemplates,
-  showFavoritesOnly,
-  onToggleFavoritesOnly,
-  onToggleTemplateFavorite,
-  onReactTemplate,
-  onAppendTemplate,
-  onOpenUpload,
-  onShareResult,
-  licenseNotice,
-  onOpenWorkspace,
-  onCloseHistoryDetail,
-  onOpenMobileRail,
+  viewState,
+  catalogState,
+  historyState,
+  galleryActions,
   t = (key, fallback) => fallback || key
 }) {
+  const {
+    type,
+    cases,
+    categoryGroups,
+    selected,
+    onSelect,
+    query,
+    setQuery,
+    category,
+    setCategory,
+    totalCaseCount,
+    loading,
+    videoInspirations,
+    historyItems,
+    historyStatus,
+    historyHasMore,
+    historyLoadingMore,
+    selectedHistoryId,
+    onSelectHistory,
+    onDeleteHistory,
+    onClearHistory,
+    onLoadMoreHistory,
+    favoriteTemplates,
+    showFavoritesOnly,
+    onToggleFavoritesOnly,
+    onToggleTemplateFavorite,
+    onReactTemplate,
+    onAppendTemplate,
+    onOpenUpload,
+    onShareResult,
+    licenseNotice,
+    onOpenWorkspace,
+    onCloseHistoryDetail,
+    onOpenMobileRail
+  } = unpackGalleryWorkspaceProps({ viewState, catalogState, historyState, galleryActions, t });
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_TEMPLATE_LIMIT);
   const [promptLimit, setPromptLimit] = useState(6);
   const [activeKind, setActiveKind] = useState('image');

@@ -1,3 +1,4 @@
+@layer workbench {
 .iasBillingDialog { background: var(--ias-surface); border: 1px solid var(--ias-line); border-radius: var(--ias-radius-panel); box-shadow: var(--ias-shadow-panel); max-width: 430px; padding: 22px; width: calc(100% - 36px); }
 .iasBillingHeader { align-items: flex-start; display: flex; justify-content: space-between; }
 .iasBillingHeader h2 { font-size: 21px; margin: 0; }
@@ -15,3 +16,4 @@
 .iasBillingStatus { font-size: 12px; margin: 14px 0 0; }
 .iasBillingStatus.isSuccess { color: var(--ias-success); }
 .iasBillingStatus.isError { color: var(--ias-danger); }
+}

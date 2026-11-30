@@ -17,7 +17,7 @@ Welcome to **Image Agent Studio** (`v1.0.34+`). Pick your path below:
 - [Go Server Core (`GO-SERVER-CORE.md`)](./GO-SERVER-CORE.md) — API endpoints, auth modes, SQLite WAL schema, and runtime flags.
 - [Migration Notes (`migration-v1.md`)](./migration-v1.md) — Compatibility guarantees from Node runtime to Go core.
 - [Theme & CSS Architecture (`THEME-ARCHITECTURE.md`)](./THEME-ARCHITECTURE.md) — Tokens, Radix UI primitives, and light/dark cascade governance.
-- [Studio CSS Governance (`CSS-ARCHITECTURE.md`)](./CSS-ARCHITECTURE.md) — Three-layer stylesheet budget, AST deduplication, and `!important` ceilings.
+- [Studio CSS Governance (`CSS-ARCHITECTURE.md`)](./CSS-ARCHITECTURE.md) — Six-layer explicit `@layer` cascade, AST deduplication, and `!important` ceilings.
 - [Naming Lines (`NAMING-LINES.md`)](./NAMING-LINES.md) — Public identity vs legacy adapter compatibility boundaries.
 - [Agent Bridge (`AGENT-BRIDGE.md`)](./AGENT-BRIDGE.md) — Read-only `/studio-api/agent/context` integration.
 

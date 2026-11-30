@@ -1,3 +1,4 @@
+@layer workbench {
 /* Owned by the lazy gallery workspace; drawer and history cards keep their styles. */
 .galleryWorkspacePanel.inspirationWorkspace {
   height: 100%;
@@ -346,3 +347,4 @@
 .historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
 .historyPromptExcerpt { max-height: 76px; margin: 0; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historyPromptExpanded { max-height: min(360px, 42dvh); overflow-y: auto; padding-right: 4px; }
+}

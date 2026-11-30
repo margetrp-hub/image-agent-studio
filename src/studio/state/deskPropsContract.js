@@ -6,6 +6,13 @@ export const CREATION_DESK_PROP_GROUPS = Object.freeze([
   'deskActions'
 ]);
 
+export const GALLERY_WORKSPACE_PROP_GROUPS = Object.freeze([
+  'viewState',
+  'catalogState',
+  'historyState',
+  'galleryActions'
+]);
+
 /**
  * Packs the 40 top-level CreationDesk dependencies into five orthogonal
  * domain-grouped objects so the workstation shell maintains a strict contract.
@@ -93,3 +100,76 @@ export function unpackCreationDeskProps(input = {}) {
     language: sessionState.language ?? input.language ?? 'zh-CN'
   };
 }
+
+/**
+ * Packs the 33 top-level GalleryWorkspacePanel dependencies into four orthogonal
+ * domain-grouped objects plus translator `t`, eliminating flat spread leakage.
+ */
+export function buildGalleryWorkspaceProps({
+  viewState,
+  catalogState,
+  historyState,
+  galleryActions,
+  t
+}) {
+  return {
+    viewState: {
+      type: viewState.type,
+      query: viewState.query ?? '',
+      category: viewState.category ?? 'all',
+      showFavoritesOnly: Boolean(viewState.showFavoritesOnly),
+      loading: Boolean(viewState.loading)
+    },
+    catalogState: {
+      cases: catalogState.cases ?? [],
+      categoryGroups: catalogState.categoryGroups ?? [],
+      selected: catalogState.selected ?? null,
+      totalCaseCount: catalogState.totalCaseCount ?? 0,
+      videoInspirations: catalogState.videoInspirations ?? [],
+      favoriteTemplates: catalogState.favoriteTemplates ?? [],
+      licenseNotice: catalogState.licenseNotice ?? null
+    },
+    historyState: {
+      historyItems: historyState.historyItems ?? [],
+      historyStatus: historyState.historyStatus ?? 'idle',
+      historyHasMore: Boolean(historyState.historyHasMore),
+      historyLoadingMore: Boolean(historyState.historyLoadingMore),
+      selectedHistoryId: historyState.selectedHistoryId ?? ''
+    },
+    galleryActions: {
+      onSelect: galleryActions.onSelect,
+      setQuery: galleryActions.setQuery,
+      setCategory: galleryActions.setCategory,
+      onSelectHistory: galleryActions.onSelectHistory,
+      onDeleteHistory: galleryActions.onDeleteHistory,
+      onClearHistory: galleryActions.onClearHistory,
+      onLoadMoreHistory: galleryActions.onLoadMoreHistory,
+      onToggleFavoritesOnly: galleryActions.onToggleFavoritesOnly,
+      onToggleTemplateFavorite: galleryActions.onToggleTemplateFavorite,
+      onReactTemplate: galleryActions.onReactTemplate,
+      onAppendTemplate: galleryActions.onAppendTemplate,
+      onOpenUpload: galleryActions.onOpenUpload,
+      onShareResult: galleryActions.onShareResult,
+      onOpenWorkspace: galleryActions.onOpenWorkspace,
+      onCloseHistoryDetail: galleryActions.onCloseHistoryDetail,
+      onOpenMobileRail: galleryActions.onOpenMobileRail
+    },
+    t
+  };
+}
+
+export function unpackGalleryWorkspaceProps(input = {}) {
+  const viewState = input.viewState || {};
+  const catalogState = input.catalogState || {};
+  const historyState = input.historyState || {};
+  const galleryActions = input.galleryActions || {};
+  return {
+    ...input,
+    ...viewState,
+    ...catalogState,
+    ...historyState,
+    ...galleryActions,
+    t: input.t || ((key, fallback) => fallback || key)
+  };
+}
+

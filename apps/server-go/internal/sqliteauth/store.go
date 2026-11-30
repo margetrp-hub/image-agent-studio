@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/secrets"
 	_ "modernc.org/sqlite"
 	"net/http"
 	"net/url"
@@ -331,11 +332,11 @@ func (s *Store) Ping(ctx context.Context) error {
 		defer cancel()
 	}
 	var one int
-	return s.db.QueryRowContext(ctx, `SELECT 1`).Scan(&one)
+	return s.reader().QueryRowContext(ctx, `SELECT 1`).Scan(&one)
 }
 
 func (s *Store) MasterKeyConfigured() bool {
-	return len(s.masterKey) == 32
+	return len(s.masterKey) == secrets.KeySize
 }
 
 func (s *Store) initSchema() error {

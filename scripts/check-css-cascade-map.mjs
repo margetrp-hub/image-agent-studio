@@ -45,7 +45,7 @@ const cssFiles = [...expectedCssImports, ...lazyCssImports, './styles/studio.can
 ));
 const cssBudgets = {
   'src/styles/studio.canvas-view-toolbar.css': {
-    lines: 36,
+    lines: 42,
     important: 0
   },
   'src/studio.css': {
@@ -97,23 +97,23 @@ const cssBudgets = {
     important: 51
   },
   'src/styles/studio.gallery-cards.css': {
-    lines: 350,
+    lines: 356,
     important: 95
   },
   'src/styles/studio.gallery-filters.css': {
-    lines: 125,
+    lines: 132,
     important: 8
   },
   'src/styles/studio.prompt-lightbox.css': {
-    lines: 62,
+    lines: 68,
     important: 12
   },
   'src/styles/studio.modal.css': {
-    lines: 84,
+    lines: 92,
     important: 40
   },
   'src/styles/studio.inspiration-share.css': {
-    lines: 28,
+    lines: 34,
     important: 5
   },
   'src/styles/studio.final-state.css': {
@@ -121,11 +121,11 @@ const cssBudgets = {
     important: 37
   },
   'src/styles/studio.regenerate-dialog.css': {
-    lines: 175,
+    lines: 182,
     important: 91
   },
   'src/styles/studio.generation-confirm-dialog.css': {
-    lines: 332,
+    lines: 340,
     important: 0
   },
   'src/styles/studio.composer-final.css': {
@@ -153,7 +153,7 @@ const cssBudgets = {
     important: 154
   },
   'src/styles/studio.workflow-board.css': {
-    lines: 530,
+    lines: 536,
     important: 7
   },
   'src/styles/studio.typography.css': {
@@ -212,7 +212,8 @@ const cssImports = Array.from(entryBody.matchAll(/import\s+['"](.+?\.css)['"];?/
 const baseImportIndex = cssImports.indexOf('./studio.css');
 const failures = [];
 
-function inspectTopLevelCssLayers(body) {
+function inspectTopLevelCssLayers(rawBody) {
+  const body = String(rawBody || '').replace(/^\uFEFF/, '');
   let i = 0;
   let line = 1;
   let depth = 0;
@@ -314,12 +315,49 @@ for (const layerName of ['tokens', 'base', 'components', 'utilities']) {
   }
 }
 
-for (const expectedImport of expectedCssImports) {
-  const relFile = expectedImport === './studio.css' ? 'src/studio.css' : `src/${expectedImport.slice(2)}`;
-  if (!fs.existsSync(path.join(root, relFile))) continue;
-  const inspection = inspectTopLevelCssLayers(readText(relFile));
+const componentLayeredCssFiles = [
+  'src/ui/primitives.css',
+  'src/styles/studio.account-billing.css',
+  'src/styles/studio.canvas-view-toolbar.css',
+  'src/styles/studio.command-palette.css',
+  'src/styles/studio.compare-overlay.css',
+  'src/styles/studio.first-run.css',
+  'src/styles/studio.gallery-workspace-base.css',
+  'src/styles/studio.gallery-cards.css',
+  'src/styles/studio.gallery-cards-responsive.css',
+  'src/styles/studio.gallery-filters.css',
+  'src/styles/studio.generation-confirm-dialog.css',
+  'src/styles/studio.inspiration-share.css',
+  'src/styles/studio.modal.css',
+  'src/styles/studio.prompt-lightbox.css',
+  'src/styles/studio.provider-connections.css',
+  'src/styles/studio.provider-library.css',
+  'src/styles/studio.provider-settings.css',
+  'src/styles/studio.provider-settings-responsive.css',
+  'src/styles/studio.provider-settings-sync.css',
+  'src/styles/studio.regenerate-dialog.css',
+  'src/styles/studio.workflow-board.css'
+];
+
+const layeredWorkstationCssFiles = [
+  ...expectedCssImports.map((expectedImport) => (
+    expectedImport === './studio.css' ? 'src/studio.css' : `src/${expectedImport.slice(2)}`
+  )),
+  ...componentLayeredCssFiles
+];
+
+for (const relFile of layeredWorkstationCssFiles) {
+  if (!fs.existsSync(path.join(root, relFile))) {
+    failures.push(`Missing workstation layered CSS file: ${relFile}`);
+    continue;
+  }
+  const raw = readText(relFile);
+  if (raw.charCodeAt(0) === 0xFEFF) {
+    failures.push(`${relFile} starts with UTF-8 BOM; remove BOM bytes.`);
+  }
+  const inspection = inspectTopLevelCssLayers(raw);
   if (inspection.unlayeredSamples.length > 0) {
-    failures.push(`${relFile} contains top-level unlayered CSS rules (${inspection.unlayeredSamples.slice(0, 3).join('; ')}). Wrap every entry stylesheet rule inside a declared @layer.`);
+    failures.push(`${relFile} contains top-level unlayered CSS rules (${inspection.unlayeredSamples.slice(0, 3).join('; ')}). Wrap every workstation stylesheet rule inside a declared @layer.`);
   }
   for (const usedLayer of inspection.usedLayers) {
     if (!declaredLayers.includes(usedLayer)) {

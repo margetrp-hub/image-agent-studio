@@ -1,3 +1,4 @@
+@layer workbench {
 .studioLayout .creationDesk .workflowViewSwitch {
   min-height: 40px;
   padding: 4px;
@@ -524,4 +525,5 @@
   .workflowStageTrack { display: none; }
   .workflowShotRail { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
   .workflowAnchorInputs { grid-template-columns: 1fr; }
+}
 }

@@ -24,7 +24,7 @@ docker run -d --name image-agent-studio \
 **Windows PowerShell** (GHCR `standalone` multi-user example):
 
 ```powershell
-$MasterKey = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
 docker run -d --name image-agent-studio `
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
   --cap-drop ALL --security-opt no-new-privileges:true `

@@ -5,7 +5,14 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
 import { buildDeskPanelProps } from './useDeskPanelProps.js';
-import { CREATION_DESK_PROP_GROUPS, buildCreationDeskProps, unpackCreationDeskProps } from '../state/deskPropsContract.js';
+import {
+  CREATION_DESK_PROP_GROUPS,
+  GALLERY_WORKSPACE_PROP_GROUPS,
+  buildCreationDeskProps,
+  buildGalleryWorkspaceProps,
+  unpackCreationDeskProps,
+  unpackGalleryWorkspaceProps
+} from '../state/deskPropsContract.js';
 
 const require = createRequire(import.meta.url);
 const React = (await import(pathToFileURL(fs.realpathSync.native(require.resolve('react'))).href)).default;
@@ -170,6 +177,31 @@ test('buildCreationDeskProps enforces 5 orthogonal top-level domain groups and l
   assert.equal(flat.t, t);
 });
 
+test('buildGalleryWorkspaceProps enforces 4 orthogonal domain groups and unpack round-trip', () => {
+  const noop = () => {};
+  const t = (_k, fallback) => fallback || _k;
+  const grouped = buildGalleryWorkspaceProps({
+    viewState: { type: 'inspiration', query: 'prism', category: 'all', showFavoritesOnly: false, loading: false },
+    catalogState: { cases: [{ id: 'c1' }], categoryGroups: [], selected: null, totalCaseCount: 1, videoInspirations: [], favoriteTemplates: [], licenseNotice: null },
+    historyState: { historyItems: [], historyStatus: 'idle', historyHasMore: false, historyLoadingMore: false, selectedHistoryId: '' },
+    galleryActions: {
+      onSelect: noop, setQuery: noop, setCategory: noop, onSelectHistory: noop,
+      onDeleteHistory: noop, onClearHistory: noop, onLoadMoreHistory: noop,
+      onToggleFavoritesOnly: noop, onToggleTemplateFavorite: noop, onReactTemplate: noop,
+      onAppendTemplate: noop, onOpenUpload: noop, onShareResult: noop,
+      onOpenWorkspace: noop, onCloseHistoryDetail: noop, onOpenMobileRail: noop
+    },
+    t
+  });
+  assert.deepEqual(Object.keys(grouped), [...GALLERY_WORKSPACE_PROP_GROUPS, 't']);
+  const flat = unpackGalleryWorkspaceProps(grouped);
+  assert.equal(flat.type, 'inspiration');
+  assert.equal(flat.query, 'prism');
+  assert.equal(flat.cases.length, 1);
+  assert.equal(flat.onSelect, noop);
+  assert.equal(flat.t, t);
+});
+
 test('buildDeskPanelProps enforces strictly domain-grouped props on all 5 core panels without flat leakage', () => {
   const bundle = createFixture();
   assert.deepEqual(Object.keys(bundle.canvasPlaneProps).sort(), ['editorState', 'generationState', 'graphState', 'nodeActions', 'previewState', 'viewportState']);
@@ -237,6 +269,25 @@ test('CanvasPlane, SingleGenerationWorkspace, LeftRail, and CanvasNodeCard rende
       })
     );
     assert(nodeCardHtml.includes('graphNode'), 'CanvasNodeCard missing graphNode');
+
+    const { GalleryWorkspacePanel } = await server.ssrLoadModule('/src/studio/components/galleryWorkspace.jsx');
+    const galleryGrouped = buildGalleryWorkspaceProps({
+      viewState: { type: 'inspiration', query: '', category: 'all', showFavoritesOnly: false, loading: false },
+      catalogState: { cases: [], categoryGroups: [], selected: null, totalCaseCount: 0, videoInspirations: [], favoriteTemplates: [], licenseNotice: null },
+      historyState: { historyItems: [], historyStatus: 'idle', historyHasMore: false, historyLoadingMore: false, selectedHistoryId: '' },
+      galleryActions: {
+        onSelect: () => {}, setQuery: () => {}, setCategory: () => {}, onSelectHistory: () => {},
+        onDeleteHistory: () => {}, onClearHistory: () => {}, onLoadMoreHistory: () => {},
+        onToggleFavoritesOnly: () => {}, onToggleTemplateFavorite: () => {}, onReactTemplate: () => {},
+        onAppendTemplate: () => {}, onOpenUpload: () => {}, onShareResult: () => {},
+        onOpenWorkspace: () => {}, onCloseHistoryDetail: () => {}, onOpenMobileRail: () => {}
+      },
+      t
+    });
+    const galleryHtml = renderToStaticMarkup(
+      React.createElement(GalleryWorkspacePanel, galleryGrouped)
+    );
+    assert(galleryHtml.includes('galleryWorkspacePanel'), 'GalleryWorkspacePanel missing root class');
   } finally {
     await server.close();
   }

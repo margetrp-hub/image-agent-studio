@@ -1,3 +1,4 @@
+@layer workbench {
 .inspirationWorkspace .galleryWorkspaceHead {
   min-height: 40px;
   margin-bottom: 14px;
@@ -122,3 +123,4 @@
 .historyExportSelect input { width: 15px; height: 15px; min-height: 15px; padding: 0; accent-color: var(--studio-primary); cursor: pointer; }
 .galleryHeadTitleGroup { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .historyDetailActions { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+}

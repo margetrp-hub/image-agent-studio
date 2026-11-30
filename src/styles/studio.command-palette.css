@@ -1,3 +1,4 @@
+@layer workbench {
 .commandPaletteBackdrop {
   position: fixed;
   inset: 0;
@@ -166,4 +167,5 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
 }

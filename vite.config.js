@@ -10,6 +10,7 @@ function isProgressiveFallbackValue(val) {
 
 function dedupeCssShadows(container) {
   const mediaGroups = new Map();
+  const layerGroups = new Map();
   const topRules = [];
   for (const node of container.nodes) {
     if (node.type === 'rule') topRules.push(node);
@@ -17,6 +18,10 @@ function dedupeCssShadows(container) {
       const key = `@media ${node.params.replace(/\s+/g, ' ').trim()}`;
       if (!mediaGroups.has(key)) mediaGroups.set(key, []);
       mediaGroups.get(key).push(node);
+    } else if (node.type === 'atrule' && node.nodes && node.name === 'layer') {
+      const key = node.params.replace(/\s+/g, ' ').trim();
+      if (!layerGroups.has(key)) layerGroups.set(key, []);
+      layerGroups.get(key).push(node);
     }
   }
   const eliminate = (entries) => {
@@ -50,6 +55,19 @@ function dedupeCssShadows(container) {
     bySel.get(sel).push(r);
   }
   for (const list of bySel.values()) eliminate(list);
+  for (const lNodes of layerGroups.values()) {
+    const first = lNodes[0];
+    for (let i = 1; i < lNodes.length; i++) {
+      const extra = lNodes[i];
+      for (const child of [...extra.nodes]) {
+        child.remove();
+        first.append(child);
+      }
+      extra.remove();
+    }
+    dedupeCssShadows(first);
+    if (!first.nodes.some((n) => n.type !== 'comment')) first.remove();
+  }
   for (const mNodes of mediaGroups.values()) {
     if (mNodes.length === 1) {
       dedupeCssShadows(mNodes[0]);
@@ -78,10 +96,10 @@ function studioCssShadowDedupe() {
     apply: 'build',
     generateBundle(_options, bundle) {
       for (const [fileName, chunk] of Object.entries(bundle)) {
-        if (chunk.type !== 'asset' || !/^studio-assets\/studio-.*\.css$/.test(fileName)) continue;
-        const raw = typeof chunk.source === 'string'
+        if (chunk.type !== 'asset' || !/^studio-assets\/.*\.css$/.test(fileName)) continue;
+        const raw = (typeof chunk.source === 'string'
           ? chunk.source
-          : Buffer.from(chunk.source).toString('utf8');
+          : Buffer.from(chunk.source).toString('utf8')).replace(/\uFEFF/g, '');
         const root = postcss.parse(raw);
         dedupeCssShadows(root);
         const deduped = root.toString();

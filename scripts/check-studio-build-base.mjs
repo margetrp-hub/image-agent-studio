@@ -7,7 +7,7 @@ const maxStudioEntryBytes = 380 * 1024;
 // The workstation shell intentionally keeps its stable layout rules in one
 // first-screen stylesheet. Keep a small headroom for generated CSS while
 // continuing to catch accidental full-page style regressions.
-const maxStudioEntryCssBytes = 740 * 1024;
+const maxStudioEntryCssBytes = 710 * 1024;
 
 if (!fs.existsSync(htmlPath)) {
   console.error('dist/studio.html is missing. Run npm run build:studio before checking the /studio/ asset base.');
@@ -106,6 +106,10 @@ const cssAssets = fs.readdirSync(studioAssetsDir)
     body: fs.readFileSync(path.join(studioAssetsDir, file), 'utf8')
   }));
 const mainCss = cssAssets.find((asset) => asset.file === studioCssMatch[1]);
+if (cssAssets.some((asset) => asset.body.includes('\uFEFF'))) {
+  console.error('Studio CSS assets must not retain UTF-8 BOM characters after bundling.');
+  process.exit(1);
+}
 const lazyCssAssets = cssAssets.filter((asset) => asset.file !== studioCssMatch[1]);
 
 function assertLazyCssSelector(selector, label) {

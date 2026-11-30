@@ -1,3 +1,4 @@
+@layer workbench {
 .canvasViewToolbar {
   position: absolute;
   z-index: 18;
@@ -33,3 +34,4 @@
   .canvasViewToolbar span { width: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .canvasViewToolbar button { transition: none; } }
+}

@@ -1,3 +1,4 @@
+@layer workbench {
 .compareOverlayBackdrop {
   position: fixed;
   inset: 0;
@@ -216,4 +217,5 @@
   .compareOverlayBackdrop { padding: 8px; }
   .compareOverlayDialog { width: calc(100vw - 16px); padding: 10px; }
   .compareSideGrid { grid-template-columns: 1fr; }
+}
 }

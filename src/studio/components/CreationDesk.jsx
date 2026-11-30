@@ -147,34 +147,50 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
     frameCanvasNodes,
     appendCanvasNodes
   } = useDeskSnapshotHelpers({
-    sessionId, currentSessionRef, sessionCreatedAtRef, sessionAutosave, isAuthenticated,
-    canvasPerformanceMode: state.canvasPerformanceMode, setCanvasViewport, canvasNodes, setCanvasNodes,
-    canvasNodesRef, canvasNodeMap, canvasEdges, canvasCustomLinks, setCanvasCustomLinks,
-    selectedCanvasNodeId, setSelectedCanvasNodeId, canvasEditorNodeId, setCanvasEditorNodeId,
-    setCanvasLinkDraft, canvasView, setCanvasView, canvasViewport, workPreviewRef, results,
-    videoResults, resultBatchMeta, mode, prompt, model, aspect, customSize, quality,
-    resolutionTier, outputFormat, moderation, countValue, videoModel, videoAspect,
-    videoDuration, videoFps, videoMotion, videoStyle, videoQuality, negativePrompt,
-    selectedCase, assistantMessages, promptSuggestion, status, message, progress, timing,
-    draftParameters, videoDraftParameters, generationQueue, generationQueueRef,
-    setGenerationQueue, commitCurrentSessionPatchRef, setMode, setPrompt, setModel,
-    setAspect, setCustomSize, setQuality, setResolutionTier, setOutputFormat,
-    setModeration, setCount, setVideoModel, setVideoAspect, setVideoDuration, setVideoFps,
-    setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt, setReferenceItems,
-    setVideoReferenceFiles, setResults, setVideoResults, setResultBatchMeta,
-    setAssistantMessages, setPromptSuggestion, setStatus, setMessage, setProgress,
-    setTiming, updateLayoutSections, t
+    sessionContext: {
+      sessionId, currentSessionRef, sessionCreatedAtRef, sessionAutosave, isAuthenticated,
+      selectedCase, draftParameters, videoDraftParameters, generationQueue, generationQueueRef,
+      commitCurrentSessionPatchRef
+    },
+    canvasState: {
+      canvasPerformanceMode: state.canvasPerformanceMode, canvasNodes, canvasNodesRef,
+      canvasNodeMap, canvasEdges, canvasCustomLinks, selectedCanvasNodeId,
+      canvasEditorNodeId, canvasView, canvasViewport, workPreviewRef
+    },
+    draftState: {
+      results, videoResults, resultBatchMeta, mode, prompt, model, aspect, customSize, quality,
+      resolutionTier, outputFormat, moderation, countValue, videoModel, videoAspect,
+      videoDuration, videoFps, videoMotion, videoStyle, videoQuality, negativePrompt,
+      assistantMessages, promptSuggestion, status, message, progress, timing
+    },
+    setters: {
+      setCanvasViewport, setCanvasNodes, setCanvasCustomLinks, setSelectedCanvasNodeId,
+      setCanvasEditorNodeId, setCanvasLinkDraft, setCanvasView, setGenerationQueue,
+      setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier,
+      setOutputFormat, setModeration, setCount, setVideoModel, setVideoAspect, setVideoDuration,
+      setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt,
+      setReferenceItems, setVideoReferenceFiles, setResults, setVideoResults, setResultBatchMeta,
+      setAssistantMessages, setPromptSuggestion, setStatus, setMessage, setProgress, setTiming,
+      updateLayoutSections
+    },
+    t
   });
 
   const { commitCurrentSessionPatch, commitGenerationQueue } = useDeskSessionSync({
-    sessionId, activeWorkspace, remoteSession, selectedHistory, sessionAutosave,
-    currentSessionRef, appliedRemoteSessionRef, lastSessionSnapshotPayloadRef,
-    generationQueueRef, onSessionSnapshot, applySessionSnapshot, setGenerationQueue,
-    setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier,
-    setOutputFormat, setModeration, setCount, videoModel, setVideoModel, setVideoAspect,
-    setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality,
-    setNegativePrompt, setResults, setVideoResults, setResultBatchMeta, setCanvasNodes,
-    setSelectedCanvasNodeId, setCanvasView, setStatus, setPromptSuggestion, setProgress, setMessage
+    sessionContext: {
+      sessionId, activeWorkspace, remoteSession, selectedHistory, sessionAutosave,
+      videoModel, onSessionSnapshot, applySessionSnapshot
+    },
+    syncRefs: {
+      currentSessionRef, appliedRemoteSessionRef, lastSessionSnapshotPayloadRef, generationQueueRef
+    },
+    setters: {
+      setGenerationQueue, setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality,
+      setResolutionTier, setOutputFormat, setModeration, setCount, setVideoModel, setVideoAspect,
+      setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality,
+      setNegativePrompt, setResults, setVideoResults, setResultBatchMeta, setCanvasNodes,
+      setSelectedCanvasNodeId, setCanvasView, setStatus, setPromptSuggestion, setProgress, setMessage
+    }
   });
   commitCurrentSessionPatchRef.current = commitCurrentSessionPatch;
 
@@ -415,13 +431,14 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
             <button
               type="button"
               className="workbenchTopUtilityBtn"
+              aria-label={t('commandPalette.button', '命令')}
               onClick={() => setCommandPaletteOpen(true)}
               title={typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '') ? '⌘ + K' : 'Ctrl + K'}
             >
               <Command size={14} />
               <span>{t('commandPalette.button', '命令')}</span>
             </button>
-            <button type="button" className="workbenchTopUtilityBtn" onClick={onOpenSettings}>
+            <button type="button" className="workbenchTopUtilityBtn" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
               <KeyRound size={14} />
               <span>{t('settings.title', '设置')}</span>
             </button>

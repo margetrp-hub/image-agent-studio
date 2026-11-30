@@ -30,6 +30,7 @@ import {
 } from './aiGatewayClient';
 import { WORKSPACES } from './studio/util/studioHelpers.js';
 import { CreationDesk } from './studio/components/CreationDesk.jsx';
+import { buildCreationDeskProps, buildGalleryWorkspaceProps } from './studio/state/deskPropsContract.js';
 import { StudioAppModals } from './studio/components/StudioModalHost.jsx';
 import { createTranslator, loadStudioLanguage, nextLanguage, saveStudioLanguage, SUPPORTED_LANGUAGES } from './studio/i18n.js';
 import { LeftRail } from './studio/components/leftRail.jsx';
@@ -144,39 +145,113 @@ function StudioApp() {
     return <main className="studioError">{t('auth.redirectingToLogin', '正在前往登录...')}</main>;
   }
 
-  const gallerySharedProps = {
-    cases: lib.visibleCases,
-    categoryGroups: lib.categoryGroups,
-    selected: lib.selectedCase,
-    onSelect: lib.handleSelectCase,
-    query: lib.query,
-    setQuery: lib.setQuery,
-    category: lib.category,
-    setCategory: lib.setCategory,
-    totalCaseCount: lib.siteData?.cases?.length || 0,
-    loading: !lib.siteData,
-    videoInspirations: lib.siteData?.videoInspirations || FALLBACK_VIDEO_INSPIRATIONS,
-    historyItems: lib.filteredHistoryItems,
-    historyStatus: lib.historyStatus,
-    historyHasMore: lib.historyNextOffset !== null,
-    historyLoadingMore: lib.historyLoadingMore,
-    selectedHistoryId: lib.selectedHistory?.id,
-    onDeleteHistory: lib.handleDeleteHistory,
-    onClearHistory: lib.handleClearHistory,
-    onLoadMoreHistory: lib.handleLoadMoreHistory,
-    favoriteTemplates: lib.favoriteTemplates,
-    showFavoritesOnly: lib.showFavoritesOnly,
-    onToggleFavoritesOnly: () => lib.setShowFavoritesOnly((value) => !value),
-    onToggleTemplateFavorite: lib.handleToggleTemplateFavorite,
-    onReactTemplate: lib.handleReactTemplate,
-    onAppendTemplate: lib.handleAppendTemplate,
-    onOpenUpload: () => { setInspirationUploadDraft(null); setInspirationUploadOpen(true); },
-    onShareResult: lib.handleOpenCommunityShare,
-    licenseNotice: lib.siteData?.license,
-    onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
-    onOpenMobileRail: () => setMobileRailOpen(true),
+  const creationDeskProps = buildCreationDeskProps({
+    sessionState: {
+      sessionId: lib.deskSessionId,
+      activeWorkspace,
+      remoteSession: lib.remoteSession,
+      remoteSessionReady: lib.remoteSessionReady,
+      persistenceKey: lib.persistenceKey,
+      sessionSnapshot: lib.currentSessionSnapshot,
+      promptPresets: lib.siteData?.promptPresets || PROMPT_PRESETS,
+      focusSignal: canvasFocusSignal,
+      language,
+      t
+    },
+    libraryState: {
+      selectedCase: lib.selectedCase,
+      selectedHistory: lib.selectedHistory,
+      appendTemplateRequest: lib.appendTemplateRequest
+    },
+    providerState: {
+      apiKey: auth.apiKey,
+      client: auth.client,
+      assistantClient: auth.assistantClient,
+      assistantProviderSettings: auth.assistantProviderSettings,
+      providerSettings: auth.providerSettings,
+      providerProfiles: auth.workspaceProviderProfiles,
+      activeProviderProfileId: auth.workspaceProviderId,
+      modelOptions: auth.modelOptions,
+      modelsStatus: auth.modelsStatus,
+      usageSummary: auth.usageSummary,
+      isAuthenticated: Boolean(auth.session?.accessToken),
+      canClientGenerationFallback: canUseClientGenerationFallback()
+    },
+    onboardingState: {
+      firstRunRequest: auth.firstRunRequest
+    },
+    deskActions: {
+      onResolveCase: lib.resolveLibraryCase,
+      onProviderChange: auth.handleProviderChange,
+      onSelectProvider: auth.handleSelectProvider,
+      onRequireLogin: auth.handleRequireLogin,
+      onOpenSettings: () => setSettingsOpen(true),
+      onOpenMissingConnection: () => {
+        if (!['completed', 'dismissed'].includes(loadFirstRunState())) auth.handleOpenFirstRun();
+        else setSettingsOpen(true);
+      },
+      onProfileRefresh: auth.refreshProfile,
+      onHistoryAdd: lib.handleHistoryAdd,
+      onSessionSnapshot: lib.handleSessionSnapshot,
+      onAppendTemplateConsumed: (requestId) => {
+        lib.setAppendTemplateRequest((current) => (current?.id === requestId ? null : current));
+      },
+      onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
+      onFirstRunRequestConsumed: (requestId) => auth.setFirstRunRequest((current) => (current?.id === requestId ? null : current)),
+      onShareResult: lib.handleOpenCommunityShare,
+      onOpenMobileRail: () => setMobileRailOpen(true)
+    }
+  });
+
+  const buildGalleryBundle = (type, overrides = {}) => buildGalleryWorkspaceProps({
+    viewState: {
+      type,
+      query: lib.query,
+      category: lib.category,
+      showFavoritesOnly: lib.showFavoritesOnly,
+      loading: !lib.siteData
+    },
+    catalogState: {
+      cases: lib.visibleCases,
+      categoryGroups: lib.categoryGroups,
+      selected: lib.selectedCase,
+      totalCaseCount: lib.siteData?.cases?.length || 0,
+      videoInspirations: lib.siteData?.videoInspirations || FALLBACK_VIDEO_INSPIRATIONS,
+      favoriteTemplates: lib.favoriteTemplates,
+      licenseNotice: lib.siteData?.license
+    },
+    historyState: {
+      historyItems: lib.filteredHistoryItems,
+      historyStatus: lib.historyStatus,
+      historyHasMore: lib.historyNextOffset !== null,
+      historyLoadingMore: lib.historyLoadingMore,
+      selectedHistoryId: lib.selectedHistory?.id
+    },
+    galleryActions: {
+      onSelect: lib.handleSelectCase,
+      setQuery: lib.setQuery,
+      setCategory: lib.setCategory,
+      onSelectHistory: overrides.onSelectHistory || lib.handleSelectHistory,
+      onDeleteHistory: lib.handleDeleteHistory,
+      onClearHistory: lib.handleClearHistory,
+      onLoadMoreHistory: lib.handleLoadMoreHistory,
+      onToggleFavoritesOnly: () => lib.setShowFavoritesOnly((value) => !value),
+      onToggleTemplateFavorite: lib.handleToggleTemplateFavorite,
+      onReactTemplate: lib.handleReactTemplate,
+      onAppendTemplate: lib.handleAppendTemplate,
+      onOpenUpload: () => { setInspirationUploadDraft(null); setInspirationUploadOpen(true); },
+      onShareResult: lib.handleOpenCommunityShare,
+      onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
+      onCloseHistoryDetail: overrides.onCloseHistoryDetail,
+      onOpenMobileRail: () => setMobileRailOpen(true)
+    },
     t
-  };
+  });
+  const inspirationGalleryProps = buildGalleryBundle('inspiration');
+  const historyGalleryProps = buildGalleryBundle('history', {
+    onSelectHistory: (item) => lib.handleSelectHistory(item, { openWorkspace: false }),
+    onCloseHistoryDetail: () => lib.setSelectedHistory(null)
+  });
 
   return (
     <main>
@@ -263,70 +338,22 @@ function StudioApp() {
           <StudioErrorBoundary scope="panel" t={t}>
             <CreationDesk
               key={lib.deskSessionId}
-              sessionState={{
-                sessionId: lib.deskSessionId,
-                activeWorkspace,
-                remoteSession: lib.remoteSession,
-                remoteSessionReady: lib.remoteSessionReady,
-                persistenceKey: lib.persistenceKey,
-                sessionSnapshot: lib.currentSessionSnapshot,
-                promptPresets: lib.siteData?.promptPresets || PROMPT_PRESETS,
-                focusSignal: canvasFocusSignal,
-                language,
-                t
-              }}
-              libraryState={{
-                selectedCase: lib.selectedCase,
-                selectedHistory: lib.selectedHistory,
-                appendTemplateRequest: lib.appendTemplateRequest
-              }}
-              providerState={{
-                apiKey: auth.apiKey,
-                client: auth.client,
-                assistantClient: auth.assistantClient,
-                assistantProviderSettings: auth.assistantProviderSettings,
-                providerSettings: auth.providerSettings,
-                providerProfiles: auth.workspaceProviderProfiles,
-                activeProviderProfileId: auth.workspaceProviderId,
-                modelOptions: auth.modelOptions,
-                modelsStatus: auth.modelsStatus,
-                usageSummary: auth.usageSummary,
-                isAuthenticated: Boolean(auth.session?.accessToken),
-                canClientGenerationFallback: canUseClientGenerationFallback()
-              }}
-              onboardingState={{
-                firstRunRequest: auth.firstRunRequest
-              }}
-              deskActions={{
-                onResolveCase: lib.resolveLibraryCase,
-                onProviderChange: auth.handleProviderChange,
-                onSelectProvider: auth.handleSelectProvider,
-                onRequireLogin: auth.handleRequireLogin,
-                onOpenSettings: () => setSettingsOpen(true),
-                onOpenMissingConnection: () => {
-                  if (!['completed', 'dismissed'].includes(loadFirstRunState())) auth.handleOpenFirstRun();
-                  else setSettingsOpen(true);
-                },
-                onProfileRefresh: auth.refreshProfile,
-                onHistoryAdd: lib.handleHistoryAdd,
-                onSessionSnapshot: lib.handleSessionSnapshot,
-                onAppendTemplateConsumed: (requestId) => {
-                  lib.setAppendTemplateRequest((current) => (current?.id === requestId ? null : current));
-                },
-                onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
-                onFirstRunRequestConsumed: (requestId) => auth.setFirstRunRequest((current) => (current?.id === requestId ? null : current)),
-                onShareResult: lib.handleOpenCommunityShare,
-                onOpenMobileRail: () => setMobileRailOpen(true)
-              }}
+              sessionState={creationDeskProps.sessionState}
+              libraryState={creationDeskProps.libraryState}
+              providerState={creationDeskProps.providerState}
+              onboardingState={creationDeskProps.onboardingState}
+              deskActions={creationDeskProps.deskActions}
             />
           </StudioErrorBoundary>
         ) : activeWorkspace === 'inspiration' ? (
           <StudioErrorBoundary scope="panel" t={t}>
             <React.Suspense fallback={null}>
               <GalleryWorkspacePanel
-                type="inspiration"
-                onSelectHistory={lib.handleSelectHistory}
-                {...gallerySharedProps}
+                viewState={inspirationGalleryProps.viewState}
+                catalogState={inspirationGalleryProps.catalogState}
+                historyState={inspirationGalleryProps.historyState}
+                galleryActions={inspirationGalleryProps.galleryActions}
+                t={inspirationGalleryProps.t}
               />
             </React.Suspense>
           </StudioErrorBoundary>
@@ -334,10 +361,11 @@ function StudioApp() {
           <StudioErrorBoundary scope="panel" t={t}>
             <React.Suspense fallback={null}>
               <GalleryWorkspacePanel
-                type="history"
-                onSelectHistory={(item) => lib.handleSelectHistory(item, { openWorkspace: false })}
-                onCloseHistoryDetail={() => lib.setSelectedHistory(null)}
-                {...gallerySharedProps}
+                viewState={historyGalleryProps.viewState}
+                catalogState={historyGalleryProps.catalogState}
+                historyState={historyGalleryProps.historyState}
+                galleryActions={historyGalleryProps.galleryActions}
+                t={historyGalleryProps.t}
               />
             </React.Suspense>
           </StudioErrorBoundary>

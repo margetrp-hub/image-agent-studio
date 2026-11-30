@@ -1,3 +1,4 @@
+@layer workbench {
 /* Modal geometry is scoped so legacy workbench button/grid rules cannot leak in. */
 .studioModalPanel.lightboxPanel {
   width: min(1180px, calc(100vw - 32px)) !important;
@@ -58,4 +59,5 @@
   .studioModalPanel.promptOnlyLightboxPanel, .studioModalPanel.videoLightboxPanel { grid-template-rows: 58px minmax(0, 1fr) !important; }
   .lightboxPanel .lightboxPromptPanel { padding: 16px; border-left: 0; }
   .videoLightboxPanel .lightboxNavButton { top: 12px; transform: none; }
+}
 }

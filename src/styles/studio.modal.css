@@ -1,3 +1,4 @@
+@layer workbench {
 .studioModalOverlay {
   position: fixed !important;
   inset: 0 !important;
@@ -80,4 +81,5 @@
   display: block !important; overflow: hidden !important; text-overflow: ellipsis !important;
   white-space: nowrap !important; font-size: 11px !important; color: var(--studio-danger, #b22732) !important;
   transform: none !important; text-align: left !important;
+}
 }
