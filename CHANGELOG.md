@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.36] - 2026-11-30
+
+### Fixed
+- **Folded Composer Hover Stability**: Removed conflicting `translateX(-50%)` transform overrides on `.bottomComposerBar.isFolded` and `:hover` (`src/styles/studio.composer-conversation.css`, `src/styles/studio.composer-layout.css`) plus horizontal jump in `@keyframes codexComposerIn` (`src/styles/studio.composer-codex.css`).
+- **Storyboard Card Media & Batch Check Alignment**: Wrapped storyboard shot media in `.workflowShotMediaWrap`, scoped index badge styling to `.workflowShotIndex` instead of generic `> span` (`ProtectedStudioImage`), filled `.protectedStudioImage` cleanly to 100% (`src/studio/components/workflowStoryboard.jsx`, `src/styles/studio.workflow-board.css`), and fixed `formatUserPrompt` (`src/studio/generation/promptComposition.js`) to strip single-line `Root prompt: ... 提示词:` wrappers.
+- **Expanded Parameter Shelf & Empty State Grid Rows**: Unified `workflowBoardMode` and `canvasFlowMode` row tracks in `src/styles/studio.apple-refinement.css`, freed `.composerParamShelf.isExpanded` from forced `grid-row: 4 !important` and tight `40px` locks (`src/styles/studio.composer-codex.css`, `src/styles/studio.composer-state-polish.css`), and preserved full `15px` collapse toggle icons and `28px` selects.
+- **Queue Dock Free Drag & Flush Right Rail**: Scoped default right-aligned `.canvasQueueDock` rules with `:not(.isPositioned)` so dragged positions stick freely, and aligned `.referenceSidePanel.isOpen` flush to `top: 0` with a matching `52px` `.referenceSideHead` divider (`src/styles/studio.workstation-shell.css`).
+- **Single-Row Prompt Card Footer & Gallery Framing**: Unified `.communityPromptStats` and `.caseTileActions` inside `.promptCardFooter` (`src/studio/components/galleryWorkspace.jsx`, `src/styles/studio.gallery-cards.css`), refined main stage framing around featured previews (`src/styles/studio.single-flow.css`), and tightened typographic weights.
+
 ## [1.0.35] - 2026-11-30
 
 ### Fixed
@@ -265,7 +274,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...HEAD
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...HEAD
+[1.0.36]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...v1.0.36
 [1.0.35]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...v1.0.35
 [1.0.34]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.33...v1.0.34
 [1.0.33]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.32...v1.0.33

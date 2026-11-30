@@ -641,16 +641,12 @@
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded {
-  transform: translateX(-50%) translateY(0);
-  transition:
-    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    min-height 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded:hover {
-  transform: translateX(-50%) translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--studio-primary) 32%, var(--studio-border));
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14);
 }
 
 .canvasNodeToolbar,

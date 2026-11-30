@@ -641,14 +641,15 @@ body:has(.singleGenerationWorkspace),
   width: min(100%, 980px);
   height: 100%;
   min-height: 0;
+  padding: 18px;
   display: grid;
   place-items: center;
   position: relative;
   overflow: hidden;
-  border: 0;
-  border-radius: var(--studio-radius-card, 20px);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--studio-border-strong) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--studio-border-strong) 72%, transparent);
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--studio-surface-strong) 55%, var(--studio-surface-soft)), color-mix(in srgb, var(--studio-surface-soft) 92%, var(--studio-border)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent);
 }
 
 .singleLatestResult .resultGridFeatured .resultPreviewButton {
@@ -662,11 +663,15 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleLatestResult .resultGridFeatured img {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: auto;
   object-fit: contain;
-  background: transparent;
+  border-radius: 10px;
+  background: var(--studio-surface-strong);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16), 0 0 0 1px color-mix(in srgb, var(--studio-text-strong) 12%, transparent);
 }
 
 .singleLatestResult .resultGridCarousel {

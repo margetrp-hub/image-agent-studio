@@ -79,25 +79,44 @@ export function buildCanvasContinuationPlan(node, instruction, { mode = 'image',
 
 export function formatUserPrompt(value) {
   let text = String(value || '').trim();
-  if (!text || !text.includes('Root prompt:')) return text;
-  for (let depth = 0; depth < 4 && text.includes('Root prompt:'); depth += 1) {
-    const changeMatches = [...text.matchAll(/(?:^|\n)Next change request:\s*\n([\s\S]*?)(?=\n{2}(?:Lineage summary:|Continuity rules:)|$)/g)];
-    if (changeMatches.length) {
-      const candidate = String(changeMatches[changeMatches.length - 1][1] || '').trim();
-      if (candidate) {
-        text = candidate;
-        continue;
+  if (!text) return '';
+  if (text.includes('Root prompt:')) {
+    for (let depth = 0; depth < 4 && text.includes('Root prompt:'); depth += 1) {
+      const changeMatches = [...text.matchAll(/(?:^|\n)Next change request:\s*\n([\s\S]*?)(?=\n{2}(?:Lineage summary:|Continuity rules:)|$)/g)];
+      if (changeMatches.length) {
+        const candidate = String(changeMatches[changeMatches.length - 1][1] || '').trim();
+        if (candidate) {
+          text = candidate;
+          continue;
+        }
       }
-    }
-    const rootMatch = text.match(/(?:^|\n)Root prompt:\s*\n([\s\S]*?)(?=\n{2}(?:Previous result prompt to inherit:|Next change request:|Lineage summary:|Continuity rules:)|$)/);
-    if (rootMatch) {
-      const candidate = String(rootMatch[1] || '').trim();
-      if (candidate) {
-        text = candidate;
-        continue;
+      const rootMatch = text.match(/(?:^|\n)Root prompt:\s*\n([\s\S]*?)(?=\n{2}(?:Previous result prompt to inherit:|Next change request:|Lineage summary:|Continuity rules:)|$)/);
+      if (rootMatch) {
+        const candidate = String(rootMatch[1] || '').trim();
+        if (candidate) {
+          text = candidate;
+          continue;
+        }
       }
+      const singleLineMatch = text.match(/^Root prompt:\s*([\s\S]*)$/);
+      if (singleLineMatch) {
+        let candidate = String(singleLineMatch[1] || '').trim();
+        const promptBody = candidate.match(/(?:^|\s)(?:提示词|Prompt)[:：]\s*([\s\S]*)$/);
+        if (promptBody && promptBody[1].trim()) {
+          candidate = promptBody[1].trim();
+        }
+        candidate = candidate.split(/\s+(?:Previous result prompt to inherit:|Next change request:|Lineage summary:|Continuity rules:)/)[0].trim();
+        if (candidate) {
+          text = candidate;
+          continue;
+        }
+      }
+      break;
     }
-    break;
+  }
+  const promptPrefix = text.match(/^[\s\S]{0,40}?(?:提示词|Prompt)[:：]\s*([\s\S]+)$/);
+  if (promptPrefix && text.includes('Root prompt')) {
+    return promptPrefix[1].trim();
   }
   return text;
 }

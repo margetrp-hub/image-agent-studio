@@ -222,58 +222,60 @@ function PromptCaseCard({ item, selected, onSelect, onPreview, favorite, onToggl
         <p className="casePromptExcerpt">{compact(promptPreview, 180) || t('gallery.promptOnlyHint', '这条灵感暂时没有可用图片，但提示词仍可预览和选用。')}</p>
         {meta ? <em>{meta}</em> : null}
       </button>
-      <div className="communityPromptStats">
-        {item.canWithdraw ? (
-          <button type="button" onClick={() => onReact?.(item, 'withdraw')} aria-label={t('gallery.withdrawPublication', '撤回公开分享')} title={t('gallery.withdrawPublication', '撤回公开分享')}>
-            <Trash2 size={12} />
+      <div className="promptCardFooter">
+        <div className="communityPromptStats">
+          {item.canWithdraw ? (
+            <button type="button" onClick={() => onReact?.(item, 'withdraw')} aria-label={t('gallery.withdrawPublication', '撤回公开分享')} title={t('gallery.withdrawPublication', '撤回公开分享')}>
+              <Trash2 size={12} />
+            </button>
+          ) : null}
+          <button type="button" aria-label={t('gallery.upvotePrompt', 'Upvote prompt')} title={t('gallery.upvotePrompt', 'Upvote prompt')} aria-pressed={item.userReaction === 'up'} className={item.userReaction === 'up' ? 'active' : ''} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'up'); }}>
+            <ThumbsUp size={12} />
+            {item.reactions?.up || 0}
           </button>
-        ) : null}
-        <button type="button" aria-label={t('gallery.upvotePrompt', 'Upvote prompt')} title={t('gallery.upvotePrompt', 'Upvote prompt')} aria-pressed={item.userReaction === 'up'} className={item.userReaction === 'up' ? 'active' : ''} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'up'); }}>
-          <ThumbsUp size={12} />
-          {item.reactions?.up || 0}
-        </button>
-        <button type="button" aria-label={t('gallery.downvotePrompt', 'Downvote prompt')} title={t('gallery.downvotePrompt', 'Downvote prompt')} aria-pressed={item.userReaction === 'down'} className={item.userReaction === 'down' ? 'active' : ''} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'down'); }}>
-          <ThumbsDown size={12} />
-          {item.reactions?.down || 0}
-        </button>
-        <button type="button" aria-label={t('gallery.copyPrompt', 'Copy prompt')} title={t('gallery.copyPrompt', 'Copy prompt')} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'copy'); }}>
-          <Copy size={12} />
-          {item.copied || 0}
-        </button>
-        <button type="button" aria-label={t('gallery.sharePrompt', 'Share prompt')} title={t('gallery.sharePrompt', 'Share prompt')} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'share'); }}>
-          <Share2 size={12} />
-          {item.shared || 0}
-        </button>
-      </div>
-      <div className="caseTileActions">
-        {onAppend ? (
+          <button type="button" aria-label={t('gallery.downvotePrompt', 'Downvote prompt')} title={t('gallery.downvotePrompt', 'Downvote prompt')} aria-pressed={item.userReaction === 'down'} className={item.userReaction === 'down' ? 'active' : ''} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'down'); }}>
+            <ThumbsDown size={12} />
+            {item.reactions?.down || 0}
+          </button>
+          <button type="button" aria-label={t('gallery.copyPrompt', 'Copy prompt')} title={t('gallery.copyPrompt', 'Copy prompt')} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'copy'); }}>
+            <Copy size={12} />
+            {item.copied || 0}
+          </button>
+          <button type="button" aria-label={t('gallery.sharePrompt', 'Share prompt')} title={t('gallery.sharePrompt', 'Share prompt')} onClick={(event) => { event.stopPropagation(); onReact?.(item, 'share'); }}>
+            <Share2 size={12} />
+            {item.shared || 0}
+          </button>
+        </div>
+        <div className="caseTileActions">
+          {onAppend ? (
+            <button
+              type="button"
+              className="appendMiniButton promptUseButton"
+              onClick={(event) => {
+                event.stopPropagation();
+                onAppend(item);
+              }}
+              aria-label={t('gallery.useTemplate', '选用这个模板')}
+              title={t('gallery.useTemplateHint', '选用后带入底部对话框')}
+            >
+              <Check size={13} />
+              <span>{t('gallery.usePrompt', '使用提示词')}</span>
+            </button>
+          ) : null}
           <button
             type="button"
-            className="appendMiniButton promptUseButton"
+            className={`favoriteMiniButton ${favorite ? 'active' : ''}`}
             onClick={(event) => {
               event.stopPropagation();
-              onAppend(item);
+              onToggleFavorite(item);
             }}
-            aria-label={t('gallery.useTemplate', '选用这个模板')}
-            title={t('gallery.useTemplateHint', '选用后带入底部对话框')}
+            aria-label={favorite ? t('gallery.unfavoriteTemplate', '取消收藏模板') : t('gallery.favoriteTemplate', '收藏模板')}
+            title={favorite ? t('gallery.unfavorite', '取消收藏') : t('gallery.favoriteTemplate', '收藏模板')}
+            aria-pressed={favorite}
           >
-            <Check size={13} />
-            <span>{t('gallery.usePrompt', '使用提示词')}</span>
+            <Star size={13} />
           </button>
-        ) : null}
-        <button
-          type="button"
-          className={`favoriteMiniButton ${favorite ? 'active' : ''}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleFavorite(item);
-          }}
-          aria-label={favorite ? t('gallery.unfavoriteTemplate', '取消收藏模板') : t('gallery.favoriteTemplate', '收藏模板')}
-          title={favorite ? t('gallery.unfavorite', '取消收藏') : t('gallery.favoriteTemplate', '收藏模板')}
-          aria-pressed={favorite}
-        >
-          <Star size={13} />
-        </button>
+        </div>
       </div>
     </div>
   );

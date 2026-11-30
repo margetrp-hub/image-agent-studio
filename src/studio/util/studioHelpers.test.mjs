@@ -8,6 +8,7 @@ import {
   referenceRoleLabel,
   workspaceLabel
 } from './studioHelpers.js';
+import { formatUserPrompt } from '../generation/promptComposition.js';
 import { createTranslator } from '../i18n.js';
 
 test('studioHelpers localize category, reference role, and workspace labels via translator', () => {
@@ -50,4 +51,15 @@ test('buildCategoryGroups, connectionReady, and collectStateBlobUrls behave accu
     'blob:http://localhost/3',
     'blob:http://localhost/4'
   ]);
+});
+
+test('formatUserPrompt strips multiline and single-line Root prompt wrappers cleanly', () => {
+  assert.equal(
+    formatUserPrompt('Root prompt: 卧室直闪情绪写真 提示词: 竖版 9:16，写实人像摄影'),
+    '竖版 9:16，写实人像摄影'
+  );
+  assert.equal(
+    formatUserPrompt('Root prompt:\n极简陶瓷花瓶\n\nPrevious result prompt to inherit:\n极简陶瓷花瓶\n\nNext change request:\n加入暖色侧光'),
+    '加入暖色侧光'
+  );
 });

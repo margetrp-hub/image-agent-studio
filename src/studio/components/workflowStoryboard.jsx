@@ -201,31 +201,33 @@ export function WorkflowStoryboard({
                   const checked = checkedIds.has(node.id);
                   return (
                     <article className={`workflowShot${selected ? ' selected' : ''}`} key={node.id}>
-                      <button
-                        type="button"
-                        className="workflowShotMedia"
-                        onClick={() => onSelect(node)}
-                        aria-label={t('workflow.selectShot', '选择镜头 {number}', { number: node.canvasIndex || index + 1 })}
-                      >
-                        {isVideo ? (
-                          <video src={displayResultUrl(node.url)} muted playsInline preload="metadata" />
-                        ) : (
-                          <ProtectedStudioImage src={displayResultUrl(node.url)} alt={node.title || ''} />
-                        )}
-                        <span>#{node.canvasIndex || index + 1}</span>
-                        <em>{isVideo ? t('workflow.video', '视频') : t('workflow.keyframe', '关键帧')}</em>
-                      </button>
-                      {!isVideo ? (
+                      <div className="workflowShotMediaWrap">
                         <button
                           type="button"
-                          className={`workflowShotCheck${checked ? ' checked' : ''}`}
-                          onClick={() => toggleChecked(node.id)}
-                          aria-label={checked ? t('workflow.unselectBatch', '取消批量选择') : t('workflow.selectBatch', '加入批量选择')}
-                          aria-pressed={checked}
+                          className="workflowShotMedia"
+                          onClick={() => onSelect(node)}
+                          aria-label={t('workflow.selectShot', '选择镜头 {number}', { number: node.canvasIndex || index + 1 })}
                         >
-                          <Check size={13} />
+                          {isVideo ? (
+                            <video src={displayResultUrl(node.url)} muted playsInline preload="metadata" />
+                          ) : (
+                            <ProtectedStudioImage src={displayResultUrl(node.url)} alt={node.title || ''} />
+                          )}
+                          <span className="workflowShotIndex">#{node.canvasIndex || index + 1}</span>
+                          <em>{isVideo ? t('workflow.video', '视频') : t('workflow.keyframe', '关键帧')}</em>
                         </button>
-                      ) : null}
+                        {!isVideo ? (
+                          <button
+                            type="button"
+                            className={`workflowShotCheck${checked ? ' checked' : ''}`}
+                            onClick={() => toggleChecked(node.id)}
+                            aria-label={checked ? t('workflow.unselectBatch', '取消批量选择') : t('workflow.selectBatch', '加入批量选择')}
+                            aria-pressed={checked}
+                          >
+                            <Check size={13} />
+                          </button>
+                        ) : null}
+                      </div>
                       <div className="workflowShotBody">
                         <strong>{node.title || t('workflow.shot', '镜头 {number}', { number: node.canvasIndex || index + 1 })}</strong>
                         <p>{compact(formatUserPrompt(node.prompt) || t('workflow.noPrompt', '暂无提示词'), 90)}</p>

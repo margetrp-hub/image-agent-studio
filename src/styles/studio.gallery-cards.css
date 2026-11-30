@@ -140,8 +140,7 @@
   white-space: nowrap;
   font-size: 11px;
 }
-.inspirationWorkspace .inspirationCanvasGrid .caseTileActions,
-.inspirationWorkspace .communityPromptStats {
+.inspirationWorkspace .inspirationCanvasGrid .caseTileActions {
   position: static;
   display: flex;
   flex-wrap: wrap;
@@ -223,25 +222,26 @@
 .inspirationWorkspace .promptOnlyZoneHead { justify-content: space-between; }
 .inspirationWorkspace .promptOnlyZoneHead h3 { margin: 0; color: var(--studio-text-strong); font-size: 14px; }
 .inspirationWorkspace .promptOnlyZoneHead em { font-size: 12px; font-style: normal; }
-.inspirationWorkspace .promptOnlyGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
+.inspirationWorkspace .promptOnlyGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(308px, 1fr)); gap: 14px; }
 .inspirationWorkspace .promptCaseMain { flex: 1; }
-.inspirationWorkspace .casePromptExcerpt {
-  margin: 0;
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.inspirationWorkspace .casePromptExcerpt { margin: 0; display: -webkit-box; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.inspirationWorkspace .promptCardFooter {
+  margin-top: auto; padding: 8px 12px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--studio-border) 55%, transparent);
 }
-.inspirationWorkspace .communityPromptStats { justify-content: flex-start; padding-bottom: 0; }
-.inspirationWorkspace .communityPromptStats button { width: auto; min-width: 32px; padding: 0 6px; }
-.inspirationWorkspace .caseTileActions .promptUseButton { width: auto; padding: 0 10px; }
+.inspirationWorkspace .communityPromptStats {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; margin: 0; padding: 0;
+}
+.inspirationWorkspace .promptCardFooter .caseTileActions {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 5px; flex: 0 0 auto; margin: 0; padding: 0;
+}
+.inspirationWorkspace .communityPromptStats button {
+  width: auto; min-width: 26px; height: 28px; min-height: 28px; padding: 0 5px;
+  border-color: transparent; background: transparent; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.inspirationWorkspace .communityPromptStats button:hover { background: var(--studio-surface-hover); border-color: var(--studio-border); }
+.inspirationWorkspace .caseTileActions .promptUseButton { width: auto; height: 28px; min-height: 28px; padding: 0 10px; white-space: nowrap; }
+.inspirationWorkspace .promptCardFooter .favoriteMiniButton { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; }
 
 .inspirationWorkspace .inspirationCanvasGrid .videoInspirationTile {
   min-width: 0;

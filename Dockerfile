@@ -118,7 +118,7 @@ COPY apps/server-go/go.mod apps/server-go/go.sum ./
 RUN go mod download
 
 COPY apps/server-go ./
-ARG STUDIO_VERSION=1.0.35
+ARG STUDIO_VERSION=1.0.36
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -trimpath -ldflags="-s -w -X main.version=${STUDIO_VERSION}" -o /out/studio-server ./cmd/studio-server
 
 FROM alpine:3.21 AS server-go

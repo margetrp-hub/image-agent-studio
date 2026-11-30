@@ -157,7 +157,6 @@
   transform: none;
 }
 
-.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf,
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isCollapsed,
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamSummary {
   height: 42px;
@@ -166,8 +165,7 @@
   border-radius: var(--studio-radius-control, 16px);
 }
 
-.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf,
-.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isCollapsed {
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isCollapsed {
   position: static;
   inset: auto;
   grid-column: 1 / -1;
@@ -177,7 +175,7 @@
   margin: 0;
 }
 
-.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isExpanded {
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isExpanded {
   position: static;
   inset: auto;
   grid-column: 1 / -1;
@@ -186,7 +184,7 @@
   min-width: 0;
   margin: 0;
   height: auto;
-  min-height: 132px;
+  min-height: 112px;
   max-height: none;
   overflow: visible;
 }
@@ -668,13 +666,13 @@ html[lang="en"] .creationDesk.paramRailCollapsed .paramRailHead::after {
 
 /* Queue drawer interaction and single-flow baseline alignment. */
 @media (min-width: 761px) {
-  .studioLayout .creationDesk .canvasQueueDock {
+  .studioLayout .creationDesk .canvasQueueDock:not(.isPositioned) {
     left: auto !important;
     right: calc(var(--workbench-side-reserved, 0px) + 18px) !important;
   }
 }
 
-.canvasQueueDock.isPositioned {
+.studioLayout .creationDesk .canvasQueueDock.isPositioned {
   left: var(--canvas-queue-left) !important;
   right: auto !important;
   top: var(--canvas-queue-top) !important;

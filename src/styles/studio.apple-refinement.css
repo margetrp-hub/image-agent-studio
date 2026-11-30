@@ -126,7 +126,7 @@
 @layer workbench {
 /* === merged from studio.canvas-composer-refinement.css === */
 /* Canvas mode keeps the conversation surface focused on input. */
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer {
   width: min(900px, calc(100% - 44px));
   min-width: min(520px, calc(100% - 44px));
   max-width: 900px;
@@ -138,35 +138,36 @@
   gap: 8px;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread {
   min-height: 214px;
   max-height: 244px;
   grid-template-rows: 40px 104px 44px;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
   height: auto;
-  min-height: 348px;
+  min-height: 316px;
   max-height: min(460px, calc(100dvh - 44px));
-  grid-template-rows: 40px 34px 104px 132px;
+  grid-template-rows: 40px 34px 104px minmax(104px, auto);
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread:has(.composerParamShelf.isExpanded) {
-  min-height: 304px;
-  grid-template-rows: 40px 104px 132px;
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread:has(.composerParamShelf.isExpanded) {
+  min-height: 274px;
+  grid-template-rows: 40px 104px minmax(104px, auto);
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerThread.isHistoryOpen) {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerThread.isHistoryOpen) {
   height: min(480px, calc(100dvh - 56px));
   min-height: min(440px, calc(100dvh - 56px));
   max-height: min(540px, calc(100dvh - 56px));
   grid-template-rows: 40px 154px minmax(0, 1fr) 44px;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerThread.isHistoryOpen):has(.composerParamShelf.isExpanded) {
-  height: min(580px, calc(100dvh - 44px));
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerThread.isHistoryOpen):has(.composerParamShelf.isExpanded) {
+  height: auto;
+  min-height: min(480px, calc(100dvh - 44px));
   max-height: min(620px, calc(100dvh - 44px));
-  grid-template-rows: 40px 154px minmax(0, 1fr) 132px;
+  grid-template-rows: 40px 154px minmax(0, 1fr) minmax(104px, auto);
 }
 
 .studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPanelTitle em:empty {
@@ -242,7 +243,7 @@
   color: var(--studio-primary);
   font-size: 10px;
   font-style: normal;
-  font-weight: 900;
+  font-weight: 650;
 }
 
 .composerThreadMessages {
@@ -257,7 +258,7 @@
   scrollbar-gutter: stable;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow {
   grid-column: 1 / -1;
   grid-row: 3;
   height: 100% !important;
@@ -266,25 +267,25 @@
   align-self: stretch;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread .composerPromptRow {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread .composerPromptRow {
   grid-row: 2;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .bottomComposerInput textarea {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .bottomComposerInput textarea {
   min-height: 0;
   height: 100%;
   max-height: none;
   resize: vertical;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerActionGroup {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerActionGroup {
   width: 84px;
   min-width: 84px;
   max-width: 84px;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerAssistantAction,
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerAssistantAction,
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction {
   width: 84px;
   min-width: 84px;
   max-width: 84px;
@@ -293,12 +294,12 @@
   border-radius: 14px !important;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerParamShelf {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerParamShelf {
   grid-column: 1 / -1;
   grid-row: 4;
 }
 
-.studioLayout .creationDesk.canvasFlowMode.composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread .composerParamShelf {
+.studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen .bottomComposerBar.codexComposerPanel.isExpandedComposer:is(.noThread, .isEmptyComposer) .composerParamShelf {
   grid-row: 3;
 }
 
@@ -530,14 +531,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
   }
 }
 
-.studioLayout .creationDesk.canvasFlowMode :is(.canvasQueueDock:not(.isPositioned)),
-.studioLayout .creationDesk.canvasFlowMode:not(.referencesOpen) .canvasQueueDock.isPositioned {
+.studioLayout .creationDesk.canvasFlowMode .canvasQueueDock:not(.isPositioned) {
   left: auto !important;
   right: calc(var(--workbench-side-reserved, 0px) + 18px) !important;
   top: 64px !important;
 }
 @media (max-width: 860px) {
-  .studioLayout .creationDesk.canvasFlowMode:not(.referencesOpen) :is(.canvasQueueDock:not(.isPositioned), .canvasQueueDock.isPositioned) {
+  .studioLayout .creationDesk.canvasFlowMode:not(.referencesOpen) .canvasQueueDock:not(.isPositioned) {
     right: 54px !important;
     max-width: min(268px, calc(100vw - 120px)) !important;
   }
@@ -572,7 +572,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
   color: var(--studio-danger);
   font-size: 10px;
   font-style: normal;
-  font-weight: 900;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -648,7 +648,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
 }
 
 @media (min-width: 861px) {
-  .studioLayout .creationDesk.canvasFlowMode.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow {
+  .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow {
     grid-template-columns: minmax(0, 1fr) 84px !important;
   }
 

@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.36
+
+### Highlights
+
+- **Composer & Param Shelf Stability**: Eliminated the folded composer left-shift on hover, unified `canvasFlowMode` + `workflowBoardMode` expanded grid rows, and fixed `.isEmptyComposer` parameter shelf clipping so toggles, selects, and segment pills render cleanly without bottom overflow.
+- **Storyboard & Prompt Cleanup**: Restored full-bleed storyboard preview thumbnails with corner-anchored batch check toggles, stripped single-line `Root prompt: ... 提示词:` wrappers cleanly, and compacted prompt-zone card footers into a balanced single line.
+- **Queue Drag, Flush Rail & Stage Framing**: Restored persistent dragging on `.canvasQueueDock`, aligned the right Context/Reference rail header seamlessly with the `52px` top bar, and elevated featured image framing in Quick Generate mode.
+
 ## 1.0.35
 
 ### Highlights
