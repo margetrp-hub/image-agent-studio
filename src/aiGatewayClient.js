@@ -135,6 +135,7 @@ export {
   getLoginUrl,
   getImageUrls,
   saveWorkspaceToken,
+  studioWorkspaceToken,
   studioAuthHeaders
 };
 

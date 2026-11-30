@@ -796,6 +796,7 @@
     max-height: 42px;
   }
 }
+@media (max-width: 460px) { :root[lang^="en"] .studioLayout .creationDesk.creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed { top: 102px; } }
 
 /* === merged from studio.playground-polish.css === */
 /* GPT Image Playground inspired final polish. Keep tiny: the main CSS budget is tight. */

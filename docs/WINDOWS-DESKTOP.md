@@ -1,5 +1,7 @@
 # Windows Desktop Client (Pure Go + Edge WebView2)
 
+English | [简体中文](./WINDOWS-DESKTOP.zh-CN.md)
+
 Since `v1.0.34`, the Windows desktop application (`apps/desktop-go`) is built with pure Go (`CGO_ENABLED=0`), Microsoft Edge WebView2 (`go-webview2`), and an embedded Go workstation engine (`//go:embed all:dist`). No Electron or Node.js runtime is required on the end user's machine.
 
 ## Key Capabilities

@@ -24,6 +24,8 @@ const expectedCssImports = [
   './styles/studio.single-flow.css',
   './styles/studio.typography.css'
 ];
+// 12 lazy-loaded stylesheets bundled inside async modal/workspace chunks (must not appear in studio.jsx entry);
+// the remaining 9 componentLayeredCssFiles below belong to statically imported UI components (e.g., canvas toolbar, primitives).
 const lazyCssImports = [
   './styles/studio.provider-settings.css',
   './styles/studio.provider-library.css',
@@ -222,15 +224,35 @@ function countMatches(body, pattern) {
 }
 
 function collectSelectors(body) {
-  return Array.from(body.matchAll(/([^{}]+)\{/g))
-    .flatMap((match) => {
-      const prelude = match[1].trim();
-      if (!prelude || prelude.startsWith('@')) return [];
-      return prelude
-        .split(',')
-        .map((selector) => selector.trim())
-        .filter(Boolean);
-    });
+  const withoutComments = String(body || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = [];
+  let i = 0;
+  let depth = 0;
+  let keyframeDepth = null;
+  let prelude = '';
+  while (i < withoutComments.length) {
+    const ch = withoutComments[i];
+    if (ch === '{') {
+      const clean = prelude.replace(/\s+/g, ' ').trim();
+      if (clean && /^@(?:-\w+-)?keyframes\b/i.test(clean)) {
+        if (keyframeDepth === null) keyframeDepth = depth;
+      } else if (clean && !clean.startsWith('@') && keyframeDepth === null) {
+        clean.split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => selectors.push(s));
+      }
+      prelude = '';
+      depth++;
+    } else if (ch === '}') {
+      prelude = '';
+      depth = Math.max(0, depth - 1);
+      if (keyframeDepth !== null && depth <= keyframeDepth) keyframeDepth = null;
+    } else if (ch === ';') {
+      prelude = '';
+    } else {
+      prelude += ch;
+    }
+    i++;
+  }
+  return selectors;
 }
 
 const entryBody = readText('src/studio.jsx');
@@ -286,9 +308,9 @@ function inspectTopLevelCssLayers(rawBody) {
     if (ch === '{') {
       if (depth === 0) {
         const clean = prelude.trim();
-        const layerMatch = clean.match(/^@layer(?:\s+([a-zA-Z0-9_-]+))?$/);
+        const layerMatch = clean.match(/^@layer\s+([a-zA-Z0-9_-]+)$/);
         if (layerMatch) {
-          if (layerMatch[1]) usedLayers.add(layerMatch[1]);
+          usedLayers.add(layerMatch[1]);
         } else {
           unlayeredSamples.push(`line ${preludeLine}: ${clean.slice(0, 64)}`);
         }
@@ -390,6 +412,24 @@ for (const relFile of layeredWorkstationCssFiles) {
     if (!declaredLayers.includes(usedLayer)) {
       failures.push(`${relFile} uses undeclared @layer "${usedLayer}". Register it in src/studio.css header.`);
     }
+  }
+}
+
+const standalonePageCssFiles = [
+  'src/admin/platformProviders.css',
+  'src/styles/studio.admin.css',
+  'src/styles/studio.foundation.css',
+  'src/styles/studio.login.css'
+];
+
+for (const standaloneFile of standalonePageCssFiles) {
+  if (!fs.existsSync(path.join(root, standaloneFile))) {
+    failures.push(`Missing standalone entrypoint CSS file: ${standaloneFile}`);
+    continue;
+  }
+  const rawStandalone = readText(standaloneFile);
+  if (rawStandalone.charCodeAt(0) === 0xFEFF) {
+    failures.push(`${standaloneFile} starts with UTF-8 BOM; remove BOM bytes.`);
   }
 }
 

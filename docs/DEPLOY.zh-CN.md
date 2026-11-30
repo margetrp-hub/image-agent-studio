@@ -1,5 +1,7 @@
 # 部署指南（`v1.0.34`）
 
+[English](./DEPLOY.md) | 简体中文
+
 这份指南面向 **Image Agent Studio** 自托管部署。自 `v1.0.34` 起，主线运行引擎为 **纯 Go 服务端（`apps/server-go`，内置 `modernc.org/sqlite` WAL）**，无需外部数据库；同时保留 Node 历史服务兼容路径供既有网关/VPS 站点平滑升级。
 
 根据部署规模选择最合适的方式：

@@ -1,5 +1,7 @@
 # Docker 生产部署与容器自托管指南
 
+[English](./DOCKER.md) | 简体中文
+
 Image Agent Studio 提供两种官方 Docker 部署形态，覆盖极简个人使用与网关生产接入：
 
 1. **单容器 Go 极简一体版（`deploy/quickstart/docker-compose.go.yml`）** —— 单非 root 容器（`studio-go-allinone`），内置纯 Go 生产服务端、已构建前端与内嵌 SQLite WAL；无需手写 Nginx 配置或外部数据库。
@@ -33,8 +35,8 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-- **默认访问地址**：`http://localhost:8080/studio/`（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 可直接在页面完成首次管理员创建，或使用内置 CLI：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。
-- **默认认证模式**：`STUDIO_AUTH_MODE=local`（本机回环容器开箱零配置直通；当 `STUDIO_ALLOWED_ORIGINS` 含非回环源时自动生成并持久化 `data/.local-workspace-token`）。
+- **默认访问地址**：`http://localhost:8080/studio/`（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 可直接在页面完成首次管理员创建；内置 CLI 创建命令——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`，**PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。
+- **默认认证模式**：`STUDIO_AUTH_MODE=local`（本机回环容器开箱零配置直通；当 `STUDIO_ALLOWED_ORIGINS` 含非回环源时自动生成并持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看；**公网/局域网暴露安全提醒**：请勿在公网或不可信局域网下裸绑无令牌 `local` 端口，务必经反向代理传入非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN` / `STUDIO_BOOTSTRAP_TOKEN`）。
 - **上传与图片大小上限**：默认请求体上限 **120 MiB**（`STUDIO_MAX_BODY_BYTES=125829120` / Nginx `120m`）、单张图片上限 **32 MiB**（`STUDIO_MAX_IMAGE_BYTES=33554432`）。
 - **持久化存储**：挂载命名 Docker Volume `studio-go-data`（`local`）或 `studio-standalone-data`（`standalone`）至容器内 `/data`。
 - **内置运行时加固**：非 root 用户 `studio`（UID 1000）、`read_only: true` 根文件系统 + `/tmp` `tmpfs`、`no-new-privileges:true`、`cap_drop: [ALL]`、`mem_limit`/`pids_limit` 资源约束，内置 `/usr/local/bin/studio-server -healthcheck` 自探活。
@@ -53,7 +55,9 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
+$envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
+$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+[IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 

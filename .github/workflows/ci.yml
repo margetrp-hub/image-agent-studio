@@ -152,6 +152,12 @@ jobs:
           docker build --target studio-go-allinone --tag image-agent-studio-allinone:ci .
           docker run -d --name allinone-zero-ci --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -p 18081:8080 image-agent-studio-allinone:ci
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/studio-api/health >/dev/null
+          ROOT_LOC="$(curl -s -o /dev/null -D - http://127.0.0.1:18081/ | grep -i '^location:' | tr -d '\r' | awk '{print $2}')"
+          if [ "$ROOT_LOC" != "/studio/" ]; then
+            echo "Expected root / to redirect to /studio/, got ${ROOT_LOC}"
+            exit 1
+          fi
+          curl -fsS http://127.0.0.1:18081/studio/ >/dev/null
           STATUS_ZERO="$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer local-ci-zero' -H 'Host: localhost:8080' http://127.0.0.1:18081/studio-api/history)"
           if [ "$STATUS_ZERO" != "200" ]; then
             echo "Expected 200 on zero-config local container loopback request, got ${STATUS_ZERO}"

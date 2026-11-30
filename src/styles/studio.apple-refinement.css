@@ -910,7 +910,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--studio-primary) 
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopControls { flex-wrap: wrap; align-items: flex-start; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 0; flex-wrap: wrap; overflow: visible; gap: 4px; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopRight { align-self: flex-start; }
-  :root[lang^="en"] .studioLayout .creationDesk .canvasViewToolbar { top: 96px; }
+  :root[lang^="en"] .studioLayout .creationDesk .canvasViewToolbar { top: 102px; }
   .canvasFlowMode .bottomComposerBar .composerPanelTitle strong { font-size: 12.5px; }
 }
 }

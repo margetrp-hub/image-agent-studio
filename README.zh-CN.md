@@ -82,7 +82,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-启动后访问 `http://localhost:8080/studio/admin.html` 即可在页面引导中直接初始化首个管理员（公网访问请配置 `STUDIO_BOOTSTRAP_TOKEN`，或使用容器命令：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。若使用 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 与 `npm run ops:upgrade:quickstart`。
+启动后访问 `http://localhost:8080/studio/admin.html` 即可在页面引导中直接初始化首个管理员（公网访问请配置 `STUDIO_BOOTSTRAP_TOKEN`，或使用容器命令——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。若使用 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 与 `npm run ops:upgrade:quickstart`。
 
 </details>
 

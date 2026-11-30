@@ -79,6 +79,12 @@ export function createServiceConfig({ scriptsDir, env = process.env, startedAt =
     ALLOWED_ORIGINS: String(env.STUDIO_ALLOWED_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5205,http://localhost:5205,http://127.0.0.1:5174,http://localhost:5174')
       .split(',')
       .map((item) => item.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+    LOCAL_WORKSPACE_TOKEN: String(env.STUDIO_LOCAL_WORKSPACE_TOKEN || '').trim(),
+    BOOTSTRAP_TOKEN: String(env.STUDIO_BOOTSTRAP_TOKEN || env.STUDIO_GO_ADMIN_BOOTSTRAP_TOKEN || '').trim(),
+    TRUSTED_PROXIES: String(env.STUDIO_TRUSTED_PROXIES || '')
+      .split(',')
+      .map((item) => item.trim())
       .filter(Boolean)
   };
 }

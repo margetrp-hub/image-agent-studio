@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import postcss from 'postcss';
+import { dedupeCssShadows } from './lib/cssShadowDedupe.mjs';
+
+test('dedupeCssShadows preserves source order across intervening @media blocks', () => {
+  const input = `
+    @media (max-width: 760px) { .a { top: 10px; left: 4px; } }
+    @media (max-width: 900px) { .a { top: 20px; } }
+    @media (max-width: 760px) { .a { top: 30px; } }
+  `;
+  const root = postcss.parse(input);
+  dedupeCssShadows(root);
+  const out = root.toString();
+
+  // The superseded top: 10px in the first block is removed, while left: 4px stays in block 1.
+  // Crucially, the later max-width: 760px { top: 30px } remains AFTER max-width: 900px { top: 20px }.
+  assert.doesNotMatch(out, /top:\s*10px/);
+  assert.match(out, /left:\s*4px/);
+  assert.ok(out.indexOf('top: 20px') < out.indexOf('top: 30px'), `Expected 20px before 30px, got:\n${out}`);
+});
+
+test('dedupeCssShadows merges contiguous identical @media blocks and keeps anonymous @layer separate', () => {
+  const input = `
+    @media (max-width: 600px) { .x { width: 100px; } }
+    @media (max-width: 600px) { .y { width: 200px; } }
+    @layer { .z { color: red; } }
+    @layer { .z { color: blue; } }
+    .hero { font-size: clamp(16px, 2vw, 24px); height: 100vh; height: 100dvh; }
+    .hero { height: 90vh; }
+  `;
+  const root = postcss.parse(input);
+  dedupeCssShadows(root);
+  const out = root.toString();
+
+  assert.equal((out.match(/@media \(max-width:\s*600px\)/g) || []).length, 1);
+  assert.equal((out.match(/@layer\s*\{/g) || []).length, 2);
+  assert.match(out, /clamp\(16px,\s*2vw,\s*24px\)/);
+});

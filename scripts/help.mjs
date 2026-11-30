@@ -30,7 +30,9 @@ const sections = [
     title: 'Operations (运维备份与升级)',
     items: [
       ['npm run ops:backup', 'Export JSON backup from /studio-api/backup (requires STUDIO_BACKUP_TOKEN)'],
+      ['npm run ops:backup:quickstart', 'Backup quickstart Compose deployment (--quickstart)'],
       ['npm run ops:restore -- <file>', 'Restore JSON backup cleanly to /studio-api/backup/restore'],
+      ['npm run ops:restore:quickstart -- <file>', 'Restore quickstart Compose deployment (--quickstart)'],
       ['npm run ops:self-check', 'Check /studio/ & /studio-api/health HTTP availability'],
       ['npm run ops:upgrade', 'Backup, pull upstream base images, rebuild & verify deployment']
     ]

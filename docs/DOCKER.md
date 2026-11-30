@@ -1,5 +1,7 @@
 # Docker Deployment Guide
 
+English | [简体中文](./DOCKER.zh-CN.md)
+
 Image Agent Studio supports two official Docker layouts:
 
 1. **All-in-One Go Quickstart (`deploy/quickstart/docker-compose.go.yml`)** — single non-root container (`studio-go-allinone`) running the Go backend, built UI, and embedded SQLite WAL.
@@ -33,8 +35,8 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-- Default URL: `http://localhost:8080/studio/` (`http://localhost:8080/studio/admin.html` for first-time `standalone` admin creation; or `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`)
-- Default Auth Mode: `STUDIO_AUTH_MODE=local` (zero-config on loopback containers; persists `.local-workspace-token` automatically when `STUDIO_ALLOWED_ORIGINS` contains non-loopback origins; explicit `STUDIO_LOCAL_WORKSPACE_TOKEN` optional).
+- Default URL: `http://localhost:8080/studio/` (`http://localhost:8080/studio/admin.html` for first-time `standalone` admin creation; CLI creation — **Bash**: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`, **PowerShell**: `'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`).
+- Default Auth Mode: `STUDIO_AUTH_MODE=local` (zero-config on loopback containers; persists `/data/.local-workspace-token` automatically when `STUDIO_ALLOWED_ORIGINS` contains non-loopback origins — inspect via `docker exec image-agent-studio cat /data/.local-workspace-token`; **security note**: when exposing to public networks or untrusted LANs, place it behind a reverse proxy with a non-loopback `Host` header + `STUDIO_ALLOWED_ORIGINS` or set explicit `STUDIO_LOCAL_WORKSPACE_TOKEN` / `STUDIO_BOOTSTRAP_TOKEN`).
 - Upload limits: **120 MiB** max request body (`STUDIO_MAX_BODY_BYTES=125829120`), **32 MiB** max single image (`STUDIO_MAX_IMAGE_BYTES=33554432`).
 - Persistent Storage: Docker volume `studio-go-data` (`local`) or `studio-standalone-data` (`standalone`) mounted at `/data`.
 - **Security hardening baked in**: non-root `studio` user, `read_only: true` root filesystem with `/tmp` `tmpfs`, `no-new-privileges:true`, `cap_drop: [ALL]`, memory/PID limits, `127.0.0.1` loopback binding by default (`STUDIO_BIND_HOST`), and native `/usr/local/bin/studio-server -healthcheck` without requiring `wget`.
@@ -50,7 +52,9 @@ Or on Windows PowerShell (`5.1 / 7+`):
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
+$envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
+$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+[IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 

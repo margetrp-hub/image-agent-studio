@@ -253,15 +253,35 @@ func (u *UserStore) WriteSession(userDir string, session map[string]any, session
 	return atomicWriteJSON(p, session)
 }
 
+func truncateJobsPreservingProtected(jobs []map[string]any, limit int) []map[string]any {
+	if limit <= 0 || len(jobs) <= limit {
+		return jobs
+	}
+	protectedCount := 0
+	for _, job := range jobs {
+		if isProtectedJob(job) {
+			protectedCount++
+		}
+	}
+	remainingSlots := max(0, limit-protectedCount)
+	kept := make([]map[string]any, 0, max(limit, protectedCount))
+	for _, job := range jobs {
+		if isProtectedJob(job) {
+			kept = append(kept, job)
+		} else if remainingSlots > 0 {
+			kept = append(kept, job)
+			remainingSlots--
+		}
+	}
+	return kept
+}
+
 func (u *UserStore) ReadJobs(userDir string) ([]map[string]any, error) {
 	jobs, err := u.readJSONArray(filepath.Join(userDir, "jobs.json"))
 	if err != nil {
 		return nil, err
 	}
-	if u.cfg.JobLimit > 0 && len(jobs) > u.cfg.JobLimit {
-		jobs = jobs[:u.cfg.JobLimit]
-	}
-	return jobs, nil
+	return truncateJobsPreservingProtected(jobs, u.cfg.JobLimit), nil
 }
 
 func isProtectedJob(job map[string]any) bool {
@@ -287,25 +307,7 @@ func (u *UserStore) WriteJobs(userDir string, jobs []map[string]any) error {
 	if err := u.EnsureUserDirs(userDir); err != nil {
 		return err
 	}
-	if u.cfg.JobLimit > 0 && len(jobs) > u.cfg.JobLimit {
-		protectedCount := 0
-		for _, job := range jobs {
-			if isProtectedJob(job) {
-				protectedCount++
-			}
-		}
-		remainingSlots := max(0, u.cfg.JobLimit-protectedCount)
-		kept := make([]map[string]any, 0, max(u.cfg.JobLimit, protectedCount))
-		for _, job := range jobs {
-			if isProtectedJob(job) {
-				kept = append(kept, job)
-			} else if remainingSlots > 0 {
-				kept = append(kept, job)
-				remainingSlots--
-			}
-		}
-		jobs = kept
-	}
+	jobs = truncateJobsPreservingProtected(jobs, u.cfg.JobLimit)
 	if jobs == nil {
 		jobs = []map[string]any{}
 	}

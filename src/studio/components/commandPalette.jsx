@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search, Sparkles, X } from 'lucide-react';
+import { trapTabKey } from '../util/focusTrap.js';
 import '../../styles/studio.command-palette.css';
 
 export function CommandPalette({
@@ -57,33 +58,12 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) return undefined;
-    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose?.();
       } else if (event.key === 'Tab') {
-        const dialogEl = dialogRef.current;
-        if (!dialogEl) return;
-        const focusables = Array.from(dialogEl.querySelectorAll(focusableSelector))
-          .filter((el) => !el.disabled && el.getAttribute('aria-hidden') !== 'true');
-        if (!focusables.length) {
-          event.preventDefault();
-          dialogEl.focus?.();
-          return;
-        }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!dialogEl.contains(document.activeElement)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        } else if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
+        trapTabKey(dialogRef.current, event);
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((current) => (filtered.length ? (current + 1) % filtered.length : 0));
@@ -158,6 +138,7 @@ export function CommandPalette({
                 id={`studio-cmd-option-${item.id}`}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={active}
                 data-command-index={index}
                 disabled={Boolean(item.disabled)}

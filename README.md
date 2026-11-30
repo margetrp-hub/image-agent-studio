@@ -82,7 +82,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-Then open `http://localhost:8080/studio/admin.html` to complete first-time administrator setup directly in the UI (on public hosts set `STUDIO_BOOTSTRAP_TOKEN`, or run the container CLI: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`). When managing Compose via `deploy/quickstart/docker-compose.go.yml`, use `npm run ops:self-check:quickstart` & `npm run ops:upgrade:quickstart`.
+Then open `http://localhost:8080/studio/admin.html` to complete first-time administrator setup directly in the UI (on public hosts set `STUDIO_BOOTSTRAP_TOKEN`, or run the container CLI — **Bash**: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**: `'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`). When managing Compose via `deploy/quickstart/docker-compose.go.yml`, use `npm run ops:self-check:quickstart` & `npm run ops:upgrade:quickstart`.
 
 </details>
 

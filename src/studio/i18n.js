@@ -395,6 +395,7 @@ export const dictionaries = {
     },
     context: {
       title: '创作上下文',
+      collapse: '收起创作上下文',
       collapsedWithCount: '创作上下文（已选 {count} 张参考）',
       maskEdits: '蒙版与局部重绘',
       prompt: '提示词',
@@ -1150,7 +1151,7 @@ export const dictionaries = {
       bootstrapAlreadyDone: '管理员已初始化，请直接登录或联系管理员。',
       workspaceTokenTitle: '输入工作区访问令牌',
       workspaceTokenLabel: '工作区令牌（STUDIO_LOCAL_WORKSPACE_TOKEN）',
-      workspaceTokenHint: '当前单人部署启用了访问令牌保护（可在环境变量或 data/.local-workspace-token 中查看）。',
+      workspaceTokenHint: '当前单人部署启用了访问令牌保护（环境变量 STUDIO_LOCAL_WORKSPACE_TOKEN，或容器中 docker exec <容器名> cat /data/.local-workspace-token 查看）。',
       workspaceTokenSubmit: '验证并进入工作台',
       workspaceTokenInvalid: '工作区访问令牌无效，请检查后重试。',
       statusBootstrapping: '正在初始化管理员账号...',
@@ -1692,6 +1693,7 @@ export const dictionaries = {
     },
     context: {
       title: 'Creation context',
+      collapse: 'Collapse creation context',
       collapsedWithCount: 'Creation context ({count} references)',
       maskEdits: 'Mask & inpaint',
       prompt: 'Prompt',
@@ -2447,7 +2449,7 @@ export const dictionaries = {
       bootstrapAlreadyDone: 'Administrator setup is already complete. Please sign in.',
       workspaceTokenTitle: 'Enter workspace access token',
       workspaceTokenLabel: 'Workspace token (STUDIO_LOCAL_WORKSPACE_TOKEN)',
-      workspaceTokenHint: 'This local workspace is token-protected (check env or data/.local-workspace-token).',
+      workspaceTokenHint: 'This local workspace is token-protected (check STUDIO_LOCAL_WORKSPACE_TOKEN or run `docker exec <container> cat /data/.local-workspace-token`).',
       workspaceTokenSubmit: 'Verify & enter workstation',
       workspaceTokenInvalid: 'Invalid workspace token. Check the value and try again.',
       statusBootstrapping: 'Creating initial administrator...',

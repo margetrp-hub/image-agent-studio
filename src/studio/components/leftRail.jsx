@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BotMessageSquare,
   CirclePlus,
@@ -28,6 +28,7 @@ import {
   safeImageCandidate
 } from '../util/historyView.js';
 import { formatHistoryTime } from '../util/resultFiles.js';
+import { trapTabKey } from '../util/focusTrap.js';
 
 function compactRailText(value, length = 180) {
   const text = String(value || '').replace(/\s+/g, ' ').trim();
@@ -54,6 +55,33 @@ export function LeftRail({
     theme, onThemeToggle, collapsed, onToggleCollapse,
     mobileOpen = false, onCloseMobile, currentLanguage, onLanguageToggle
   } = shellState;
+  const railRef = useRef(null);
+  const mobileCloseRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    previousFocusRef.current = document.activeElement;
+    const frame = requestAnimationFrame(() => mobileCloseRef.current?.focus?.());
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseMobile?.();
+      } else {
+        trapTabKey(railRef.current, event);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKeyDown);
+      const previous = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (previous && typeof previous.focus === 'function') {
+        previous.focus();
+      }
+    };
+  }, [mobileOpen, onCloseMobile]);
   const isInspirationWorkspace = activeWorkspace === 'inspiration';
   const isHistoryWorkspace = activeWorkspace === 'history';
   const safeAccountLabel = accountLabel || t('rail.notLoggedIn', '未登录');
@@ -121,14 +149,20 @@ export function LeftRail({
   return (
     <>
       {mobileOpen ? <div className="mobileRailBackdrop" onClick={onCloseMobile} aria-hidden="true" /> : null}
-      <aside className={`templateRail ${mobileOpen ? 'mobileOpen' : ''}`} aria-label={t('rail.aria', '创作侧栏')}>
+      <aside
+        ref={railRef}
+        className={`templateRail ${mobileOpen ? 'mobileOpen' : ''}`}
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen ? 'true' : undefined}
+        aria-label={t('rail.aria', '创作侧栏')}
+      >
       <div className="sideBrand">
         <span className="sideBrandMark"><WandSparkles size={15} /></span>
         <span>
           <strong>{t('rail.brand', 'Image Studio')}</strong>
           <em>{t('rail.brandMeta', 'Studio')}</em>
         </span>
-        <button type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
+        <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
           <PanelLeftClose size={15} />
         </button>
       </div>

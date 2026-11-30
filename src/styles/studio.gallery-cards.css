@@ -152,11 +152,11 @@
   padding: 6px 10px 10px;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly) .caseTileActions {
-  opacity: 0.45;
+  opacity: 0.78;
   transition: opacity 150ms ease;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly) .caseTileActions > :not(.appendMiniButton) {
-  opacity: 0;
+  opacity: 0.72;
   transition: opacity 150ms ease;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly):hover .caseTileActions,

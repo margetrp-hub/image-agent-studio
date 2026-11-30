@@ -2,6 +2,7 @@ package production
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -1518,6 +1519,7 @@ func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
 		{"id": "done-2", "status": "failed"},
 		{"id": "pending-refund", "status": "canceled", "billing": map[string]any{"refundPending": true}},
 		{"id": "active-1", "status": "running"},
+		{"id": "active-2", "status": "queued"},
 	}
 	if err := store.WriteJobs(userDir, jobs); err != nil {
 		t.Fatalf("WriteJobs failed: %v", err)
@@ -1526,10 +1528,42 @@ func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadJobs failed: %v", err)
 	}
-	if len(readBack) != 2 || strField(readBack[0], "id") != "pending-refund" || strField(readBack[1], "id") != "active-1" {
-		t.Fatalf("expected protected jobs to survive JobLimit truncation, got %+v", readBack)
+	if len(readBack) != 3 || strField(readBack[0], "id") != "pending-refund" || strField(readBack[1], "id") != "active-1" || strField(readBack[2], "id") != "active-2" {
+		t.Fatalf("expected all 3 protected jobs to survive JobLimit=2 in both WriteJobs and ReadJobs, got %+v", readBack)
 	}
 	if got, err := store.StoreResultURL(userDir, "rec-private", "http://127.0.0.1:8080/internal.png", 0); err != nil || got != "" {
 		t.Fatalf("expected private StoreResultURL rejected cleanly, got %q err=%v", got, err)
+	}
+}
+
+type deadlineTrackingResponseWriter struct {
+	*httptest.ResponseRecorder
+	deadlines []time.Time
+}
+
+func (w *deadlineTrackingResponseWriter) SetReadDeadline(d time.Time) error {
+	w.deadlines = append(w.deadlines, d)
+	return nil
+}
+
+func TestReadJSONBodyEnforcesAndResetsReadDeadline(t *testing.T) {
+	srv := &Server{cfg: Config{MaxBodyBytes: 1024}}
+	rw := &deadlineTrackingResponseWriter{ResponseRecorder: httptest.NewRecorder()}
+	req := httptest.NewRequest(http.MethodPost, "/studio-api/session", strings.NewReader(`{"prompt":"hello"}`))
+	req = req.WithContext(context.WithValue(req.Context(), responseWriterKey{}, rw))
+
+	body, err := srv.readJSONBody(req, 1024)
+	if err != nil || strField(body, "prompt") != "hello" {
+		t.Fatalf("readJSONBody failed: body=%+v err=%v", body, err)
+	}
+	if len(rw.deadlines) != 2 {
+		t.Fatalf("expected SetReadDeadline called twice (set + defer clear), got %d (%+v)", len(rw.deadlines), rw.deadlines)
+	}
+	remaining := time.Until(rw.deadlines[0])
+	if remaining < 55*time.Second || remaining > 65*time.Second {
+		t.Fatalf("expected ~60s read deadline, got %v", remaining)
+	}
+	if !rw.deadlines[1].IsZero() {
+		t.Fatalf("expected deferred SetReadDeadline reset to zero time, got %v", rw.deadlines[1])
 	}
 }

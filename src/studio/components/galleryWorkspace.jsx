@@ -335,7 +335,7 @@ function HistoryCard({
           {thumbnail && !isVideo ? (
             <ProtectedHistoryThumb
               src={thumbnail}
-              alt={item.case?.title || 'History'}
+              alt={item.case?.title || titleText || t('workspace.history', '历史图库')}
               fallback={<span className="historyThumbFallback"><History size={22} /></span>}
             />
           ) : isVideo ? <Video size={22} /> : <History size={22} />}

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -26,6 +27,9 @@ const globals = new Set([
   'global', 'require', 'module', 'exports', '__dirname', '__filename', 'React', 'arguments'
 ]);
 
+const SKIP_AST_KEYS = new Set(['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments']);
+const CANVAS_PLANE_GROUPS = ['viewportState', 'graphState', 'editorState', 'generationState', 'previewState', 'nodeActions'];
+
 function collectPatternBindings(node, set) {
   if (!node) return;
   if (node.type === 'Identifier') set.add(node.name);
@@ -42,8 +46,7 @@ function extractDirectObjectParamProps(fnNode) {
   if (!first || first.type !== 'ObjectPattern') return null;
   const keys = new Set();
   for (const prop of first.properties) {
-    if (prop.type === 'RestElement') return null;
-    if (prop.computed) return null;
+    if (prop.type === 'RestElement' || prop.computed) return null;
     if (prop.key?.type === 'Identifier') keys.add(prop.key.name);
     else if (prop.key?.type === 'StringLiteral') keys.add(prop.key.value);
     else return null;
@@ -60,18 +63,18 @@ function unwrapComponentFunction(node) {
     const calleeName = node.callee.type === 'Identifier'
       ? node.callee.name
       : (node.callee.type === 'MemberExpression' && node.callee.property?.type === 'Identifier' ? node.callee.property.name : '');
-    if (calleeName === 'memo') {
-      return unwrapComponentFunction(node.arguments[0]);
-    }
+    if (calleeName === 'memo') return unwrapComponentFunction(node.arguments[0]);
   }
   return null;
 }
 
-function resolveRelativeTarget(fromRelPath, specifier) {
+function resolveRelativeTarget(fromRelPath, specifier, sourceMap) {
   if (!specifier || !specifier.startsWith('.')) return null;
   const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromRelPath), specifier));
   for (const candidate of [base, `${base}.js`, `${base}.jsx`, `${base}/index.js`, `${base}/index.jsx`]) {
-    if (fs.existsSync(path.resolve(candidate)) && fs.statSync(path.resolve(candidate)).isFile()) {
+    if (sourceMap) {
+      if (sourceMap.has(candidate)) return candidate;
+    } else if (fs.existsSync(path.resolve(candidate)) && fs.statSync(path.resolve(candidate)).isFile()) {
       return candidate;
     }
   }
@@ -82,13 +85,25 @@ function extractObjectLiteralKeys(objExpr) {
   if (!objExpr || objExpr.type !== 'ObjectExpression') return null;
   const keys = new Set();
   for (const prop of objExpr.properties) {
-    if (prop.type === 'SpreadElement') return null;
-    if (prop.computed) return null;
+    if (prop.type === 'SpreadElement' || prop.computed) return null;
     if (prop.key?.type === 'Identifier') keys.add(prop.key.name);
     else if (prop.key?.type === 'StringLiteral') keys.add(prop.key.value);
     else return null;
   }
   return keys;
+}
+
+function extractObjectExpressionBinding(objExpr) {
+  const directKeys = extractObjectLiteralKeys(objExpr);
+  if (!directKeys) return null;
+  const subObjects = new Map();
+  for (const prop of objExpr.properties) {
+    if (prop.type === 'ObjectProperty' && !prop.computed && prop.key?.type === 'Identifier' && prop.value?.type === 'ObjectExpression') {
+      const subKeys = extractObjectLiteralKeys(prop.value);
+      if (subKeys) subObjects.set(prop.key.name, subKeys);
+    }
+  }
+  return { keys: directKeys, subObjects, node: objExpr };
 }
 
 function collectObjectBindings(ast) {
@@ -97,65 +112,73 @@ function collectObjectBindings(ast) {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { node.forEach(walkObj); return; }
     if (node.type === 'VariableDeclarator' && node.id?.type === 'Identifier' && node.init?.type === 'ObjectExpression') {
-      const directKeys = extractObjectLiteralKeys(node.init);
-      if (directKeys) {
-        const subObjects = new Map();
-        for (const prop of node.init.properties) {
-          if (prop.type === 'ObjectProperty' && prop.key?.type === 'Identifier' && prop.value?.type === 'ObjectExpression') {
-            const subKeys = extractObjectLiteralKeys(prop.value);
-            if (subKeys) subObjects.set(prop.key.name, subKeys);
-          }
-        }
-        bindings.set(node.id.name, { keys: directKeys, subObjects });
-      }
+      const parsed = extractObjectExpressionBinding(node.init);
+      if (parsed) bindings.set(node.id.name, parsed);
     }
     for (const k of Object.keys(node)) {
-      if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {
-        walkObj(node[k]);
-      }
+      if (!SKIP_AST_KEYS.has(k)) walkObj(node[k]);
     }
   }
   walkObj(ast.program);
   return bindings;
 }
 
-function resolveSpreadKeys(expr, objectBindings, exportedFactoryBundles) {
-  if (!expr) return null;
-  if (expr.type === 'ObjectExpression') return extractObjectLiteralKeys(expr);
-  if (expr.type === 'Identifier') {
-    if (objectBindings.has(expr.name)) {
-      return objectBindings.get(expr.name).keys;
-    }
-    for (const bundleMap of exportedFactoryBundles.values()) {
-      if (bundleMap.has(expr.name)) {
-        return bundleMap.get(expr.name);
+function extractDestructuredKeysForSource(bodyStmts, sourceName) {
+  const keys = new Set();
+  for (const stmt of bodyStmts) {
+    if (stmt?.type !== 'VariableDeclaration') continue;
+    for (const decl of stmt.declarations) {
+      if (decl.init?.type === 'Identifier' && decl.init.name === sourceName && decl.id?.type === 'ObjectPattern') {
+        for (const prop of decl.id.properties) {
+          if (prop.type === 'RestElement' || prop.computed) continue;
+          if (prop.key?.type === 'Identifier') keys.add(prop.key.name);
+        }
       }
     }
   }
-  if (expr.type === 'MemberExpression' && !expr.computed && expr.property?.type === 'Identifier') {
-    if (expr.object?.type === 'Identifier') {
-      const localObj = objectBindings.get(expr.object.name);
-      if (localObj?.subObjects?.has(expr.property.name)) {
-        return localObj.subObjects.get(expr.property.name);
-      }
+  return keys;
+}
+
+function resolveSpreadKeys(expr, objectBindings, factoryVarBundles) {
+  if (!expr) return null;
+  if (expr.type === 'ObjectExpression') return extractObjectLiteralKeys(expr);
+  if (expr.type === 'Identifier') {
+    if (objectBindings.has(expr.name)) return objectBindings.get(expr.name).keys;
+    if (factoryVarBundles.has(expr.name)) {
+      const entry = factoryVarBundles.get(expr.name);
+      if (entry instanceof Set) return entry;
+      if (entry instanceof Map) return new Set(entry.keys());
     }
-    for (const bundleMap of exportedFactoryBundles.values()) {
-      if (bundleMap.has(expr.property.name)) {
-        return bundleMap.get(expr.property.name);
-      }
+  }
+  if (expr.type === 'MemberExpression' && !expr.computed && expr.property?.type === 'Identifier' && expr.object?.type === 'Identifier') {
+    const localObj = objectBindings.get(expr.object.name);
+    if (localObj?.subObjects?.has(expr.property.name)) {
+      return localObj.subObjects.get(expr.property.name);
+    }
+    const factoryBundles = factoryVarBundles.get(expr.object.name);
+    if (factoryBundles instanceof Map && factoryBundles.has(expr.property.name)) {
+      return factoryBundles.get(expr.property.name);
     }
   }
   return null;
 }
 
-function collectComponentContracts(relPath, ast, exportedComponentProps, exportedFactoryBundles) {
+function resolveStaticObjectEntry(expr, objectBindings) {
+  if (!expr) return null;
+  if (expr.type === 'ObjectExpression') return extractObjectExpressionBinding(expr);
+  if (expr.type === 'Identifier' && objectBindings.has(expr.name)) return objectBindings.get(expr.name);
+  return null;
+}
+
+function collectComponentContracts(relPath, ast, exportedComponentProps, exportedFactoryBundles, sourceMap) {
   const localComponentProps = new Map();
   const importTargets = new Map();
   const objectBindings = collectObjectBindings(ast);
+  const localFactoryReturnTargets = new Map();
 
   for (const stmt of ast.program.body) {
     if (stmt.type === 'ImportDeclaration') {
-      const targetRelPath = resolveRelativeTarget(relPath, stmt.source?.value);
+      const targetRelPath = resolveRelativeTarget(relPath, stmt.source?.value, sourceMap);
       if (!targetRelPath) continue;
       for (const sp of stmt.specifiers) {
         if (sp.type === 'ImportDefaultSpecifier') {
@@ -181,16 +204,34 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
     if (stmt.type === 'ExportNamedDeclaration') {
       if (stmt.declaration?.type === 'FunctionDeclaration' && stmt.declaration.id) {
         const fnName = stmt.declaration.id.name;
+        const bodyStmts = stmt.declaration.body?.body || [];
         if (/^[A-Z]/.test(fnName)) {
           const props = extractDirectObjectParamProps(stmt.declaration);
           if (props) exportedComponentProps.set(`${relPath}#${fnName}`, props);
+          if (fnName === 'CanvasPlane') {
+            const schema = new Map();
+            for (const g of CANVAS_PLANE_GROUPS) {
+              const keys = extractDestructuredKeysForSource(bodyStmts, g);
+              if (keys.size) schema.set(g, keys);
+            }
+            if (schema.size === CANVAS_PLANE_GROUPS.length) {
+              exportedFactoryBundles.set(`${relPath}#contract:CanvasPlane`, schema);
+            }
+          }
         } else if (fnName === 'buildDeskPanelProps') {
           const fnBindings = collectObjectBindings({ program: stmt.declaration.body });
           const bundleMap = new Map();
           for (const [k, v] of fnBindings.entries()) bundleMap.set(k, v.keys);
           exportedFactoryBundles.set(`${relPath}#${fnName}`, bundleMap);
+
+          const derivedKeys = extractDestructuredKeysForSource(bodyStmts, 'derived');
+          if (derivedKeys.size) {
+            exportedFactoryBundles.set(`${relPath}#derivedContract:${fnName}`, derivedKeys);
+          }
+          if (fnBindings.has('canvasPlaneProps')) {
+            exportedFactoryBundles.set(`${relPath}#canvasPlaneProduced:${fnName}`, fnBindings.get('canvasPlaneProps').subObjects);
+          }
         } else if (fnName === 'buildCreationDeskProps' || fnName === 'buildGalleryWorkspaceProps') {
-          const bodyStmts = stmt.declaration.body?.body || [];
           const ret = bodyStmts.find((s) => s.type === 'ReturnStatement' && s.argument?.type === 'ObjectExpression');
           if (ret) {
             const schema = new Map();
@@ -204,6 +245,19 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
               }
             }
             exportedFactoryBundles.set(`${relPath}#contract:${fnName}`, schema);
+          }
+        } else if (fnName === 'useDeskViewModels') {
+          const panelCall = bodyStmts.find((s) => s.type === 'VariableDeclaration'
+            && s.declarations.some((d) => d.id?.type === 'Identifier' && d.init?.type === 'CallExpression' && d.init.callee?.name === 'buildDeskPanelProps'));
+          const panelVarName = panelCall?.declarations.find((d) => d.init?.type === 'CallExpression')?.id.name;
+          const ret = bodyStmts.find((s) => s.type === 'ReturnStatement' && s.argument?.type === 'ObjectExpression');
+          if (ret && panelVarName) {
+            localFactoryReturnTargets.set(fnName, { spreadVar: panelVarName, sourceCallee: 'buildDeskPanelProps' });
+            const vmReturnKeys = new Set();
+            for (const p of ret.argument.properties) {
+              if (p.type === 'ObjectProperty' && !p.computed && p.key?.type === 'Identifier') vmReturnKeys.add(p.key.name);
+            }
+            exportedFactoryBundles.set(`${relPath}#returnKeys:${fnName}`, vmReturnKeys);
           }
         }
       } else if (stmt.declaration?.type === 'VariableDeclaration') {
@@ -230,7 +284,62 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
     }
   }
 
-  return { localComponentProps, importTargets, objectBindings };
+  return { localComponentProps, importTargets, objectBindings, localFactoryReturnTargets };
+}
+
+function linkFactorySpreads(parsedFiles, exportedFactoryBundles) {
+  for (const { relPath, contractMeta } of parsedFiles) {
+    for (const [fnName, meta] of contractMeta.localFactoryReturnTargets.entries()) {
+      const imp = contractMeta.importTargets.get(meta.sourceCallee);
+      if (!imp) continue;
+      const upstreamBundles = exportedFactoryBundles.get(`${imp.targetRelPath}#${imp.importedName}`);
+      if (!(upstreamBundles instanceof Map)) continue;
+      const combined = new Map(upstreamBundles);
+      const extraKeys = exportedFactoryBundles.get(`${relPath}#returnKeys:${fnName}`);
+      if (extraKeys instanceof Set) {
+        for (const k of extraKeys) combined.set(k, new Set([k]));
+      }
+      exportedFactoryBundles.set(`${relPath}#${fnName}`, combined);
+    }
+  }
+}
+
+function collectFactoryVarBindings(ast, importTargets, exportedFactoryBundles) {
+  const bindings = new Map();
+  const helperReturnsFactory = new Map();
+
+  function walk(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'VariableDeclarator' && node.id?.type === 'Identifier' && node.init) {
+      if (node.init.type === 'ArrowFunctionExpression' && node.init.body?.type === 'CallExpression' && node.init.body.callee?.type === 'Identifier') {
+        const innerImp = importTargets.get(node.init.body.callee.name);
+        if (innerImp) {
+          const contractSchema = exportedFactoryBundles.get(`${innerImp.targetRelPath}#contract:${innerImp.importedName}`);
+          if (contractSchema instanceof Map) helperReturnsFactory.set(node.id.name, new Set(contractSchema.keys()));
+        }
+      } else if (node.init.type === 'CallExpression' && node.init.callee?.type === 'Identifier') {
+        const calleeName = node.init.callee.name;
+        if (importTargets.has(calleeName)) {
+          const imp = importTargets.get(calleeName);
+          const bundleMap = exportedFactoryBundles.get(`${imp.targetRelPath}#${imp.importedName}`);
+          if (bundleMap instanceof Map) {
+            bindings.set(node.id.name, bundleMap);
+          } else {
+            const contractSchema = exportedFactoryBundles.get(`${imp.targetRelPath}#contract:${imp.importedName}`);
+            if (contractSchema instanceof Map) bindings.set(node.id.name, new Set(contractSchema.keys()));
+          }
+        } else if (helperReturnsFactory.has(calleeName)) {
+          bindings.set(node.id.name, helperReturnsFactory.get(calleeName));
+        }
+      }
+    }
+    for (const k of Object.keys(node)) {
+      if (!SKIP_AST_KEYS.has(k)) walk(node[k]);
+    }
+  }
+  walk(ast.program);
+  return bindings;
 }
 
 const builtinHookNames = new Set([
@@ -241,6 +350,7 @@ const builtinHookNames = new Set([
 function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, exportedFactoryBundles) {
   const issues = [];
   const { localComponentProps, importTargets, objectBindings } = contractMeta;
+  const factoryVarBindings = collectFactoryVarBindings(ast, importTargets, exportedFactoryBundles);
   const builtinReactProps = new Set(['key', 'ref', 'children']);
 
   function checkHooksTopLevel(node, inConditional = false) {
@@ -256,9 +366,7 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
     const isNestedFunction = ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type);
     const nextConditional = isNestedFunction ? false : (inConditional || entersBranch);
     for (const k of Object.keys(node)) {
-      if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {
-        checkHooksTopLevel(node[k], nextConditional);
-      }
+      if (!SKIP_AST_KEYS.has(k)) checkHooksTopLevel(node[k], nextConditional);
     }
   }
 
@@ -279,20 +387,16 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
           for (const attr of node.attributes) {
             if (attr.type === 'JSXAttribute' && attr.name?.type === 'JSXIdentifier') {
               const propName = attr.name.name;
-              if (builtinReactProps.has(propName) || propName.startsWith('data-') || propName.startsWith('aria-')) {
-                continue;
-              }
+              if (builtinReactProps.has(propName) || propName.startsWith('data-') || propName.startsWith('aria-')) continue;
               if (!allowedProps.has(propName)) {
                 const line = attr.loc?.start.line || node.loc?.start.line || 0;
                 issues.push(`${relPath}:${line} unknown prop "${propName}" passed to <${compName}>`);
               }
             } else if (attr.type === 'JSXSpreadAttribute') {
-              const spreadKeys = resolveSpreadKeys(attr.argument, objectBindings, exportedFactoryBundles);
+              const spreadKeys = resolveSpreadKeys(attr.argument, objectBindings, factoryVarBindings);
               if (spreadKeys) {
                 for (const propName of spreadKeys) {
-                  if (builtinReactProps.has(propName) || propName.startsWith('data-') || propName.startsWith('aria-')) {
-                    continue;
-                  }
+                  if (builtinReactProps.has(propName) || propName.startsWith('data-') || propName.startsWith('aria-')) continue;
                   if (!allowedProps.has(propName)) {
                     const line = attr.loc?.start.line || node.loc?.start.line || 0;
                     issues.push(`${relPath}:${line} unknown spread prop "${propName}" passed to <${compName}>`);
@@ -306,43 +410,51 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
       node.attributes.forEach(walkJsx);
       return;
     }
+
     if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' && importTargets.has(node.callee.name)) {
       const imp = importTargets.get(node.callee.name);
       const schema = exportedFactoryBundles.get(`${imp.targetRelPath}#contract:${imp.importedName}`);
-      if (schema && node.arguments?.[0]?.type === 'ObjectExpression') {
-        const providedGroups = new Set();
-        let hasTopSpread = false;
-        for (const prop of node.arguments[0].properties) {
-          if (prop.type === 'SpreadElement') {
-            hasTopSpread = true;
-            continue;
-          }
-          if (prop.type !== 'ObjectProperty' || prop.computed || prop.key?.type !== 'Identifier') continue;
-          const groupName = prop.key.name;
-          providedGroups.add(groupName);
-          const line = prop.loc?.start.line || node.loc?.start.line || 0;
-          if (!schema.has(groupName)) {
-            issues.push(`${relPath}:${line} unknown group "${groupName}" passed to ${node.callee.name}()`);
-            continue;
-          }
-          const allowedSubKeys = schema.get(groupName);
-          if (allowedSubKeys && prop.value?.type === 'ObjectExpression') {
-            const providedSubKeys = new Set();
-            let hasSubSpread = false;
-            for (const subProp of prop.value.properties) {
-              if (subProp.type === 'SpreadElement') {
-                hasSubSpread = true;
+      const callLine = node.loc?.start.line || 0;
+      if (schema) {
+        const topObj = resolveStaticObjectEntry(node.arguments?.[0], objectBindings);
+        if (!topObj) {
+          issues.push(`${relPath}:${callLine} non-static argument passed to contract factory ${node.callee.name}()`);
+        } else {
+          const providedGroups = new Set();
+          for (const prop of topObj.node.properties) {
+            if (prop.type === 'SpreadElement') {
+              issues.push(`${relPath}:${prop.loc?.start.line || callLine} unexpected spread inside contract factory ${node.callee.name}()`);
+              continue;
+            }
+            if (prop.type !== 'ObjectProperty' || prop.computed || prop.key?.type !== 'Identifier') continue;
+            const groupName = prop.key.name;
+            providedGroups.add(groupName);
+            const line = prop.loc?.start.line || callLine;
+            if (!schema.has(groupName)) {
+              issues.push(`${relPath}:${line} unknown group "${groupName}" passed to ${node.callee.name}()`);
+              continue;
+            }
+            const allowedSubKeys = schema.get(groupName);
+            if (allowedSubKeys) {
+              const subObj = resolveStaticObjectEntry(prop.value, objectBindings);
+              if (!subObj) {
+                issues.push(`${relPath}:${line} non-static domain group "${groupName}" passed to ${node.callee.name}()`);
                 continue;
               }
-              if (subProp.type === 'ObjectProperty' && !subProp.computed && subProp.key?.type === 'Identifier') {
-                providedSubKeys.add(subProp.key.name);
-                if (!allowedSubKeys.has(subProp.key.name)) {
-                  const subLine = subProp.loc?.start.line || line;
-                  issues.push(`${relPath}:${subLine} unknown nested key "${groupName}.${subProp.key.name}" passed to ${node.callee.name}()`);
+              const providedSubKeys = new Set();
+              for (const subProp of subObj.node.properties) {
+                if (subProp.type === 'SpreadElement') {
+                  issues.push(`${relPath}:${subProp.loc?.start.line || line} unexpected spread inside domain group "${groupName}" passed to ${node.callee.name}()`);
+                  continue;
+                }
+                if (subProp.type === 'ObjectProperty' && !subProp.computed && subProp.key?.type === 'Identifier') {
+                  providedSubKeys.add(subProp.key.name);
+                  if (!allowedSubKeys.has(subProp.key.name)) {
+                    const subLine = subProp.loc?.start.line || line;
+                    issues.push(`${relPath}:${subLine} unknown nested key "${groupName}.${subProp.key.name}" passed to ${node.callee.name}()`);
+                  }
                 }
               }
-            }
-            if (!hasSubSpread) {
               for (const requiredSub of allowedSubKeys) {
                 if (!providedSubKeys.has(requiredSub)) {
                   issues.push(`${relPath}:${line} missing nested key "${groupName}.${requiredSub}" passed to ${node.callee.name}()`);
@@ -350,9 +462,6 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
               }
             }
           }
-        }
-        if (!hasTopSpread) {
-          const callLine = node.loc?.start.line || 0;
           for (const requiredGroup of schema.keys()) {
             if (!providedGroups.has(requiredGroup)) {
               issues.push(`${relPath}:${callLine} missing group "${requiredGroup}" passed to ${node.callee.name}()`);
@@ -360,11 +469,30 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
           }
         }
       }
-    }
-    for (const k of Object.keys(node)) {
-      if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {
-        walkJsx(node[k]);
+
+      const derivedSchema = exportedFactoryBundles.get(`${imp.targetRelPath}#derivedContract:${imp.importedName}`);
+      if (derivedSchema && node.arguments?.[0]?.type === 'ObjectExpression') {
+        const derivedProp = node.arguments[0].properties.find((p) => p.type === 'ObjectProperty' && p.key?.type === 'Identifier' && p.key.name === 'derived');
+        if (derivedProp) {
+          const line = derivedProp.loc?.start.line || callLine;
+          const derivedObj = resolveStaticObjectEntry(derivedProp.value, objectBindings);
+          if (!derivedObj) {
+            issues.push(`${relPath}:${line} non-static derived bundle passed to ${node.callee.name}()`);
+          } else {
+            const providedDerived = derivedObj.keys;
+            for (const key of providedDerived) {
+              if (!derivedSchema.has(key)) issues.push(`${relPath}:${line} unknown key "derived.${key}" passed to ${node.callee.name}()`);
+            }
+            for (const reqKey of derivedSchema) {
+              if (!providedDerived.has(reqKey)) issues.push(`${relPath}:${line} missing key "derived.${reqKey}" passed to ${node.callee.name}()`);
+            }
+          }
+        }
       }
+    }
+
+    for (const k of Object.keys(node)) {
+      if (!SKIP_AST_KEYS.has(k)) walkJsx(node[k]);
     }
   }
 
@@ -373,8 +501,8 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
   return issues;
 }
 
-const checkFile = (relPath) => {
-  const code = fs.readFileSync(path.resolve(relPath), 'utf8');
+const checkFile = (relPath, sourceMap) => {
+  const code = sourceMap ? sourceMap.get(relPath) : fs.readFileSync(path.resolve(relPath), 'utf8');
   const ast = parse(code, { sourceType: 'module', plugins: ['jsx'] });
   const scopes = [new Set(globals)];
   const unresolved = new Map();
@@ -515,18 +643,14 @@ const checkFile = (relPath) => {
       return;
     }
     for (const k of Object.keys(node)) {
-      if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {
-        walk(node[k], node);
-      }
+      if (!SKIP_AST_KEYS.has(k)) walk(node[k], node);
     }
   }
 
   walk(ast.program, null);
 
   const issues = [];
-  for (const [name, line] of unresolved.entries()) {
-    issues.push(`${relPath}:${line} undeclared identifier "${name}"`);
-  }
+  for (const [name, line] of unresolved.entries()) issues.push(`${relPath}:${line} undeclared identifier "${name}"`);
   for (const [name, line] of importedLocals.entries()) {
     if (name === 'React') continue;
     if (!usedNames.has(name)) issues.push(`${relPath}:${line} unused import "${name}"`);
@@ -537,35 +661,63 @@ const checkFile = (relPath) => {
 function collectTargets(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      collectTargets(fullPath, out);
-    } else if (/\.(js|jsx)$/.test(entry.name) && !/\.(test|contract)\./.test(entry.name)) {
+    if (entry.isDirectory()) collectTargets(fullPath, out);
+    else if (/\.(js|jsx)$/.test(entry.name) && !/\.(test|contract)\./.test(entry.name)) {
       out.push(path.relative(process.cwd(), fullPath).replaceAll(path.sep, '/'));
     }
   }
   return out;
 }
 
-const targets = collectTargets('src').sort();
-const exportedComponentProps = new Map();
-const exportedFactoryBundles = new Map();
-const parsedFiles = [];
-const allIssues = [];
+export function analyzeFrontendSources({ targets, sourceMap = null }) {
+  const exportedComponentProps = new Map();
+  const exportedFactoryBundles = new Map();
+  const parsedFiles = [];
+  const allIssues = [];
 
-for (const relPath of targets) {
-  const { ast, issues } = checkFile(relPath);
-  allIssues.push(...issues);
-  const contractMeta = collectComponentContracts(relPath, ast, exportedComponentProps, exportedFactoryBundles);
-  parsedFiles.push({ relPath, ast, contractMeta });
+  for (const relPath of targets) {
+    const { ast, issues } = checkFile(relPath, sourceMap);
+    allIssues.push(...issues);
+    const contractMeta = collectComponentContracts(relPath, ast, exportedComponentProps, exportedFactoryBundles, sourceMap);
+    parsedFiles.push({ relPath, ast, contractMeta });
+  }
+
+  linkFactorySpreads(parsedFiles, exportedFactoryBundles);
+
+  const canvasPlaneSchema = exportedFactoryBundles.get('src/studio/components/CanvasPlane.jsx#contract:CanvasPlane');
+  const canvasPlaneProduced = exportedFactoryBundles.get('src/studio/hooks/useDeskPanelProps.js#canvasPlaneProduced:buildDeskPanelProps');
+  if (canvasPlaneSchema instanceof Map && canvasPlaneProduced instanceof Map) {
+    for (const group of CANVAS_PLANE_GROUPS) {
+      const expected = canvasPlaneSchema.get(group) || new Set();
+      const actual = canvasPlaneProduced.get(group) || new Set();
+      for (const k of actual) {
+        if (!expected.has(k)) allIssues.push(`src/studio/hooks/useDeskPanelProps.js unknown canvasPlaneProps key "${group}.${k}" not consumed by CanvasPlane`);
+      }
+      for (const k of expected) {
+        if (!actual.has(k)) allIssues.push(`src/studio/hooks/useDeskPanelProps.js missing canvasPlaneProps key "${group}.${k}" required by CanvasPlane`);
+      }
+    }
+  }
+
+  for (const { relPath, ast, contractMeta } of parsedFiles) {
+    allIssues.push(...checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, exportedFactoryBundles));
+  }
+
+  return { issues: allIssues, targetCount: targets.length, contractCount: exportedComponentProps.size };
 }
 
-for (const { relPath, ast, contractMeta } of parsedFiles) {
-  allIssues.push(...checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, exportedFactoryBundles));
+export function checkFrontendSourcesInMemory(fileEntries) {
+  const sourceMap = new Map(Object.entries(fileEntries));
+  const targets = [...sourceMap.keys()].sort();
+  return analyzeFrontendSources({ targets, sourceMap });
 }
 
-if (allIssues.length) {
-  console.error(`Frontend symbol check failed:\n${allIssues.map((x) => `- ${x}`).join('\n')}`);
-  process.exit(1);
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  const targets = collectTargets('src').sort();
+  const result = analyzeFrontendSources({ targets });
+  if (result.issues.length) {
+    console.error(`Frontend symbol check failed:\n${result.issues.map((x) => `- ${x}`).join('\n')}`);
+    process.exit(1);
+  }
+  console.log(`Frontend AST symbol, unused-import, hook-order & JSX props/spread check passed (${result.targetCount} files, ${result.contractCount} component prop contracts, 0 issues).`);
 }
-
-console.log(`Frontend AST symbol, unused-import, hook-order & JSX props/spread check passed (${targets.length} files, ${exportedComponentProps.size} component prop contracts, 0 issues).`);

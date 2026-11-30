@@ -15,7 +15,7 @@
 .inspirationWorkspace .galleryWorkspaceActions { gap: 8px; }
 .inspirationWorkspace .galleryWorkspaceActions > .primaryAction { min-height: 36px; font-size: 12px; }
 .inspirationWorkspace .galleryKindSwitch { box-shadow: none; }
-.inspirationWorkspace .galleryWorkspaceToolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inspirationWorkspace .galleryWorkspaceToolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
 .inspirationWorkspace .gallerySearch {
   flex: 1 1 240px;
   width: auto;

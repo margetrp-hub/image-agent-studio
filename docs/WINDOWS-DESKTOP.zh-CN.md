@@ -1,5 +1,7 @@
 # Windows 原生桌面端（Go + Edge WebView2）
 
+[English](./WINDOWS-DESKTOP.md) | 简体中文
+
 Image Agent Studio 从 `v1.0.34` 起采用纯 Go（`CGO_ENABLED=0`）原生 Windows 桌面应用，基于系统内置 Microsoft Edge WebView2（`go-webview2`）与内嵌 Go 生产引擎（`//go:embed all:dist`），不再依赖 Electron 或 Node 运行时。
 
 ## 它包含什么

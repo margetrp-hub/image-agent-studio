@@ -6,7 +6,8 @@ import {
   saveWorkspaceToken,
   STUDIO_GATEWAY_PROXY,
   STUDIO_STANDALONE,
-  StudioHistoryClient
+  StudioHistoryClient,
+  studioWorkspaceToken
 } from './aiGatewayClient.js';
 import { safeSameOriginRedirect } from './studio/authRedirect.js';
 import { createTranslator, loadStudioLanguage } from './studio/i18n.js';
@@ -308,12 +309,15 @@ if (STUDIO_GATEWAY_PROXY) {
   if (externalLogin && !(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
     window.location.replace(targetLoginUrl);
   } else {
+    const hadWorkspaceTokenHash = String(window.location.hash || '').includes('workspace_token=');
+    studioWorkspaceToken();
     const historyClient = new StudioHistoryClient({ session: null });
     const reasonParam = new URLSearchParams(window.location.search).get('reason');
     let workspaceTokenLocked = reasonParam === 'workspace_token';
-    if (!workspaceTokenLocked) {
+    if (!workspaceTokenLocked || hadWorkspaceTokenHash) {
       try {
         await historyClient.listRecords({ limit: 1 });
+        workspaceTokenLocked = false;
       } catch (probeError) {
         if (probeError?.status === 401) workspaceTokenLocked = true;
       }
@@ -336,7 +340,10 @@ if (STUDIO_GATEWAY_PROXY) {
       passwordInput.disabled = false;
       passwordInput.autocomplete = 'one-time-code';
       passwordLabel.textContent = t('login.workspaceTokenLabel', '工作区令牌（STUDIO_LOCAL_WORKSPACE_TOKEN）');
-      passwordHint.textContent = t('login.workspaceTokenHint', '当前单人部署启用了访问令牌保护（可在环境变量或 data/.local-workspace-token 中查看）。');
+      passwordHint.textContent = t(
+        'login.workspaceTokenHint',
+        '当前单人部署启用了访问令牌保护（环境变量 STUDIO_LOCAL_WORKSPACE_TOKEN，或容器中 docker exec <容器名> cat /data/.local-workspace-token 查看）。'
+      );
       passwordHint.hidden = false;
       const introTitle = document.querySelector('.studioLoginIntro strong');
       if (introTitle) introTitle.textContent = t('login.workspaceTokenTitle', '输入工作区访问令牌');

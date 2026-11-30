@@ -1,5 +1,7 @@
 ﻿# Image Agent Studio 运维手册
 
+[English](./OPERATIONS.md) | 简体中文
+
 本手册说明后台配置、供应商运营、数据备份和版本维护。管理后台入口为 `/studio/admin.html`，需要独立工作台的管理员账号。
 
 ## 后台与配置归属

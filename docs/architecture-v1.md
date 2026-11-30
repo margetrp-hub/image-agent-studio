@@ -59,7 +59,7 @@ The browser owns interaction and presentation:
 
 The browser does not own raw server-managed credentials, durable job execution, account pools, billing, or upstream retry policy.
 
-Frontend shell boundaries follow explicit domain-grouped prop contracts (`src/studio/state/deskPropsContract.js`) validated by static two-level AST checks (`scripts/check-frontend-symbols.mjs`): `CreationDesk` receives five orthogonal bundles (`sessionState`, `libraryState`, `providerState`, `onboardingState`, `deskActions`), `GalleryWorkspacePanel` receives four (`viewState`, `catalogState`, `historyState`, `galleryActions`), and internal panel/snapshot hooks consume similarly scoped domain bundles rather than unwrapped flat objects.
+Frontend shell boundaries follow explicit domain-grouped prop contracts (`src/studio/state/deskPropsContract.js` & `src/studio/hooks/useDeskPanelProps.js`) validated by static two-level AST checks (`scripts/check-frontend-symbols.mjs`): `CreationDesk` receives five orthogonal bundles (`sessionState`, `libraryState`, `providerState`, `onboardingState`, `deskActions`), `GalleryWorkspacePanel` receives four domain bundles (`viewState`, `catalogState`, `historyState`, `galleryActions`) plus translator scalar `t`, `CanvasPlane` aligns its six domain bundles (`viewportState`, `graphState`, `editorState`, `generationState`, `previewState`, `nodeActions`) with `buildDeskPanelProps`, and `buildDeskPanelProps` validates its `derived` bundle statically alongside React JSX spread checks across panel boundaries.
 
 ### Studio API and Go migration core
 

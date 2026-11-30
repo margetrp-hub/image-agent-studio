@@ -1,10 +1,12 @@
 # 3 分钟新手极简上手指南
 
+[English](./QUICKSTART.md) | 简体中文
+
 Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。
 
 ### 2 问极简决策树
 
-1. **平时使用 Docker 吗？** 不用（Windows）→ **方式一（Windows 纯 Go 桌面绿包）**；不用（macOS / Linux）→ **方式三（`npm ci && npm run dev:local`）**；用 Docker → 看第 2 问。
+1. **平时使用 Docker 吗？** 不用（Windows）→ **方式一（Windows 纯 Go 桌面绿包）**；不用（macOS / Linux）→ **方式三（Releases 下载 Linux 单二进制包或源码 `npm ci && npm run dev:local`）**；用 Docker → 看第 2 问。
 2. **需要独立账号与积分后台吗？** 不需要（或接现有 Sub2API/NewAPI）→ **方式二（单容器 `local`）** 或 **方式四（网关模式）**；需要 → 运行下方 `standalone` 示例（`-e STUDIO_AUTH_MODE=standalone`）并访问 `/studio/admin.html` 初始化管理员。
 
 ---
@@ -55,7 +57,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**）：
+打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**）：
 
 ```text
 http://localhost:8080/studio/
@@ -74,13 +76,17 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
+$envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
+$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+[IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---
 
-## 方式三：本地源码一键启动（开发者推荐）
+## 方式三：本地源码一键启动或 Linux 单二进制包
+
+源码运行前置依赖：**Node.js `>= 22.12.0`**（可选 **Go `1.26+`**，无 Go 时自动回退 Node 历史服务）；Linux 服务器免 Node.js 直接部署也可前往 [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-server-go-v<版本>-linux-{amd64,arm64}.tar.gz`。
 
 ```bash
 npm ci

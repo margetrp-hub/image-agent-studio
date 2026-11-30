@@ -50,8 +50,8 @@ npm run package:desktop:go -- --windows-only --headless-check
 
 # 2. Fast headless checks (no browser download needed)
 npm run help         # Print categorized developer & ops command cheat sheet
-npm test             # Run 52 frontend & ops unit tests (alias of check:unit)
-npm run check:fast   # Build + studio-build + 155-file AST + i18n/CSS/UI/contracts + unit tests
+npm test             # Run 65 frontend, architecture, security & ops unit tests across 25 test files (alias of check:unit)
+npm run check:fast   # Build + studio-build + 156-file AST + i18n/CSS/docs/contracts + 65 unit tests
 npm run check:docker # Validate Docker Compose config & Nginx security headers
 
 # 3. Full pre-release browser & persistence suite

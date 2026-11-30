@@ -52,7 +52,10 @@ const explicit = createServiceConfig({
     STUDIO_EMBED_ORIGINS: 'https://studio.example.com/, https://www.studio.example.com/',
     STUDIO_CREDITS_ENABLED: 'true',
     STUDIO_USER_PROVIDER_ONLY: 'false',
-    STUDIO_JOB_CONCURRENCY: '0'
+    STUDIO_JOB_CONCURRENCY: '0',
+    STUDIO_LOCAL_WORKSPACE_TOKEN: 'ws-secret',
+    STUDIO_BOOTSTRAP_TOKEN: 'boot-secret',
+    STUDIO_TRUSTED_PROXIES: '10.0.0.0/8, 172.16.0.0/12'
   }
 });
 
@@ -71,6 +74,9 @@ assert.deepEqual(explicit.STUDIO_EMBED_ORIGINS, ['https://studio.example.com', '
 assert.equal(explicit.CREDITS_ENABLED, true);
 assert.equal(explicit.USER_PROVIDER_ONLY, false);
 assert.equal(explicit.JOB_CONCURRENCY, 0);
+assert.equal(explicit.LOCAL_WORKSPACE_TOKEN, 'ws-secret');
+assert.equal(explicit.BOOTSTRAP_TOKEN, 'boot-secret');
+assert.deepEqual(explicit.TRUSTED_PROXIES, ['10.0.0.0/8', '172.16.0.0/12']);
 
 assert.throws(() => createServiceConfig({ scriptsDir, env: { STUDIO_AUTH_MODE: 'typo' } }), /Unsupported STUDIO_AUTH_MODE/);
 assert.throws(() => createServiceConfig({ scriptsDir, env: { STUDIO_AUTH_REGISTRATION_MODE: 'invite-only' } }), /Unsupported STUDIO_AUTH_REGISTRATION_MODE/);

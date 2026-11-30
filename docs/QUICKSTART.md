@@ -1,10 +1,12 @@
 # 3-Minute Quick Start
 
+English | [简体中文](./QUICKSTART.zh-CN.md)
+
 Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
 
 ### 2-Question Quick Picker
 
-1. **Do you use Docker?** No (Windows) → **Option 1 (Windows Desktop `.zip`)**; No (macOS / Linux) → **Option 3 (`npm ci && npm run dev:local`)**. Yes → Question 2.
+1. **Do you use Docker?** No (Windows) → **Option 1 (Windows Desktop `.zip`)**; No (macOS / Linux) → **Option 3 (single Linux `server-go` binary from Releases or `npm ci && npm run dev:local`)**. Yes → Question 2.
 2. **Do you need built-in multi-user accounts & credit ledgers?** No → **Option 2 (`local` single-container)** or **Option 4 (existing Sub2API/NewAPI relay)**. Yes → run `standalone` (below) with `-e STUDIO_AUTH_MODE=standalone` and open `/studio/admin.html`.
 
 ---
@@ -66,7 +68,7 @@ Open in your browser (`http://localhost:8080/studio/`, or `/studio/admin.html` f
 http://localhost:8080/studio/
 ```
 
-To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and recreate the container (container CLI admin creation is also built in: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`):
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and recreate the container (non-loopback browser origins auto-persist `/data/.local-workspace-token` — inspect via `docker exec image-agent-studio cat /data/.local-workspace-token`; never expose `local` directly to untrusted networks without a reverse proxy or explicit `STUDIO_LOCAL_WORKSPACE_TOKEN`. Container CLI admin creation — **Bash**: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`; **PowerShell**: `'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`):
 
 **Bash / Git Bash / macOS / Linux**:
 
@@ -79,15 +81,17 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
+$envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
+$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+[IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
 ---
 
-## Option 3: Local Developer Setup (1 Command)
+## Option 3: Local Developer Setup or Linux Single-Binary (`1 Command`)
 
-For contributors or users running from source:
+Prerequisites for running from source: **Node.js `>= 22.12.0`** (plus **Go `1.26+`** optional; without Go it falls back to the Node history service). For zero-dependency Linux deployment without Node.js, download `image-agent-studio-server-go-v<version>-linux-{amd64,arm64}.tar.gz` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
 
 ```bash
 npm ci

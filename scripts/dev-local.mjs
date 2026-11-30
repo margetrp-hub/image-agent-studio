@@ -148,7 +148,7 @@ try {
         STUDIO_DEV_LOCAL: 'true',
         STUDIO_HISTORY_BASE_URL: `http://${backendHost}:${backendPort}`,
         VITE_STUDIO_GATEWAY_PROXY: 'false',
-        VITE_STUDIO_STANDALONE: 'false',
+        VITE_STUDIO_STANDALONE: process.env.VITE_STUDIO_STANDALONE || 'false',
         VITE_DEV_LOCAL_RUNTIME: 'true'
       },
       stdio: 'inherit'

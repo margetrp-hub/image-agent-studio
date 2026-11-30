@@ -1,5 +1,7 @@
 # Operations & Maintenance Guide
 
+English | [简体中文](./OPERATIONS.zh-CN.md)
+
 This guide covers administrator configuration, platform provider & credit billing operations, backup/restore workflows, upgrade verification, and unified error classification in **Image Agent Studio**. Admin operations are available at `/studio/admin.html` when running in `STUDIO_AUTH_MODE=standalone`.
 
 ---

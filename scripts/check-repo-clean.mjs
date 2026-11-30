@@ -149,6 +149,34 @@ if (brandLeaks.length) {
   fail(`Legacy brand or domain leaks found in tracked files:\n${brandLeaks.map((item) => `  - ${item}`).join('\n')}`);
 }
 
+// Verify every *.test.mjs file across src/ and scripts/ is registered in package.json check:unit.
+const pkg = JSON.parse(read('package.json'));
+const unitCmd = String(pkg?.scripts?.['check:unit'] || '');
+const registeredTests = new Set(unitCmd.split(/\s+/).filter((token) => token.endsWith('.test.mjs')));
+const allRepoTests = [];
+for (const dirName of ['scripts', 'src']) {
+  const walkTests = (dirPath) => {
+    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+      const full = path.join(dirPath, entry.name);
+      if (entry.isDirectory()) walkTests(full);
+      else if (entry.name.endsWith('.test.mjs')) {
+        allRepoTests.push(path.relative(root, full).replaceAll(path.sep, '/'));
+      }
+    }
+  };
+  if (fs.existsSync(path.join(root, dirName))) walkTests(path.join(root, dirName));
+}
+for (const testFile of allRepoTests.sort()) {
+  if (!registeredTests.has(testFile)) {
+    fail(`Test file "${testFile}" exists in repo but is missing from package.json scripts["check:unit"].`);
+  }
+}
+for (const regFile of registeredTests) {
+  if (!fs.existsSync(path.join(root, regFile))) {
+    fail(`package.json scripts["check:unit"] references missing test file "${regFile}".`);
+  }
+}
+
 if (failures.length) {
   console.error(`Repository cleanliness check failed:\n${failures.map((item) => `- ${item}`).join('\n')}`);
   process.exit(1);

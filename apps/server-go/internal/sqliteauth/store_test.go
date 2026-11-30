@@ -486,3 +486,46 @@ func TestStoreWALReadPoolAndNonBlockingReadsUnderWriteLock(t *testing.T) {
 	}
 	store.writeMu.Unlock()
 }
+
+func TestResolveNewAPICredentialsStripsSetCookieAttributes(t *testing.T) {
+	var gotCookieHeader string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/user/login":
+			w.Header().Add("Set-Cookie", "session=sess-tok-123; Path=/; HttpOnly; SameSite=Lax")
+			w.Header().Add("Set-Cookie", "csrf=csrf-456; Path=/; Secure")
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{"id": 7, "username": "newapi-user"}})
+		case "/api/token":
+			gotCookieHeader = r.Header.Get("Cookie")
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": []map[string]any{{"id": 99}}})
+		case "/api/token/99/key":
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{"key": "sk-newapi-stripped"}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	store, err := Open(StoreOptions{
+		DatabasePath:          filepath.Join(t.TempDir(), "cookie-strip.sqlite"),
+		MasterKey:             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+		AllowPrivateURLs:      true,
+		PasswordIterations:    100_000,
+		MinimumPasswordLength: 8,
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer store.Close()
+
+	key, extUID, extName, err := store.resolveNewAPICredentials(context.Background(), srv.URL+"/api", "newapi-user", "secret")
+	if err != nil {
+		t.Fatalf("resolveNewAPICredentials failed: %v", err)
+	}
+	if key != "sk-newapi-stripped" || extUID != "7" || extName != "newapi-user" {
+		t.Fatalf("unexpected resolved credentials: key=%q uid=%q name=%q", key, extUID, extName)
+	}
+	if gotCookieHeader != "session=sess-tok-123; csrf=csrf-456" {
+		t.Fatalf("expected stripped Cookie header, got %q", gotCookieHeader)
+	}
+}

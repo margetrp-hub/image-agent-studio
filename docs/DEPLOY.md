@@ -1,5 +1,7 @@
 # Deployment Guide
 
+English | [简体中文](./DEPLOY.zh-CN.md)
+
 This guide covers self-hosted **Image Agent Studio** deployments across local development, single-container Go Quickstart, split Gateway Docker Compose, and standard Linux VPS + Nginx setups. For container quickstart basics, see [Docker Deployment Guide](./DOCKER.md).
 
 Image Agent Studio provides three core building blocks:

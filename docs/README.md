@@ -39,8 +39,8 @@ Welcome to **Image Agent Studio** (`v1.0.34+`). Pick your path below:
 ## Security, Operations & Community / 安全、运维与社区
 
 - [Security Policy & Hardening (`../SECURITY.md`)](../SECURITY.md)
-- [Contributing Guide (`CONTRIBUTING.md` / `CONTRIBUTING.zh-CN.md`)](../CONTRIBUTING.md) ([中文](./CONTRIBUTING.zh-CN.md))
-- [Operations Guide (`OPERATIONS.md`)](./OPERATIONS.md) / [运维手册 (`OPERATIONS.zh-CN.md`)](./OPERATIONS.zh-CN.md)
+- [Contributing Guide (`CONTRIBUTING.md` / `CONTRIBUTING.zh-CN.md`)](../CONTRIBUTING.md) ([中文](../CONTRIBUTING.zh-CN.md))
+- [Operations & Admin Console Guide (`OPERATIONS.md`)](./OPERATIONS.md) / [运维与管理后台手册 (`OPERATIONS.zh-CN.md`)](./OPERATIONS.zh-CN.md)
 - [Public Route Smoke (`PUBLIC-ROUTE-SMOKE.zh-CN.md`)](./PUBLIC-ROUTE-SMOKE.zh-CN.md) — 公网路由回归验证指南（中文）
 - [Lite Releases (`LITE-RELEASE.md`)](./LITE-RELEASE.md)
 - [Deploy Presets (`../deploy/README.md`)](../deploy/README.md)

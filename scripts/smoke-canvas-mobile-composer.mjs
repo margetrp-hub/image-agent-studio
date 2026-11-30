@@ -131,7 +131,7 @@ try {
     await page.locator('.creationDesk.canvasFlowMode.composerOpen').waitFor();
     results.push(await measure(page, `desktop-${hasThread ? 'thread' : 'empty'}`));
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('button', { name: '收起参考图', exact: true }).click();
+    await page.locator('.referenceSideHead button').click();
     const prefix = hasThread ? 'thread' : 'empty';
     const record = async (name, options) => {
       const result = await measure(page, `${prefix}-${name}`);
@@ -195,6 +195,57 @@ try {
     results.push(await measure(page, `single-${prefix}`));
     assert.deepEqual(errors, []);
     await page.close();
+  }
+  {
+    const enPage = await browser.newPage({ locale: 'en-US', viewport: { width: 390, height: 844 } });
+    enPage.setDefaultTimeout(12000);
+    const enErrors = [];
+    enPage.on('pageerror', (error) => enErrors.push(error.message));
+    await enPage.addInitScript(() => {
+      localStorage.setItem('image-sub2api-studio-language', 'en');
+      localStorage.setItem('image-sub2api-studio:workbench-layout:v7', JSON.stringify({
+        prompt: false, references: false, parameters: true, parametersRail: false,
+        bottomComposer: true, composerParameters: false, composerFolded: false, flowMode: 'canvas'
+      }));
+      const key = 'image-sub2api-studio:current-session:v1';
+      const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#37766a"/></svg>')}`;
+      const session = {
+        sessionId: 'mobile-en-geometry', mode: 'image', status: 'idle',
+        prompt: 'Studio lighting', model: 'gpt-image-2',
+        selectedCanvasNodeId: 'composer-node', canvasView: { x: 0, y: 0, zoom: 1 }, generationQueue: [],
+        canvasNodes: [{ id: 'composer-node', canvasIndex: 1, kind: 'image', url: image, prompt: 'Product', x: 180, y: 120, width: 340, height: 280 }],
+        assistantMessages: []
+      };
+      localStorage.setItem(key, JSON.stringify(session));
+      localStorage.setItem(`${key}:${session.sessionId}`, JSON.stringify(session));
+    });
+    await enPage.goto(new URL('studio.html', server.resolvedUrls.local[0]).href, { waitUntil: 'networkidle' });
+    await enPage.locator('.creationDesk.canvasFlowMode.composerOpen').waitFor();
+    await enPage.locator('.referenceSidePanel.isCollapsed').waitFor();
+    const enMetrics = await enPage.evaluate(() => {
+      const topBar = document.querySelector('.workbenchTopControls')?.getBoundingClientRect();
+      const canvasToolbar = document.querySelector('.canvasViewToolbar')?.getBoundingClientRect();
+      const rightCollapsed = document.querySelector('.referenceSidePanel.isCollapsed')?.getBoundingClientRect();
+      const genSpan = document.querySelector('.composerGenerateAction span')?.getBoundingClientRect();
+      return {
+        topBarBottom: topBar?.bottom ?? 0,
+        canvasToolbarTop: canvasToolbar?.top ?? 0,
+        rightCollapsedTop: rightCollapsed?.top ?? 0,
+        genText: document.querySelector('.composerGenerateAction span')?.textContent?.trim() || '',
+        genSpanOverflow: genSpan ? (document.querySelector('.composerGenerateAction span').scrollWidth > genSpan.width + 1) : false
+      };
+    });
+    assert(
+      enMetrics.canvasToolbarTop - enMetrics.topBarBottom >= 6 && enMetrics.rightCollapsedTop - enMetrics.topBarBottom >= 6,
+      `English 390px double-row topbar must not collide with left canvas toolbar or right collapsed panel button. ${JSON.stringify(enMetrics)}`
+    );
+    assert(!enMetrics.genSpanOverflow && enMetrics.genText === 'Generate', `English Generate button must not truncate on 390px viewport. ${JSON.stringify(enMetrics)}`);
+    await enPage.locator('.mobileMenuButton').click();
+    await enPage.locator('.templateRail.mobileOpen[role="dialog"][aria-modal="true"]').waitFor();
+    await enPage.keyboard.press('Escape');
+    assert.equal(await enPage.locator('.templateRail.mobileOpen').count(), 0, 'Escape must close mobile navigation drawer.');
+    assert.deepEqual(enErrors, []);
+    await enPage.close();
   }
   await writeFile(`${output}/canvas-composer-${phase}.json`, JSON.stringify(results, null, 2));
   console.log(JSON.stringify({ ok: true, phase, results: results.map(({ name, composer, textarea, generate, optimize }) => ({

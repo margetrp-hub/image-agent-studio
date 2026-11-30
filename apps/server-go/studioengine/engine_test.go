@@ -64,6 +64,8 @@ func TestStudioEngineStandaloneAndErrorLifecycle(t *testing.T) {
 		srv.Close()
 		t.Fatalf("expected standalone config with bootstrap needed=true, got %d body=%s", cfgRec.Code, cfgRec.Body.String())
 	}
+	srv.BeginShutdown()
+	srv.BeginShutdown()
 	if err := srv.Close(); err != nil {
 		t.Fatalf("standalone engine Close failed: %v", err)
 	}

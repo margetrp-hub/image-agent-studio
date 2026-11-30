@@ -193,6 +193,26 @@ async function resolveSub2Api(endpoint, { identifier, password, fetchImpl }) {
   };
 }
 
+export function stripSetCookieAttributes(headers, fallbackCookie = '') {
+  const rawList = typeof headers?.getSetCookie === 'function' ? headers.getSetCookie() : [];
+  let candidates = Array.isArray(rawList) ? rawList.filter(Boolean) : [];
+  if (!candidates.length) {
+    const rawHeader = String(headers?.get?.('set-cookie') || '').trim();
+    if (rawHeader) {
+      candidates = rawHeader.split(/,\s*(?=[^;,\s]+=)/);
+    }
+  }
+  const pairs = candidates
+    .map((entry) => String(entry || '').split(';')[0].trim())
+    .filter(Boolean);
+  if (pairs.length) return pairs.join('; ');
+  return String(fallbackCookie || '')
+    .split(/,\s*(?=[^;,\s]+=)/)
+    .map((entry) => String(entry || '').split(';')[0].trim())
+    .filter(Boolean)
+    .join('; ');
+}
+
 async function resolveNewApi(endpoint, { identifier, password, fetchImpl }) {
   if (!identifier || !password) throw new StandaloneProviderConnectionError('EXTERNAL_LOGIN_REQUIRED', 'External account and password are required.');
   const response = await externalRaw(fetchImpl, `${endpoint.apiBaseUrl}/user/login`, {
@@ -201,7 +221,7 @@ async function resolveNewApi(endpoint, { identifier, password, fetchImpl }) {
     body: JSON.stringify({ username: identifier, password })
   });
   const login = unwrapExternalPayload(response.payload);
-  const cookie = response.headers.get('set-cookie') || login?.cookie || '';
+  const cookie = stripSetCookieAttributes(response.headers, login?.cookie || '');
   if (!cookie) throw new StandaloneProviderConnectionError('EXTERNAL_SESSION_MISSING', 'The NewAPI login did not return a session cookie.', { status: 502 });
   const headers = { Cookie: cookie };
   const tokens = await externalJson(fetchImpl, `${endpoint.apiBaseUrl}/token?page=1&page_size=50`, { headers });
