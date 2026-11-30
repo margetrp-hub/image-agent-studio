@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-base
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend-base
 
 WORKDIR /app
 
@@ -68,14 +68,14 @@ ENV VITE_BUILD_ADMIN_HTML=true
 ENV VITE_STUDIO_GATEWAY_PROXY=true
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 
 COPY deploy/docker-nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 8080
 
-FROM node:22-alpine AS history
+FROM node:26-alpine AS history
 
 RUN apk upgrade --no-cache
 
@@ -106,7 +106,7 @@ EXPOSE 8787
 
 CMD ["node", "scripts/image-agent-studio-history-service.mjs"]
 
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS server-go-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS server-go-builder
 
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -121,7 +121,7 @@ COPY apps/server-go ./
 ARG STUDIO_VERSION=1.0.36
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -trimpath -ldflags="-s -w -X main.version=${STUDIO_VERSION}" -o /out/studio-server ./cmd/studio-server
 
-FROM alpine:3.21 AS server-go
+FROM alpine:3.24 AS server-go
 
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
   && addgroup -S -g 1000 studio \
@@ -145,7 +145,7 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD ["/usr/local/bin/studio-
 
 CMD ["/usr/local/bin/studio-server"]
 
-FROM alpine:3.21 AS studio-go-allinone
+FROM alpine:3.24 AS studio-go-allinone
 
 ARG STUDIO_BASE_PATH=/studio/
 
