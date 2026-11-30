@@ -38,79 +38,54 @@ function casePromptKey(item) {
  * staged canvas reroll triggers, and storyboard workflow batch actions.
  */
 export function useDeskTemplateAndCaseSync({
-  activeWorkspace,
-  selectedCase,
-  appendTemplateRequest,
-  onAppendTemplateConsumed,
-  firstRunRequest,
-  onFirstRunRequestConsumed,
-  onResolveCase,
-  draftRef,
-  mode,
-  setMode,
-  prompt,
-  setPrompt,
-  model,
-  setModel,
-  aspect,
-  setAspect,
-  customSize,
-  setCustomSize,
-  setQuality,
-  setResolutionTier,
-  setOutputFormat,
-  setModeration,
-  setCount,
-  videoModel,
-  setVideoModel,
-  setVideoAspect,
-  setVideoDuration,
-  setVideoFps,
-  setVideoMotion,
-  setVideoStyle,
-  setVideoQuality,
-  setNegativePrompt,
-  setSelectedCanvasNodeId,
-  selectedCanvasNodeId,
-  workspaceFlowMode,
-  providerSettings,
-  apiKey,
-  isAuthenticated,
-  modelOptions,
-  usesPlatformProvider,
-  imageModelOptions,
-  syncedVideoModelOptions,
-  videoModelOptions,
-  currentImageProvider,
-  consistencyAnchors,
-  setActiveRecipeId,
-  setCaseResolving,
-  setPromptSuggestion,
-  setPreviewImage,
-  setVideoResults,
-  setVideoTask,
-  setStatus,
-  setMessage,
-  updateLayoutSections,
-  buildGenerationTask,
-  enqueueGenerationTask,
-  enqueueIndependentImageBatch,
-  openGenerationConfirm,
-  closeCanvasEditor,
-  pendingCanvasGenerate,
-  setPendingCanvasGenerate,
-  pendingCanvasReroll,
-  setPendingCanvasReroll,
-  pendingSuggestionGenerate,
-  setPendingSuggestionGenerate,
-  onRequireLogin,
-  language,
-  t
+  props,
+  state,
+  actions,
+  derived
 }) {
+  const {
+    activeWorkspace, selectedCase, appendTemplateRequest, onAppendTemplateConsumed,
+    firstRunRequest, onFirstRunRequestConsumed, onResolveCase,
+    providerSettings, apiKey, isAuthenticated, modelOptions, onRequireLogin, language, t
+  } = props;
+  const {
+    draftRef, mode, setMode, prompt, setPrompt, model, setModel, aspect, setAspect,
+    customSize, setCustomSize, setQuality, setResolutionTier, setOutputFormat,
+    setModeration, setCount, videoModel, setVideoModel, setVideoAspect, setVideoDuration,
+    setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt,
+    setSelectedCanvasNodeId, selectedCanvasNodeId, workspaceFlowMode, consistencyAnchors,
+    setActiveRecipeId, setCaseResolving, setPromptSuggestion, setPreviewImage,
+    setVideoResults, setVideoTask, setStatus, setMessage, updateLayoutSections,
+    pendingCanvasGenerate, setPendingCanvasGenerate,
+    pendingCanvasReroll, setPendingCanvasReroll,
+    pendingSuggestionGenerate, setPendingSuggestionGenerate
+  } = state;
+  const {
+    buildGenerationTask, enqueueGenerationTask, enqueueIndependentImageBatch,
+    openGenerationConfirm, closeCanvasEditor
+  } = actions;
+  const {
+    usesPlatformProvider, imageModelOptions, syncedVideoModelOptions,
+    videoModelOptions, currentImageProvider
+  } = derived;
+
   const handledFirstRunRequestRef = useRef('');
   const resolvingCaseRef = useRef({ id: 0 });
   const appliedCasePromptRef = useRef({ key: '', prompt: '' });
   const [pendingFirstRunRequest, setPendingFirstRunRequest] = useState(null);
+
+  const syncActionsRef = useRef({});
+  syncActionsRef.current = {
+    onAppendTemplateConsumed, onFirstRunRequestConsumed, onResolveCase,
+    buildGenerationTask, enqueueGenerationTask, enqueueIndependentImageBatch,
+    openGenerationConfirm, closeCanvasEditor, onRequireLogin, updateLayoutSections,
+    setMode, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier,
+    setOutputFormat, setModeration, setCount, setVideoModel, setVideoAspect, setVideoDuration,
+    setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt,
+    setSelectedCanvasNodeId, setCaseResolving, setPromptSuggestion, setPreviewImage,
+    setVideoResults, setVideoTask, setStatus, setMessage,
+    setPendingCanvasGenerate, setPendingCanvasReroll, setPendingSuggestionGenerate, t
+  };
 
   function applySelectedCasePrompt(item, nextPrompt) {
     const key = casePromptKey(item);
@@ -121,14 +96,15 @@ export function useDeskTemplateAndCaseSync({
   useEffect(() => {
     const requestId = String(firstRunRequest?.id || '');
     if (!requestId || handledFirstRunRequestRef.current === requestId) return;
+    const act = syncActionsRef.current;
     setPendingFirstRunRequest(firstRunRequest.generate === false ? null : firstRunRequest);
-    setMode(firstRunRequest.mode || 'image');
-    setPrompt(firstRunRequest.prompt || '');
-    setModel(firstRunRequest.model || providerSettings.imageGenerationModel || IMAGE_MODELS[0]);
-    if (firstRunRequest.mode === 'video') setVideoModel(firstRunRequest.model);
-    setCount(1);
-    setSelectedCanvasNodeId('');
-    updateLayoutSections({
+    act.setMode(firstRunRequest.mode || 'image');
+    act.setPrompt(firstRunRequest.prompt || '');
+    act.setModel(firstRunRequest.model || providerSettings.imageGenerationModel || IMAGE_MODELS[0]);
+    if (firstRunRequest.mode === 'video') act.setVideoModel(firstRunRequest.model);
+    act.setCount(1);
+    act.setSelectedCanvasNodeId('');
+    act.updateLayoutSections({
       flowMode: 'single',
       bottomComposer: true,
       composerFolded: false,
@@ -136,9 +112,9 @@ export function useDeskTemplateAndCaseSync({
     });
     if (firstRunRequest.generate === false) {
       handledFirstRunRequestRef.current = requestId;
-      onFirstRunRequestConsumed?.(requestId);
+      act.onFirstRunRequestConsumed?.(requestId);
     }
-  }, [firstRunRequest?.id]);
+  }, [firstRunRequest, providerSettings.imageGenerationModel]);
 
   useEffect(() => {
     const requestId = String(pendingFirstRunRequest?.id || '');
@@ -146,8 +122,9 @@ export function useDeskTemplateAndCaseSync({
     if (workspaceFlowMode !== 'single' || mode !== 'image') return;
     if (prompt !== pendingFirstRunRequest.prompt || model !== pendingFirstRunRequest.model) return;
     if (!connectionReady(providerSettings, apiKey, isAuthenticated)) return;
+    const act = syncActionsRef.current;
     handledFirstRunRequestRef.current = requestId;
-    const task = buildGenerationTask({
+    const task = act.buildGenerationTask({
       mode: 'image',
       prompt: pendingFirstRunRequest.prompt,
       rawPrompt: pendingFirstRunRequest.prompt,
@@ -157,28 +134,27 @@ export function useDeskTemplateAndCaseSync({
       selectedCanvasNodeId: ''
     });
     setPendingFirstRunRequest(null);
-    onFirstRunRequestConsumed?.(requestId);
-    enqueueIndependentImageBatch(task);
+    act.onFirstRunRequestConsumed?.(requestId);
+    act.enqueueIndependentImageBatch(task);
   }, [
-    pendingFirstRunRequest?.id,
+    pendingFirstRunRequest,
     workspaceFlowMode,
     mode,
     prompt,
     model,
-    providerSettings.providerProfileId,
-    providerSettings.manualGatewayBaseUrl,
-    providerSettings.manualApiKey,
-    apiKey?.key,
+    providerSettings,
+    apiKey,
     isAuthenticated
   ]);
 
   useEffect(() => {
+    const act = syncActionsRef.current;
     if (activeWorkspace === 'video') {
-      setMode('video');
+      act.setMode('video');
       return;
     }
-    if (mode === 'video') setMode('image');
-  }, [activeWorkspace]);
+    if (mode === 'video') act.setMode('image');
+  }, [activeWorkspace, mode]);
 
   useEffect(() => {
     if (!selectedCase) return;
@@ -283,50 +259,54 @@ export function useDeskTemplateAndCaseSync({
     }
     setPromptSuggestion(null);
     setPreviewImage(null);
-  }, [selectedCase]);
+  }, [selectedCase, draftRef, onResolveCase, setMode, setVideoAspect, setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setPromptSuggestion, setPreviewImage, setVideoResults, setVideoTask, setCaseResolving, setNegativePrompt, updateLayoutSections, setStatus, setMessage, setPrompt, setModel, setAspect, setCustomSize, setQuality, setResolutionTier, setOutputFormat, setModeration, setCount, setVideoModel, t]);
 
   useEffect(() => {
     if (!appendTemplateRequest?.prompt) return;
-    setPrompt(appendTemplateRequest.prompt.trim());
-    updateLayoutSections({ bottomComposer: true, composerFolded: false });
-    setStatus('success');
-    setMessage(t('statusMessages.templateLoaded', '已载入独立提示词，可继续编辑。'));
-    window.setTimeout(() => setStatus('idle'), 1200);
-    onAppendTemplateConsumed?.(appendTemplateRequest.id);
-  }, [appendTemplateRequest?.id]);
+    const act = syncActionsRef.current;
+    act.setPrompt(appendTemplateRequest.prompt.trim());
+    act.updateLayoutSections({ bottomComposer: true, composerFolded: false });
+    act.setStatus('success');
+    act.setMessage(act.t('statusMessages.templateLoaded', '已载入独立提示词，可继续编辑。'));
+    window.setTimeout(() => syncActionsRef.current.setStatus?.('idle'), 1200);
+    act.onAppendTemplateConsumed?.(appendTemplateRequest.id);
+  }, [appendTemplateRequest]);
 
   useEffect(() => {
+    const act = syncActionsRef.current;
     if (firstRunRequest?.generate === false && firstRunRequest.mode !== 'video' && imageModelOptions.some((item) => item.id === firstRunRequest.model)) {
-      setModel(firstRunRequest.model);
+      act.setModel(firstRunRequest.model);
       return;
     }
     if (!imageModelOptions.some((item) => item.id === model)) {
-      setModel(imageModelOptions[0]?.id || (usesPlatformProvider ? '' : IMAGE_MODELS[0]));
+      act.setModel(imageModelOptions[0]?.id || (usesPlatformProvider ? '' : IMAGE_MODELS[0]));
     }
-  }, [modelOptions?.image, usesPlatformProvider, mode]);
+  }, [modelOptions?.image, usesPlatformProvider, mode, model, imageModelOptions, firstRunRequest]);
 
   useEffect(() => {
+    const act = syncActionsRef.current;
     if (usesPlatformProvider) {
       if (firstRunRequest?.generate === false && firstRunRequest.mode === 'video' && videoModelOptions.some((item) => item.id === firstRunRequest.model)) {
-        setVideoModel(firstRunRequest.model);
+        act.setVideoModel(firstRunRequest.model);
         return;
       }
-      if (!videoModelOptions.some((item) => item.id === videoModel)) setVideoModel(videoModelOptions[0]?.id || '');
+      if (!videoModelOptions.some((item) => item.id === videoModel)) act.setVideoModel(videoModelOptions[0]?.id || '');
       return;
     }
     if (syncedVideoModelOptions.length && !syncedVideoModelOptions.some((item) => item.id === videoModel)) {
-      setVideoModel(syncedVideoModelOptions[0].id);
+      act.setVideoModel(syncedVideoModelOptions[0].id);
     }
-  }, [modelOptions?.video, usesPlatformProvider]);
+  }, [modelOptions?.video, usesPlatformProvider, videoModel, videoModelOptions, syncedVideoModelOptions, firstRunRequest]);
 
   useEffect(() => {
     if (!pendingCanvasGenerate) return;
     if (selectedCanvasNodeId !== pendingCanvasGenerate.nodeId) return;
     if (mode !== pendingCanvasGenerate.mode) return;
     if (prompt !== pendingCanvasGenerate.prompt) return;
-    setPendingCanvasGenerate(null);
-    closeCanvasEditor();
-    openGenerationConfirm({
+    const act = syncActionsRef.current;
+    act.setPendingCanvasGenerate(null);
+    act.closeCanvasEditor();
+    act.openGenerationConfirm({
       mode: pendingCanvasGenerate.mode,
       prompt: pendingCanvasGenerate.prompt,
       rawPrompt: pendingCanvasGenerate.rawPrompt,
@@ -336,7 +316,7 @@ export function useDeskTemplateAndCaseSync({
       selectedCanvasNodeId: pendingCanvasGenerate.nodeId,
       selectedCanvasNodeSnapshot: pendingCanvasGenerate.selectedCanvasNodeSnapshot
     });
-  }, [pendingCanvasGenerate?.requestId, selectedCanvasNodeId, mode, prompt]);
+  }, [pendingCanvasGenerate, selectedCanvasNodeId, mode, prompt]);
 
   useEffect(() => {
     if (!pendingCanvasReroll) return;
@@ -344,8 +324,9 @@ export function useDeskTemplateAndCaseSync({
     if (mode !== 'image') return;
     if (prompt !== pendingCanvasReroll.prompt) return;
     if (sizeFromAspect(aspect, customSize) !== pendingCanvasReroll.size) return;
-    setPendingCanvasReroll(null);
-    openGenerationConfirm({
+    const act = syncActionsRef.current;
+    act.setPendingCanvasReroll(null);
+    act.openGenerationConfirm({
       mode: 'image',
       prompt: pendingCanvasReroll.prompt,
       rawPrompt: pendingCanvasReroll.rawPrompt,
@@ -355,14 +336,15 @@ export function useDeskTemplateAndCaseSync({
       selectedCanvasNodeId: pendingCanvasReroll.nodeId,
       selectedCanvasNodeSnapshot: pendingCanvasReroll.selectedCanvasNodeSnapshot
     });
-  }, [pendingCanvasReroll?.requestId, selectedCanvasNodeId, mode, prompt, aspect, customSize]);
+  }, [pendingCanvasReroll, selectedCanvasNodeId, mode, prompt, aspect, customSize]);
 
   useEffect(() => {
     if (!pendingSuggestionGenerate) return;
     if (prompt !== pendingSuggestionGenerate.prompt) return;
-    setPendingSuggestionGenerate(null);
-    openGenerationConfirm();
-  }, [pendingSuggestionGenerate?.requestId, prompt]);
+    const act = syncActionsRef.current;
+    act.setPendingSuggestionGenerate(null);
+    act.openGenerationConfirm();
+  }, [pendingSuggestionGenerate, prompt]);
 
   function applyCreativeRecipe(recipe) {
     if (!recipe) return;

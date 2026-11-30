@@ -1,4 +1,4 @@
-@import url('./studio.foundation.css');
+/* Base styles expect packages/theme/web.css and studio.foundation.css loaded by entry module. */
 
 * { box-sizing: border-box; }
 html, body, #studio-admin-root { width: 100%; min-height: 100%; margin: 0; }

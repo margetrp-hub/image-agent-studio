@@ -104,6 +104,7 @@ type VerifySessionResult struct {
 
 type Store struct {
 	db                    *sql.DB
+	readDB                *sql.DB
 	dbPath                string
 	sessionTTLMS          int64
 	passwordIterations    int
@@ -216,15 +217,65 @@ func Open(opts StoreOptions) (*Store, error) {
 		_ = db.Close()
 		return nil, err
 	}
+	if dbPath == ":memory:" {
+		store.readDB = db
+	} else {
+		slashPath := filepath.ToSlash(dbPath)
+		if !strings.HasPrefix(slashPath, "/") {
+			slashPath = "/" + slashPath
+		}
+		readDSN := (&url.URL{
+			Scheme:   "file",
+			Path:     slashPath,
+			RawQuery: "_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=query_only(1)",
+		}).String()
+		readDB, rErr := sql.Open("sqlite", readDSN)
+		if rErr != nil {
+			_ = db.Close()
+			return nil, rErr
+		}
+		readConns := runtime.GOMAXPROCS(0) * 2
+		if readConns < 4 {
+			readConns = 4
+		}
+		if readConns > 8 {
+			readConns = 8
+		}
+		readDB.SetMaxOpenConns(readConns)
+		readDB.SetMaxIdleConns(readConns)
+		readDB.SetConnMaxLifetime(0)
+		store.readDB = readDB
+	}
 	store.SecureDatabaseFiles()
 	return store, nil
 }
 
+func (s *Store) reader() *sql.DB {
+	if s != nil && s.readDB != nil {
+		return s.readDB
+	}
+	if s != nil {
+		return s.db
+	}
+	return nil
+}
+
 func (s *Store) Close() error {
-	if s == nil || s.db == nil {
+	if s == nil {
 		return nil
 	}
-	return s.db.Close()
+	var firstErr error
+	if s.readDB != nil && s.readDB != s.db {
+		if err := s.readDB.Close(); err != nil {
+			firstErr = err
+		}
+	}
+	if s.db != nil {
+		if err := s.db.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
 }
 
 func (s *Store) Ping(ctx context.Context) error {

@@ -55,7 +55,7 @@ func (s *Store) GetCreditSummary(userID string) (CreditSummary, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	var balance, earned, spent, updatedAt int64
-	err = s.db.QueryRow(`SELECT balance, lifetime_earned, lifetime_spent, updated_at FROM credit_accounts WHERE user_id = ?`, id).
+	err = s.reader().QueryRow(`SELECT balance, lifetime_earned, lifetime_spent, updated_at FROM credit_accounts WHERE user_id = ?`, id).
 		Scan(&balance, &earned, &spent, &updatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return CreditSummary{
@@ -135,7 +135,7 @@ func (s *Store) ListCreditTransactions(userID string, limit int) ([]CreditTransa
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	rows, err := s.db.Query(`
+	rows, err := s.reader().Query(`
 		SELECT id, delta, balance_after, kind, reference_id, metadata_json, created_at
 		FROM credit_transactions
 		WHERE user_id = ?
@@ -161,6 +161,9 @@ func (s *Store) ListCreditTransactions(userID string, limit int) ([]CreditTransa
 		_ = json.Unmarshal([]byte(metaRaw), &tx.Metadata)
 		tx.CreatedAt = toISO(createdAt)
 		out = append(out, tx)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return out, nil
 }

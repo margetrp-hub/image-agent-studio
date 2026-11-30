@@ -17,7 +17,7 @@ import (
 func (s *Store) ListPlatformProviders() ([]PublicPlatformProvider, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	rows, err := s.db.Query(`
+	rows, err := s.reader().Query(`
 		SELECT id, name, provider_id, base_url, enabled, secret_ciphertext, models_json, last_synced_at, created_at, updated_at
 		FROM studio_platform_providers
 		ORDER BY created_at, id
@@ -427,7 +427,7 @@ func (s *Store) PlatformProviderRuntime(platformProviderID, modelID, mode, route
 		return PlatformRuntime{}, newAuthError("PLATFORM_CREDITS_DISABLED", "PLATFORM_CREDITS_DISABLED", http.StatusForbidden)
 	}
 	s.mu.RLock()
-	row, err := s.getPlatformRowLocked(platformProviderID)
+	row, err := s.getPlatformRowFromDB(s.reader(), platformProviderID)
 	s.mu.RUnlock()
 	if err != nil {
 		return PlatformRuntime{}, err
@@ -553,9 +553,13 @@ func (r platformRow) toPublic() PublicPlatformProvider {
 }
 
 func (s *Store) getPlatformRowLocked(id string) (platformRow, error) {
+	return s.getPlatformRowFromDB(s.db, id)
+}
+
+func (s *Store) getPlatformRowFromDB(q *sql.DB, id string) (platformRow, error) {
 	var r platformRow
 	var enInt int
-	err := s.db.QueryRow(`
+	err := q.QueryRow(`
 		SELECT id, name, provider_id, base_url, enabled, secret_ciphertext, secret_iv, secret_tag, models_json, last_synced_at, revision, created_at, updated_at
 		FROM studio_platform_providers WHERE id = ?
 	`, id).Scan(

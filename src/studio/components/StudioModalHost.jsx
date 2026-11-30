@@ -29,26 +29,21 @@ const InspirationUploadDialog = React.lazy(() => import('./inspirationUploadDial
 })));
 
 export function StudioDeskOverlays({
-  regenerateDialogOpen,
-  setRegenerateDialogOpen,
-  generationConfirmOpen,
-  generationConfirmTask,
-  commandPaletteOpen,
-  setCommandPaletteOpen,
-  paletteCommands,
-  compareState,
-  setCompareState,
-  previewImage,
-  setPreviewImage,
-  previewVideo,
-  setPreviewVideo,
-  outputFormat,
-  currentDownloadMeta,
-  handleShareResult,
-  t,
-  regenerateProps,
-  generationConfirmProps
+  dialogState,
+  paletteState,
+  mediaPreviewState,
+  confirmBundle,
+  t
 }) {
+  const { regenerateDialogOpen, setRegenerateDialogOpen } = dialogState;
+  const { commandPaletteOpen, setCommandPaletteOpen, paletteCommands } = paletteState;
+  const {
+    compareState, setCompareState, previewImage, setPreviewImage,
+    previewVideo, setPreviewVideo, outputFormat, currentDownloadMeta, handleShareResult
+  } = mediaPreviewState;
+  const {
+    generationConfirmOpen, generationConfirmTask, regenerateProps, generationConfirmProps
+  } = confirmBundle;
   return (
     <>
       {regenerateDialogOpen ? (
@@ -125,28 +120,22 @@ export function StudioDeskOverlays({
 }
 
 export function StudioAppModals({
-  firstRunOpen,
-  handleCloseFirstRun,
-  handleFirstRunComplete,
-  handleFirstRunTestConnection,
-  platformCatalog,
-  handleFirstRunPlatformSelection,
-  settingsOpen,
-  setSettingsOpen,
-  settingsProps,
-  billingOpen,
-  setBillingOpen,
-  setProfile,
-  client,
-  profile,
-  billingConfig,
-  inspirationUploadOpen,
-  setInspirationUploadOpen,
-  inspirationUploadDraft,
-  setInspirationUploadDraft,
-  handleCreateCommunityPrompt,
+  onboardingState,
+  settingsState,
+  billingState,
+  communityState,
   t
 }) {
+  const {
+    firstRunOpen, handleCloseFirstRun, handleFirstRunComplete,
+    handleFirstRunTestConnection, platformCatalog, handleFirstRunPlatformSelection
+  } = onboardingState;
+  const { settingsOpen, setSettingsOpen, settingsProps } = settingsState;
+  const { billingOpen, setBillingOpen, setProfile, client, profile, billingConfig } = billingState;
+  const {
+    inspirationUploadOpen, setInspirationUploadOpen,
+    inspirationUploadDraft, setInspirationUploadDraft, handleCreateCommunityPrompt
+  } = communityState;
   return (
     <>
       {firstRunOpen ? (

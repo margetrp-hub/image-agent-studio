@@ -77,21 +77,12 @@ func main() {
 	if strings.TrimSpace(os.Getenv("STUDIO_VERSION")) == "" && strings.TrimSpace(os.Getenv("npm_package_version")) == "" && strings.TrimSpace(version) != "" {
 		prodCfg.Version = version
 	}
-	prodSrv := production.NewServer(prodCfg)
-	if err := prodSrv.StartupError(); err != nil {
+	prodSrv, httpServer, err := buildProductionServer(prodCfg)
+	if err != nil {
 		slog.Error("go production server initialization failed", "error", err)
 		os.Exit(1)
 	}
 	defer func() { _ = prodSrv.Close() }()
-
-	addr := net.JoinHostPort(prodCfg.Host, prodCfg.Port)
-	httpServer := &http.Server{
-		Addr:              addr,
-		Handler:           prodSrv,
-		ReadHeaderTimeout: 10 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		MaxHeaderBytes:    1 << 20,
-	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -112,7 +103,7 @@ func main() {
 	listenURL := "http://" + net.JoinHostPort(displayHost, prodCfg.Port) + prodCfg.BasePath + "/"
 	slog.Info("image-agent-studio go server listening",
 		"url", listenURL,
-		"address", addr,
+		"address", httpServer.Addr,
 		"dataDir", prodCfg.DataDir,
 		"authMode", prodCfg.AuthMode,
 		"version", prodCfg.Version,
@@ -126,21 +117,44 @@ func main() {
 	}
 }
 
-func runLegacyHTTPAPIServer() {
-	cfg := config.Load()
+func buildProductionServer(prodCfg production.Config) (*production.Server, *http.Server, error) {
+	prodSrv := production.NewServer(prodCfg)
+	if err := prodSrv.StartupError(); err != nil {
+		_ = prodSrv.Close()
+		return nil, nil, err
+	}
+	httpServer := &http.Server{
+		Addr:              net.JoinHostPort(prodCfg.Host, prodCfg.Port),
+		Handler:           prodSrv,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+	return prodSrv, httpServer, nil
+}
+
+func buildLegacyHTTPAPIServer(cfg config.Config) (*httpapi.Server, *http.Server, error) {
 	studioStore := store.New(cfg.DataDir)
 	server := httpapi.NewServer(cfg, studioStore)
 	if err := server.StartupError(); err != nil {
-		slog.Error("go legacy server initialization failed", "error", err)
-		os.Exit(1)
+		return nil, nil, err
 	}
-
 	httpServer := &http.Server{
 		Addr:              cfg.Address(),
 		Handler:           server,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		MaxHeaderBytes:    1 << 20,
+	}
+	return server, httpServer, nil
+}
+
+func runLegacyHTTPAPIServer() {
+	cfg := config.Load()
+	_, httpServer, err := buildLegacyHTTPAPIServer(cfg)
+	if err != nil {
+		slog.Error("go legacy server initialization failed", "error", err)
+		os.Exit(1)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

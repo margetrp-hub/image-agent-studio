@@ -37,7 +37,7 @@
 | **`gateway`**（标准 Compose 默认） | 已有 Sub2API / NewAPI 团队站 | 账号与额度归属上游网关；手动 API Key 仅存 `sessionStorage` | 网关凭据 + Studio 工作区 |
 | **`standalone`**（独立多用户站点） | 团队/商业积分与平台模型分发 | PBKDF2-SHA256 独立账号、AES-256-GCM 渠道密钥与积分/CDK 账本 | 纯 Go SQLite WAL（`auth.sqlite`） |
 
-**独立多用户积分站（`standalone`）快速启动**（幂等配置，单容器含账号与积分台账）：
+**独立多用户积分站（`standalone`）快速启动**（幂等配置，请在 Bash / Git Bash / WSL 下执行，单容器含账号与积分台账）：
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart && sed -i.bak '/^STUDIO_AUTH_MODE=/d;/^STUDIO_CREDITS_ENABLED=/d;/^STUDIO_MASTER_KEY=/d' deploy/quickstart/.env.quickstart && rm -f deploy/quickstart/.env.quickstart.bak
@@ -118,7 +118,7 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 npm run help
 
 # 一键运行纯静态契约、构建与快速单元测试（无需 Chromium）
-npm run check:fast && npm test
+npm run check:fast
 
 # 运行 Go 服务端与桌面端单元测试及静态检查
 cd apps/server-go && go test -count=1 ./... && go vet ./...

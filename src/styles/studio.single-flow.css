@@ -52,13 +52,6 @@ body:has(.singleGenerationWorkspace),
   scrollbar-color: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border)) transparent;
 }
 
-.singleGenerationSide {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  background: var(--studio-stage-bg);
-}
-
 .singleGenerationControlColumn::-webkit-scrollbar {
   width: 7px;
 }
@@ -93,6 +86,10 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleGenerationSide {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  background: var(--studio-stage-bg);
   grid-template-rows: minmax(0, 1fr);
   align-self: stretch;
   min-height: 0;
@@ -626,11 +623,6 @@ body:has(.singleGenerationWorkspace),
   color: var(--studio-danger);
 }
 
-.singleGenerationWorkspace .singleStatusPanel {
-  display: grid;
-  margin-top: auto;
-}
-
 /* A single result is the work surface in this mode, not a thumbnail card. */
 .singleLatestResult .resultGridFeatured {
   min-height: 0;
@@ -655,6 +647,7 @@ body:has(.singleGenerationWorkspace),
   border: 0;
   border-radius: var(--studio-radius-card, 20px);
   background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--studio-border-strong) 45%, transparent);
 }
 
 .singleLatestResult .resultGridFeatured .resultPreviewButton {
@@ -746,11 +739,18 @@ body:has(.singleGenerationWorkspace),
 
 /* Keep the status readable while removing the repeated vertical padding. */
 .singleGenerationWorkspace .singleStatusPanel {
-  gap: 5px;
+  display: grid;
+  margin-top: auto;
+  gap: 6px;
   width: 100%;
   min-width: 0;
-  padding: 8px 16px 10px;
+  padding: 10px 16px 12px;
   border-top: 1px solid var(--studio-border);
+}
+
+.singleActionBar + .singleStatusPanel {
+  border-top: 0;
+  padding-top: 4px;
 }
 
 .singleStatusPanel .singleGenerationHead {
@@ -784,8 +784,10 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleStatusPanel .progressSteps span {
-  min-height: 17px;
-  font-size: 9px;
+  min-height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--studio-text);
 }
 
 .singleStatusPanel .generationTimingPanel {
@@ -897,7 +899,7 @@ body:has(.singleGenerationWorkspace),
   }
 
   .singleGenerationWorkspace .singleGenerationFormPanel {
-    padding: 12px 12px 0 !important;
+    padding: 12px 12px 0;
   }
 
   .singleGenerationWorkspace .singleLatestResult {

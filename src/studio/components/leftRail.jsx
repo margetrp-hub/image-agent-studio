@@ -35,34 +35,25 @@ function compactRailText(value, length = 180) {
 }
 
 export function LeftRail({
-  activeWorkspace,
-  onWorkspaceChange,
-  onNewSession,
-  accountLabel,
-  accountDetail,
-  accountCredits,
-  isAdmin,
-  onOpenSettings,
-  onOpenFirstRun,
-  onOpenBilling,
-  onOpenAdmin,
-  onLogout,
-  theme,
-  onThemeToggle,
-  currentProject,
-  historyItems,
-  selectedHistoryId,
-  onSelectHistory,
-  onDeleteHistory,
-  onFocusCurrentProject,
-  collapsed,
-  onToggleCollapse,
-  mobileOpen = false,
-  onCloseMobile,
-  currentLanguage,
-  onLanguageToggle,
+  workspaceState,
+  accountState,
+  historyState,
+  shellState,
   t = (key, fallback) => fallback || key
 }) {
+  const { activeWorkspace, onWorkspaceChange, onNewSession } = workspaceState;
+  const {
+    accountLabel, accountDetail, accountCredits, isAdmin,
+    onOpenSettings, onOpenFirstRun, onOpenBilling, onOpenAdmin, onLogout
+  } = accountState;
+  const {
+    currentProject, historyItems, selectedHistoryId,
+    onSelectHistory, onDeleteHistory, onFocusCurrentProject
+  } = historyState;
+  const {
+    theme, onThemeToggle, collapsed, onToggleCollapse,
+    mobileOpen = false, onCloseMobile, currentLanguage, onLanguageToggle
+  } = shellState;
   const isInspirationWorkspace = activeWorkspace === 'inspiration';
   const isHistoryWorkspace = activeWorkspace === 'history';
   const safeAccountLabel = accountLabel || t('rail.notLoggedIn', '未登录');

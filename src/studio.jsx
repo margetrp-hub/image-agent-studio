@@ -212,43 +212,51 @@ function StudioApp() {
       />
       <div className={`studioLayout ${railCollapsed ? 'railCollapsed' : ''}`}>
         <LeftRail
-          activeWorkspace={activeWorkspace}
-          onWorkspaceChange={lib.handleWorkspaceChange}
-          onNewSession={lib.handleNewSession}
-          accountLabel={Boolean(auth.session?.accessToken) ? (auth.profile?.email || auth.profile?.username || t('rail.loggedIn', '已登录用户')) : t('rail.notLoggedIn', '未登录')}
-          accountDetail={Boolean(auth.session?.accessToken)
-            ? (STUDIO_STANDALONE
-              ? (auth.providerSettings.apiKeySource === 'manual'
-                ? (auth.providerSettings.manualGatewayBaseUrl ? t('rail.customProvider', '自定义接口') : t('rail.providerNotConfigured', '请配置 URL 与 Key'))
-                : t('rail.serverManaged', 'Server managed'))
-              : (apiKeyDisplay(auth.apiKey) || t('rail.hiddenKey', 'Key 已隐藏')))
-            : (auth.providerSettings.apiKeySource === 'manual' && auth.providerSettings.manualGatewayBaseUrl
-              ? providerLabel(auth.providerSettings, auth.apiKey, t)
-              : t('rail.notLoggedIn', '未登录'))}
-          accountCredits={STUDIO_STANDALONE && auth.creditsEnabled && auth.profile?.credits
-            ? Number(auth.profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
-            : null}
-          isAdmin={STUDIO_STANDALONE && auth.profile?.role === 'admin'}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenFirstRun={auth.handleOpenFirstRun}
-          onOpenBilling={() => setBillingOpen(true)}
-          onOpenAdmin={() => { window.location.href = STUDIO_ADMIN_URL; }}
-          onLogout={auth.session?.accessToken ? auth.handleLogout : undefined}
-          theme={theme}
-          onThemeToggle={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
-          currentLanguage={SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0]}
-          onLanguageToggle={() => setLanguage((current) => nextLanguage(current))}
+          workspaceState={{
+            activeWorkspace,
+            onWorkspaceChange: lib.handleWorkspaceChange,
+            onNewSession: lib.handleNewSession
+          }}
+          accountState={{
+            accountLabel: Boolean(auth.session?.accessToken) ? (auth.profile?.email || auth.profile?.username || auth.session?.user?.email || auth.session?.user?.username || t('rail.loggedIn', '已登录用户')) : t('rail.notLoggedIn', '未登录'),
+            accountDetail: Boolean(auth.session?.accessToken)
+              ? (STUDIO_STANDALONE
+                ? (auth.providerSettings.apiKeySource === 'manual'
+                  ? (auth.providerSettings.manualGatewayBaseUrl ? t('rail.customProvider', '自定义接口') : t('rail.providerNotConfigured', '请配置 URL 与 Key'))
+                  : t('rail.serverManaged', 'Server managed'))
+                : (apiKeyDisplay(auth.apiKey) || t('rail.hiddenKey', 'Key 已隐藏')))
+              : (auth.providerSettings.apiKeySource === 'manual' && auth.providerSettings.manualGatewayBaseUrl
+                ? providerLabel(auth.providerSettings, auth.apiKey, t)
+                : t('rail.notLoggedIn', '未登录')),
+            accountCredits: STUDIO_STANDALONE && auth.creditsEnabled && auth.profile?.credits
+              ? Number(auth.profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
+              : null,
+            isAdmin: STUDIO_STANDALONE && auth.profile?.role === 'admin',
+            onOpenSettings: () => setSettingsOpen(true),
+            onOpenFirstRun: auth.handleOpenFirstRun,
+            onOpenBilling: () => setBillingOpen(true),
+            onOpenAdmin: () => { window.location.href = STUDIO_ADMIN_URL; },
+            onLogout: auth.session?.accessToken ? auth.handleLogout : undefined
+          }}
+          historyState={{
+            currentProject: lib.currentProject,
+            historyItems: lib.historyItems,
+            selectedHistoryId: lib.selectedHistory?.id,
+            onSelectHistory: lib.handleSelectHistory,
+            onDeleteHistory: lib.handleDeleteHistory,
+            onFocusCurrentProject: () => setCanvasFocusSignal((value) => value + 1)
+          }}
+          shellState={{
+            theme,
+            onThemeToggle: () => setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
+            currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0],
+            onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
+            collapsed: railCollapsed,
+            onToggleCollapse: () => setRailCollapsed((value) => !value),
+            mobileOpen: mobileRailOpen,
+            onCloseMobile: () => setMobileRailOpen(false)
+          }}
           t={t}
-          currentProject={lib.currentProject}
-          historyItems={lib.historyItems}
-          selectedHistoryId={lib.selectedHistory?.id}
-          onSelectHistory={lib.handleSelectHistory}
-          onDeleteHistory={lib.handleDeleteHistory}
-          onFocusCurrentProject={() => setCanvasFocusSignal((value) => value + 1)}
-          collapsed={railCollapsed}
-          onToggleCollapse={() => setRailCollapsed((value) => !value)}
-          mobileOpen={mobileRailOpen}
-          onCloseMobile={() => setMobileRailOpen(false)}
         />
         {workspaceIsDesk ? (
           <StudioErrorBoundary scope="panel" t={t}>
@@ -325,54 +333,62 @@ function StudioApp() {
         )}
       </div>
       <StudioAppModals
-        firstRunOpen={auth.firstRunOpen}
-        handleCloseFirstRun={auth.handleCloseFirstRun}
-        handleFirstRunComplete={auth.handleFirstRunComplete}
-        handleFirstRunTestConnection={auth.handleFirstRunTestConnection}
-        platformCatalog={auth.platformCatalog}
-        handleFirstRunPlatformSelection={auth.handleFirstRunPlatformSelection}
-        settingsOpen={settingsOpen}
-        setSettingsOpen={setSettingsOpen}
-        settingsProps={{
-          apiKey: auth.apiKey,
-          keys: auth.keys,
-          onSelectKey: auth.handleSelectKey,
-          providerSettings: auth.providerSettings,
-          onProviderChange: auth.handleProviderChange,
-          onSelectPlatformProvider: auth.handleSelectPlatformProvider,
-          providerProfiles: auth.providerLibrary.profiles,
-          activeProviderProfileId: auth.workspaceProviderId,
-          assistantProviderProfileId: auth.assistantConfig.providerProfileId,
-          assistantModel: auth.assistantConfig.model,
-          onAssistantConfigChange: auth.handleAssistantConfigChange,
-          onSelectProvider: auth.handleSelectProvider,
-          onSaveProvider: auth.handleSaveProvider,
-          onDeleteProvider: auth.handleDeleteProvider,
-          providerConnections: auth.providerConnections,
-          providerConnectionsEnabled: auth.billingConfig.providerConnections?.enabled === true,
-          onBindProvider: auth.handleBindProviderConnection,
-          onDeleteProviderConnection: auth.handleDeleteProviderConnection,
-          onTestProviderConnection: auth.handleTestProviderConnection,
-          modelOptions: auth.modelOptions,
-          modelsStatus: auth.modelsStatus,
-          modelSyncError: auth.modelSyncError,
-          onSyncModels: auth.syncProviderModels,
-          onTestActiveConnection: auth.testActiveConnection,
-          onOpenOnboarding: auth.handleOpenFirstRun,
-          isAuthenticated: Boolean(auth.session?.accessToken),
-          onLogin: auth.handleRequireLogin
+        onboardingState={{
+          firstRunOpen: auth.firstRunOpen,
+          handleCloseFirstRun: auth.handleCloseFirstRun,
+          handleFirstRunComplete: auth.handleFirstRunComplete,
+          handleFirstRunTestConnection: auth.handleFirstRunTestConnection,
+          platformCatalog: auth.platformCatalog,
+          handleFirstRunPlatformSelection: auth.handleFirstRunPlatformSelection
         }}
-        billingOpen={billingOpen}
-        setBillingOpen={setBillingOpen}
-        setProfile={auth.setProfile}
-        client={auth.client}
-        profile={auth.profile}
-        billingConfig={auth.billingConfig}
-        inspirationUploadOpen={inspirationUploadOpen}
-        setInspirationUploadOpen={setInspirationUploadOpen}
-        inspirationUploadDraft={inspirationUploadDraft}
-        setInspirationUploadDraft={setInspirationUploadDraft}
-        handleCreateCommunityPrompt={lib.handleCreateCommunityPrompt}
+        settingsState={{
+          settingsOpen,
+          setSettingsOpen,
+          settingsProps: {
+            apiKey: auth.apiKey,
+            keys: auth.keys,
+            onSelectKey: auth.handleSelectKey,
+            providerSettings: auth.providerSettings,
+            onProviderChange: auth.handleProviderChange,
+            onSelectPlatformProvider: auth.handleSelectPlatformProvider,
+            providerProfiles: auth.providerLibrary.profiles,
+            activeProviderProfileId: auth.workspaceProviderId,
+            assistantProviderProfileId: auth.assistantConfig.providerProfileId,
+            assistantModel: auth.assistantConfig.model,
+            onAssistantConfigChange: auth.handleAssistantConfigChange,
+            onSelectProvider: auth.handleSelectProvider,
+            onSaveProvider: auth.handleSaveProvider,
+            onDeleteProvider: auth.handleDeleteProvider,
+            providerConnections: auth.providerConnections,
+            providerConnectionsEnabled: auth.billingConfig.providerConnections?.enabled === true,
+            onBindProvider: auth.handleBindProviderConnection,
+            onDeleteProviderConnection: auth.handleDeleteProviderConnection,
+            onTestProviderConnection: auth.handleTestProviderConnection,
+            modelOptions: auth.modelOptions,
+            modelsStatus: auth.modelsStatus,
+            modelSyncError: auth.modelSyncError,
+            onSyncModels: auth.syncProviderModels,
+            onTestActiveConnection: auth.testActiveConnection,
+            onOpenOnboarding: auth.handleOpenFirstRun,
+            isAuthenticated: Boolean(auth.session?.accessToken),
+            onLogin: auth.handleRequireLogin
+          }
+        }}
+        billingState={{
+          billingOpen,
+          setBillingOpen,
+          setProfile: auth.setProfile,
+          client: auth.client,
+          profile: auth.profile,
+          billingConfig: auth.billingConfig
+        }}
+        communityState={{
+          inspirationUploadOpen,
+          setInspirationUploadOpen,
+          inspirationUploadDraft,
+          setInspirationUploadDraft,
+          handleCreateCommunityPrompt: lib.handleCreateCommunityPrompt
+        }}
         t={t}
       />
     </main>

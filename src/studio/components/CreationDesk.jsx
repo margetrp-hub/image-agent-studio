@@ -296,25 +296,34 @@ export function CreationDesk(props) {
   };
 
   const templateCaseSync = useDeskTemplateAndCaseSync({
-    activeWorkspace, selectedCase, appendTemplateRequest, onAppendTemplateConsumed,
-    firstRunRequest, onFirstRunRequestConsumed, onResolveCase, draftRef, mode, setMode,
-    prompt, setPrompt, model, setModel, aspect, setAspect, customSize, setCustomSize,
-    setQuality, setResolutionTier, setOutputFormat, setModeration, setCount, videoModel,
-    setVideoModel, setVideoAspect, setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle,
-    setVideoQuality, setNegativePrompt, setSelectedCanvasNodeId, selectedCanvasNodeId,
-    workspaceFlowMode, providerSettings, apiKey, isAuthenticated, modelOptions,
-    usesPlatformProvider, imageModelOptions, syncedVideoModelOptions, videoModelOptions,
-    currentImageProvider, consistencyAnchors, setActiveRecipeId, setCaseResolving,
-    setPromptSuggestion, setPreviewImage, setVideoResults, setVideoTask, setStatus, setMessage,
-    updateLayoutSections, buildGenerationTask: generationEngine.buildGenerationTask,
-    enqueueGenerationTask: generationEngine.enqueueGenerationTask,
-    enqueueIndependentImageBatch: generationEngine.enqueueIndependentImageBatch,
-    openGenerationConfirm,
-    closeCanvasEditor: canvasNodeActions.closeCanvasEditor,
-    pendingCanvasGenerate, setPendingCanvasGenerate,
-    pendingCanvasReroll, setPendingCanvasReroll,
-    pendingSuggestionGenerate, setPendingSuggestionGenerate,
-    onRequireLogin, language, t
+    props: {
+      activeWorkspace, selectedCase, appendTemplateRequest, onAppendTemplateConsumed,
+      firstRunRequest, onFirstRunRequestConsumed, onResolveCase,
+      providerSettings, apiKey, isAuthenticated, modelOptions, onRequireLogin, language, t
+    },
+    state: {
+      draftRef, mode, setMode, prompt, setPrompt, model, setModel, aspect, setAspect,
+      customSize, setCustomSize, setQuality, setResolutionTier, setOutputFormat,
+      setModeration, setCount, videoModel, setVideoModel, setVideoAspect, setVideoDuration,
+      setVideoFps, setVideoMotion, setVideoStyle, setVideoQuality, setNegativePrompt,
+      setSelectedCanvasNodeId, selectedCanvasNodeId, workspaceFlowMode, consistencyAnchors,
+      setActiveRecipeId, setCaseResolving, setPromptSuggestion, setPreviewImage,
+      setVideoResults, setVideoTask, setStatus, setMessage, updateLayoutSections,
+      pendingCanvasGenerate, setPendingCanvasGenerate,
+      pendingCanvasReroll, setPendingCanvasReroll,
+      pendingSuggestionGenerate, setPendingSuggestionGenerate
+    },
+    actions: {
+      buildGenerationTask: generationEngine.buildGenerationTask,
+      enqueueGenerationTask: generationEngine.enqueueGenerationTask,
+      enqueueIndependentImageBatch: generationEngine.enqueueIndependentImageBatch,
+      openGenerationConfirm,
+      closeCanvasEditor: canvasNodeActions.closeCanvasEditor
+    },
+    derived: {
+      usesPlatformProvider, imageModelOptions, syncedVideoModelOptions,
+      videoModelOptions, currentImageProvider
+    }
   });
 
   const viewModels = useDeskViewModels({
@@ -433,25 +442,33 @@ export function CreationDesk(props) {
         />
       ) : null}
       <StudioDeskOverlays
-        regenerateDialogOpen={viewModels.regenerateDialogOpen}
-        setRegenerateDialogOpen={setRegenerateDialogOpen}
-        generationConfirmOpen={viewModels.generationConfirmOpen}
-        generationConfirmTask={viewModels.generationConfirmTask}
-        commandPaletteOpen={viewModels.commandPaletteOpen}
-        setCommandPaletteOpen={setCommandPaletteOpen}
-        paletteCommands={viewModels.paletteCommands}
-        compareState={viewModels.compareState}
-        setCompareState={viewModels.setCompareState}
-        previewImage={viewModels.previewImage}
-        setPreviewImage={setPreviewImage}
-        previewVideo={viewModels.previewVideo}
-        setPreviewVideo={setPreviewVideo}
-        outputFormat={outputFormat}
-        currentDownloadMeta={state.currentDownloadMeta}
-        handleShareResult={viewModels.handleShareResult}
+        dialogState={{
+          regenerateDialogOpen: viewModels.regenerateDialogOpen,
+          setRegenerateDialogOpen
+        }}
+        paletteState={{
+          commandPaletteOpen: viewModels.commandPaletteOpen,
+          setCommandPaletteOpen,
+          paletteCommands: viewModels.paletteCommands
+        }}
+        mediaPreviewState={{
+          compareState: viewModels.compareState,
+          setCompareState: viewModels.setCompareState,
+          previewImage: viewModels.previewImage,
+          setPreviewImage,
+          previewVideo: viewModels.previewVideo,
+          setPreviewVideo,
+          outputFormat,
+          currentDownloadMeta: state.currentDownloadMeta,
+          handleShareResult: viewModels.handleShareResult
+        }}
+        confirmBundle={{
+          generationConfirmOpen: viewModels.generationConfirmOpen,
+          generationConfirmTask: viewModels.generationConfirmTask,
+          regenerateProps: viewModels.regenerateProps,
+          generationConfirmProps: viewModels.generationConfirmProps
+        }}
         t={t}
-        regenerateProps={viewModels.regenerateProps}
-        generationConfirmProps={viewModels.generationConfirmProps}
       />
     </section>
   );

@@ -1126,3 +1126,70 @@ func TestLocalLoopbackModeBindsSingleCanonicalWorkspaceDir(t *testing.T) {
 		t.Fatalf("expected loopback local mode without token to map to one canonical workspace, got %q vs %q", a1.UserDir, a2.UserDir)
 	}
 }
+
+func TestRecoverInterruptedJobsReconcilesPendingRefundOnCanceledJob(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	authStore, err := sqliteauth.Open(sqliteauth.StoreOptions{
+		DatabasePath:       filepath.Join(cfg.DataDir, "auth.sqlite"),
+		PasswordIterations: 100000,
+	})
+	if err != nil {
+		t.Fatalf("sqliteauth.Open failed: %v", err)
+	}
+	defer authStore.Close()
+
+	user, err := authStore.CreateUser("refundpending@example.com", "refundpending", "refund-pass-12345", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	if _, err := authStore.AdjustCredits(user.ID, 40, "seed", "seed-pending-refund"); err != nil {
+		t.Fatalf("AdjustCredits failed: %v", err)
+	}
+	if _, err := authStore.ReserveCredits(user.ID, 12, "generation:job_canceled_pending", map[string]any{"jobId": "job_canceled_pending"}, false); err != nil {
+		t.Fatalf("ReserveCredits failed: %v", err)
+	}
+
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", user.ID)
+	if err := os.MkdirAll(userDir, 0o700); err != nil {
+		t.Fatalf("MkdirAll failed: %v", err)
+	}
+	if err := store.WriteJobs(userDir, []map[string]any{
+		{
+			"id":     "job_canceled_pending",
+			"status": "canceled",
+			"billing": map[string]any{
+				"userId":          user.ID,
+				"amount":          12,
+				"status":          "reserved",
+				"refundPending":   true,
+				"chargeReference": "generation:job_canceled_pending",
+				"refundReference": "generation-refund:job_canceled_pending",
+			},
+		},
+	}); err != nil {
+		t.Fatalf("WriteJobs failed: %v", err)
+	}
+
+	gm := NewGenerationManager(cfg, store, authStore)
+	gm.RecoverInterruptedJobs()
+
+	summary, err := authStore.GetCreditSummary(user.ID)
+	if err != nil {
+		t.Fatalf("GetCreditSummary failed: %v", err)
+	}
+	if summary.Balance != 40 {
+		t.Fatalf("expected reconciled balance 40, got %+v", summary)
+	}
+	jobs, err := store.ReadJobs(userDir)
+	if err != nil || len(jobs) != 1 {
+		t.Fatalf("ReadJobs failed: %v", err)
+	}
+	billing, _ := jobs[0]["billing"].(map[string]any)
+	if billing["status"] != "refunded" {
+		t.Fatalf("expected job billing status refunded, got %+v", billing)
+	}
+	if _, stillPending := billing["refundPending"]; stillPending {
+		t.Fatalf("expected refundPending marker cleared after reconciliation")
+	}
+}

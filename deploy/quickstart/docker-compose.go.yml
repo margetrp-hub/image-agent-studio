@@ -10,6 +10,8 @@ services:
       context: ../..
       target: studio-go-allinone
       args:
+        STUDIO_BASE_PATH: ${STUDIO_BASE_PATH:-/studio/}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/studio/}
         VITE_STUDIO_STANDALONE: ${VITE_STUDIO_STANDALONE:-false}
     image: image-agent-studio-allinone:local
     env_file:

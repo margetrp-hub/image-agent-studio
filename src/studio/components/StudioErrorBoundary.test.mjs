@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
 
+const require = createRequire(import.meta.url);
+const React = (await import(pathToFileURL(fs.realpathSync.native(require.resolve('react'))).href)).default;
+const { renderToStaticMarkup } = await import(pathToFileURL(fs.realpathSync.native(require.resolve('react-dom/server'))).href);
+
 const server = await createServer({
+  root: fs.realpathSync.native(process.cwd()),
   logLevel: 'silent',
   server: { middlewareMode: true },
   appType: 'custom'

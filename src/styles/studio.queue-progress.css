@@ -1,10 +1,4 @@
 /* Canvas generation queue and live-progress guardrails. */
-.canvasQueueDock {
-  position: absolute;
-  display: grid;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
-}
 
 .canvasQueueHead {
   min-width: 0;
@@ -113,6 +107,10 @@
 }
 
 .canvasQueueDock {
+  position: absolute;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
   max-height: min(250px, calc(100% - 110px));
   padding: 8px;
   gap: 6px;
@@ -377,9 +375,6 @@
 
   .studioLayout .creationDesk .canvasQueueDock {
     padding: 8px !important;
-  }
-
-  .studioLayout .creationDesk .canvasQueueDock {
     left: 8px !important;
     right: auto !important;
     top: 10px !important;
@@ -393,8 +388,8 @@
   .studioLayout .creationDesk .canvasQueueItem.unknown,
   .studioLayout .creationDesk .canvasQueueItem.canceled,
   .studioLayout .creationDesk .canvasQueueItem.done {
-    grid-template-columns: 22px minmax(0, 1fr) repeat(2, 22px) !important;
-    gap: 6px !important;
+    grid-template-columns: 22px minmax(0, 1fr) repeat(2, 22px);
+    gap: 6px;
   }
 
   .studioLayout .creationDesk .canvasQueueItem span {
@@ -402,10 +397,10 @@
   }
 
   .studioLayout .creationDesk .canvasQueueItem button {
-    width: 22px !important;
-    min-width: 22px !important;
-    height: 22px !important;
-    min-height: 22px !important;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
   }
 }
 

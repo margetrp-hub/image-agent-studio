@@ -2,26 +2,26 @@
 @media (max-width: 760px) {
   .creationDesk.composerOpen .referenceSidePanel.isCollapsed,
   .studioLayout .creationDesk .referenceSidePanel.isCollapsed {
-    top: 78px !important;
-    right: 6px !important;
-    width: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-    opacity: 0.92 !important;
-    z-index: 21 !important;
-    transform: none !important;
+    top: 78px;
+    right: 6px;
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    opacity: 0.92;
+    z-index: 21;
+    transform: none;
   }
 
   .creationDesk.composerOpen .referenceSidePanel.isCollapsed .referenceSideCollapsed,
   .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-    width: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
   }
 }
 
@@ -339,19 +339,19 @@
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed {
   margin: 0;
   overflow: visible;
-  border-radius: 16px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-  color: var(--studio-primary) !important;
+  color: var(--studio-primary);
   transition:
     transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 170ms ease,
     background 170ms ease,
-    box-shadow 170ms ease !important;
+    box-shadow 170ms ease;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed:hover {
@@ -365,45 +365,45 @@
 @media (max-width: 1180px) {
   .studioLayout .creationDesk .referenceSidePanel.isOpen,
   .studioLayout.railCollapsed .creationDesk .referenceSidePanel.isOpen {
-    width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px)) !important;
-    min-width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px)) !important;
-    max-width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px)) !important;
+    width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px));
+    min-width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px));
+    max-width: min(260px, calc(100vw - var(--rail-width, 58px) - 34px));
   }
 }
 
 @media (max-width: 760px) {
   .studioLayout .creationDesk .referenceSidePanel.isOpen,
   .studioLayout.railCollapsed .creationDesk .referenceSidePanel.isOpen {
-    top: 14px !important;
-    right: 10px !important;
-    width: min(238px, calc(100vw - 78px)) !important;
-    min-width: min(238px, calc(100vw - 78px)) !important;
-    max-width: min(238px, calc(100vw - 78px)) !important;
-    height: min(360px, calc(100dvh - 176px)) !important;
-    min-height: min(252px, calc(100dvh - 176px)) !important;
-    max-height: min(360px, calc(100dvh - 176px)) !important;
-    padding: 10px !important;
-    border-radius: 16px !important;
+    top: 14px;
+    right: 10px;
+    width: min(238px, calc(100vw - 78px));
+    min-width: min(238px, calc(100vw - 78px));
+    max-width: min(238px, calc(100vw - 78px));
+    height: min(360px, calc(100dvh - 176px));
+    min-height: min(252px, calc(100dvh - 176px));
+    max-height: min(360px, calc(100dvh - 176px));
+    padding: 10px;
+    border-radius: 16px;
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead {
-    min-height: 32px !important;
-    grid-template-columns: minmax(0, 1fr) 30px !important;
+    min-height: 32px;
+    grid-template-columns: minmax(0, 1fr) 30px;
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems {
-    grid-template-rows: 38px minmax(0, 1fr) !important;
-    gap: 8px !important;
+    grid-template-rows: 38px minmax(0, 1fr);
+    gap: 8px;
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody .sideUploadDrop,
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideUploadDrop {
-    height: 38px !important;
-    min-height: 38px !important;
+    height: 38px;
+    min-height: 38px;
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-    border-radius: 14px !important;
+    border-radius: 14px;
   }
 
 }
@@ -413,65 +413,65 @@
   .studioLayout .creationDesk .referenceSidePanel.isOpen .sideReferenceThumbs figure,
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referencePreviewButton img,
   .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-    transition-duration: 0.01ms !important;
-    transform: none !important;
+    transition-duration: 0.01ms;
+    transform: none;
   }
 }
 
 /* Reference drawer collision lock: when the chat composer is open, the drawer lives above it and scrolls internally. */
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen {
-  height: min(306px, calc(100dvh - 560px)) !important;
-  min-height: min(252px, calc(100dvh - 560px)) !important;
-  max-height: min(306px, calc(100dvh - 560px)) !important;
+  height: min(306px, calc(100dvh - 560px));
+  min-height: min(252px, calc(100dvh - 560px));
+  max-height: min(306px, calc(100dvh - 560px));
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-  grid-auto-rows: minmax(156px, auto) !important;
+  grid-auto-rows: minmax(156px, auto);
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-  min-height: 156px !important;
-  grid-template-rows: minmax(112px, 1fr) auto auto !important;
+  min-height: 156px;
+  grid-template-rows: minmax(112px, 1fr) auto auto;
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton {
-  min-height: 112px !important;
+  min-height: 112px;
 }
 
 .studioLayout .creationDesk.referencesOpen.composerFolded .referenceSidePanel.isOpen,
 .studioLayout .creationDesk.referencesOpen:not(.composerOpen) .referenceSidePanel.isOpen {
-  height: min(620px, calc(100dvh - 112px)) !important;
-  min-height: min(420px, calc(100dvh - 112px)) !important;
-  max-height: min(620px, calc(100dvh - 112px)) !important;
+  height: min(620px, calc(100dvh - 112px));
+  min-height: min(420px, calc(100dvh - 112px));
+  max-height: min(620px, calc(100dvh - 112px));
 }
 
 @media (max-width: 760px) {
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen,
   .studioLayout.railCollapsed .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen {
-    top: 12px !important;
-    height: min(220px, calc(100dvh - 620px)) !important;
-    min-height: min(188px, calc(100dvh - 620px)) !important;
-    max-height: min(220px, calc(100dvh - 620px)) !important;
+    top: 12px;
+    height: min(220px, calc(100dvh - 620px));
+    min-height: min(188px, calc(100dvh - 620px));
+    max-height: min(220px, calc(100dvh - 620px));
   }
 
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-    grid-auto-rows: minmax(122px, auto) !important;
+    grid-auto-rows: minmax(122px, auto);
   }
 
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-    min-height: 122px !important;
-    grid-template-rows: minmax(82px, 1fr) auto auto !important;
+    min-height: 122px;
+    grid-template-rows: minmax(82px, 1fr) auto auto;
   }
 
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referencePreviewButton {
-    min-height: 82px !important;
+    min-height: 82px;
   }
 
   .studioLayout .creationDesk.referencesOpen.composerFolded .referenceSidePanel.isOpen,
   .studioLayout .creationDesk.referencesOpen:not(.composerOpen) .referenceSidePanel.isOpen {
-    height: min(360px, calc(100dvh - 96px)) !important;
-    min-height: min(260px, calc(100dvh - 96px)) !important;
-    max-height: min(360px, calc(100dvh - 96px)) !important;
+    height: min(360px, calc(100dvh - 96px));
+    min-height: min(260px, calc(100dvh - 96px));
+    max-height: min(360px, calc(100dvh - 96px));
   }
 }
 
@@ -480,7 +480,7 @@
 .studioLayout .creationDesk.referencesOpen .workPreview.infiniteCanvas {
   transition:
     inset 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms ease-out !important;
+    transform 160ms ease-out;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen,
@@ -488,30 +488,30 @@
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen,
 .studioLayout .creationDesk.referencesOpen.composerFolded .referenceSidePanel.isOpen,
 .studioLayout .creationDesk.referencesOpen:not(.composerOpen) .referenceSidePanel.isOpen {
-  margin: 0 !important;
-  overflow: hidden !important;
-  opacity: 1 !important;
+  margin: 0;
+  overflow: hidden;
+  opacity: 1;
   transition:
     width 240ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 180ms ease,
-    box-shadow 180ms ease !important;
+    box-shadow 180ms ease;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead {
-  display: grid !important;
-  align-items: start !important;
-  gap: 10px !important;
+  display: grid;
+  align-items: start;
+  gap: 10px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead strong {
-  line-height: 1.15 !important;
+  line-height: 1.15;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead span {
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  font-weight: 820 !important;
+  color: var(--studio-muted);
+  font-size: 11px;
+  font-weight: 820;
   line-height: 1.25;
 }
 
@@ -586,39 +586,39 @@
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .referenceFileMeta {
-  grid-column: 1 !important;
-  grid-row: 3 !important;
-  min-width: 0 !important;
+  grid-column: 1;
+  grid-row: 3;
+  min-width: 0;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs .referenceThumbActions {
-  grid-column: 2 !important;
-  grid-row: 2 / 4 !important;
-  width: 30px !important;
-  min-width: 30px !important;
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  align-content: start !important;
-  gap: 5px !important;
+  grid-column: 2;
+  grid-row: 2 / 4;
+  width: 30px;
+  min-width: 30px;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 5px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed,
 .studioLayout.railCollapsed .creationDesk .referenceSidePanel.isCollapsed {
-  border-radius: 18px 0 0 18px !important;
+  border-radius: 18px 0 0 18px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 9px !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed span {
-  color: inherit !important;
-  font-size: 11px !important;
-  font-weight: 950 !important;
-  line-height: 1 !important;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 950;
+  line-height: 1;
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
@@ -635,11 +635,11 @@
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded,
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread,
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread {
-  left: calc((100% - var(--reference-sidebar-width)) / 2) !important;
-  width: min(760px, calc(100% - var(--reference-sidebar-width) - 56px)) !important;
-  min-width: 0 !important;
-  max-width: calc(100% - var(--reference-sidebar-width) - 56px) !important;
-  transform: translateX(-50%) !important;
+  left: calc((100% - var(--reference-sidebar-width)) / 2);
+  width: min(760px, calc(100% - var(--reference-sidebar-width) - 56px));
+  min-width: 0;
+  max-width: calc(100% - var(--reference-sidebar-width) - 56px);
+  transform: translateX(-50%);
 }
 
 @media (max-width: 1180px) {
@@ -655,48 +655,48 @@
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen,
   .studioLayout .creationDesk.referencesOpen.composerFolded .referenceSidePanel.isOpen,
   .studioLayout .creationDesk.referencesOpen:not(.composerOpen) .referenceSidePanel.isOpen {
-    top: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 12px 10px 10px !important;
-    border-radius: 0 !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 12px 10px 10px;
+    border-radius: 0;
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-    grid-auto-rows: minmax(152px, auto) !important;
+    grid-auto-rows: minmax(152px, auto);
   }
 
   .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-    grid-template-rows: minmax(104px, 1fr) auto auto !important;
+    grid-template-rows: minmax(104px, 1fr) auto auto;
   }
 
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,
   .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded {
-    left: calc((100% - var(--reference-sidebar-width)) / 2) !important;
-    width: calc(100% - var(--reference-sidebar-width) - 22px) !important;
-    max-width: calc(100% - var(--reference-sidebar-width) - 22px) !important;
+    left: calc((100% - var(--reference-sidebar-width)) / 2);
+    width: calc(100% - var(--reference-sidebar-width) - 22px);
+    max-width: calc(100% - var(--reference-sidebar-width) - 22px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .studioLayout .creationDesk.referencesOpen .workPreview.infiniteCanvas,
   .studioLayout .creationDesk .referenceSidePanel.isOpen {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms;
   }
 }
 
 /* References-only sidebar: keep the right rail focused on uploaded images. */
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead {
-  grid-template-columns: minmax(0, 1fr) 34px !important;
+  grid-template-columns: minmax(0, 1fr) 34px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead strong {
-  font-size: 14px !important;
-  font-weight: 950 !important;
+  font-size: 14px;
+  font-weight: 950;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead span,
@@ -707,14 +707,14 @@
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody,
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems,
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems {
-  gap: 12px !important;
+  gap: 12px;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody .sideUploadDrop,
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideUploadDrop {
-  width: fit-content !important;
-  max-width: 100% !important;
-  height: 40px !important;
+  width: fit-content;
+  max-width: 100%;
+  height: 40px;
   min-height: 40px;
   padding: 0 13px;
   justify-self: start;
@@ -870,9 +870,9 @@
   .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .referenceSidePanel.isOpen,
   .studioLayout .creationDesk.referencesOpen.composerFolded .referenceSidePanel.isOpen,
   .studioLayout .creationDesk.referencesOpen:not(.composerOpen) .referenceSidePanel.isOpen {
-    width: var(--reference-sidebar-width) !important;
-    min-width: var(--reference-sidebar-width) !important;
-    max-width: var(--reference-sidebar-width) !important;
+    width: var(--reference-sidebar-width);
+    min-width: var(--reference-sidebar-width);
+    max-width: var(--reference-sidebar-width);
   }
 }
 
@@ -950,103 +950,105 @@
   border-radius: 16px;
 }
 
-.referenceSidePanel.isCollapsed .referenceSideCollapsed span {
-  display: none !important;
+@media (max-width: 860px) {
+  .referenceSidePanel.isCollapsed .referenceSideCollapsed span {
+    display: none;
+  }
 }
 
 .referenceSidePanel.isCollapsed .referenceSideCollapsed svg {
-  transform: none !important;
+  transform: none;
 }
 
 @media (max-width: 760px) {
   .referenceSidePanel.isOpen {
-    top: 18px !important;
-    right: 10px !important;
-    width: min(248px, calc(100vw - 84px)) !important;
-    max-height: 232px !important;
-    padding: 9px !important;
+    top: 18px;
+    right: 10px;
+    width: min(248px, calc(100vw - 84px));
+    max-height: 232px;
+    padding: 9px;
   }
 
   .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems {
-    grid-template-rows: 36px minmax(0, 1fr) !important;
-    gap: 7px !important;
+    grid-template-rows: 36px minmax(0, 1fr);
+    gap: 7px;
   }
 
   .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-    max-height: 128px !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-height: 128px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-    min-height: 104px !important;
+    min-height: 104px;
   }
 
   .referenceSidePanel.isCollapsed {
-    top: 74px !important;
-    right: 12px !important;
-    width: 42px !important;
-    min-width: 42px !important;
-    max-width: 42px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
+    top: 74px;
+    right: 12px;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    max-height: 42px;
   }
 
   .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-    width: 42px !important;
-    min-width: 42px !important;
-    height: 42px !important;
-    min-height: 42px !important;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
   }
 }
 
 /* Reference rail guardrail: collapsed state is an icon entry, never vertical text. */
 
 .studioLayout .creationDesk.referencesOpen .workPreview.infiniteCanvas {
-  inset: 0 var(--reference-sidebar-width) 0 0 !important;
+  inset: 0 var(--reference-sidebar-width) 0 0;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead strong,
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideHead span,
 .studioLayout .creationDesk .referenceSidePanel.isOpen .sideUploadDrop span {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  writing-mode: horizontal-tb !important;
-  text-orientation: mixed !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  word-break: keep-all !important;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed,
 .studioLayout.railCollapsed .creationDesk .referenceSidePanel.isCollapsed {
-  position: absolute !important;
-  top: 50% !important;
-  right: 0 !important;
-  bottom: auto !important;
-  left: auto !important;
-  z-index: 38 !important;
-  width: 58px !important;
-  min-width: 58px !important;
-  max-width: 58px !important;
-  height: 58px !important;
-  min-height: 58px !important;
-  max-height: 58px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: grid !important;
-  place-items: center !important;
-  overflow: visible !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: translateY(-50%) !important;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  z-index: 38;
+  width: 58px;
+  min-width: 58px;
+  max-width: 58px;
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-50%);
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isCollapsed .referenceSideCollapsed {
-  position: relative !important;
-  padding: 0 !important;
+  position: relative;
+  padding: 0;
   display: grid;
   place-items: center;
   writing-mode: horizontal-tb;
@@ -1088,11 +1090,11 @@
 
 @media (max-width: 760px) {
   .studioLayout .creationDesk {
-    --reference-sidebar-width: min(286px, calc(100vw - var(--rail-width, 58px) - 12px)) !important;
+    --reference-sidebar-width: min(286px, calc(100vw - var(--rail-width, 58px) - 12px));
   }
 
   .studioLayout .creationDesk.referencesOpen .workPreview.infiniteCanvas {
-    inset: 0 !important;
+    inset: 0;
   }
 }
 .libraryReferencePreview {

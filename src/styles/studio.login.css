@@ -1,5 +1,4 @@
-@import url('./studio.foundation.css');
-@import url('../ui/primitives.css');
+/* Base styles expect packages/theme/web.css, studio.foundation.css, and ui/primitives.css loaded by entry module. */
 
 :root {
   color-scheme: light;

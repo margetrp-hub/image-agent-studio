@@ -284,7 +284,7 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 	var sessionID, userID string
 	var sessionCreatedAt, sessionExpiresAt int64
 	var active int
-	err = s.db.QueryRow(`
+	err = s.reader().QueryRow(`
 		SELECT s.id, s.created_at, s.expires_at, u.id, u.active
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
@@ -483,7 +483,12 @@ func (s *Store) ResetPassword(identifier, token, newPassword string) (PublicUser
 func (s *Store) GetUserByID(userID string) (PublicUser, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.getUserByIDLocked(userID)
+	row := s.reader().QueryRow(`SELECT id, email, username, role, active, created_at, updated_at, disabled_at FROM users WHERE id = ?`, userID)
+	u, err := scanPublicUser(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return PublicUser{}, newAuthError("USER_NOT_FOUND", "User not found.", http.StatusNotFound)
+	}
+	return u, err
 }
 
 func (s *Store) GetUserWithBilling(userID string) (PublicUser, error) {
@@ -519,7 +524,7 @@ func (s *Store) ListUsersWithBilling(includeDisabled bool) ([]PublicUser, error)
 		WHERE u.active = 1
 		ORDER BY u.created_at ASC, u.id ASC`
 	}
-	rows, err := s.db.Query(query)
+	rows, err := s.reader().Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -644,7 +649,7 @@ func (s *Store) ResolveProviderLink(provider, providerUserID string) (*PublicUse
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	row := s.db.QueryRow(`
+	row := s.reader().QueryRow(`
 		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at
 		FROM provider_links p
 		JOIN users u ON u.id = p.user_id
@@ -711,7 +716,7 @@ func (s *Store) findCredentialRow(identifier string) (*credentialRow, error) {
 	}
 	var row credentialRow
 	var activeInt int
-	err := s.db.QueryRow(query, identifier).Scan(
+	err := s.reader().QueryRow(query, identifier).Scan(
 		&row.id, &row.email, &row.username, &row.passwordAlgorithm,
 		&row.passwordHash, &row.passwordSalt, &row.passwordIterations,
 		&row.role, &activeInt, &row.createdAt, &row.updatedAt, &row.disabledAt,

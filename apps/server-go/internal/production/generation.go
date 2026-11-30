@@ -156,6 +156,10 @@ func (g *GenerationManager) Close() {
 							if sum, rErr := g.authStore.RefundCredits(item.auth.User.ID, amt, "generation-refund:"+item.jobID, "generation:"+item.jobID, map[string]any{"jobId": item.jobID, "reason": "shutdown_before_dispatch"}); rErr == nil {
 								billing["status"] = "refunded"
 								billing["balanceAfter"] = sum.Balance
+								delete(billing, "refundPending")
+							} else {
+								slog.Error("shutdown refund failed; marking job refundPending for startup reconciliation", "jobId", item.jobID, "userId", item.auth.User.ID, "error", rErr)
+								billing["refundPending"] = true
 							}
 						}
 						j["billing"] = billing
@@ -203,11 +207,37 @@ func (g *GenerationManager) RecoverInterruptedJobs() {
 			changed := false
 			for _, j := range jobs {
 				st := strField(j, "status")
+				billing, _ := j["billing"].(map[string]any)
+				refundPending := false
+				if billing != nil {
+					refundPending, _ = billing["refundPending"].(bool)
+				}
+				if st == "canceled" && refundPending && billing != nil && g.authStore != nil {
+					jid := strField(j, "id")
+					uid := strField(billing, "userId")
+					amt := int64(intField(billing, "amount", 0))
+					bStatus := strField(billing, "status")
+					if uid != "" && amt > 0 && (bStatus == "reserved" || bStatus == "reserving") {
+						if sum, rErr := g.authStore.RefundCredits(uid, amt, "generation-refund:"+jid, "generation:"+jid, map[string]any{"jobId": jid, "reason": "reconcile_pending_refund"}); rErr == nil {
+							billing["status"] = "refunded"
+							billing["balanceAfter"] = sum.Balance
+							delete(billing, "refundPending")
+							j["billing"] = billing
+							j["updatedAt"] = nowISO
+							changed = true
+						}
+					} else {
+						delete(billing, "refundPending")
+						j["billing"] = billing
+						changed = true
+					}
+					continue
+				}
 				if !isActiveJobStatus(st) {
 					continue
 				}
 				jid := strField(j, "id")
-				if billing, ok := j["billing"].(map[string]any); ok && billing != nil {
+				if billing != nil {
 					bStatus := strField(billing, "status")
 					if st == "queued" && (bStatus == "reserved" || bStatus == "reserving") && g.authStore != nil {
 						uid := strField(billing, "userId")
@@ -216,6 +246,7 @@ func (g *GenerationManager) RecoverInterruptedJobs() {
 							if sum, rErr := g.authStore.RefundCredits(uid, amt, "generation-refund:"+jid, "generation:"+jid, map[string]any{"jobId": jid, "reason": "interrupted_queued_restart"}); rErr == nil {
 								billing["status"] = "refunded"
 								billing["balanceAfter"] = sum.Balance
+								delete(billing, "refundPending")
 							} else {
 								billing["status"] = "unknown"
 							}
@@ -545,6 +576,10 @@ func (g *GenerationManager) Cancel(auth AuthContext, jobID string) (map[string]a
 				if sum, rErr := g.authStore.RefundCredits(auth.User.ID, amt, "generation-refund:"+jobID, "generation:"+jobID, map[string]any{"jobId": jobID, "reason": "canceled_before_dispatch"}); rErr == nil {
 					billing["status"] = "refunded"
 					billing["balanceAfter"] = sum.Balance
+					delete(billing, "refundPending")
+				} else {
+					slog.Error("cancel refund failed; marking job refundPending for startup reconciliation", "jobId", jobID, "userId", auth.User.ID, "error", rErr)
+					billing["refundPending"] = true
 				}
 			}
 		}

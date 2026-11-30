@@ -14,6 +14,65 @@ import (
 	"time"
 )
 
+func TestStoreWALReadPoolAndConcurrentReads(t *testing.T) {
+	store, err := Open(StoreOptions{
+		DatabasePath:          filepath.Join(t.TempDir(), "wal-pool.sqlite"),
+		PasswordIterations:    100_000,
+		MinimumPasswordLength: 8,
+		BillingDefaults:       BillingSettings{CreditsEnabled: true},
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer store.Close()
+
+	if store.readDB == nil || store.readDB == store.db {
+		t.Fatalf("expected file-backed sqliteauth store to maintain dedicated readDB pool")
+	}
+	if store.readDB.Stats().MaxOpenConnections < 4 {
+		t.Fatalf("expected readDB MaxOpenConnections >= 4 for WAL concurrency, got %d", store.readDB.Stats().MaxOpenConnections)
+	}
+
+	user, err := store.CreateUser("pool@example.com", "poolreader", "strong-pool-pass-123", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	sess, err := store.Login("poolreader", "strong-pool-pass-123", "ip:pool")
+	if err != nil {
+		t.Fatalf("Login failed: %v", err)
+	}
+
+	const readers = 32
+	errs := make(chan error, readers)
+	for i := 0; i < readers; i++ {
+		go func() {
+			verified, vErr := store.VerifySession(sess.Token)
+			if vErr != nil {
+				errs <- vErr
+				return
+			}
+			if verified.User.ID != user.ID {
+				errs <- fmt.Errorf("unexpected user id %q", verified.User.ID)
+				return
+			}
+			if _, sErr := store.GetCreditSummary(user.ID); sErr != nil {
+				errs <- sErr
+				return
+			}
+			if _, txErr := store.ListCreditTransactions(user.ID, 10); txErr != nil {
+				errs <- txErr
+				return
+			}
+			errs <- nil
+		}()
+	}
+	for i := 0; i < readers; i++ {
+		if err := <-errs; err != nil {
+			t.Fatalf("concurrent WAL read pool query failed: %v", err)
+		}
+	}
+}
+
 func TestStoreAuthBillingAndEncryptedProviders(t *testing.T) {
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "auth.sqlite")

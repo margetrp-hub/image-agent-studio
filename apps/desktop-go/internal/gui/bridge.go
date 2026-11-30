@@ -26,7 +26,9 @@ func isLoopbackHostname(host string) bool {
 	return false
 }
 
-func validateRemoteURL(raw string) (string, error) {
+// ValidateRemoteURL enforces http(s) scheme, rejects embedded credentials,
+// and blocks non-loopback plaintext http:// unless STUDIO_ALLOW_INSECURE_REMOTE_HTTP=true.
+func ValidateRemoteURL(raw string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return "", fmt.Errorf("请输入有效的 http(s) 服务器地址（不允许携带用户名或密码）")
@@ -35,6 +37,10 @@ func validateRemoteURL(raw string) (string, error) {
 		return "", fmt.Errorf("非本机回环的远程工作台地址请使用 https://（调试明文 HTTP 需显式设置 STUDIO_ALLOW_INSECURE_REMOTE_HTTP=true）")
 	}
 	return u.String(), nil
+}
+
+func validateRemoteURL(raw string) (string, error) {
+	return ValidateRemoteURL(raw)
 }
 
 func generateHostNonce() (string, error) {

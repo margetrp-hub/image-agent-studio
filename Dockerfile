@@ -59,7 +59,10 @@ RUN npm run build
 
 FROM frontend-base AS allinone-builder
 
-ENV STUDIO_BASE_PATH=/studio/
+ARG STUDIO_BASE_PATH=/studio/
+ARG VITE_BASE_PATH=/studio/
+ENV STUDIO_BASE_PATH=$STUDIO_BASE_PATH
+ENV VITE_BASE_PATH=$VITE_BASE_PATH
 ENV VITE_BUILD_ADMIN_HTML=true
 ENV VITE_STUDIO_GATEWAY_PROXY=true
 RUN npm run build
@@ -141,6 +144,8 @@ CMD ["/usr/local/bin/studio-server"]
 
 FROM alpine:3.21 AS studio-go-allinone
 
+ARG STUDIO_BASE_PATH=/studio/
+
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
   && addgroup -S -g 1000 studio \
   && adduser -S -D -H -u 1000 -G studio studio \
@@ -155,7 +160,7 @@ ENV STUDIO_RUNTIME_MODE=production
 ENV STUDIO_AUTH_MODE=local
 ENV STUDIO_GATEWAY_TYPE=sub2api
 ENV STUDIO_GATEWAY_AUTH=api-key
-ENV STUDIO_BASE_PATH=/studio/
+ENV STUDIO_BASE_PATH=$STUDIO_BASE_PATH
 ENV STUDIO_STATIC_DIR=/app/www
 ENV STUDIO_HISTORY_HOST=0.0.0.0
 ENV STUDIO_HISTORY_PORT=8080

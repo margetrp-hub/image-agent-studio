@@ -133,12 +133,16 @@ type BillingStats struct {
 func (s *Store) GetBillingSettings() BillingSettings {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.getBillingSettingsLocked()
+	return s.getBillingSettingsFromDB(s.reader())
 }
 
 func (s *Store) getBillingSettingsLocked() BillingSettings {
+	return s.getBillingSettingsFromDB(s.db)
+}
+
+func (s *Store) getBillingSettingsFromDB(q *sql.DB) BillingSettings {
 	settings := s.billingDefaults
-	rows, err := s.db.Query(`SELECT key, value FROM studio_settings`)
+	rows, err := q.Query(`SELECT key, value FROM studio_settings`)
 	if err != nil {
 		return settings
 	}
@@ -320,7 +324,7 @@ func (s *Store) ListCreditCodes(limit int) ([]CreditCode, error) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	rows, err := s.db.Query(`
+	rows, err := s.reader().Query(`
 		SELECT id, code_mask, amount, note, active, expires_at, redeemed_by, redeemed_at, created_at
 		FROM credit_codes
 		ORDER BY created_at DESC, id DESC
@@ -356,6 +360,9 @@ func (s *Store) ListCreditCodes(limit int) ([]CreditCode, error) {
 		}
 		c.CreatedAt = toISO(createdAt)
 		out = append(out, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
@@ -471,11 +478,12 @@ func (s *Store) GetBillingStats() (BillingStats, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	var stats BillingStats
-	_ = s.db.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&stats.Users)
-	_ = s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE active = 1`).Scan(&stats.ActiveUsers)
-	_ = s.db.QueryRow(`SELECT COALESCE(SUM(balance), 0), COALESCE(SUM(lifetime_spent), 0) FROM credit_accounts`).Scan(&stats.Balance, &stats.Spent)
-	_ = s.db.QueryRow(`SELECT COUNT(*) FROM credit_transactions`).Scan(&stats.Transactions)
-	stats.Settings = s.getBillingSettingsLocked()
+	reader := s.reader()
+	_ = reader.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&stats.Users)
+	_ = reader.QueryRow(`SELECT COUNT(*) FROM users WHERE active = 1`).Scan(&stats.ActiveUsers)
+	_ = reader.QueryRow(`SELECT COALESCE(SUM(balance), 0), COALESCE(SUM(lifetime_spent), 0) FROM credit_accounts`).Scan(&stats.Balance, &stats.Spent)
+	_ = reader.QueryRow(`SELECT COUNT(*) FROM credit_transactions`).Scan(&stats.Transactions)
+	stats.Settings = s.getBillingSettingsFromDB(reader)
 	return stats, nil
 }
 

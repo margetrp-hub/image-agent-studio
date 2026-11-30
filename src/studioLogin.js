@@ -8,6 +8,9 @@ import {
 } from './aiGatewayClient.js';
 import { safeSameOriginRedirect } from './studio/authRedirect.js';
 import { createTranslator, loadStudioLanguage } from './studio/i18n.js';
+import '../packages/theme/web.css';
+import './styles/studio.foundation.css';
+import './ui/primitives.css';
 import './styles/studio.login.css';
 
 const studioLanguage = loadStudioLanguage();

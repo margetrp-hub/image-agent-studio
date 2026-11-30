@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { createServer } from 'vite';
 import { buildDeskPanelProps } from './useDeskPanelProps.js';
+
+const require = createRequire(import.meta.url);
+const React = (await import(pathToFileURL(fs.realpathSync.native(require.resolve('react'))).href)).default;
+const { renderToStaticMarkup } = await import(pathToFileURL(fs.realpathSync.native(require.resolve('react-dom/server'))).href);
 
 function createFixture() {
   const noop = () => {};
@@ -105,8 +110,9 @@ test('buildDeskPanelProps enforces strictly domain-grouped props on all 5 core p
   assert.deepEqual(Object.keys(bundle.singleWorkspaceProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'resultState', 't']);
 });
 
-test('CanvasPlane and SingleGenerationWorkspace render real React DOM markup from grouped props without runtime errors', async () => {
+test('CanvasPlane, SingleGenerationWorkspace, LeftRail, and CanvasNodeCard render real React DOM markup from grouped props without runtime errors', async () => {
   const server = await createServer({
+    root: fs.realpathSync.native(process.cwd()),
     logLevel: 'silent',
     server: { middlewareMode: true },
     appType: 'custom'
@@ -114,6 +120,8 @@ test('CanvasPlane and SingleGenerationWorkspace render real React DOM markup fro
   try {
     const { CanvasPlane } = await server.ssrLoadModule('/src/studio/components/CanvasPlane.jsx');
     const { SingleGenerationWorkspace } = await server.ssrLoadModule('/src/studio/components/SingleGenerationWorkspace.jsx');
+    const { LeftRail } = await server.ssrLoadModule('/src/studio/components/leftRail.jsx');
+    const { CanvasNodeCard } = await server.ssrLoadModule('/src/studio/components/canvasNodeCard.jsx');
     const bundle = createFixture();
     const t = (_k, fallback) => fallback || _k;
 
@@ -128,6 +136,38 @@ test('CanvasPlane and SingleGenerationWorkspace render real React DOM markup fro
     );
     assert(singleHtml.includes('singleGenerationWorkspace'), 'SingleGenerationWorkspace missing root class');
     assert(singleHtml.includes('singleAdvancedToggle'), 'SingleGenerationWorkspace missing advanced toggle');
+
+    const railHtml = renderToStaticMarkup(
+      React.createElement(LeftRail, {
+        workspaceState: { activeWorkspace: 'image', onWorkspaceChange: () => {}, onNewSession: () => {} },
+        accountState: { accountLabel: 'tester', accountDetail: 'ready', accountCredits: null, isAdmin: false, onOpenSettings: () => {} },
+        historyState: { currentProject: null, historyItems: [], selectedHistoryId: '', onSelectHistory: () => {}, onDeleteHistory: () => {} },
+        shellState: { theme: 'dark', onThemeToggle: () => {}, collapsed: false, onToggleCollapse: () => {}, currentLanguage: { value: 'zh-CN', shortLabel: '中' }, onLanguageToggle: () => {} },
+        t
+      })
+    );
+    assert(railHtml.includes('templateRail'), 'LeftRail missing templateRail');
+    assert(railHtml.includes('sideBrand'), 'LeftRail missing sideBrand');
+
+    const nodeCardHtml = renderToStaticMarkup(
+      React.createElement(CanvasNodeCard, {
+        nodeState: {
+          node: { id: 'n1', x: 0, y: 0, width: 320, height: 240, prompt: 'demo prompt', canvasIndex: 1, url: '' },
+          outputFormat: 'png',
+          currentDownloadMeta: {},
+          selectedCanvasNodeId: 'n1',
+          childNodeIds: new Set(),
+          parentNodeIds: new Set(),
+          linkedNodeIds: new Set(),
+          canvasLinkDraft: null
+        },
+        viewState: { visibleCanvasNodeIds: new Set(['n1']), canvasZoom: 1, canvasPerformanceMode: false },
+        editorState: { canvasEditorNodeId: '', canvasEditorPrompt: '', canvasEditorMode: 'image', status: 'idle', generationActionClass: '', generationActionDisabled: false, generationActionLabel: 'Generate', imageAspectOptions: [] },
+        cardActions: {},
+        t
+      })
+    );
+    assert(nodeCardHtml.includes('graphNode'), 'CanvasNodeCard missing graphNode');
   } finally {
     await server.close();
   }

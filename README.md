@@ -37,7 +37,7 @@ Pick the deployment path that matches your workflow — no database setup or ext
 | **`gateway`** (Default Compose) | Existing Sub2API / NewAPI sites | Managed by upstream gateway; personal API key stays in `sessionStorage` | Gateway token + Studio workspace store |
 | **`standalone`** (Multi-User Site) | Teams & hosted credit workspaces | PBKDF2-SHA256 user accounts, AES-256-GCM supplier secrets & credits/CDK ledger | Pure-Go SQLite WAL (`auth.sqlite`) |
 
-**Standalone Multi-User Quick Start** (idempotent setup, single Go container with accounts & credits):
+**Standalone Multi-User Quick Start** (idempotent setup in Bash / Git Bash / WSL, single Go container with accounts & credits):
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart && sed -i.bak '/^STUDIO_AUTH_MODE=/d;/^STUDIO_CREDITS_ENABLED=/d;/^STUDIO_MASTER_KEY=/d' deploy/quickstart/.env.quickstart && rm -f deploy/quickstart/.env.quickstart.bak
@@ -119,7 +119,7 @@ Browse all guides in the **[Documentation Index](./docs/README.md)**, or run loc
 npm run help
 
 # Run fast headless verification (static checks, build, AST, i18n, CSS, contracts, unit tests)
-npm run check:fast && npm test
+npm run check:fast
 
 # Run Go server & desktop tests
 cd apps/server-go && go test -count=1 ./... && go vet ./...

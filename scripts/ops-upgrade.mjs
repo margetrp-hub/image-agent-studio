@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { loadOpsEnv } from './ops-env.mjs';
+import { buildQuickstartSubprocessArgs, loadOpsEnv } from './ops-env.mjs';
 
 const cliArgs = new Set(process.argv.slice(2));
 const useQuickstart = cliArgs.has('--quickstart');
@@ -35,7 +35,7 @@ if (shouldBackup) {
   if (!backupToken) {
     console.log('Skipping remote ops:backup (no STUDIO_BACKUP_TOKEN configured; back up your Docker volume or STUDIO_DATA_DIR manually before upgrading).');
   } else {
-    run(process.execPath, ['scripts/ops-backup.mjs']);
+    run(process.execPath, buildQuickstartSubprocessArgs('scripts/ops-backup.mjs', useQuickstart));
   }
 }
 
@@ -44,4 +44,4 @@ if (shouldPull) {
 }
 run('docker', [...composeArgs, 'build']);
 run('docker', [...composeArgs, 'up', '-d']);
-run(process.execPath, ['scripts/ops-self-check.mjs']);
+run(process.execPath, buildQuickstartSubprocessArgs('scripts/ops-self-check.mjs', useQuickstart));

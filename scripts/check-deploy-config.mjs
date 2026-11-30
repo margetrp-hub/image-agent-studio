@@ -66,9 +66,16 @@ function checkServiceRuntimePackage() {
   if (!composeMatches.length || composeMatches.some((v) => v !== expectedVersion)) {
     failures.push(`docker-compose.yml: all STUDIO_VERSION defaults (${composeMatches.join(', ') || 'none'}) must match package.json (${expectedVersion})`);
   }
+  const liteCompose = read('deploy/lite/compose.yml');
+  const liteComposeMatches = [...liteCompose.matchAll(/STUDIO_VERSION:\s*\$\{STUDIO_VERSION:-([^}]+)\}/g)].map((m) => m[1].trim());
+  if (!liteComposeMatches.length || liteComposeMatches.some((v) => v !== expectedVersion)) {
+    failures.push(`deploy/lite/compose.yml: all STUDIO_VERSION defaults (${liteComposeMatches.join(', ') || 'none'}) must match package.json (${expectedVersion})`);
+  }
 }
 
 checkServiceRuntimePackage();
+
+mustInclude('Dockerfile', 'ARG STUDIO_BASE_PATH=/studio/', 'allinone-builder must accept custom STUDIO_BASE_PATH build arg');
 
 mustMatch('vite.config.js', /base:\s*process\.env\.STUDIO_BASE_PATH\s*\|\|\s*process\.env\.VITE_BASE_PATH\s*,/, 'Vite must let CLI --base or STUDIO_BASE_PATH control /studio/ builds');
 

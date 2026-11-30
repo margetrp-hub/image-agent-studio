@@ -31,14 +31,34 @@ function Harness() {
   useLayoutEffect(() => { metrics.commits++; });
   window.api = { ...view, ...graph, ...interaction, setVersion, setVisible };
   return React.createElement('div', { className: 'infiniteCanvas' }, React.createElement(CanvasNodeCard, {
-    node: graph.canvasNodes[0], canvasPerformanceMode: true, visibleCanvasNodeIds: new Set(visible ? ['a'] : []),
-    selectedCanvasNodeId: graph.selectedCanvasNodeId, childNodeIds: graph.childNodeIds, parentNodeIds: graph.parentNodeIds,
-    linkedNodeIds: graph.linkedNodeIds, canvasLinkDraft: graph.canvasLinkDraft, canvasEditorNodeId: '', t,
-    currentDownloadMeta: { createdAt: Date.now() }, onStartNodeDrag: interaction.startCanvasNodeDrag,
-    onStartNodeResize: interaction.startCanvasNodeResize, onFinishCanvasLink: interaction.finishCanvasLink,
-    onStartCanvasLink: interaction.startCanvasLink, onMediaClick: interaction.handleCanvasNodeMediaClick,
-    onOpenEditor: () => metrics.calls.push(version), onPreview: noop, onDelete: noop, onCopyPrompt: noop,
-    onSetAsReference: noop, onShare: noop
+    nodeState: {
+      node: graph.canvasNodes[0],
+      selectedCanvasNodeId: graph.selectedCanvasNodeId,
+      childNodeIds: graph.childNodeIds,
+      parentNodeIds: graph.parentNodeIds,
+      linkedNodeIds: graph.linkedNodeIds,
+      canvasLinkDraft: graph.canvasLinkDraft,
+      currentDownloadMeta: { createdAt: Date.now() }
+    },
+    viewState: {
+      canvasPerformanceMode: true,
+      visibleCanvasNodeIds: new Set(visible ? ['a'] : [])
+    },
+    editorState: { canvasEditorNodeId: '' },
+    cardActions: {
+      onStartNodeDrag: interaction.startCanvasNodeDrag,
+      onStartNodeResize: interaction.startCanvasNodeResize,
+      onFinishCanvasLink: interaction.finishCanvasLink,
+      onStartCanvasLink: interaction.startCanvasLink,
+      onMediaClick: interaction.handleCanvasNodeMediaClick,
+      onOpenEditor: () => metrics.calls.push(version),
+      onPreview: noop,
+      onDelete: noop,
+      onCopyPrompt: noop,
+      onSetAsReference: noop,
+      onShare: noop
+    },
+    t
   }));
 }
 const lowZoomNodes = Array.from({ length: 120 }, (_, index) => ({
@@ -55,14 +75,38 @@ function LowZoomHarness() {
   return React.createElement('div', { className: 'infiniteCanvas',
     onPointerMove: interaction.moveCanvasPan, onPointerUp: interaction.endCanvasPan
   }, graph.canvasNodes.map((node) => React.createElement(CanvasNodeCard, {
-    key: node.id, node, canvasZoom: view.canvasView.zoom, canvasPerformanceMode: true,
-    visibleCanvasNodeIds: new Set(graph.canvasNodes.map((node) => node.id)),
-    selectedCanvasNodeId: graph.selectedCanvasNodeId, childNodeIds: graph.childNodeIds, parentNodeIds: graph.parentNodeIds,
-    linkedNodeIds: graph.linkedNodeIds, canvasEditorNodeId: editorId, canvasEditorPrompt: '', canvasEditorMode: 'image', t,
-    onStartNodeDrag: interaction.startCanvasNodeDrag, onStartNodeResize: interaction.startCanvasNodeResize,
-    onFinishCanvasLink: interaction.finishCanvasLink, onStartCanvasLink: interaction.startCanvasLink,
-    onMediaClick: interaction.handleCanvasNodeMediaClick, onOpenEditor: (node) => setEditorId(node.id),
-    onCloseEditor: () => setEditorId(''), onPreview: noop, onDelete: noop, onCopyPrompt: noop, onSetAsReference: noop
+    key: node.id,
+    nodeState: {
+      node,
+      selectedCanvasNodeId: graph.selectedCanvasNodeId,
+      childNodeIds: graph.childNodeIds,
+      parentNodeIds: graph.parentNodeIds,
+      linkedNodeIds: graph.linkedNodeIds
+    },
+    viewState: {
+      canvasZoom: view.canvasView.zoom,
+      canvasPerformanceMode: true,
+      visibleCanvasNodeIds: new Set(graph.canvasNodes.map((n) => n.id))
+    },
+    editorState: {
+      canvasEditorNodeId: editorId,
+      canvasEditorPrompt: '',
+      canvasEditorMode: 'image'
+    },
+    cardActions: {
+      onStartNodeDrag: interaction.startCanvasNodeDrag,
+      onStartNodeResize: interaction.startCanvasNodeResize,
+      onFinishCanvasLink: interaction.finishCanvasLink,
+      onStartCanvasLink: interaction.startCanvasLink,
+      onMediaClick: interaction.handleCanvasNodeMediaClick,
+      onOpenEditor: (n) => setEditorId(n.id),
+      onCloseEditor: () => setEditorId(''),
+      onPreview: noop,
+      onDelete: noop,
+      onCopyPrompt: noop,
+      onSetAsReference: noop
+    },
+    t
   })));
 }
 const root = createRoot(document.getElementById('root'));

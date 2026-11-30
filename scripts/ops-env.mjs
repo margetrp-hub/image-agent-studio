@@ -25,6 +25,10 @@ export function parseOpsCliArgs(argv = process.argv.slice(2)) {
   return { quickstartOnly, positionalArgs };
 }
 
+export function buildQuickstartSubprocessArgs(scriptPath, quickstartOnly = false) {
+  return quickstartOnly ? [scriptPath, '--quickstart'] : [scriptPath];
+}
+
 export function loadOpsEnv(cwd = process.cwd(), options = {}) {
   const { quickstartOnly = false } = options || {};
   const quickstartRel = path.join('deploy', 'quickstart', '.env.quickstart');

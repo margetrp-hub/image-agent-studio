@@ -354,8 +354,8 @@
   margin-left: -8px;
   border: 0 !important;
   background: transparent !important;
-  color: var(--studio-muted) !important;
-  font-size: 12px !important;
+  color: color-mix(in srgb, var(--studio-text) 78%, var(--studio-muted)) !important;
+  font-size: 12.5px !important;
   font-weight: 700 !important;
   padding: 0 8px !important;
 }
@@ -407,8 +407,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .firstRunPresetChip:last-child:nth-child(2n + 1) {
-    grid-column: 1 / -1;
+  .firstRunPresetChip {
+    flex: 1 1 calc(50% - 7px);
   }
 
   .firstRunStarterPrompts {
@@ -438,8 +438,8 @@
 }
 
 .firstRunPresets {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
@@ -464,7 +464,7 @@
   font-weight: 600 !important;
 }
 
-.firstRunPresetChip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.firstRunPresetChip { flex: 1 1 calc(25% - 7px); min-width: 112px; overflow: hidden; text-overflow: ellipsis; }
 .firstRunStarterChip { overflow: hidden; text-overflow: ellipsis; }
 
 .firstRunPresetChip:hover,

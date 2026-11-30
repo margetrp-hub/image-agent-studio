@@ -215,12 +215,12 @@
 
 @media (max-width: 760px) {
   .gallerySelectionPreview {
-    grid-template-columns: 104px minmax(0, 1fr) !important;
+    grid-template-columns: 104px minmax(0, 1fr);
   }
 
   .gallerySelectionMedia {
-    width: 104px !important;
-    height: 86px !important;
+    width: 104px;
+    height: 86px;
   }
 }
 
@@ -369,47 +369,47 @@
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput textarea,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .bottomComposerInput textarea,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .bottomComposerInput textarea {
-  height: 104px !important;
-  min-height: 104px !important;
-  max-height: 104px !important;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerActionGroup,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread .composerActionGroup,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .composerActionGroup {
-  height: 104px !important;
-  grid-template-rows: 48px 48px !important;
-  gap: 8px !important;
+  height: 104px;
+  grid-template-rows: 48px 48px;
+  gap: 8px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px !important;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isCollapsed {
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
-  padding: 0 !important;
-  display: grid !important;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  display: grid;
   grid-template-columns: 34px minmax(0, 1fr) minmax(0, auto) !important;
-  grid-template-areas: "fold primary secondary" !important;
-  gap: 8px !important;
-  align-items: center !important;
-  overflow: hidden !important;
+  grid-template-areas: "fold primary secondary";
+  gap: 8px;
+  align-items: center;
+  overflow: hidden;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamFoldButton {
-  grid-area: fold !important;
-  width: 34px !important;
-  min-width: 34px !important;
-  height: 34px !important;
-  min-height: 34px !important;
+  grid-area: fold;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamLane.primary,

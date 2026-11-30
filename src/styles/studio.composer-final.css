@@ -168,80 +168,80 @@
   .creationDesk.composerOpen,
   .creationDesk.composerOpen.composerParamsCollapsed,
   .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed {
-    grid-template-rows: minmax(320px, 1fr) 188px !important;
+    grid-template-rows: minmax(320px, 1fr) 188px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar,
   .creationDesk.composerOpen .bottomComposerBar.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage {
-    margin: 0 8px 8px !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: 28px 62px 40px 30px !important;
+    margin: 0 8px 8px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 28px 62px 40px 30px;
   }
 
   .creationDesk.composerOpen .composerPanelHead {
-    grid-template-columns: 30px minmax(0, 1fr) !important;
+    grid-template-columns: 30px minmax(0, 1fr);
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread,
   .creationDesk.composerOpen .bottomComposerBar.noThread.hasLineage {
-    grid-template-rows: 28px 76px 30px !important;
+    grid-template-rows: 28px 76px 30px;
   }
 
   .creationDesk.composerOpen .composerPanelHead {
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .creationDesk.composerOpen .composerPromptRow {
-    grid-column: 1 / -1 !important;
-    grid-template-columns: minmax(0, 1fr) 86px !important;
-    grid-template-rows: 58px !important;
-    align-items: center !important;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 86px;
+    grid-template-rows: 58px;
+    align-items: center;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow {
-    grid-row: 2 !important;
+    grid-row: 2;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerThread {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerPromptRow {
-    grid-row: 3 !important;
+    grid-row: 3;
   }
 
   .creationDesk.composerOpen .bottomComposerInput,
   .creationDesk.composerOpen .bottomComposerInput textarea {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    height: 58px !important;
-    min-height: 58px !important;
-    max-height: 58px !important;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
   }
 
   .creationDesk.composerOpen .composerActionGroup {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .creationDesk.composerOpen .composerParamShelf,
   .creationDesk.composerOpen .composerParamShelf.isCollapsed {
-    grid-column: 1 / -1 !important;
+    grid-column: 1 / -1;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf.isCollapsed {
-    grid-row: 3 !important;
+    grid-row: 3;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerParamShelf.isCollapsed {
-    grid-row: 4 !important;
+    grid-row: 4;
   }
 }
 
@@ -251,79 +251,79 @@
   .creationDesk.composerOpen .bottomComposerBar.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 28px minmax(0, 1fr) 58px 30px !important;
+    grid-template-rows: 28px minmax(0, 1fr) 58px 30px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread,
   .creationDesk.composerOpen .bottomComposerBar.noThread.hasLineage {
-    grid-template-rows: 28px 58px 30px !important;
+    grid-template-rows: 28px 58px 30px;
   }
 
   .creationDesk.composerOpen .composerPanelHead {
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerThread {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .creationDesk.composerOpen .composerPromptRow {
-    grid-column: 1 / -1 !important;
-    grid-template-columns: minmax(0, 1fr) 86px !important;
-    grid-template-rows: 58px !important;
-    align-items: center !important;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 86px;
+    grid-template-rows: 58px;
+    align-items: center;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow {
-    grid-row: 2 !important;
+    grid-row: 2;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerPromptRow {
-    grid-row: 3 !important;
+    grid-row: 3;
   }
 
   .creationDesk.composerOpen .bottomComposerInput,
   .creationDesk.composerOpen .bottomComposerInput textarea {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    height: 58px !important;
-    min-height: 58px !important;
-    max-height: 58px !important;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
   }
 
   .creationDesk.composerOpen .composerActionGroup {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    width: 86px !important;
-    height: 58px !important;
-    grid-template-columns: 38px 40px !important;
+    grid-column: 2;
+    grid-row: 1;
+    width: 86px;
+    height: 58px;
+    grid-template-columns: 38px 40px;
   }
 
   .creationDesk.composerOpen .composerParamShelf,
   .creationDesk.composerOpen .composerParamShelf.isCollapsed {
-    grid-column: 1 / -1 !important;
-    height: 30px !important;
-    min-height: 30px !important;
+    grid-column: 1 / -1;
+    height: 30px;
+    min-height: 30px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf.isCollapsed {
-    grid-row: 3 !important;
+    grid-row: 3;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.hasThread .composerParamShelf.isCollapsed {
-    grid-row: 4 !important;
+    grid-row: 4;
   }
 }
 
 .creationDesk.composerOpen.composerHasThread,
 .creationDesk.composerOpen.composerHasThread.composerParamsCollapsed,
 .creationDesk.composerOpen.composerHasThread.composerParamsCollapsed.paramRailCollapsed {
-  grid-template-rows: minmax(280px, 1fr) clamp(260px, 34vh, 360px) !important;
+  grid-template-rows: minmax(280px, 1fr) clamp(260px, 34vh, 360px);
 }
 
 .creationDesk.composerOpen.composerHasThread .bottomComposerBar,
@@ -331,27 +331,27 @@
 .creationDesk.composerOpen.composerHasThread .bottomComposerBar.hasThread.hasLineage,
 .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread,
 .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: 28px minmax(104px, 1fr) 58px 30px !important;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 28px minmax(104px, 1fr) 58px 30px;
 }
 
 .creationDesk.composerOpen.composerHasThread .composerThread {
-  grid-column: 1 / -1 !important;
-  grid-row: 2 !important;
-  min-height: 104px !important;
-  height: auto !important;
-  overflow: auto !important;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 104px;
+  height: auto;
+  overflow: auto;
 }
 
 .creationDesk.composerOpen.composerHasThread .composerPromptRow {
-  grid-column: 1 / -1 !important;
-  grid-row: 3 !important;
+  grid-column: 1 / -1;
+  grid-row: 3;
 }
 
 .creationDesk.composerOpen.composerHasThread .composerParamShelf,
 .creationDesk.composerOpen.composerHasThread .composerParamShelf.isCollapsed {
-  grid-column: 1 / -1 !important;
-  grid-row: 4 !important;
+  grid-column: 1 / -1;
+  grid-row: 4;
 }
 
 @media (max-width: 760px) {
@@ -359,7 +359,7 @@
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.hasThread,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread {
-    grid-template-rows: 28px minmax(76px, 1fr) 58px 30px !important;
+    grid-template-rows: 28px minmax(76px, 1fr) 58px 30px;
   }
 }
 
@@ -369,17 +369,17 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage {
-  grid-template-rows: 26px 56px 28px !important;
-  min-height: 118px !important;
-  height: auto !important;
-  padding: 7px 10px !important;
-  gap: 5px !important;
+  grid-template-rows: 26px 56px 28px;
+  min-height: 118px;
+  height: auto;
+  padding: 7px 10px;
+  gap: 5px;
 }
 
 .creationDesk.composerOpen:has(.bottomComposerBar.noThread.noReferences),
 .creationDesk.composerOpen.composerParamsCollapsed:has(.bottomComposerBar.noThread.noReferences),
 .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences) {
-  grid-template-rows: minmax(420px, 1fr) 136px !important;
+  grid-template-rows: minmax(420px, 1fr) 136px;
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerReferenceStrip {
@@ -387,25 +387,25 @@
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow {
-  grid-row: 2 !important;
-  min-height: 56px !important;
+  grid-row: 2;
+  min-height: 56px;
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf.isCollapsed {
-  grid-row: 3 !important;
-  min-height: 28px !important;
-  height: 28px !important;
+  grid-row: 3;
+  min-height: 28px;
+  height: 28px;
 }
 
 .creationDesk.composerOpen .bottomComposerBar.hasReferences.noThread,
 .creationDesk.composerOpen .bottomComposerBar.hasReferences.noThread.hasLineage {
-  grid-template-rows: 26px 32px 56px 28px !important;
-  min-height: 154px !important;
+  grid-template-rows: 26px 32px 56px 28px;
+  min-height: 154px;
 }
 
 .creationDesk.composerOpen .bottomComposerBar.hasReferences.noThread .composerReferenceStrip {
-  grid-row: 2 !important;
+  grid-row: 2;
   min-height: 32px;
 }
 
@@ -573,7 +573,7 @@
 @media (max-width: 760px) {
   .creationDesk.composerOpen .promptBlocks,
   .creationDesk.composerOpen .finalPromptSections {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -748,23 +748,23 @@
   .creationDesk.composerOpen:has(.bottomComposerBar.noThread),
   .creationDesk.composerOpen.composerParamsCollapsed:has(.bottomComposerBar.noThread),
   .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread) {
-    grid-template-rows: minmax(420px, 1fr) 118px !important;
+    grid-template-rows: minmax(420px, 1fr) 118px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar,
   .creationDesk.composerOpen .bottomComposerBar.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.noThread,
   .creationDesk.composerOpen .bottomComposerBar.noThread.hasLineage {
-    min-height: var(--composer-compact-min-height) !important;
-    height: var(--composer-compact-min-height) !important;
-    margin: 0 8px 8px !important;
-    padding: var(--composer-compact-padding) !important;
-    grid-template-rows: var(--composer-compact-rows) !important;
-    border-radius: 18px !important;
+    min-height: var(--composer-compact-min-height);
+    height: var(--composer-compact-min-height);
+    margin: 0 8px 8px;
+    padding: var(--composer-compact-padding);
+    grid-template-rows: var(--composer-compact-rows);
+    border-radius: 18px;
   }
 
   .creationDesk.composerOpen .composerPanelHead {
-    min-height: 22px !important;
+    min-height: 22px;
   }
 
   .creationDesk.composerOpen .composerPanelTitle span {
@@ -773,75 +773,75 @@
 
   .creationDesk.composerOpen .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow {
-    min-height: var(--composer-compact-prompt-height) !important;
-    grid-template-columns: minmax(0, 1fr) var(--composer-compact-actions-width) !important;
+    min-height: var(--composer-compact-prompt-height);
+    grid-template-columns: minmax(0, 1fr) var(--composer-compact-actions-width);
   }
 
   .creationDesk.composerOpen .bottomComposerInput textarea {
-    height: var(--composer-compact-prompt-height) !important;
-    min-height: var(--composer-compact-prompt-height) !important;
-    max-height: var(--composer-compact-prompt-height) !important;
-    padding: 8px 11px !important;
-    font-size: 12.5px !important;
+    height: var(--composer-compact-prompt-height);
+    min-height: var(--composer-compact-prompt-height);
+    max-height: var(--composer-compact-prompt-height);
+    padding: 8px 11px;
+    font-size: 12.5px;
   }
 
   .creationDesk.composerOpen .composerActionGroup {
-    width: var(--composer-compact-actions-width) !important;
-    height: var(--composer-compact-prompt-height) !important;
-    grid-template-columns: var(--composer-compact-actions-columns) !important;
-    gap: 5px !important;
+    width: var(--composer-compact-actions-width);
+    height: var(--composer-compact-prompt-height);
+    grid-template-columns: var(--composer-compact-actions-columns);
+    gap: 5px;
   }
 
   .creationDesk.composerOpen .composerAssistantAction,
   .creationDesk.composerOpen .composerGenerateAction {
-    width: var(--composer-compact-action-size) !important;
-    min-width: var(--composer-compact-action-size) !important;
-    height: var(--composer-compact-action-size) !important;
-    min-height: var(--composer-compact-action-size) !important;
+    width: var(--composer-compact-action-size);
+    min-width: var(--composer-compact-action-size);
+    height: var(--composer-compact-action-size);
+    min-height: var(--composer-compact-action-size);
   }
 
   .creationDesk.composerOpen .composerGenerateAction {
-    width: var(--composer-compact-generate-width) !important;
-    min-width: var(--composer-compact-generate-width) !important;
+    width: var(--composer-compact-generate-width);
+    min-width: var(--composer-compact-generate-width);
   }
 
   .creationDesk.composerOpen .composerParamShelf,
   .creationDesk.composerOpen .composerParamShelf.isCollapsed {
-    height: var(--composer-compact-shelf-height) !important;
-    min-height: var(--composer-compact-shelf-height) !important;
+    height: var(--composer-compact-shelf-height);
+    min-height: var(--composer-compact-shelf-height);
   }
 
   .creationDesk.composerOpen .composerParamSummary {
-    height: var(--composer-compact-summary-height) !important;
-    min-height: var(--composer-compact-summary-height) !important;
+    height: var(--composer-compact-summary-height);
+    min-height: var(--composer-compact-summary-height);
   }
 
   .referenceSidePanel {
-    top: 12px !important;
-    border-radius: 18px !important;
+    top: 12px;
+    border-radius: 18px;
   }
 
   .referenceSideHead {
-    min-height: 26px !important;
+    min-height: 26px;
   }
 
   .referenceSideHead strong {
-    font-size: 12px !important;
+    font-size: 12px;
   }
 
   .referenceSideHead span {
-    font-size: 10px !important;
+    font-size: 10px;
   }
 
   .referenceSideBody .sideUploadDrop,
   .referenceSideBody.hasReferenceItems .sideUploadDrop {
-    min-height: 74px !important;
-    height: 74px !important;
-    border-radius: 15px !important;
+    min-height: 74px;
+    height: 74px;
+    border-radius: 15px;
   }
 
   .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -903,10 +903,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage {
-    min-height: 100px !important;
-    height: 100px !important;
-    grid-template-rows: 22px 48px 18px !important;
-    padding: 6px 8px !important;
+    min-height: 100px;
+    height: 100px;
+    grid-template-rows: 22px 48px 18px;
+    padding: 6px 8px;
   }
 
   .creationDesk.composerOpen:has(.bottomComposerBar.noThread.noReferences.paramsCollapsed),
@@ -915,34 +915,34 @@
   .creationDesk.composerOpen:has(.bottomComposerBar.noThread.noReferences),
   .creationDesk.composerOpen.composerParamsCollapsed:has(.bottomComposerBar.noThread.noReferences),
   .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences) {
-    grid-template-rows: minmax(430px, 1fr) 108px !important;
+    grid-template-rows: minmax(430px, 1fr) 108px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage .composerPromptRow {
-    min-height: 48px !important;
-    height: 48px !important;
-    grid-template-columns: minmax(0, 1fr) 76px !important;
+    min-height: 48px;
+    height: 48px;
+    grid-template-columns: minmax(0, 1fr) 76px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage .bottomComposerInput textarea {
-    height: 48px !important;
-    min-height: 48px !important;
-    max-height: 48px !important;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage .composerActionGroup {
-    width: 76px !important;
-    height: 48px !important;
-    grid-template-columns: 35px 36px !important;
+    width: 76px;
+    height: 48px;
+    grid-template-columns: 35px 36px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf,
@@ -953,8 +953,8 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf.isCollapsed,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage .composerParamShelf.isCollapsed {
-    min-height: 18px !important;
-    height: 18px !important;
+    min-height: 18px;
+    height: 18px;
   }
 }
 
@@ -963,7 +963,7 @@
   .creationDesk.composerOpen.composerHasThread,
   .creationDesk.composerOpen.composerHasThread.composerParamsCollapsed,
   .creationDesk.composerOpen.composerHasThread.composerParamsCollapsed.paramRailCollapsed {
-    grid-template-rows: minmax(224px, 1fr) 294px !important;
+    grid-template-rows: minmax(224px, 1fr) 294px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar,
@@ -971,49 +971,49 @@
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    grid-template-rows: 26px minmax(136px, 1fr) 52px 20px !important;
-    gap: 6px !important;
+    grid-template-rows: 26px minmax(136px, 1fr) 52px 20px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerThread {
-    min-height: 136px !important;
-    max-height: 150px !important;
-    overflow: auto !important;
+    min-height: 136px;
+    max-height: 150px;
+    overflow: auto;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerMessage,
   .creationDesk.composerOpen.composerHasThread .composerThread .promptSuggestion.composerMessage {
-    padding: 6px 8px !important;
-    gap: 5px !important;
+    padding: 6px 8px;
+    gap: 5px;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerMessage p {
-    font-size: 11.5px !important;
-    line-height: 1.35 !important;
-    max-height: 44px !important;
+    font-size: 11.5px;
+    line-height: 1.35;
+    max-height: 44px;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerMessage button {
-    min-height: 18px !important;
-    padding: 0 8px !important;
-    font-size: 10px !important;
+    min-height: 18px;
+    padding: 0 8px;
+    font-size: 10px;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerPromptRow {
-    min-height: 52px !important;
-    height: 52px !important;
+    min-height: 52px;
+    height: 52px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerInput textarea {
-    height: 48px !important;
-    min-height: 48px !important;
-    max-height: 48px !important;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
   }
 
   .creationDesk.composerOpen.composerHasThread .composerParamShelf,
   .creationDesk.composerOpen.composerHasThread .composerParamShelf.isCollapsed {
-    min-height: 20px !important;
-    height: 20px !important;
+    min-height: 20px;
+    height: 20px;
   }
 }
 
@@ -1107,30 +1107,30 @@
 
 @media (max-width: 760px) {
   .referenceSidePanel {
-    right: 8px !important;
-    padding: 9px !important;
+    right: 8px;
+    padding: 9px;
   }
 
   .referenceSideBody.hasReferenceItems {
-    min-height: 132px !important;
-    grid-template-rows: 38px minmax(92px, 1fr) !important;
-    gap: 7px !important;
+    min-height: 132px;
+    grid-template-rows: 38px minmax(92px, 1fr);
+    gap: 7px;
   }
 
   .referenceSideBody.hasReferenceItems .sideUploadDrop {
-    min-height: 38px !important;
-    height: 38px !important;
+    min-height: 38px;
+    height: 38px;
   }
 
   .referenceSideBody.hasReferenceItems .sideReferenceThumbs {
-    min-height: 92px !important;
-    max-height: 150px !important;
-    gap: 7px !important;
+    min-height: 92px;
+    max-height: 150px;
+    gap: 7px;
   }
 
   .referenceSideBody.hasReferenceItems .sideReferenceThumbs figure {
-    min-height: 112px !important;
-    grid-template-rows: minmax(72px, 1fr) auto !important;
+    min-height: 112px;
+    grid-template-rows: minmax(72px, 1fr) auto;
   }
 
   .referenceSideBody.hasReferenceItems .referenceFileMeta {
@@ -1138,7 +1138,7 @@
   }
 
   .creationDesk.composerOpen .composerSessionContext {
-    max-width: 112px !important;
+    max-width: 112px;
   }
 }
 
@@ -1235,25 +1235,25 @@
   width: 92px;
   height: 58px;
   grid-template-columns: 42px 42px;
-  align-items: center !important;
-  gap: 8px !important;
+  align-items: center;
+  gap: 8px;
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerAssistantAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerAssistantAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-  width: 42px !important;
-  min-width: 42px !important;
-  height: 42px !important;
-  min-height: 42px !important;
-  border-radius: 14px !important;
-  transform: translateZ(0) !important;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  border-radius: 14px;
+  transform: translateZ(0);
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--studio-primary) 22%, transparent) !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--studio-primary) 22%, transparent);
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf,
@@ -1264,23 +1264,23 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf.isCollapsed,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerParamShelf,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerParamShelf.isCollapsed {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  opacity: 1 !important;
-  border-top: 1px solid color-mix(in srgb, var(--studio-border) 64%, transparent) !important;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 1;
+  border-top: 1px solid color-mix(in srgb, var(--studio-border) 64%, transparent);
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamSummary,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 10px !important;
-  gap: 8px !important;
-  align-items: center !important;
-  border-radius: 11px !important;
-  background: color-mix(in srgb, var(--studio-primary) 5%, transparent) !important;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  gap: 8px;
+  align-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--studio-primary) 5%, transparent);
 }
 
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamSummary span,
@@ -1289,62 +1289,62 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary span,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary em,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary strong {
-  font-size: 11px !important;
-  line-height: 1 !important;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .referenceSideBody:not(.hasReferenceItems) {
-  min-height: 174px !important;
+  min-height: 174px;
 }
 
 .referenceSideBody:not(.hasReferenceItems) .sideUploadDrop {
-  min-height: 142px !important;
-  height: 142px !important;
-  border-radius: 18px !important;
+  min-height: 142px;
+  height: 142px;
+  border-radius: 18px;
 }
 
 .referenceSideBody .sideUploadDrop {
-  border-style: dashed !important;
-  border-color: color-mix(in srgb, var(--studio-primary) 24%, var(--studio-border)) !important;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--studio-primary) 24%, var(--studio-border));
   background:
     radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 58%),
-    color-mix(in srgb, var(--studio-surface-soft) 88%, transparent) !important;
+    color-mix(in srgb, var(--studio-surface-soft) 88%, transparent);
 }
 
 .railBottomBar {
-  gap: 10px !important;
+  gap: 10px;
 }
 
 .railPreferenceRow {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .railPreferenceRow .railThemeButton {
-  width: 100% !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  border-radius: 10px !important;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 10px;
 }
 
 .railPreferenceRow .railLanguageButton span {
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 @media (min-width: 1081px) {
   .creationDesk.referencesOpen,
   .creationDesk.referencesOpen.paramRailCollapsed {
-    grid-template-columns: minmax(0, 1fr) 340px !important;
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
 
   .creationDesk.referencesOpen .referenceSidePanel {
-    width: auto !important;
-    min-width: 300px !important;
-    margin-right: 14px !important;
-    justify-self: stretch !important;
+    width: auto;
+    min-width: 300px;
+    margin-right: 14px;
+    justify-self: stretch;
   }
 }
 
@@ -1355,10 +1355,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage {
-    height: 128px !important;
-    min-height: 128px !important;
-    grid-template-rows: 26px 54px 26px !important;
-    padding: 7px 9px 9px !important;
+    height: 128px;
+    min-height: 128px;
+    grid-template-rows: 26px 54px 26px;
+    padding: 7px 9px 9px;
   }
 
   .creationDesk.composerOpen:has(.bottomComposerBar.noThread.noReferences),
@@ -1367,56 +1367,56 @@
   .creationDesk.composerOpen.composerParamsCollapsed:has(.bottomComposerBar.noThread.noReferences.paramsCollapsed),
   .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences),
   .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences.paramsCollapsed) {
-    grid-template-rows: minmax(386px, 1fr) 140px !important;
+    grid-template-rows: minmax(386px, 1fr) 140px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow {
-    height: 54px !important;
-    min-height: 54px !important;
-    grid-template-columns: minmax(0, 1fr) 82px !important;
-    gap: 6px !important;
+    height: 54px;
+    min-height: 54px;
+    grid-template-columns: minmax(0, 1fr) 82px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .bottomComposerInput textarea {
-    height: 54px !important;
-    min-height: 54px !important;
-    max-height: 54px !important;
-    padding: 11px 12px !important;
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+    padding: 11px 12px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup {
-    width: 82px !important;
-    height: 54px !important;
-    grid-template-columns: 38px 38px !important;
-    gap: 6px !important;
+    width: 82px;
+    height: 54px;
+    grid-template-columns: 38px 38px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerAssistantAction,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerAssistantAction,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-    width: 38px !important;
-    min-width: 38px !important;
-    height: 38px !important;
-    min-height: 38px !important;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
   }
 
   .referenceSidePanel {
-    width: min(286px, calc(100% - 84px)) !important;
-    min-height: 218px !important;
-    max-height: 272px !important;
+    width: min(286px, calc(100% - 84px));
+    min-height: 218px;
+    max-height: 272px;
   }
 
   .referenceSideBody:not(.hasReferenceItems) {
-    min-height: 142px !important;
+    min-height: 142px;
   }
 
   .referenceSideBody:not(.hasReferenceItems) .sideUploadDrop {
-    min-height: 112px !important;
-    height: 112px !important;
+    min-height: 112px;
+    height: 112px;
   }
 }
 
@@ -1432,7 +1432,7 @@
 .creationDesk.composerOpen.composerParamsCollapsed:has(.bottomComposerBar.noThread.noReferences.paramsCollapsed),
 .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences),
 .creationDesk.composerOpen.composerParamsCollapsed.paramRailCollapsed:has(.bottomComposerBar.noThread.noReferences.paramsCollapsed) {
-  grid-template-rows: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .creationDesk.composerOpen .bottomComposerBar,
@@ -1446,12 +1446,12 @@
 .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage,
 .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread,
 .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: 34px !important;
-  z-index: 14 !important;
-  width: min(980px, calc(100% - 168px)) !important;
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: 34px;
+  z-index: 14;
+  width: min(980px, calc(100% - 168px));
   height: clamp(388px, 60vh, 580px);
   min-height: 388px;
   max-height: min(560px, calc(100% - 92px));
@@ -1534,47 +1534,47 @@
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    left: 50% !important;
-    right: auto !important;
-    bottom: 18px !important;
-    width: min(350px, calc(100% - 28px)) !important;
-    min-width: min(350px, calc(100% - 28px)) !important;
-    height: min(560px, calc(100% - 56px)) !important;
-    min-height: min(420px, calc(100% - 56px)) !important;
-    max-height: calc(100% - 56px) !important;
-    margin: 0 !important;
-    padding: 10px !important;
-    transform: translateX(-50%) !important;
-    grid-template-rows: 30px minmax(0, 1fr) 60px 32px !important;
-    gap: 8px !important;
-    border-radius: 20px !important;
+    left: 50%;
+    right: auto;
+    bottom: 18px;
+    width: min(350px, calc(100% - 28px));
+    min-width: min(350px, calc(100% - 28px));
+    height: min(560px, calc(100% - 56px));
+    min-height: min(420px, calc(100% - 56px));
+    max-height: calc(100% - 56px);
+    margin: 0;
+    padding: 10px;
+    transform: translateX(-50%);
+    grid-template-rows: 30px minmax(0, 1fr) 60px 32px;
+    gap: 8px;
+    border-radius: 20px;
   }
 
   .creationDesk.composerOpen .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow {
-    height: 60px !important;
-    min-height: 60px !important;
-    grid-template-columns: minmax(0, 1fr) 84px !important;
-    gap: 6px !important;
+    height: 60px;
+    min-height: 60px;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .bottomComposerInput textarea {
-    height: 60px !important;
-    min-height: 60px !important;
-    max-height: 60px !important;
-    padding: 12px !important;
+    height: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    padding: 12px;
   }
 
   .creationDesk.composerOpen .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup {
-    width: 84px !important;
-    height: 60px !important;
-    grid-template-columns: 39px 39px !important;
-    gap: 6px !important;
+    width: 84px;
+    height: 60px;
+    grid-template-columns: 39px 39px;
+    gap: 6px;
   }
 }
 
@@ -1593,16 +1593,16 @@
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    position: absolute !important;
-    right: auto !important;
-    margin: 0 !important;
-    transform: translateX(-50%) !important;
+    position: absolute;
+    right: auto;
+    margin: 0;
+    transform: translateX(-50%);
   }
 
   .creationDesk.composerOpen .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelHead {
-    grid-template-columns: 30px minmax(0, 1fr) auto !important;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
   }
 
   .creationDesk.composerOpen .composerSessionContext {
@@ -1610,18 +1610,18 @@
   }
 
   .creationDesk.composerOpen .composerThread {
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 2px 2px 10px !important;
+    min-height: 0;
+    max-height: none;
+    padding: 2px 2px 10px;
   }
 
   .creationDesk.composerOpen .composerMessage.user {
-    min-width: min(224px, calc(100% - 8px)) !important;
-    max-width: calc(100% - 8px) !important;
+    min-width: min(224px, calc(100% - 8px));
+    max-width: calc(100% - 8px);
   }
 
   .creationDesk.composerOpen .composerMessage.user > p {
-    min-width: min(184px, 100%) !important;
+    min-width: min(184px, 100%);
   }
 
   .creationDesk.composerOpen .composerPromptRow,
@@ -1629,10 +1629,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerPromptRow {
-    height: 62px !important;
-    min-height: 62px !important;
-    grid-template-columns: minmax(0, 1fr) 84px !important;
-    gap: 6px !important;
+    height: 62px;
+    min-height: 62px;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen .bottomComposerInput textarea,
@@ -1640,10 +1640,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .bottomComposerInput textarea,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .bottomComposerInput textarea {
-    height: 62px !important;
-    min-height: 62px !important;
-    max-height: 62px !important;
-    padding: 12px !important;
+    height: 62px;
+    min-height: 62px;
+    max-height: 62px;
+    padding: 12px;
   }
 
   .creationDesk.composerOpen .composerActionGroup,
@@ -1651,10 +1651,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerActionGroup,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerActionGroup {
-    width: 84px !important;
-    height: 62px !important;
-    grid-template-columns: 39px 39px !important;
-    gap: 6px !important;
+    width: 84px;
+    height: 62px;
+    grid-template-columns: 39px 39px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen .composerAssistantAction,
@@ -1663,10 +1663,10 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerAssistantAction,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-    width: 39px !important;
-    min-width: 39px !important;
-    height: 39px !important;
-    min-height: 39px !important;
+    width: 39px;
+    min-width: 39px;
+    height: 39px;
+    min-height: 39px;
   }
 
   .creationDesk.composerOpen .composerParamShelf,
@@ -1675,8 +1675,8 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf.isCollapsed,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf.isCollapsed {
-    height: 34px !important;
-    min-height: 34px !important;
+    height: 34px;
+    min-height: 34px;
   }
 }
 
@@ -2044,14 +2044,14 @@
   min-height: 78px;
   max-height: 78px;
   padding: 20px 22px;
-  resize: none !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
-  border-radius: 18px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 86%, var(--studio-surface-soft)) !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 74%, transparent) !important;
-  color: var(--studio-text) !important;
-  font-size: 14px !important;
-  line-height: 1.45 !important;
+  resize: none;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--studio-surface-strong) 86%, var(--studio-surface-soft));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 74%, transparent);
+  color: var(--studio-text);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .creationDesk.composerOpen .composerActionGroup,
@@ -2059,12 +2059,12 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerActionGroup,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerActionGroup,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerActionGroup {
-  width: 150px !important;
-  height: 78px !important;
-  display: grid !important;
-  grid-template-columns: 64px 76px !important;
-  gap: 10px !important;
-  align-items: stretch !important;
+  width: 150px;
+  height: 78px;
+  display: grid;
+  grid-template-columns: 64px 76px;
+  gap: 10px;
+  align-items: stretch;
 }
 
 .creationDesk.composerOpen .composerAssistantAction,
@@ -2073,43 +2073,43 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerGenerateAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerAssistantAction,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerGenerateAction {
-  width: auto !important;
-  min-width: 0 !important;
-  height: 78px !important;
-  min-height: 78px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  border-radius: 16px !important;
-  font-size: 11px !important;
-  font-weight: 860 !important;
-  line-height: 1 !important;
+  width: auto;
+  min-width: 0;
+  height: 78px;
+  min-height: 78px;
+  padding: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 860;
+  line-height: 1;
 }
 
 .creationDesk.composerOpen .composerAssistantAction {
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
-  background: color-mix(in srgb, var(--studio-surface-soft) 76%, transparent) !important;
-  color: var(--studio-text) !important;
-  box-shadow: none !important;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent);
+  background: color-mix(in srgb, var(--studio-surface-soft) 76%, transparent);
+  color: var(--studio-text);
+  box-shadow: none;
 }
 
 .creationDesk.composerOpen .composerGenerateAction {
-  border: 0 !important;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77)) !important;
-  color: #fff !important;
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--studio-primary) 24%, transparent) !important;
+  border: 0;
+  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77));
+  color: #fff;
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--studio-primary) 24%, transparent);
 }
 
 .creationDesk.composerOpen .composerAssistantAction span,
 .creationDesk.composerOpen .composerGenerateAction span {
-  display: inline !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  display: inline;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .creationDesk.composerOpen .composerParamShelf,
@@ -2120,24 +2120,24 @@
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamShelf.isCollapsed,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerParamShelf.isCollapsed {
-  grid-row: 4 !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 !important;
-  display: grid !important;
+  grid-row: 4;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto !important;
-  gap: 10px !important;
-  align-items: center !important;
-  overflow: hidden !important;
-  opacity: 1 !important;
-  border: 0 !important;
-  background: transparent !important;
+  gap: 10px;
+  align-items: center;
+  overflow: hidden;
+  opacity: 1;
+  border: 0;
+  background: transparent;
 }
 
 .creationDesk.composerOpen .composerParamSummary,
 .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamSummary,
 .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerParamSummary {
-  width: 100% !important;
+  width: 100%;
   height: 44px;
   min-height: 44px;
   padding: 0 14px;
@@ -2219,17 +2219,17 @@
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    padding: 12px !important;
-    grid-template-rows: 42px minmax(0, 1fr) 64px 38px !important;
-    gap: 9px !important;
-    border-radius: 20px !important;
+    padding: 12px;
+    grid-template-rows: 42px minmax(0, 1fr) 64px 38px;
+    gap: 9px;
+    border-radius: 20px;
   }
 
   .creationDesk.composerOpen .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelHead {
-    height: 42px !important;
-    min-height: 42px !important;
+    height: 42px;
+    min-height: 42px;
   }
 
   .creationDesk.composerOpen .composerHeaderPill,
@@ -2383,40 +2383,40 @@
   .creationDesk.composerOpen .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    left: calc(50% + 24px) !important;
-    bottom: 12px !important;
-    width: min(316px, calc(100vw - 82px)) !important;
-    min-width: min(296px, calc(100vw - 82px)) !important;
-    max-width: min(316px, calc(100vw - 82px)) !important;
-    height: min(520px, calc(100vh - 30px)) !important;
-    min-height: min(430px, calc(100vh - 30px)) !important;
-    max-height: calc(100vh - 30px) !important;
+    left: calc(50% + 24px);
+    bottom: 12px;
+    width: min(316px, calc(100vw - 82px));
+    min-width: min(296px, calc(100vw - 82px));
+    max-width: min(316px, calc(100vw - 82px));
+    height: min(520px, calc(100vh - 30px));
+    min-height: min(430px, calc(100vh - 30px));
+    max-height: calc(100vh - 30px);
   }
 
   .creationDesk.composerOpen .bottomComposerBar .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerPanelHead,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPanelHead {
-    top: 12px !important;
-    left: 12px !important;
-    right: 12px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    height: 44px;
+    min-height: 44px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar .composerThread,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerThread,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerThread {
-    top: 70px !important;
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 128px !important;
-    height: auto !important;
-    padding: 0 !important;
+    top: 70px;
+    left: 12px;
+    right: 12px;
+    bottom: 128px;
+    height: auto;
+    padding: 0;
   }
 
   .creationDesk.composerOpen .bottomComposerBar .composerMessage.user {
-    min-width: min(224px, 86%) !important;
-    max-width: 88% !important;
+    min-width: min(224px, 86%);
+    max-width: 88%;
   }
 
   .creationDesk.composerOpen .bottomComposerBar .composerPromptRow,
@@ -2424,23 +2424,23 @@
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed .composerPromptRow,
   .creationDesk.composerOpen .bottomComposerBar.noThread.noReferences.paramsCollapsed.hasLineage .composerPromptRow {
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 50px !important;
-    height: 62px !important;
-    min-height: 62px !important;
-    padding: 0 8px 0 12px !important;
+    left: 12px;
+    right: 12px;
+    bottom: 50px;
+    height: 62px;
+    min-height: 62px;
+    padding: 0 8px 0 12px;
   }
 
   .creationDesk.composerOpen .bottomComposerBar .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar .composerParamShelf.isCollapsed,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf,
   .creationDesk.composerOpen .bottomComposerBar.noThread .composerParamShelf.isCollapsed {
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 10px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    height: 34px;
+    min-height: 34px;
   }
 }
 
@@ -2451,72 +2451,72 @@
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.hasThread.hasLineage,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar.paramsCollapsed.hasThread.hasLineage {
-    left: calc(50% + 24px) !important;
-    bottom: 12px !important;
-    width: min(316px, calc(100vw - 82px)) !important;
-    min-width: min(296px, calc(100vw - 82px)) !important;
-    max-width: min(316px, calc(100vw - 82px)) !important;
-    height: min(520px, calc(100vh - 30px)) !important;
-    min-height: min(430px, calc(100vh - 30px)) !important;
-    max-height: calc(100vh - 30px) !important;
-    padding: 0 !important;
-    display: block !important;
+    left: calc(50% + 24px);
+    bottom: 12px;
+    width: min(316px, calc(100vw - 82px));
+    min-width: min(296px, calc(100vw - 82px));
+    max-width: min(316px, calc(100vw - 82px));
+    height: min(520px, calc(100vh - 30px));
+    min-height: min(430px, calc(100vh - 30px));
+    max-height: calc(100vh - 30px);
+    padding: 0;
+    display: block;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerPanelHead {
-    top: 12px !important;
-    left: 12px !important;
-    right: 12px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    height: 44px;
+    min-height: 44px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerThread {
-    top: 70px !important;
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 128px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 0 !important;
+    top: 70px;
+    left: 12px;
+    right: 12px;
+    bottom: 128px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerPromptRow {
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 50px !important;
-    height: 62px !important;
-    min-height: 62px !important;
-    padding: 0 8px 0 12px !important;
+    left: 12px;
+    right: 12px;
+    bottom: 50px;
+    height: 62px;
+    min-height: 62px;
+    padding: 0 8px 0 12px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerParamShelf,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerParamShelf.isCollapsed {
-    left: 12px !important;
-    right: 12px !important;
-    bottom: 10px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    height: 34px;
+    min-height: 34px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerMessage,
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerThread .promptSuggestion.composerMessage {
-    min-width: min(180px, 100%) !important;
-    max-width: calc(100% - 12px) !important;
-    padding: 0 !important;
+    min-width: min(180px, 100%);
+    max-width: calc(100% - 12px);
+    padding: 0;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerMessage.user {
-    min-width: min(224px, 86%) !important;
-    max-width: 88% !important;
-    padding: 10px 12px !important;
+    min-width: min(224px, 86%);
+    max-width: 88%;
+    padding: 10px 12px;
   }
 
   .creationDesk.composerOpen.composerHasThread .bottomComposerBar .composerMessage p {
-    max-height: none !important;
-    font-size: 12.5px !important;
-    line-height: 1.36 !important;
+    max-height: none;
+    font-size: 12.5px;
+    line-height: 1.36;
   }
 }
 
@@ -2638,66 +2638,66 @@
   grid-row: 2;
   left: auto;
   right: auto;
-  bottom: auto !important;
-  width: 100% !important;
-  height: 70px !important;
-  min-height: 70px !important;
-  padding: 0 !important;
+  bottom: auto;
+  width: 100%;
+  height: 70px;
+  min-height: 70px;
+  padding: 0;
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 104px !important;
-  gap: 10px !important;
-  align-items: center !important;
-  border: 0 !important;
-  background: transparent !important;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  background: transparent;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput textarea {
-  width: 100% !important;
+  width: 100%;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput textarea,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread .bottomComposerInput textarea,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread .bottomComposerInput textarea {
-  height: 70px !important;
-  min-height: 70px !important;
-  max-height: 70px !important;
-  padding: 15px 16px !important;
-  border-radius: 17px !important;
-  resize: none !important;
+  height: 70px;
+  min-height: 70px;
+  max-height: 70px;
+  padding: 15px 16px;
+  border-radius: 17px;
+  resize: none;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerActionGroup,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread .composerActionGroup,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread .composerActionGroup {
-  width: 104px !important;
-  min-width: 0 !important;
-  max-width: 104px !important;
-  height: 70px !important;
-  display: grid !important;
-  grid-template-columns: 48px 48px !important;
-  gap: 8px !important;
-  align-items: center !important;
-  justify-self: end !important;
-  overflow: hidden !important;
+  width: 104px;
+  min-width: 0;
+  max-width: 104px;
+  height: 70px;
+  display: grid;
+  grid-template-columns: 48px 48px;
+  gap: 8px;
+  align-items: center;
+  justify-self: end;
+  overflow: hidden;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerAssistantAction,
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerGenerateAction {
-  width: 48px !important;
-  min-width: 48px !important;
-  max-width: 48px !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  border-radius: 15px !important;
-  font-size: 0 !important;
-  line-height: 1 !important;
+  width: 48px;
+  min-width: 48px;
+  max-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 15px;
+  font-size: 0;
+  line-height: 1;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerAssistantAction span,
@@ -2712,29 +2712,29 @@
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread,
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread,
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasLineage {
-    left: calc((100vw - var(--rail-width, 58px)) / 2) !important;
-    bottom: 12px !important;
-    width: min(326px, calc(100vw - var(--rail-width, 58px) - 22px)) !important;
-    min-width: min(286px, calc(100vw - var(--rail-width, 58px) - 22px)) !important;
-    max-width: min(326px, calc(100vw - var(--rail-width, 58px) - 22px)) !important;
-    height: 132px !important;
-    min-height: 132px !important;
-    max-height: 132px !important;
-    padding: 10px !important;
-    grid-template-rows: 30px 60px !important;
-    gap: 10px !important;
-    border-radius: 18px !important;
+    left: calc((100vw - var(--rail-width, 58px)) / 2);
+    bottom: 12px;
+    width: min(326px, calc(100vw - var(--rail-width, 58px) - 22px));
+    min-width: min(286px, calc(100vw - var(--rail-width, 58px) - 22px));
+    max-width: min(326px, calc(100vw - var(--rail-width, 58px) - 22px));
+    height: 132px;
+    min-height: 132px;
+    max-height: 132px;
+    padding: 10px;
+    grid-template-rows: 30px 60px;
+    gap: 10px;
+    border-radius: 18px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelHead {
-    height: 30px !important;
-    min-height: 30px !important;
+    height: 30px;
+    min-height: 30px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerSessionIcon {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle span {
@@ -2744,34 +2744,34 @@
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPromptRow,
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread .composerPromptRow,
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread .composerPromptRow {
-    height: 60px !important;
-    min-height: 60px !important;
-    grid-template-columns: minmax(0, 1fr) 88px !important;
-    gap: 7px !important;
+    height: 60px;
+    min-height: 60px;
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: 7px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput textarea {
-    height: 60px !important;
-    min-height: 60px !important;
-    max-height: 60px !important;
-    padding: 12px !important;
+    height: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    padding: 12px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerActionGroup {
-    width: 88px !important;
-    min-width: 0 !important;
-    max-width: 88px !important;
-    height: 60px !important;
-    gap: 6px !important;
+    width: 88px;
+    min-width: 0;
+    max-width: 88px;
+    height: 60px;
+    gap: 6px;
   }
 
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerAssistantAction,
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerGenerateAction {
-    width: 41px !important;
-    min-width: 41px !important;
-    max-width: 41px !important;
-    height: 41px !important;
-    min-height: 41px !important;
+    width: 41px;
+    min-width: 41px;
+    max-width: 41px;
+    height: 41px;
+    min-height: 41px;
   }
 }
 
@@ -2782,21 +2782,21 @@
 .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded > .composerParamShelf,
 .creationDesk.paramRailCollapsed.composerOpen.composerFolded .bottomComposerBar.isFolded > .composerParamShelf {
   display: none !important;
-  visibility: hidden !important;
-  width: 0 !important;
-  height: 0 !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: 0 !important;
-  max-height: 0 !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+  min-width: 0;
+  min-height: 0;
+  max-width: 0;
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerActionGroup {
-  display: grid !important;
-  grid-template-columns: 48px 48px !important;
-  grid-template-rows: 48px !important;
+  display: grid;
+  grid-template-columns: 48px 48px;
+  grid-template-rows: 48px;
   grid-auto-flow: column;
   grid-auto-rows: 48px;
   place-items: center;
@@ -2832,9 +2832,9 @@
 
 @media (max-width: 760px) {
   .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerActionGroup {
-    grid-template-columns: 41px 41px !important;
-    grid-template-rows: 41px !important;
-    grid-auto-rows: 41px !important;
+    grid-template-columns: 41px 41px;
+    grid-template-rows: 41px;
+    grid-auto-rows: 41px;
   }
 }
 

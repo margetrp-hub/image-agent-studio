@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -45,9 +44,9 @@ func run() int {
 		cfg.DataDir = strings.TrimSpace(*dataDirFlag)
 	}
 	if strings.TrimSpace(*remoteFlag) != "" {
-		u, err := url.Parse(strings.TrimSpace(*remoteFlag))
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
-			msg := fmt.Sprintf("无效的远端 Studio 地址: %q", *remoteFlag)
+		validRemote, err := gui.ValidateRemoteURL(*remoteFlag)
+		if err != nil {
+			msg := fmt.Sprintf("无效的远端 Studio 地址: %v", err)
 			fmt.Fprintln(os.Stderr, msg)
 			if !*headlessCheck {
 				gui.ShowError("Image Agent Studio - 启动参数错误", msg)
@@ -55,7 +54,7 @@ func run() int {
 			return 1
 		}
 		cfg.Mode = config.ModeRemote
-		cfg.RemoteURL = u.String()
+		cfg.RemoteURL = validRemote
 	}
 
 	if !*headlessCheck {

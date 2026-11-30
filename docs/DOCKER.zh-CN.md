@@ -58,7 +58,7 @@ STUDIO_VERSION=1.0.34
 ### 反向代理子路径、Trusted Proxies 与访问宿主机网关
 
 - **`studio-go-allinone` 预构建 `/studio/` 前缀说明**：GHCR 预构建镜像与 `deploy/quickstart/docker-compose.go.yml` 中的静态前端默认按 `/studio/` 路径前缀编译打包；上游反代建议保留 `/studio/` 与 `/studio-api/` 原路径转发（可在根路径 `/` 配置 `302 -> /studio/`），避免改写静态资源前缀。
-- 若工作台前面还有独立 Nginx / Caddy / Traefik / Cloudflare，请设置 `STUDIO_TRUSTED_PROXIES`（逗号分隔 CIDR/IP，例如 `10.0.0.0/8,172.16.0.0/12`），确保服务端仅信任来自反代的 `X-Forwarded-For` / `X-Forwarded-Proto`。
+- 若工作台前面还有独立 Nginx / Caddy / Traefik / Cloudflare，请设置 `STUDIO_TRUSTED_PROXIES`（逗号分隔 CIDR/IP，例如 `10.0.0.0/8,172.16.0.0/12`），确保 Go 服务端（`apps/server-go`）仅信任来自反代的 `X-Forwarded-For` / `X-Forwarded-Proto`（由 Go 服务端运行时消费）。
 - 若部署于自定义子路径（例如 `/studio`），可在 Go 服务设置 `STUDIO_BASE_PATH=/studio`（注意：预构建镜像中的前端静态资源已固化 `/studio/` 前缀，若修改为非 `/studio` 子路径需同步传 `--build-arg STUDIO_BASE_PATH=/你的路径/` 重新编译前端）。
 - 默认配置已移除 `host.docker.internal:host-gateway` 注入；若容器需要直连宿主机网关，可按 `docker-compose.yml` 注释按需取消 `extra_hosts` 注释并在必要时显式启用 `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=true`。
 

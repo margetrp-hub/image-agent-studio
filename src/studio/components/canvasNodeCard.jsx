@@ -67,24 +67,55 @@ function CanvasNodePlaceholder({ node }) {
   </div>;
 }
 
-export function CanvasNodeCard(props) {
-  const latestProps = useRef(props);
-  useLayoutEffect(() => { latestProps.current = props; });
+export function CanvasNodeCard({
+  nodeState,
+  viewState,
+  editorState,
+  cardActions,
+  t
+}) {
+  const {
+    node,
+    outputFormat,
+    currentDownloadMeta,
+    selectedCanvasNodeId,
+    childNodeIds,
+    parentNodeIds,
+    linkedNodeIds,
+    canvasLinkDraft
+  } = nodeState;
+  const {
+    visibleCanvasNodeIds,
+    canvasZoom = 1,
+    canvasPerformanceMode
+  } = viewState;
+  const {
+    canvasEditorNodeId,
+    canvasEditorPrompt,
+    canvasEditorMode,
+    status,
+    generationActionClass,
+    generationActionDisabled,
+    generationActionLabel,
+    imageAspectOptions
+  } = editorState;
+
+  const latestBundle = useRef({ node, currentDownloadMeta, cardActions });
+  useLayoutEffect(() => { latestBundle.current = { node, currentDownloadMeta, cardActions }; });
   const actions = useMemo(() => Object.fromEntries(CARD_ACTIONS.map((name) => [name, (...args) => {
-    const current = latestProps.current;
+    const current = latestBundle.current;
     if (name === 'onShare') args[2] ||= current.node.downloadMeta || current.currentDownloadMeta;
-    return current[name]?.(...args);
+    return current.cardActions?.[name]?.(...args);
   }])), []);
-  const { node, canvasZoom = 1 } = props;
-  const selected = props.selectedCanvasNodeId === node.id;
-  const editing = props.canvasEditorNodeId === node.id;
-  const downloadMeta = node.downloadMeta || props.currentDownloadMeta;
+  const selected = selectedCanvasNodeId === node.id;
+  const editing = canvasEditorNodeId === node.id;
+  const downloadMeta = node.downloadMeta || currentDownloadMeta;
   const nodeDownloadName = useMemo(() => buildStudioDownloadFilename({
     ...(downloadMeta || {}),
     mode: node.kind === 'video' ? 'video' : 'image',
     index: Math.max(0, (node.canvasIndex || 1) - 1),
-    extension: node.kind === 'video' ? resultVideoExtension(node.url) : resultExtension(node.url, props.outputFormat)
-  }), [downloadMeta, node.kind, node.canvasIndex, node.url, props.outputFormat]);
+    extension: node.kind === 'video' ? resultVideoExtension(node.url) : resultExtension(node.url, outputFormat)
+  }), [downloadMeta, node.kind, node.canvasIndex, node.url, outputFormat]);
 
   // Project global selection/visibility sets into scalars. Unrelated camera,
   // editor and progress changes can then skip the expensive card subtree.
@@ -94,25 +125,25 @@ export function CanvasNodeCard(props) {
     node={node}
     nodeUiScale={nodeUiScale}
     nodeDownloadName={nodeDownloadName}
-    nodeIsVirtualized={props.canvasPerformanceMode && !props.visibleCanvasNodeIds.has(node.id)}
+    nodeIsVirtualized={canvasPerformanceMode && !visibleCanvasNodeIds.has(node.id)}
     mediaIsPlaceholder={canvasZoom < 0.2 && !selected && !editing}
     selected={selected}
-    child={props.childNodeIds.has(node.id)}
-    parent={props.parentNodeIds.has(node.id)}
-    linked={props.linkedNodeIds.has(node.id)}
-    linkingSource={props.canvasLinkDraft?.fromId === node.id}
-    showNextHint={props.selectedCanvasNodeId === node.id && !props.childNodeIds.size}
+    child={childNodeIds.has(node.id)}
+    parent={parentNodeIds.has(node.id)}
+    linked={linkedNodeIds.has(node.id)}
+    linkingSource={canvasLinkDraft?.fromId === node.id}
+    showNextHint={selectedCanvasNodeId === node.id && !childNodeIds.size}
     editing={editing}
-    canvasEditorPrompt={editing ? props.canvasEditorPrompt : ''}
-    canvasEditorMode={editing ? props.canvasEditorMode : ''}
-    status={editing ? props.status : ''}
-    generationActionClass={editing ? props.generationActionClass : ''}
-    generationActionDisabled={editing ? props.generationActionDisabled : false}
-    generationActionLabel={editing ? props.generationActionLabel : ''}
-    imageAspectOptions={editing ? props.imageAspectOptions || EMPTY_OPTIONS : EMPTY_OPTIONS}
-    onShare={props.onShare ? actions.onShare : undefined}
-    onReroll={props.onReroll ? actions.onReroll : undefined}
-    t={props.t}
+    canvasEditorPrompt={editing ? canvasEditorPrompt : ''}
+    canvasEditorMode={editing ? canvasEditorMode : ''}
+    status={editing ? status : ''}
+    generationActionClass={editing ? generationActionClass : ''}
+    generationActionDisabled={editing ? generationActionDisabled : false}
+    generationActionLabel={editing ? generationActionLabel : ''}
+    imageAspectOptions={editing ? imageAspectOptions || EMPTY_OPTIONS : EMPTY_OPTIONS}
+    onShare={cardActions?.onShare ? actions.onShare : undefined}
+    onReroll={cardActions?.onReroll ? actions.onReroll : undefined}
+    t={t}
   />;
 }
 

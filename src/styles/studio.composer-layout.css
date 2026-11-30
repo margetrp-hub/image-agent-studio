@@ -154,59 +154,59 @@
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noLiveStatus.hasThread,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noLiveStatus.noReferences,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noLiveStatus.hasReferences {
-    grid-template-rows: 36px minmax(0, 1fr) 94px 38px !important;
+    grid-template-rows: 36px minmax(0, 1fr) 94px 38px;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus {
-    height: 82px !important;
-    min-height: 82px !important;
-    max-height: 82px !important;
+    height: 82px;
+    min-height: 82px;
+    max-height: 82px;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerThread {
-    min-width: 0 !important;
-    padding-right: 1px !important;
+    min-width: 0;
+    padding-right: 1px;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerMessage,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion.composerMessage {
-    width: 100% !important;
-    max-width: 100% !important;
-    grid-template-columns: 24px minmax(0, 1fr) !important;
-    gap: 7px !important;
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 7px;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
-    max-height: 92px !important;
+    max-height: 92px;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText p {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 0 !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText span,
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionPlain {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow {
-    min-height: 94px !important;
-    max-height: 94px !important;
+    min-height: 94px;
+    max-height: 94px;
   }
 
   .bottomComposerReopenDock {
-    left: 11px !important;
-    right: auto !important;
-    bottom: 12px !important;
-    width: calc(100vw - 80px) !important;
-    min-height: 50px !important;
-    padding: 7px 12px 7px 8px !important;
-    grid-template-columns: 36px minmax(0, 1fr) !important;
-    transform: none !important;
+    left: 11px;
+    right: auto;
+    bottom: 12px;
+    width: calc(100vw - 80px);
+    min-height: 50px;
+    padding: 7px 12px 7px 8px;
+    grid-template-columns: 36px minmax(0, 1fr);
+    transform: none;
   }
 
   .bottomComposerReopenDock:hover {
@@ -214,9 +214,9 @@
   }
 
   .bottomComposerReopenIcon {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    border-radius: 13px !important;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 13px;
   }
 }

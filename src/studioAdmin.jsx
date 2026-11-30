@@ -9,6 +9,8 @@ import { UsersPage } from './admin/UsersPage.jsx';
 import { CodesPage } from './admin/CodesPage.jsx';
 import { SystemPage } from './admin/SystemPage.jsx';
 import { getErrorMessage } from './admin/adminShared.js';
+import '../packages/theme/web.css';
+import './styles/studio.foundation.css';
 import './styles/studio.admin.css';
 
 const ProvidersPage = lazy(() => import('./admin/ProvidersPage.jsx').then((module) => ({ default: module.ProvidersPage || module.default })));

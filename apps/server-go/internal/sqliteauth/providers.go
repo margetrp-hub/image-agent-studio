@@ -120,7 +120,7 @@ func DecryptSecret(key []byte, ciphertextB64, ivB64, tagB64, ownerID, connection
 func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnection, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	rows, err := s.db.Query(`
+	rows, err := s.reader().Query(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
 		FROM studio_provider_connections
@@ -145,7 +145,7 @@ func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnecti
 func (s *Store) GetProviderConnection(userID, connectionID string) (*PublicProviderConnection, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	row := s.db.QueryRow(`
+	row := s.reader().QueryRow(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
 		FROM studio_provider_connections
@@ -167,7 +167,7 @@ func (s *Store) GetProviderConnectionRuntime(userID, connectionID string) (Provi
 	}
 	s.mu.RLock()
 	var id, pType, cipherText, iv, tag string
-	err := s.db.QueryRow(`
+	err := s.reader().QueryRow(`
 		SELECT id, provider_type, secret_ciphertext, secret_iv, secret_tag
 		FROM studio_provider_connections
 		WHERE user_id = ? AND id = ? AND active = 1

@@ -1,18 +1,18 @@
 /* ImageForge-inspired finishing pass: compact darkroom feedback without changing routing. */
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer {
-  border-color: color-mix(in srgb, var(--studio-border) 72%, transparent) !important;
+  border-color: color-mix(in srgb, var(--studio-border) 72%, transparent);
   background:
     linear-gradient(180deg, color-mix(in srgb, #ffffff 92%, transparent), color-mix(in srgb, var(--studio-surface-strong) 92%, transparent)),
-    var(--studio-surface-strong) !important;
+    var(--studio-surface-strong);
   box-shadow:
     0 24px 70px rgba(15, 23, 42, 0.16),
-    0 1px 0 color-mix(in srgb, #fff 78%, transparent) inset !important;
+    0 1px 0 color-mix(in srgb, #fff 78%, transparent) inset;
   transition:
     width 220ms cubic-bezier(0.22, 1, 0.36, 1),
     height 220ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms ease,
-    border-color 180ms ease !important;
+    border-color 180ms ease;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) {
@@ -28,35 +28,35 @@
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasReferences {
-  bottom: 22px !important;
-  width: min(760px, calc(100% - 96px)) !important;
-  min-width: min(520px, calc(100% - 96px)) !important;
-  height: 84px !important;
-  min-height: 84px !important;
-  max-height: 84px !important;
-  padding: 9px 12px !important;
-  grid-template-rows: 22px 46px !important;
-  gap: 6px !important;
-  overflow: hidden !important;
-  border-radius: 18px !important;
+  bottom: 22px;
+  width: min(760px, calc(100% - 96px));
+  min-width: min(520px, calc(100% - 96px));
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding: 9px 12px;
+  grid-template-rows: 22px 46px;
+  gap: 6px;
+  overflow: hidden;
+  border-radius: 18px;
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded,
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread,
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread,
 .studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.isFolded.hasReferences {
-  left: calc((100% - var(--reference-sidebar-width)) / 2) !important;
-  width: min(680px, calc(100% - var(--reference-sidebar-width) - 48px)) !important;
-  min-width: 0 !important;
-  max-width: calc(100% - var(--reference-sidebar-width) - 48px) !important;
-  transform: translateX(-50%) !important;
+  left: calc((100% - var(--reference-sidebar-width)) / 2);
+  width: min(680px, calc(100% - var(--reference-sidebar-width) - 48px));
+  min-width: 0;
+  max-width: calc(100% - var(--reference-sidebar-width) - 48px);
+  transform: translateX(-50%);
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelHead {
-  height: 22px !important;
-  min-height: 22px !important;
-  max-height: 22px !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerThread,
@@ -67,7 +67,7 @@
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerSessionIdentity {
-  grid-template-columns: 22px minmax(0, 1fr) !important;
+  grid-template-columns: 22px minmax(0, 1fr);
   gap: 7px;
 }
 

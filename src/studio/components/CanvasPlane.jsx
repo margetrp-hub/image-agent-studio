@@ -80,42 +80,50 @@ export function CanvasPlane({
         {canvasNodes.length ? canvasNodes.map((node) => (
           <CanvasNodeCard
             key={node.id}
-            node={node}
-            outputFormat={outputFormat}
-            currentDownloadMeta={currentDownloadMeta}
-            visibleCanvasNodeIds={visibleCanvasNodeIds}
-            canvasZoom={canvasView.zoom}
-            canvasPerformanceMode={canvasPerformanceMode}
-            selectedCanvasNodeId={selectedCanvasNodeId}
-            childNodeIds={childNodeIds}
-            parentNodeIds={parentNodeIds}
-            linkedNodeIds={linkedNodeIds}
-            canvasLinkDraft={canvasLinkDraft}
-            canvasEditorNodeId={canvasEditorNodeId}
-            canvasEditorPrompt={canvasEditorPrompt}
-            canvasEditorMode={canvasEditorMode}
-            status={status}
-            generationActionClass={generationActionClass}
-            generationActionDisabled={generationActionDisabled}
-            generationActionLabel={generationActionLabel}
+            nodeState={{
+              node,
+              outputFormat,
+              currentDownloadMeta,
+              selectedCanvasNodeId,
+              childNodeIds,
+              parentNodeIds,
+              linkedNodeIds,
+              canvasLinkDraft
+            }}
+            viewState={{
+              visibleCanvasNodeIds,
+              canvasZoom: canvasView.zoom,
+              canvasPerformanceMode
+            }}
+            editorState={{
+              canvasEditorNodeId,
+              canvasEditorPrompt,
+              canvasEditorMode,
+              status,
+              generationActionClass,
+              generationActionDisabled,
+              generationActionLabel,
+              imageAspectOptions
+            }}
+            cardActions={{
+              onStartNodeDrag: startCanvasNodeDrag,
+              onStartNodeResize: startCanvasNodeResize,
+              onFinishCanvasLink: finishCanvasLink,
+              onStartCanvasLink: startCanvasLink,
+              onMediaClick: handleCanvasNodeMediaClick,
+              onOpenEditor: openCanvasEditor,
+              onCloseEditor: closeCanvasEditor,
+              onEditorPromptChange: setCanvasEditorPrompt,
+              onEditorModeChange: changeCanvasEditorMode,
+              onPreview: previewCanvasNode,
+              onShare: handleShareResult,
+              onSetAsReference: setCanvasNodeAsReference,
+              onCopyPrompt: copyCanvasNodePrompt,
+              onDelete: deleteCanvasNode,
+              onGenerateFromEditor: generateFromCanvasEditor,
+              onReroll: rerollCanvasNode
+            }}
             t={t}
-            onStartNodeDrag={startCanvasNodeDrag}
-            onStartNodeResize={startCanvasNodeResize}
-            onFinishCanvasLink={finishCanvasLink}
-            onStartCanvasLink={startCanvasLink}
-            onMediaClick={handleCanvasNodeMediaClick}
-            onOpenEditor={openCanvasEditor}
-            onCloseEditor={closeCanvasEditor}
-            onEditorPromptChange={setCanvasEditorPrompt}
-            onEditorModeChange={changeCanvasEditorMode}
-            onPreview={previewCanvasNode}
-            onShare={handleShareResult}
-            onSetAsReference={setCanvasNodeAsReference}
-            onCopyPrompt={copyCanvasNodePrompt}
-            onDelete={deleteCanvasNode}
-            onGenerateFromEditor={generateFromCanvasEditor}
-            onReroll={rerollCanvasNode}
-            imageAspectOptions={imageAspectOptions}
           />
         )) : primaryVideoResult ? (
           <div className="canvasNode emptyCanvasNode previewFallbackNode">

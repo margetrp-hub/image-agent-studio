@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
+import { buildQuickstartSubprocessArgs, loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
 
 const trackedKeys = ['STUDIO_ENV_FILE', 'STUDIO_PORT', 'STUDIO_GATEWAY_TYPE', 'STUDIO_AUTH_MODE', 'AI_GATEWAY_BASE_URL'];
 
@@ -84,4 +84,14 @@ test('parseOpsCliArgs separates --quickstart flag from positional backup path', 
     quickstartOnly: false,
     positionalArgs: ['backups/snap.json']
   });
+});
+
+test('buildQuickstartSubprocessArgs forwards --quickstart only when quickstart mode is active', () => {
+  assert.deepEqual(buildQuickstartSubprocessArgs('scripts/ops-backup.mjs', true), [
+    'scripts/ops-backup.mjs',
+    '--quickstart'
+  ]);
+  assert.deepEqual(buildQuickstartSubprocessArgs('scripts/ops-self-check.mjs', false), [
+    'scripts/ops-self-check.mjs'
+  ]);
 });

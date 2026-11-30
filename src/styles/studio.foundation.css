@@ -1,4 +1,4 @@
-@import url('../../packages/theme/web.css');
+/* Foundation utility styles paired with packages/theme/web.css tokens loaded by entry modules. */
 
 .iasButton {
   align-items: center;
