@@ -75,7 +75,7 @@ jobs:
       - name: Build and --headless-check verify Windows desktop package
         run: node scripts/package-desktop-go.mjs --windows-only
       - name: Upload verified Windows desktop archive
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-desktop-go-package
           path: |
@@ -177,7 +177,7 @@ jobs:
           fi
       - name: Upload Actions verification artifact on manual dispatch without tag
         if: env.TARGET_TAG == ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: studio-go-binaries-${{ github.sha }}
           path: release/upload/*
