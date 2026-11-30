@@ -66,6 +66,9 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
   const standalone = String(env.VITE_STUDIO_STANDALONE).toLowerCase() === 'true';
   const buildAdminHtml = standalone || String(env.VITE_BUILD_ADMIN_HTML).toLowerCase() === 'true';
+  const allowedDevAuthModes = new Set(['local', 'standalone', 'gateway']);
+  const rawDevAuthMode = standalone ? 'standalone' : String(env.STUDIO_AUTH_MODE || 'local').trim().toLowerCase();
+  const devAuthMode = allowedDevAuthModes.has(rawDevAuthMode) ? rawDevAuthMode : 'local';
   return {
   base: process.env.STUDIO_BASE_PATH || process.env.VITE_BASE_PATH,
   plugins: [
@@ -74,7 +77,7 @@ export default defineConfig(({ mode }) => {
       ? [{
         name: 'studio-dev-local-auth-meta',
         transformIndexHtml(html) {
-          return html.replace('<head>', '<head><meta name="studio-auth-mode" content="local">');
+          return html.replace('<head>', `<head><meta name="studio-auth-mode" content="${devAuthMode}">`);
         }
       }]
       : []),

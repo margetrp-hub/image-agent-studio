@@ -102,7 +102,7 @@ printf "STUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
-After startup, open `http://localhost:8080/studio/admin.html` to create the initial administrator account (or run `npm run auth:create-admin` when developing from source; default request cap is **120 MiB** and per-image limit is **32 MiB**).
+After startup, open `http://localhost:8080/studio/admin.html` to create the initial administrator account (or run `npm run auth:create-admin` when developing from source; default request cap is **120 MiB**, per-image limit is **32 MiB**, and Inspiration raw video share limit is **88 MiB**).
 
 ---
 

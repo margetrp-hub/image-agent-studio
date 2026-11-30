@@ -187,7 +187,7 @@ export function LeftRail({
       <div className="sideChatBlock">
         <div className="sideProjectHead">
           <span className="sideSectionLabel">{t('rail.project', '项目')}</span>
-          <button type="button" onClick={() => onWorkspaceChange('history')}>{t('rail.all', '全部')}</button>
+          <button type="button" onClick={() => { onWorkspaceChange('history'); onCloseMobile?.(); }}>{t('rail.all', '全部')}</button>
         </div>
         {recentProjectItems.length ? (
           <div className="sideProjectList">
@@ -278,7 +278,7 @@ export function LeftRail({
             })}
           </div>
         ) : (
-          <button type="button" className="sideChatCard emptyProjectCard" onClick={onNewSession}>
+          <button type="button" className="sideChatCard emptyProjectCard" onClick={() => { onNewSession(); onCloseMobile?.(); }}>
             <span className="sideChatIcon"><BotMessageSquare size={16} /></span>
             <span>
               <strong>{t('rail.noProject', '还没有项目')}</strong>
@@ -288,7 +288,7 @@ export function LeftRail({
         )}
       </div>
       <div className="railBottomBar">
-          <button type="button" className="railAccountCard" data-action="open-settings" onClick={onOpenSettings}>
+          <button type="button" className="railAccountCard" data-action="open-settings" onClick={() => { onOpenSettings(); onCloseMobile?.(); }}>
           <span className="railAvatar">{String(safeAccountLabel).slice(0, 1).toUpperCase()}</span>
           <span>
             <strong>{safeAccountLabel}</strong>
@@ -297,7 +297,7 @@ export function LeftRail({
           <KeyRound size={15} />
         </button>
         <div className="railPreferenceRow">
-          {accountCredits !== null && accountCredits !== undefined ? <button type="button" className="railThemeButton" onClick={onOpenBilling} aria-label={t('rail.billing', '积分充值')} title={t('rail.billing', '积分充值')}><WalletCards size={16} /></button> : null}
+          {accountCredits !== null && accountCredits !== undefined ? <button type="button" className="railThemeButton" onClick={() => { onOpenBilling(); onCloseMobile?.(); }} aria-label={t('rail.billing', '积分充值')} title={t('rail.billing', '积分充值')}><WalletCards size={16} /></button> : null}
           {onOpenFirstRun ? <button type="button" className="railThemeButton" onClick={() => { onOpenFirstRun(); onCloseMobile?.(); }} aria-label={t('rail.quickSetup', '快速向导')} title={t('rail.quickSetup', '快速向导')}><Rocket size={15} /></button> : null}
           <button
             type="button"

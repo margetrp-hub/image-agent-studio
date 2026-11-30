@@ -2,11 +2,18 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
-import { isIP } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Agent, FormData as UndiciFormData, fetch as undiciFetch } from 'undici';
 import { createServiceConfig } from './studio-service/config.js';
+import {
+  clientIpFromRequest,
+  evaluateCors,
+  hasNonLoopbackOrigin,
+  isLoopbackHostHeader,
+  isLoopbackOrPrivateIp,
+  truncateNodeJobsPreservingProtected
+} from './studio-service/networkSecurity.js';
 import { createGatewayAuth } from './studio-service/gatewayAuth.js';
 import { createCommunityPromptStore, sanitizeCommunityPrompt } from './studio-service/communityPrompts.js';
 import { atomicWriteJson, parseJsonText } from './studio-service/jsonFiles.js';
@@ -389,61 +396,6 @@ function redactProviderValue(value, depth = 0) {
   return value;
 }
 
-function normalizeIpAddress(raw = '') {
-  const trimmed = String(raw || '').trim().toLowerCase();
-  if (!trimmed) return '';
-  if (trimmed.startsWith('[') && trimmed.includes(']')) {
-    return trimmed.slice(1, trimmed.indexOf(']')).split('%')[0];
-  }
-  const clean = trimmed.split('%')[0];
-  return clean.startsWith('::ffff:') ? clean.slice(7) : clean;
-}
-
-function ipv4ToUint32(ip) {
-  const parts = ip.split('.').map(Number);
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
-  return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
-}
-
-function isIpInCidr(ip, cidr) {
-  const [rawNet, rawPrefix] = String(cidr || '').split('/');
-  const netIp = normalizeIpAddress(rawNet);
-  const candidate = normalizeIpAddress(ip);
-  if (!netIp || !candidate) return false;
-  if (rawPrefix === undefined) return candidate === netIp;
-  const prefix = Number(rawPrefix);
-  if (!Number.isInteger(prefix) || prefix < 0) return false;
-  if (isIP(candidate) === 4 && isIP(netIp) === 4 && prefix <= 32) {
-    const mask = prefix === 0 ? 0 : ((0xffffffff << (32 - prefix)) >>> 0);
-    const a = ipv4ToUint32(candidate);
-    const b = ipv4ToUint32(netIp);
-    return a !== null && b !== null && (a & mask) === (b & mask);
-  }
-  return candidate === netIp;
-}
-
-function isTrustedProxyIp(remoteAddress) {
-  const ip = normalizeIpAddress(remoteAddress);
-  if (!ip) return false;
-  if (!TRUSTED_PROXIES.length) return false;
-  return TRUSTED_PROXIES.some((entry) => isIpInCidr(ip, entry));
-}
-
-function isLoopbackOrPrivateIp(remoteAddress) {
-  const ip = normalizeIpAddress(remoteAddress);
-  if (!ip) return false;
-  return /^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[0-1])\.)/.test(ip) || ip === '::1';
-}
-
-function isLoopbackOrigin(origin) {
-  try {
-    const parsed = new URL(String(origin || '').trim());
-    return Boolean(parsed.host && isLoopbackHostHeader(parsed.host));
-  } catch {
-    return false;
-  }
-}
-
 function initLocalWorkspaceToken() {
   if (AUTH_MODE !== 'local') return '';
   if (LOCAL_WORKSPACE_TOKEN) return LOCAL_WORKSPACE_TOKEN;
@@ -474,26 +426,18 @@ function initLocalWorkspaceToken() {
 const EFFECTIVE_LOCAL_WORKSPACE_TOKEN = initLocalWorkspaceToken();
 
 function sendCors(req, res) {
-  const origin = String(req.headers.origin || '').replace(/\/+$/, '');
-  const trustedProxy = isTrustedProxyIp(req.socket?.remoteAddress);
-  const forwardedHost = trustedProxy ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim() : '';
-  const forwardedProto = trustedProxy ? (String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || 'https') : 'https';
-  const host = forwardedHost || String(req.headers.host || '').trim();
-  const sameHostOrigins = new Set();
-  if (host) {
-    sameHostOrigins.add(`https://${host}`);
-    sameHostOrigins.add(`http://${host}`);
-    if (trustedProxy) sameHostOrigins.add(`${forwardedProto}://${host}`);
-  }
-  const sameHostAllowed = sameHostOrigins.has(origin) && (AUTH_MODE !== 'local' || !ALLOWED_ORIGINS.length || isLoopbackOrigin(origin));
-  const allowOrigin = !origin || ALLOWED_ORIGINS.includes(origin) || sameHostAllowed ? origin : '';
+  const { allowOrigin, allowed } = evaluateCors(req, {
+    authMode: AUTH_MODE,
+    allowedOrigins: ALLOWED_ORIGINS,
+    trustedProxies: TRUSTED_PROXIES
+  });
   if (allowOrigin) {
     res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   }
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, New-Api-User, X-Studio-Bootstrap-Token');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  return Boolean(!origin || allowOrigin);
+  return allowed;
 }
 
 function bearerToken(req) {
@@ -503,14 +447,7 @@ function bearerToken(req) {
 }
 
 function clientIp(req) {
-  const remoteAddress = String(req.socket?.remoteAddress || 'unknown').trim();
-  const trustForwarded = isTrustedProxyIp(remoteAddress);
-  const realIp = trustForwarded ? String(req.headers['x-real-ip'] || '').trim() : '';
-  const forwarded = trustForwarded
-    ? String(req.headers['x-forwarded-for'] || '').split(',').map((item) => item.trim()).filter(Boolean).at(-1) || ''
-    : '';
-  const address = realIp || forwarded || remoteAddress;
-  return address.slice(0, 120);
+  return clientIpFromRequest(req, TRUSTED_PROXIES);
 }
 
 function loginRateLimitKey(req, identifier) {
@@ -1006,7 +943,7 @@ async function readJobsUnlocked(auth) {
     if (changed) {
       await writeJobsUnlocked(auth, normalized);
     }
-    return normalized;
+    return truncateNodeJobsPreservingProtected(normalized, JOB_LIMIT, JOB_ACTIVE_STATUSES);
   } catch (error) {
     if (error.code === 'ENOENT') return [];
     throw error;
@@ -1019,7 +956,7 @@ async function readJobs(auth) {
 
 async function writeJobsUnlocked(auth, jobs) {
   await ensureUserDirs(auth);
-  await atomicWriteJson(jobsPath(auth), JOB_LIMIT > 0 ? jobs.slice(0, JOB_LIMIT) : jobs);
+  await atomicWriteJson(jobsPath(auth), truncateNodeJobsPreservingProtected(jobs, JOB_LIMIT, JOB_ACTIVE_STATUSES));
 }
 
 async function writeJobs(auth, jobs) {
@@ -3070,27 +3007,6 @@ async function serveLibraryAsset(req, res, auth, parts) {
     'Content-Length': stat.size
   });
   createReadStream(filePath).pipe(res);
-}
-
-function isLoopbackHostHeader(hostHeader = '') {
-  const raw = String(hostHeader || '').trim().toLowerCase();
-  if (!raw) return false;
-  const hostOnly = raw.startsWith('[')
-    ? raw.slice(1, raw.indexOf(']') > 0 ? raw.indexOf(']') : raw.length)
-    : raw.split(':')[0];
-  return hostOnly === '127.0.0.1' || hostOnly === 'localhost' || hostOnly === '::1';
-}
-
-function hasNonLoopbackOrigin(origins = []) {
-  for (const candidate of origins) {
-    try {
-      const parsed = new URL(String(candidate || '').trim());
-      if (parsed.host && !isLoopbackHostHeader(parsed.host)) return true;
-    } catch {
-      // Ignore malformed origin entries.
-    }
-  }
-  return false;
 }
 
 function bootstrapAdminSecret() {

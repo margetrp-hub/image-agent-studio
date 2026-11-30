@@ -102,7 +102,7 @@ printf "STUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
-启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`；默认单次请求体上限为 **120 MiB**，单张图片上限为 **32 MiB**）。
+启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`；默认单次请求体上限为 **120 MiB**，单张图片上限为 **32 MiB**，灵感分享单视频原始文件上限为 **88 MiB**）。
 
 ---
 

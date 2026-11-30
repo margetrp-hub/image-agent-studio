@@ -47,8 +47,8 @@ Push-Location apps/server-go; go test -count=1 ./...; go vet ./...; Pop-Location
 
 # 2. 快速无头静态与单元测试（无需下载 Chromium，仅需 Node.js）
 npm run help         # 打印完整命令速查表
-npm test             # 运行 65 项前端、架构、安全与运维单元测试（共 25 个测试文件，check:unit 别名）
-npm run check:fast   # 全量构建 + 156 文件 AST 契约 + i18n/CSS/文档/边界 + 65 项单元测试
+npm test             # 运行 68 项前端、架构、安全与运维单元测试（共 26 个测试文件，check:unit 别名）
+npm run check:fast   # 全量构建 + 156 文件 AST 契约 + i18n/CSS/文档/边界 + 68 项单元测试
 npm run check:docker # 校验 Docker Compose 配置与 Nginx 安全响应头
 
 # 3. 完整 Playwright 浏览器回归套件（首次需 `npx playwright install --with-deps chromium`）

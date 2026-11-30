@@ -1,5 +1,7 @@
 # VPS Direct Git Repository Sync Deployment
 
+**English** | [简体中文](./VPS-GIT-SYNC.zh-CN.md)
+
 This guide explains how to deploy and upgrade **Image Agent Studio** on a Linux VPS directly from GitHub (`git pull`, build, systemd restart, backup-first, and health verification), avoiding manual zip uploads.
 
 For single-container pure-Go deployments, see [DOCKER.md](./DOCKER.md). For the Chinese edition, see [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md).

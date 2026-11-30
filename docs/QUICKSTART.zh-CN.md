@@ -57,7 +57,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**）：
+打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**、灵感分享单视频原始文件上限为 **88 MiB**）：
 
 ```text
 http://localhost:8080/studio/
@@ -77,7 +77,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
 $envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
-$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+$lines = @(Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
 [IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```

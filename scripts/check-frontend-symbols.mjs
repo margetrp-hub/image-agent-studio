@@ -175,6 +175,7 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
   const importTargets = new Map();
   const objectBindings = collectObjectBindings(ast);
   const localFactoryReturnTargets = new Map();
+  const contractIssues = [];
 
   for (const stmt of ast.program.body) {
     if (stmt.type === 'ImportDeclaration') {
@@ -251,7 +252,15 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
             && s.declarations.some((d) => d.id?.type === 'Identifier' && d.init?.type === 'CallExpression' && d.init.callee?.name === 'buildDeskPanelProps'));
           const panelVarName = panelCall?.declarations.find((d) => d.init?.type === 'CallExpression')?.id.name;
           const ret = bodyStmts.find((s) => s.type === 'ReturnStatement' && s.argument?.type === 'ObjectExpression');
-          if (ret && panelVarName) {
+          if (!panelVarName || !ret) {
+            contractIssues.push(`${relPath}:${stmt.declaration.loc?.start.line || 0} useDeskViewModels must assign buildDeskPanelProps() and return an object literal`);
+          } else {
+            const hasSpread = ret.argument.properties.some(
+              (p) => p.type === 'SpreadElement' && p.argument?.type === 'Identifier' && p.argument.name === panelVarName
+            );
+            if (!hasSpread) {
+              contractIssues.push(`${relPath}:${ret.loc?.start.line || 0} useDeskViewModels return must spread ...${panelVarName}`);
+            }
             localFactoryReturnTargets.set(fnName, { spreadVar: panelVarName, sourceCallee: 'buildDeskPanelProps' });
             const vmReturnKeys = new Set();
             for (const p of ret.argument.properties) {
@@ -284,7 +293,7 @@ function collectComponentContracts(relPath, ast, exportedComponentProps, exporte
     }
   }
 
-  return { localComponentProps, importTargets, objectBindings, localFactoryReturnTargets };
+  return { localComponentProps, importTargets, objectBindings, localFactoryReturnTargets, issues: contractIssues };
 }
 
 function linkFactorySpreads(parsedFiles, exportedFactoryBundles) {
@@ -471,20 +480,30 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
       }
 
       const derivedSchema = exportedFactoryBundles.get(`${imp.targetRelPath}#derivedContract:${imp.importedName}`);
-      if (derivedSchema && node.arguments?.[0]?.type === 'ObjectExpression') {
-        const derivedProp = node.arguments[0].properties.find((p) => p.type === 'ObjectProperty' && p.key?.type === 'Identifier' && p.key.name === 'derived');
-        if (derivedProp) {
-          const line = derivedProp.loc?.start.line || callLine;
-          const derivedObj = resolveStaticObjectEntry(derivedProp.value, objectBindings);
-          if (!derivedObj) {
-            issues.push(`${relPath}:${line} non-static derived bundle passed to ${node.callee.name}()`);
+      if (derivedSchema) {
+        const topObj = resolveStaticObjectEntry(node.arguments?.[0], objectBindings);
+        if (!topObj) {
+          issues.push(`${relPath}:${callLine} non-static argument passed to ${node.callee.name}()`);
+        } else {
+          if (topObj.node.properties.some((p) => p.type === 'SpreadElement')) {
+            issues.push(`${relPath}:${callLine} unexpected spread passed to ${node.callee.name}()`);
+          }
+          const derivedProp = topObj.node.properties.find((p) => p.type === 'ObjectProperty' && !p.computed && p.key?.type === 'Identifier' && p.key.name === 'derived');
+          if (!derivedProp) {
+            issues.push(`${relPath}:${callLine} missing "derived" bundle passed to ${node.callee.name}()`);
           } else {
-            const providedDerived = derivedObj.keys;
-            for (const key of providedDerived) {
-              if (!derivedSchema.has(key)) issues.push(`${relPath}:${line} unknown key "derived.${key}" passed to ${node.callee.name}()`);
-            }
-            for (const reqKey of derivedSchema) {
-              if (!providedDerived.has(reqKey)) issues.push(`${relPath}:${line} missing key "derived.${reqKey}" passed to ${node.callee.name}()`);
+            const line = derivedProp.loc?.start.line || callLine;
+            const derivedObj = resolveStaticObjectEntry(derivedProp.value, objectBindings);
+            if (!derivedObj) {
+              issues.push(`${relPath}:${line} non-static derived bundle passed to ${node.callee.name}()`);
+            } else {
+              const providedDerived = derivedObj.keys;
+              for (const key of providedDerived) {
+                if (!derivedSchema.has(key)) issues.push(`${relPath}:${line} unknown key "derived.${key}" passed to ${node.callee.name}()`);
+              }
+              for (const reqKey of derivedSchema) {
+                if (!providedDerived.has(reqKey)) issues.push(`${relPath}:${line} missing key "derived.${reqKey}" passed to ${node.callee.name}()`);
+              }
             }
           }
         }
@@ -679,13 +698,16 @@ export function analyzeFrontendSources({ targets, sourceMap = null }) {
     const { ast, issues } = checkFile(relPath, sourceMap);
     allIssues.push(...issues);
     const contractMeta = collectComponentContracts(relPath, ast, exportedComponentProps, exportedFactoryBundles, sourceMap);
+    allIssues.push(...contractMeta.issues);
     parsedFiles.push({ relPath, ast, contractMeta });
   }
 
   linkFactorySpreads(parsedFiles, exportedFactoryBundles);
 
-  const canvasPlaneSchema = exportedFactoryBundles.get('src/studio/components/CanvasPlane.jsx#contract:CanvasPlane');
-  const canvasPlaneProduced = exportedFactoryBundles.get('src/studio/hooks/useDeskPanelProps.js#canvasPlaneProduced:buildDeskPanelProps');
+  const canvasPlaneSchema = exportedFactoryBundles.get('src/studio/components/CanvasPlane.jsx#contract:CanvasPlane')
+    || [...exportedFactoryBundles.entries()].find(([k]) => k.endsWith('#contract:CanvasPlane'))?.[1];
+  const canvasPlaneProduced = exportedFactoryBundles.get('src/studio/hooks/useDeskPanelProps.js#canvasPlaneProduced:buildDeskPanelProps')
+    || [...exportedFactoryBundles.entries()].find(([k]) => k.endsWith('#canvasPlaneProduced:buildDeskPanelProps'))?.[1];
   if (canvasPlaneSchema instanceof Map && canvasPlaneProduced instanceof Map) {
     for (const group of CANVAS_PLANE_GROUPS) {
       const expected = canvasPlaneSchema.get(group) || new Set();

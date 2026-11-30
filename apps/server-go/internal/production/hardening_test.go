@@ -1518,7 +1518,8 @@ func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
 		{"id": "done-1", "status": "completed"},
 		{"id": "done-2", "status": "failed"},
 		{"id": "pending-refund", "status": "canceled", "billing": map[string]any{"refundPending": true}},
-		{"id": "active-1", "status": "running"},
+		{"id": "disp-1", "status": "dispatching"},
+		{"id": "img-1", "status": "image"},
 		{"id": "active-2", "status": "queued"},
 	}
 	if err := store.WriteJobs(userDir, jobs); err != nil {
@@ -1528,8 +1529,20 @@ func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadJobs failed: %v", err)
 	}
-	if len(readBack) != 3 || strField(readBack[0], "id") != "pending-refund" || strField(readBack[1], "id") != "active-1" || strField(readBack[2], "id") != "active-2" {
-		t.Fatalf("expected all 3 protected jobs to survive JobLimit=2 in both WriteJobs and ReadJobs, got %+v", readBack)
+	if len(readBack) != 4 || strField(readBack[0], "id") != "pending-refund" || strField(readBack[1], "id") != "disp-1" || strField(readBack[2], "id") != "img-1" || strField(readBack[3], "id") != "active-2" {
+		t.Fatalf("expected all 4 protected jobs (incl. dispatching & image) to survive JobLimit=2 in WriteJobs, got %+v", readBack)
+	}
+	// Independently verify ReadJobs trims oversized on-disk JSON while preserving protected jobs.
+	rawOversized, _ := json.Marshal(jobs)
+	if err := os.WriteFile(filepath.Join(userDir, "jobs.json"), rawOversized, 0o600); err != nil {
+		t.Fatalf("write oversized jobs.json failed: %v", err)
+	}
+	directRead, err := store.ReadJobs(userDir)
+	if err != nil {
+		t.Fatalf("direct ReadJobs failed: %v", err)
+	}
+	if len(directRead) != 4 || strField(directRead[0], "id") != "pending-refund" || strField(directRead[1], "id") != "disp-1" {
+		t.Fatalf("expected direct ReadJobs on >JobLimit disk file to preserve all 4 protected jobs, got %+v", directRead)
 	}
 	if got, err := store.StoreResultURL(userDir, "rec-private", "http://127.0.0.1:8080/internal.png", 0); err != nil || got != "" {
 		t.Fatalf("expected private StoreResultURL rejected cleanly, got %q err=%v", got, err)

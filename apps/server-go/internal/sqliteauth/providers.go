@@ -405,10 +405,16 @@ func (s *Store) resolveNewAPICredentials(ctx context.Context, apiBase, identifie
 			cookiePairs = append(cookiePairs, pair)
 		}
 	}
-	cookie := strings.Join(cookiePairs, "; ")
-	if cookie == "" {
-		cookie = firstNonEmptyString(loginPayload, "cookie")
+	if len(cookiePairs) == 0 {
+		if fallbackRaw := firstNonEmptyString(loginPayload, "cookie"); fallbackRaw != "" {
+			for _, part := range strings.Split(fallbackRaw, ",") {
+				if pair := strings.TrimSpace(strings.SplitN(part, ";", 2)[0]); pair != "" && strings.Contains(pair, "=") {
+					cookiePairs = append(cookiePairs, pair)
+				}
+			}
+		}
 	}
+	cookie := strings.Join(cookiePairs, "; ")
 	if cookie == "" {
 		return "", "", "", newAuthError("EXTERNAL_SESSION_MISSING", "The NewAPI login did not return a session cookie.", http.StatusBadGateway)
 	}

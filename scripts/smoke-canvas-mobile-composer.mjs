@@ -244,6 +244,16 @@ try {
     await enPage.locator('.templateRail.mobileOpen[role="dialog"][aria-modal="true"]').waitFor();
     await enPage.keyboard.press('Escape');
     assert.equal(await enPage.locator('.templateRail.mobileOpen').count(), 0, 'Escape must close mobile navigation drawer.');
+    await enPage.keyboard.press('Control+k');
+    await enPage.locator('.commandPaletteDialog[role="dialog"]').waitFor();
+    await enPage.locator('.commandPaletteClose').focus();
+    await enPage.keyboard.press('Tab');
+    const trappedTarget = await enPage.evaluate(() => ({
+      role: document.activeElement?.getAttribute('role') || '',
+      className: document.activeElement?.className || ''
+    }));
+    assert.equal(trappedTarget.role, 'combobox', `Tab from CommandPalette close button must wrap to combobox input without escaping or hitting options. ${JSON.stringify(trappedTarget)}`);
+    await enPage.keyboard.press('Escape');
     assert.deepEqual(enErrors, []);
     await enPage.close();
   }

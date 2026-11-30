@@ -34,7 +34,9 @@ const sections = [
       ['npm run ops:restore -- <file>', 'Restore JSON backup cleanly to /studio-api/backup/restore'],
       ['npm run ops:restore:quickstart -- <file>', 'Restore quickstart Compose deployment (--quickstart)'],
       ['npm run ops:self-check', 'Check /studio/ & /studio-api/health HTTP availability'],
-      ['npm run ops:upgrade', 'Backup, pull upstream base images, rebuild & verify deployment']
+      ['npm run ops:self-check:quickstart', 'Check quickstart Compose deployment health (--quickstart)'],
+      ['npm run ops:upgrade', 'Backup, pull upstream base images, rebuild & verify deployment'],
+      ['npm run ops:upgrade:quickstart', 'Backup, pull, rebuild & verify quickstart deployment']
     ]
   }
 ];

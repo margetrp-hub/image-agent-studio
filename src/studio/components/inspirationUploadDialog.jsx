@@ -88,6 +88,8 @@ export function InspirationUploadDialog({ open, initialValue = null, onClose, on
     } catch (failure) {
       setError(/PROMPT_TOO_LONG/.test(failure?.message || '')
         ? t('prompt.tooLong', '提示词超过 100,000 字符，请缩短后重试；原文未被截断。')
+        : /SHARE_ASSET_SIZE_INVALID|BODY_TOO_LARGE/i.test(failure?.message || '')
+        ? t('gallery.shareAssetTooLarge', '分享媒体文件过大（单张图片上限 32 MiB，视频上限 88 MiB），请压缩后重试。')
         : /SHARE_ASSET|fetch/i.test(failure?.message || '')
         ? t('gallery.shareImageUnavailable', '无法保存原图。请先下载原图并重新上传，避免分享后图片失效。')
         : failure?.message || t('gallery.shareFailed', '分享失败，请重试'));

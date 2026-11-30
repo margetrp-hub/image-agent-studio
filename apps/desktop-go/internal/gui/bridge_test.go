@@ -233,6 +233,10 @@ func TestHostBridgeDynamicRemoteOriginSyncAfterLocalSwitch(t *testing.T) {
 	if !strings.Contains(trustedRes, `"trusted":true`) {
 		t.Fatalf("expected switched remote origin to be trusted dynamically, got %s", trustedRes)
 	}
+	defaultPortRes := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://studio.example.com:443"}`)
+	if !strings.Contains(defaultPortRes, `"trusted":true`) {
+		t.Fatalf("expected explicit :443 remote origin normalized cleanly, got %s", defaultPortRes)
+	}
 	evilRes := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://evil.example.com"}`)
 	if !strings.Contains(evilRes, `"trusted":false`) {
 		t.Fatalf("expected foreign origin rejected, got %s", evilRes)

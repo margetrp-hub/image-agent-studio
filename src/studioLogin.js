@@ -293,6 +293,23 @@ async function submitResetPassword() {
   await client.resetPassword({ identifier, token, password });
 }
 
+const rawInitialHash = typeof window !== 'undefined' ? String(window.location.hash || '') : '';
+const hadWorkspaceTokenHash = rawInitialHash.includes('workspace_token=');
+if (hadWorkspaceTokenHash && typeof window !== 'undefined') {
+  if (!STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY) {
+    studioWorkspaceToken();
+  } else {
+    try {
+      const hashParams = new URLSearchParams(rawInitialHash.replace(/^#/, ''));
+      hashParams.delete('workspace_token');
+      const nextHash = hashParams.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`);
+    } catch {
+      // Ignore history API restrictions cleanly.
+    }
+  }
+}
+
 if (STUDIO_GATEWAY_PROXY) {
   const { mountGatewayLogin } = await import('./studio/auth/gatewayLogin.js');
   await mountGatewayLogin({ redirect });
@@ -309,8 +326,6 @@ if (STUDIO_GATEWAY_PROXY) {
   if (externalLogin && !(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
     window.location.replace(targetLoginUrl);
   } else {
-    const hadWorkspaceTokenHash = String(window.location.hash || '').includes('workspace_token=');
-    studioWorkspaceToken();
     const historyClient = new StudioHistoryClient({ session: null });
     const reasonParam = new URLSearchParams(window.location.search).get('reason');
     let workspaceTokenLocked = reasonParam === 'workspace_token';
@@ -318,6 +333,9 @@ if (STUDIO_GATEWAY_PROXY) {
       try {
         await historyClient.listRecords({ limit: 1 });
         workspaceTokenLocked = false;
+        if (hadWorkspaceTokenHash) {
+          openStudio();
+        }
       } catch (probeError) {
         if (probeError?.status === 401) workspaceTokenLocked = true;
       }

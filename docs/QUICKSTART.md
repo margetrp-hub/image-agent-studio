@@ -60,7 +60,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-> If port `8080` is occupied by `image-agent-studio`, run `docker stop image-agent-studio` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`) and **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`).
+> If port `8080` is occupied by `image-agent-studio`, run `docker stop image-agent-studio` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`), **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`), and **88 MiB** raw video file for Inspiration sharing.
 
 Open in your browser (`http://localhost:8080/studio/`, or `/studio/admin.html` for initial `standalone` admin setup):
 
@@ -82,7 +82,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
 $envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
-$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+$lines = @(Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
 [IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```

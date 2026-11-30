@@ -143,7 +143,7 @@ export async function prepareShareImage(url) {
   if (!response.ok) throw new Error('SHARE_ASSET_REQUIRES_UPLOAD');
   const mime = (response.headers.get('content-type') || '').split(';')[0].toLowerCase();
   if (!/^(?:image\/(?:png|jpeg|webp)|video\/(?:mp4|webm))$/.test(mime)) throw new Error('SHARE_ASSET_REQUIRES_UPLOAD');
-  const limit = mime.startsWith('video/') ? 120 * 1024 * 1024 : 32 * 1024 * 1024;
+  const limit = mime.startsWith('video/') ? 88 * 1024 * 1024 : 32 * 1024 * 1024;
   if (Number(response.headers.get('content-length')) > limit) throw new Error('SHARE_ASSET_SIZE_INVALID');
   const reader = response.body.getReader();
   const chunks = [];

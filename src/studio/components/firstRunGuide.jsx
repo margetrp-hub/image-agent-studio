@@ -4,6 +4,7 @@ import '../../styles/studio.first-run.css';
 
 import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
+import { FOCUSABLE_SELECTOR, trapTabKey } from '../util/focusTrap.js';
 import { FirstRunPlatformChoice } from './firstRunPlatformChoice.jsx';
 
 function providerDefaults(providerId) {
@@ -63,8 +64,7 @@ export function FirstRunGuide({
     if (!open) return undefined;
     const previousActive = document.activeElement;
     const dialogEl = dialogRef.current;
-    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusables = dialogEl ? Array.from(dialogEl.querySelectorAll(focusableSelector)) : [];
+    const focusables = dialogEl ? Array.from(dialogEl.querySelectorAll(FOCUSABLE_SELECTOR)) : [];
     (focusables[0] || dialogEl)?.focus?.();
     return () => {
       if (previousActive && typeof previousActive.focus === 'function') {
@@ -75,36 +75,13 @@ export function FirstRunGuide({
 
   useEffect(() => {
     if (!open) return undefined;
-    const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const onKeyDown = (event) => {
       if (event.key === 'Escape' && !busy) {
         event.preventDefault();
         onClose?.();
         return;
       }
-      if (event.key === 'Tab') {
-        const dialogEl = dialogRef.current;
-        if (!dialogEl) return;
-        const focusables = Array.from(dialogEl.querySelectorAll(focusableSelector))
-          .filter((el) => !el.disabled && el.getAttribute('aria-hidden') !== 'true');
-        if (!focusables.length) {
-          event.preventDefault();
-          dialogEl.focus?.();
-          return;
-        }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!dialogEl.contains(document.activeElement)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogEl)) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
+      trapTabKey(dialogRef.current, event);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

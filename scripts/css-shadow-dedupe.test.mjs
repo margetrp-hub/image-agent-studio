@@ -27,7 +27,8 @@ test('dedupeCssShadows merges contiguous identical @media blocks and keeps anony
     @layer { .z { color: red; } }
     @layer { .z { color: blue; } }
     .hero { font-size: clamp(16px, 2vw, 24px); height: 100vh; height: 100dvh; }
-    .hero { height: 90vh; }
+    .overridden { height: 100vh; }
+    .overridden { height: 90vh; }
   `;
   const root = postcss.parse(input);
   dedupeCssShadows(root);
@@ -36,4 +37,7 @@ test('dedupeCssShadows merges contiguous identical @media blocks and keeps anony
   assert.equal((out.match(/@media \(max-width:\s*600px\)/g) || []).length, 1);
   assert.equal((out.match(/@layer\s*\{/g) || []).length, 2);
   assert.match(out, /clamp\(16px,\s*2vw,\s*24px\)/);
+  assert.match(out, /\.hero\s*\{[^}]*height:\s*100vh;\s*height:\s*100dvh;/);
+  assert.match(out, /\.overridden\s*\{\s*height:\s*90vh;\s*\}/);
+  assert.doesNotMatch(out, /\.overridden\s*\{[^}]*100vh/);
 });

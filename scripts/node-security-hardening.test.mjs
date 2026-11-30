@@ -8,6 +8,13 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { stripSetCookieAttributes } from './studio-service/standaloneProviderConnections.js';
+import {
+  clientIpFromRequest,
+  evaluateCors,
+  isIpInCidr,
+  isLoopbackOrPrivateIp,
+  truncateNodeJobsPreservingProtected
+} from './studio-service/networkSecurity.js';
 
 async function freePort() {
   const srv = net.createServer();
@@ -68,8 +75,13 @@ test('Node local 0.0.0.0 service enforces loopback/Host guard, strict CORS, and 
 
   try {
     await waitForHealth(`http://127.0.0.1:${port}`);
-    const persistedToken = (await fs.readFile(path.join(dataDir, '.local-workspace-token'), 'utf8')).trim();
+    const tokenFilePath = path.join(dataDir, '.local-workspace-token');
+    const persistedToken = (await fs.readFile(tokenFilePath, 'utf8')).trim();
     assert.match(persistedToken, /^[0-9a-f]{64}$/);
+    if (process.platform !== 'win32') {
+      const st = await fs.stat(tokenFilePath);
+      assert.equal(st.mode & 0o777, 0o600);
+    }
 
     const unauthRes = await fetch(`http://127.0.0.1:${port}/studio-api/history?limit=1`, {
       headers: { Authorization: 'Bearer wrong-token' }
@@ -141,4 +153,57 @@ test('Node zero-config 0.0.0.0 local container allows loopback Host and blocks n
     child.kill('SIGTERM');
     await fs.rm(dataDir, { recursive: true, force: true }).catch(() => {});
   }
+});
+
+test('Node security helpers enforce IPv6 CIDR, right-to-left XFF, scheme-strict CORS, and active/refund job retention', () => {
+  assert.equal(isIpInCidr('2001:db8::abcd', '2001:db8::/32'), true);
+  assert.equal(isIpInCidr('2001:db9::1', '2001:db8::/32'), false);
+  assert.equal(isLoopbackOrPrivateIp('fc00::1234'), true);
+  assert.equal(isLoopbackOrPrivateIp('fd12:3456::1'), true);
+  assert.equal(isLoopbackOrPrivateIp('fe80::1'), true);
+
+  // Right-to-left XFF walks past trusted hops and rejects invalid non-IP headers.
+  assert.equal(
+    clientIpFromRequest({
+      socket: { remoteAddress: '10.0.0.5' },
+      headers: { 'x-forwarded-for': 'not-an-ip, 203.0.113.9, 10.0.0.2' }
+    }, ['10.0.0.0/8']),
+    '203.0.113.9'
+  );
+  assert.equal(
+    clientIpFromRequest({
+      socket: { remoteAddress: '10.0.0.5' },
+      headers: { 'x-forwarded-for': 'garbage-value', 'x-real-ip': 'not-an-ip' }
+    }, ['10.0.0.0/8']),
+    '10.0.0.5'
+  );
+
+  // Scheme-strict CORS prevents plaintext http:// Origin from matching an https:// terminated request.
+  const crossScheme = evaluateCors({
+    socket: { remoteAddress: '10.0.0.5' },
+    headers: {
+      origin: 'http://studio.example.com',
+      host: 'studio.example.com',
+      'x-forwarded-proto': 'https'
+    }
+  }, { authMode: 'standalone', allowedOrigins: [], trustedProxies: ['10.0.0.0/8'] });
+  assert.equal(crossScheme.allowed, false);
+
+  const sameScheme = evaluateCors({
+    socket: { remoteAddress: '10.0.0.5' },
+    headers: {
+      origin: 'https://studio.example.com',
+      host: 'studio.example.com',
+      'x-forwarded-proto': 'https'
+    }
+  }, { authMode: 'standalone', allowedOrigins: [], trustedProxies: ['10.0.0.0/8'] });
+  assert.equal(sameScheme.allowed, true);
+
+  const retained = truncateNodeJobsPreservingProtected([
+    { id: 'done-1', status: 'completed' },
+    { id: 'done-2', status: 'failed' },
+    { id: 'disp-1', status: 'dispatching' },
+    { id: 'refund-1', status: 'canceled', billing: { refundPending: true } }
+  ], 1, new Set(['queued', 'dispatching', 'gateway', 'upstream', 'image', 'video', 'saving']));
+  assert.deepEqual(retained.map((j) => j.id), ['disp-1', 'refund-1']);
 });

@@ -37,7 +37,7 @@ docker run -d --name image-agent-studio-standalone `
 
 - **默认访问地址**：`http://localhost:8080/studio/`（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 可直接在页面完成首次管理员创建；内置 CLI 创建命令——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`，**PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。
 - **默认认证模式**：`STUDIO_AUTH_MODE=local`（本机回环容器开箱零配置直通；当 `STUDIO_ALLOWED_ORIGINS` 含非回环源时自动生成并持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看；**公网/局域网暴露安全提醒**：请勿在公网或不可信局域网下裸绑无令牌 `local` 端口，务必经反向代理传入非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN` / `STUDIO_BOOTSTRAP_TOKEN`）。
-- **上传与图片大小上限**：默认请求体上限 **120 MiB**（`STUDIO_MAX_BODY_BYTES=125829120` / Nginx `120m`）、单张图片上限 **32 MiB**（`STUDIO_MAX_IMAGE_BYTES=33554432`）。
+- **上传与图片大小上限**：默认单次请求体上限 **120 MiB**（`STUDIO_MAX_BODY_BYTES=125829120` / Nginx `120m`）、单张图片上限 **32 MiB**（`STUDIO_MAX_IMAGE_BYTES=33554432`）、灵感分享单视频原始文件上限 **88 MiB**（已预留 Base64 JSON 编码开销）。
 - **持久化存储**：挂载命名 Docker Volume `studio-go-data`（`local`）或 `studio-standalone-data`（`standalone`）至容器内 `/data`。
 - **内置运行时加固**：非 root 用户 `studio`（UID 1000）、`read_only: true` 根文件系统 + `/tmp` `tmpfs`、`no-new-privileges:true`、`cap_drop: [ALL]`、`mem_limit`/`pids_limit` 资源约束，内置 `/usr/local/bin/studio-server -healthcheck` 自探活。
 - **回环绑定**：默认绑定 `127.0.0.1:${STUDIO_PORT:-8080}`（可通过 `.env` 或环境中 `STUDIO_BIND_HOST=0.0.0.0` 对反代或局域网开放）。
@@ -56,7 +56,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
 $envFile = Join-Path $PWD 'deploy/quickstart/.env.quickstart'; $srcFile = if (Test-Path $envFile) { $envFile } else { Join-Path $PWD 'deploy/quickstart/.env.quickstart.example' }
-$lines = (Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
+$lines = @(Get-Content -Encoding UTF8 $srcFile | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey")
 [IO.File]::WriteAllLines($envFile, $lines, [Text.UTF8Encoding]::new($false))
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```

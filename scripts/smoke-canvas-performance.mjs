@@ -43,8 +43,9 @@ function canvasNodes({ protectedAssets = false } = {}) {
   });
 }
 
-async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }) {
-  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1440, height: 980 } });
+async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false, lang = 'zh-CN' }) {
+  const isEn = lang === 'en';
+  const page = await browser.newPage({ locale: isEn ? 'en-US' : 'zh-CN', viewport: { width: 1440, height: 980 } });
   const assetRequests = [];
   if (protectedAssets) {
     await page.route('**/studio-api/history/**/assets/0.png', async (route) => {
@@ -58,7 +59,8 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
   }
 
   try {
-    await page.addInitScript(({ nodes, protectedAssets: hasProtectedAssets, currentSessionKey: storageKey }) => {
+    await page.addInitScript(({ nodes, protectedAssets: hasProtectedAssets, currentSessionKey: storageKey, lang: targetLang }) => {
+      localStorage.setItem('image-sub2api-studio-language', targetLang);
       localStorage.removeItem('auth_token');
       localStorage.removeItem('auth_user');
       const session = {
@@ -77,14 +79,14 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
       };
       localStorage.setItem(storageKey, JSON.stringify(session));
       localStorage.setItem(`${storageKey}:${session.sessionId}`, JSON.stringify(session));
-    }, { nodes: canvasNodes({ protectedAssets }), protectedAssets, currentSessionKey });
+    }, { nodes: canvasNodes({ protectedAssets }), protectedAssets, currentSessionKey, lang });
 
     await page.goto(new URL('studio.html', baseUrl).toString(), { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /无限画布/ }).click();
-    await page.locator('.workflowViewSwitch').getByRole('button', { name: '画布' }).click();
+    await page.locator('.workflowModeSwitch button').nth(1).click();
+    await page.locator('.workflowViewSwitch button').nth(1).click();
     await page.waitForSelector('.workPreview.performanceMode', { timeout: 8000 });
     await page.waitForTimeout(800);
-    if (!protectedAssets) {
+    if (!protectedAssets && !isEn) {
       await page.screenshot({ path: screenshotPath, fullPage: true });
     }
 
@@ -108,7 +110,9 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
       };
     }, TOTAL_NODES);
 
-    await page.getByRole('button', { name: '显示全部图片', exact: true }).click();
+    const fitLabel = isEn ? 'Fit all images' : '显示全部图片';
+    const collapseLabel = isEn ? 'Collapse creation context' : '收起创作上下文';
+    await page.getByRole('button', { name: fitLabel, exact: true }).click();
     await page.waitForFunction(() => {
       const viewport = document.querySelector('.infiniteCanvas')?.getBoundingClientRect();
       const composer = document.querySelector('.bottomComposerBar')?.getBoundingClientRect();
@@ -140,11 +144,11 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
     });
     assert(fit.allInView && fit.toolbarVisible, 'Fit-all must frame every node above the composer with accessible tools.', fit);
     assert(fit.decorativeLayers === 0, 'Hidden decorative edge layers should not be mounted.', fit);
-    if (!protectedAssets) await page.screenshot({ path: `${screenshotDir}/canvas-fit-all.png`, fullPage: true });
+    if (!protectedAssets && !isEn) await page.screenshot({ path: `${screenshotDir}/canvas-fit-all.png`, fullPage: true });
     if (!protectedAssets) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.getByRole('button', { name: '收起创作上下文', exact: true }).click();
-      await page.getByRole('button', { name: '显示全部图片', exact: true }).click();
+      await page.getByRole('button', { name: collapseLabel, exact: true }).click();
+      await page.getByRole('button', { name: fitLabel, exact: true }).click();
       const mobileTools = await page.locator('.canvasViewToolbar').boundingBox();
       const mobileLayout = await page.evaluate(() => ({
         scroll: [scrollX, scrollY],
@@ -155,7 +159,7 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
           return { selector, rect: el.getBoundingClientRect().toJSON(), scroll: [el.scrollLeft, el.scrollTop], position: style.position, inset: style.inset, grid: style.gridTemplateColumns, transform: style.transform };
         })
       }));
-      await page.screenshot({ path: `${screenshotDir}/canvas-fit-mobile.png`, fullPage: true });
+      if (!isEn) await page.screenshot({ path: `${screenshotDir}/canvas-fit-mobile.png`, fullPage: true });
       assert(mobileTools.x >= 0 && mobileTools.x + mobileTools.width <= 390 && mobileTools.y + mobileTools.height <= 844, 'Canvas tools must remain reachable on mobile.', { mobileTools, mobileLayout });
       assert(mobileLayout.regions.find(({ selector }) => selector === '.infiniteCanvas').scroll.every((value) => value === 0), 'Canvas focus must not scroll the fixed controls with the plane.', mobileLayout);
     }
@@ -195,16 +199,19 @@ try {
   assert(baseUrl, 'Vite smoke server did not expose a local URL.');
 
   browser = await chromium.launch({ headless: true });
-  const result = await runCanvasPerformanceScenario({ baseUrl });
+  const result = await runCanvasPerformanceScenario({ baseUrl, lang: 'zh-CN' });
+  const englishResult = await runCanvasPerformanceScenario({ baseUrl, lang: 'en' });
   const protectedResult = await runCanvasPerformanceScenario({ baseUrl, protectedAssets: true });
 
-  assert(result.totalNodes === TOTAL_NODES, `Expected ${TOTAL_NODES} canvas nodes, got ${result.totalNodes}.`, result);
-  assert(result.performanceMode, 'Large canvas did not enter performance mode.', result);
-  assert(result.virtualizedNodes >= 20, 'Large canvas did not virtualize enough offscreen nodes.', result);
-  assert(result.placeholders === result.virtualizedNodes, 'Virtualized canvas nodes must render placeholders.', result);
-  assert(result.virtualizedImages === 0, 'Virtualized canvas nodes should not render real images.', result);
-  assert(result.realImages < TOTAL_NODES / 2, 'Large canvas rendered too many real images at once.', result);
-  assert(result.renderedEdges < TOTAL_NODES - 1, 'Performance mode did not reduce rendered canvas edges.', result);
+  for (const r of [result, englishResult]) {
+    assert(r.totalNodes === TOTAL_NODES, `Expected ${TOTAL_NODES} canvas nodes, got ${r.totalNodes}.`, r);
+    assert(r.performanceMode, 'Large canvas did not enter performance mode.', r);
+    assert(r.virtualizedNodes >= 20, 'Large canvas did not virtualize enough offscreen nodes.', r);
+    assert(r.placeholders === r.virtualizedNodes, 'Virtualized canvas nodes must render placeholders.', r);
+    assert(r.virtualizedImages === 0, 'Virtualized canvas nodes should not render real images.', r);
+    assert(r.realImages < TOTAL_NODES / 2, 'Large canvas rendered too many real images at once.', r);
+    assert(r.renderedEdges < TOTAL_NODES - 1, 'Performance mode did not reduce rendered canvas edges.', r);
+  }
   assert(protectedResult.protectedAssetRequests === 0, 'Anonymous canvas smoke should not fetch protected assets without a session token.', protectedResult);
   assert(protectedResult.virtualizedImages === 0, 'Virtualized protected canvas nodes should not render real images.', protectedResult);
 
@@ -212,6 +219,7 @@ try {
     ok: true,
     screenshotPath,
     result,
+    englishResult,
     protectedResult
   }, null, 2));
 } finally {

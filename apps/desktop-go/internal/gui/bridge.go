@@ -127,15 +127,14 @@ func (b *hostBridge) HandleHostCall(nonce, action, payloadJSON string) string {
 			Origin string `json:"origin"`
 		}
 		_ = json.Unmarshal([]byte(payloadJSON), &req)
-		origin := strings.TrimSpace(req.Origin)
+		origin := normalizeOrigin(req.Origin)
 		b.mu.Lock()
 		mode := b.cfg.Mode
 		remoteURL := b.cfg.RemoteURL
 		b.mu.Unlock()
 		trusted := false
 		if mode == config.ModeRemote && origin != "" && strings.TrimSpace(remoteURL) != "" {
-			if parsed, pErr := url.Parse(strings.TrimSpace(remoteURL)); pErr == nil && parsed.Scheme != "" && parsed.Host != "" {
-				expectedOrigin := parsed.Scheme + "://" + parsed.Host
+			if expectedOrigin := normalizeOrigin(remoteURL); expectedOrigin != "" {
 				trusted = subtle.ConstantTimeCompare([]byte(origin), []byte(expectedOrigin)) == 1
 			}
 		}
@@ -308,7 +307,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
   }
   function isLoopbackPage() {
     var h = window.location.hostname;
-    return (window.location.protocol === "http:" || window.location.protocol === "https:") && (h === "127.0.0.1" || h === "localhost");
+    return (window.location.protocol === "http:" || window.location.protocol === "https:") && (h === "127.0.0.1" || h === "localhost" || h === "[::1]" || h === "::1");
   }
   function isTrustedDesktopPage() {
     if (isLoopbackPage()) return true;
@@ -459,4 +458,23 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
     }
   });
 })();`, cfgJSON, nonceJSON)
+}
+
+func normalizeOrigin(rawURL string) string {
+	parsed, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return ""
+	}
+	scheme := strings.ToLower(parsed.Scheme)
+	host := parsed.Host
+	hostname := parsed.Hostname()
+	port := parsed.Port()
+	if (scheme == "https" && port == "443") || (scheme == "http" && port == "80") {
+		if strings.Contains(hostname, ":") {
+			host = "[" + hostname + "]"
+		} else {
+			host = hostname
+		}
+	}
+	return scheme + "://" + host
 }

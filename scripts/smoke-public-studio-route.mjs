@@ -1,7 +1,11 @@
 import { chromium } from 'playwright';
 import { clickGenerate, fillGenerationPrompt } from './smoke-ui-helpers.mjs';
 
-const pageUrl = process.argv[2] || process.env.PUBLIC_STUDIO_URL || 'https://studio.ohlao.cfd/studio/';
+const pageUrl = (process.argv[2] || process.env.PUBLIC_STUDIO_URL || '').trim();
+if (!pageUrl) {
+  console.error('Usage: node scripts/smoke-public-studio-route.mjs <https://your-domain.example/studio/> (or set PUBLIC_STUDIO_URL)');
+  process.exit(1);
+}
 const expectedJs = process.env.EXPECTED_STUDIO_JS || '';
 const expectedCss = process.env.EXPECTED_STUDIO_CSS || '';
 const providerSettingsKey = 'image-sub2api-studio:provider-settings:v1';

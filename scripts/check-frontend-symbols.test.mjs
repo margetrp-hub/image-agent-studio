@@ -104,3 +104,66 @@ test('checkFrontendSourcesInMemory rejects unknown JSX props and prevents cross-
   assert.ok(res.issues.some((x) => x.includes('unknown spread prop "unrelatedProp" passed to <Target>')));
   assert.ok(!res.issues.some((x) => x.includes('secretInternalProp')), 'Must not match unrelated module bundle name across files');
 });
+
+test('checkFrontendSourcesInMemory enforces CanvasPlane 6-bundle keys, buildDeskPanelProps derived checks, and useDeskViewModels spread', () => {
+  const res = checkFrontendSourcesInMemory({
+    'src/CanvasPlane.jsx': `
+      export function CanvasPlane({
+        viewportState,
+        graphState,
+        editorState,
+        generationState,
+        previewState,
+        nodeActions
+      }) {
+        const { canvasTitle } = viewportState;
+        const { zoomLevel } = graphState;
+        const { editorOpen } = editorState;
+        const { busy } = generationState;
+        const { openPreview } = previewState;
+        const { selectNode } = nodeActions;
+        return [canvasTitle, zoomLevel, editorOpen, busy, openPreview, selectNode];
+      }
+    `,
+    'src/useDeskPanelProps.js': `
+      export function buildDeskPanelProps({ derived }) {
+        const { ready, count } = derived;
+        const canvasPlaneProps = {
+          viewportState: { canvasTitle: ready, extraMeta: count },
+          graphState: {},
+          editorState: { editorOpen: false },
+          generationState: { busy: false },
+          previewState: { openPreview: () => {} },
+          nodeActions: { selectNode: () => {} }
+        };
+        return { canvasPlaneProps };
+      }
+    `,
+    'src/useDeskViewModels.js': `
+      import { buildDeskPanelProps } from './useDeskPanelProps.js';
+      export function useDeskViewModels(dynamicArgs) {
+        const panelProps = buildDeskPanelProps({ derived: { ready: true, extraKey: 1 } });
+        return { ownKey: panelProps };
+      }
+    `,
+    'src/BadTopCallers.jsx': `
+      import { buildDeskPanelProps } from './useDeskPanelProps.js';
+      export function BadTopCallers(dyn) {
+        const a = buildDeskPanelProps(dyn);
+        const b = buildDeskPanelProps({ ...dyn, derived: { ready: true, count: 1 } });
+        const c = buildDeskPanelProps({});
+        const d = buildDeskPanelProps({ derived: dyn });
+        return [a, b, c, d];
+      }
+    `
+  });
+
+  assert.ok(res.issues.some((x) => x.includes('unknown canvasPlaneProps key "viewportState.extraMeta"')));
+  assert.ok(res.issues.some((x) => x.includes('missing canvasPlaneProps key "graphState.zoomLevel"')));
+  assert.ok(res.issues.some((x) => x.includes('useDeskViewModels return must spread ...panelProps')));
+  assert.ok(res.issues.some((x) => x.includes('unknown key "derived.extraKey" passed to buildDeskPanelProps()')));
+  assert.ok(res.issues.some((x) => x.includes('missing key "derived.count" passed to buildDeskPanelProps()')));
+  assert.equal(res.issues.filter((x) => x.includes('non-static argument passed to buildDeskPanelProps()')).length, 2);
+  assert.ok(res.issues.some((x) => x.includes('missing "derived" bundle passed to buildDeskPanelProps()')));
+  assert.ok(res.issues.some((x) => x.includes('non-static derived bundle passed to buildDeskPanelProps()')));
+});

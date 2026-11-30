@@ -289,7 +289,7 @@ func isProtectedJob(job map[string]any) bool {
 		return false
 	}
 	status := strings.ToLower(strField(job, "status"))
-	if status == "queued" || status == "running" || status == "gateway" || status == "upstream" || status == "saving" || status == "reserving" {
+	if isActiveJobStatus(status) || status == "running" || status == "reserving" {
 		return true
 	}
 	if billing, ok := job["billing"].(map[string]any); ok && billing != nil {

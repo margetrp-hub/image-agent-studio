@@ -146,9 +146,10 @@ try {
       env: {
         ...process.env,
         STUDIO_DEV_LOCAL: 'true',
+        STUDIO_AUTH_MODE: backendEnv.STUDIO_AUTH_MODE,
         STUDIO_HISTORY_BASE_URL: `http://${backendHost}:${backendPort}`,
         VITE_STUDIO_GATEWAY_PROXY: 'false',
-        VITE_STUDIO_STANDALONE: process.env.VITE_STUDIO_STANDALONE || 'false',
+        VITE_STUDIO_STANDALONE: process.env.VITE_STUDIO_STANDALONE || (backendEnv.STUDIO_AUTH_MODE === 'standalone' ? 'true' : 'false'),
         VITE_DEV_LOCAL_RUNTIME: 'true'
       },
       stdio: 'inherit'

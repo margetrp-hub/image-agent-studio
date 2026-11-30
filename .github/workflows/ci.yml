@@ -152,9 +152,11 @@ jobs:
           docker build --target studio-go-allinone --tag image-agent-studio-allinone:ci .
           docker run -d --name allinone-zero-ci --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -p 18081:8080 image-agent-studio-allinone:ci
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/studio-api/health >/dev/null
-          ROOT_LOC="$(curl -s -o /dev/null -D - http://127.0.0.1:18081/ | grep -i '^location:' | tr -d '\r' | awk '{print $2}')"
-          if [ "$ROOT_LOC" != "/studio/" ]; then
-            echo "Expected root / to redirect to /studio/, got ${ROOT_LOC}"
+          ROOT_HEADERS="$(curl -s -o /dev/null -w '%{http_code}\n' -D - http://127.0.0.1:18081/)"
+          ROOT_CODE="$(echo "$ROOT_HEADERS" | tail -n 1 | tr -d '\r')"
+          ROOT_LOC="$(echo "$ROOT_HEADERS" | grep -i '^location:' | tr -d '\r' | awk '{print $2}')"
+          if [ "$ROOT_CODE" != "302" ] || [ "$ROOT_LOC" != "/studio/" ]; then
+            echo "Expected root / to return 302 with Location: /studio/, got ${ROOT_CODE} ${ROOT_LOC}"
             exit 1
           fi
           curl -fsS http://127.0.0.1:18081/studio/ >/dev/null

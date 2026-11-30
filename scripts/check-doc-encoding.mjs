@@ -45,9 +45,58 @@ const files = docTargets
   .filter((file) => /\.md$/i.test(file))
   .filter((file) => !allowedFiles.has(file));
 
+const anchorCache = new Map();
+
+function slugifyHeading(text, seen) {
+  let plain = String(text || '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[*~]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, '')
+    .replace(/ /g, '-');
+  if (!plain) plain = 'section';
+  const count = seen.get(plain) || 0;
+  seen.set(plain, count + 1);
+  return count === 0 ? plain : `${plain}-${count}`;
+}
+
+function getDocAnchors(absPath) {
+  if (anchorCache.has(absPath)) return anchorCache.get(absPath);
+  const anchors = new Set();
+  const seen = new Map();
+  const lines = fs.readFileSync(absPath, 'utf8').split(/\r?\n/);
+  let inFence = false;
+  let fenceChar = '`';
+  for (const line of lines) {
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1][0];
+      if (!inFence) {
+        inFence = true;
+        fenceChar = marker;
+      } else if (marker === fenceChar) {
+        inFence = false;
+      }
+      continue;
+    }
+    if (inFence) continue;
+    const headingMatch = line.match(/^\s*#{1,6}\s+(.+?)\s*#*\s*$/);
+    if (headingMatch) {
+      anchors.add(slugifyHeading(headingMatch[1], seen));
+    }
+  }
+  anchorCache.set(absPath, anchors);
+  return anchors;
+}
+
 const failures = [];
 for (const file of files) {
-  const body = fs.readFileSync(path.join(root, file), 'utf8');
+  const absFile = path.join(root, file);
+  const body = fs.readFileSync(absFile, 'utf8');
   const lines = body.split(/\r?\n/);
   let inFence = false;
   let fenceChar = '`';
@@ -81,13 +130,31 @@ for (const file of files) {
     const cleanLine = line.replace(/`[^`]*`/g, '');
     for (const linkMatch of cleanLine.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       const rawTarget = linkMatch[1].trim();
-      if (!rawTarget || /^(?:https?:|mailto:|tel:|data:|#)/i.test(rawTarget)) continue;
-      const targetWithoutHash = rawTarget.split('#')[0].split('?')[0];
-      if (!targetWithoutHash) continue;
-      const fileDir = path.dirname(path.join(root, file));
-      const resolved = path.resolve(fileDir, targetWithoutHash);
-      if (!fs.existsSync(resolved)) {
-        failures.push(`${file}:${lineNum}: broken local link "${rawTarget}"`);
+      if (!rawTarget || /^(?:https?:|mailto:|tel:|data:)/i.test(rawTarget)) continue;
+      const hashIdx = rawTarget.indexOf('#');
+      const rawBeforeHash = hashIdx >= 0 ? rawTarget.slice(0, hashIdx) : rawTarget;
+      const rawHash = hashIdx >= 0 ? rawTarget.slice(hashIdx + 1) : '';
+      const targetWithoutHash = rawBeforeHash.split('?')[0];
+      let targetPath = absFile;
+      if (targetWithoutHash) {
+        const fileDir = path.dirname(absFile);
+        targetPath = path.resolve(fileDir, targetWithoutHash);
+        if (!fs.existsSync(targetPath)) {
+          failures.push(`${file}:${lineNum}: broken local link "${rawTarget}"`);
+          continue;
+        }
+      }
+      if (rawHash && /\.md$/i.test(targetPath) && fs.statSync(targetPath).isFile()) {
+        let decodedHash = rawHash;
+        try {
+          decodedHash = decodeURIComponent(rawHash);
+        } catch {
+          // Keep raw hash if malformed percent encoding
+        }
+        const anchors = getDocAnchors(targetPath);
+        if (!anchors.has(decodedHash) && !anchors.has(decodedHash.toLowerCase())) {
+          failures.push(`${file}:${lineNum}: broken Markdown anchor "#${rawHash}" in "${rawTarget}"`);
+        }
       }
     }
   });
