@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-base
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend-base
 
 WORKDIR /app
 
@@ -75,7 +75,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 8080
 
-FROM node:22-alpine AS history
+FROM node:26-alpine AS history
 
 RUN apk upgrade --no-cache
 
