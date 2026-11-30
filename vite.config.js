@@ -1,9 +1,7 @@
 import { defineConfig, loadEnv, normalizePath } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
-import postcss from 'postcss';
-import { transform as lightningTransform } from 'lightningcss';
-import { dedupeCssShadows } from './scripts/lib/cssShadowDedupe.mjs';
+import { minifyAndDedupeCss } from './scripts/lib/cssShadowDedupe.mjs';
 
 function studioCssShadowDedupe() {
   return {
@@ -12,18 +10,10 @@ function studioCssShadowDedupe() {
     generateBundle(_options, bundle) {
       for (const [fileName, chunk] of Object.entries(bundle)) {
         if (chunk.type !== 'asset' || !/^studio-assets\/.*\.css$/.test(fileName)) continue;
-        const raw = (typeof chunk.source === 'string'
+        const raw = typeof chunk.source === 'string'
           ? chunk.source
-          : Buffer.from(chunk.source).toString('utf8')).replace(/\uFEFF/g, '');
-        const root = postcss.parse(raw);
-        dedupeCssShadows(root);
-        const deduped = root.toString();
-        const { code } = lightningTransform({
-          filename: fileName,
-          code: Buffer.from(deduped, 'utf8'),
-          minify: true
-        });
-        chunk.source = Buffer.from(code).toString('utf8');
+          : Buffer.from(chunk.source).toString('utf8');
+        chunk.source = minifyAndDedupeCss(raw, fileName);
       }
     }
   };

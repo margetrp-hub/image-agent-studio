@@ -129,7 +129,29 @@ try {
     await page.locator('.workflowModeSwitch button').nth(1).click();
     await page.locator('.workflowViewSwitch').getByRole('button', { name: '画布', exact: true }).click();
     await page.locator('.creationDesk.canvasFlowMode.composerOpen').waitFor();
-    results.push(await measure(page, `desktop-${hasThread ? 'thread' : 'empty'}`));
+    const desktopResult = await measure(page, `desktop-${hasThread ? 'thread' : 'empty'}`);
+    results.push(desktopResult);
+    if (!baseline) {
+      assert(desktopResult.composer.height <= 300, `Desktop expanded composer (collapsed history) must stay compact without blank void. ${JSON.stringify(desktopResult)}`);
+      const contentTop = desktopResult.thread?.bottom || desktopResult.head.bottom;
+      assert(desktopResult.row.y - contentTop <= 20, `Desktop composer must have no blank void above prompt row. ${JSON.stringify(desktopResult)}`);
+    }
+    if (!hasThread) {
+      await page.locator('.composerFoldTogglePill').click();
+      await page.locator('.bottomComposerBar.isFolded').waitFor();
+      const desktopFolded = await measure(page, 'desktop-folded');
+      results.push(desktopFolded);
+      if (!baseline) {
+        const inside = (parent, child) => child && child.x >= parent.x - 1 && child.y >= parent.y - 1 && child.right <= parent.right + 1 && child.bottom <= parent.bottom + 1;
+        assert(desktopFolded.composer.height <= 92, `Desktop folded composer must stay compact single row. ${JSON.stringify(desktopFolded)}`);
+        for (const part of ['textarea', 'generate', 'optimize']) {
+          assert(inside(desktopFolded.composer, desktopFolded[part]), `Desktop folded ${part} must not clip out of container. ${JSON.stringify(desktopFolded)}`);
+          assert(desktopFolded[part].hit, `Desktop folded ${part} must remain clickable. ${JSON.stringify(desktopFolded)}`);
+        }
+      }
+      await page.locator('.composerFoldTogglePill').click();
+      await page.locator('.bottomComposerBar.isExpandedComposer').waitFor();
+    }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('.referenceSideHead button').click();
     const prefix = hasThread ? 'thread' : 'empty';
@@ -227,10 +249,18 @@ try {
       const canvasToolbar = document.querySelector('.canvasViewToolbar')?.getBoundingClientRect();
       const rightCollapsed = document.querySelector('.referenceSidePanel.isCollapsed')?.getBoundingClientRect();
       const genSpan = document.querySelector('.composerGenerateAction span')?.getBoundingClientRect();
+      const canvasButtons = [...document.querySelectorAll('.canvasViewToolbar button')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((b) => b.width > 0 && b.height > 0);
+      const switchButtons = [...document.querySelectorAll('.workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((b) => b.width > 0 && b.height > 0);
       return {
         topBarBottom: topBar?.bottom ?? 0,
         canvasToolbarTop: canvasToolbar?.top ?? 0,
         rightCollapsedTop: rightCollapsed?.top ?? 0,
+        minCanvasBtnSize: canvasButtons.length ? Math.min(...canvasButtons.map((b) => Math.min(b.width, b.height))) : 0,
+        minSwitchBtnHeight: switchButtons.length ? Math.min(...switchButtons.map((b) => b.height)) : 0,
         genText: document.querySelector('.composerGenerateAction span')?.textContent?.trim() || '',
         genSpanOverflow: genSpan ? (document.querySelector('.composerGenerateAction span').scrollWidth > genSpan.width + 1) : false
       };
@@ -238,6 +268,10 @@ try {
     assert(
       enMetrics.canvasToolbarTop - enMetrics.topBarBottom >= 6 && enMetrics.rightCollapsedTop - enMetrics.topBarBottom >= 6,
       `English 390px double-row topbar must not collide with left canvas toolbar or right collapsed panel button. ${JSON.stringify(enMetrics)}`
+    );
+    assert(
+      enMetrics.minCanvasBtnSize >= 35.5 && enMetrics.minSwitchBtnHeight >= 35.5,
+      `Mobile canvas toolbar and mode switch buttons must maintain >= 36px touch height/target. ${JSON.stringify(enMetrics)}`
     );
     assert(!enMetrics.genSpanOverflow && enMetrics.genText === 'Generate', `English Generate button must not truncate on 390px viewport. ${JSON.stringify(enMetrics)}`);
     await enPage.locator('.mobileMenuButton').click();
@@ -253,6 +287,12 @@ try {
       className: document.activeElement?.className || ''
     }));
     assert.equal(trappedTarget.role, 'combobox', `Tab from CommandPalette close button must wrap to combobox input without escaping or hitting options. ${JSON.stringify(trappedTarget)}`);
+    await enPage.keyboard.press('Shift+Tab');
+    const reverseTrapped = await enPage.evaluate(() => ({
+      role: document.activeElement?.getAttribute('role') || '',
+      className: document.activeElement?.className || ''
+    }));
+    assert.match(reverseTrapped.className, /commandPaletteClose/, `Shift+Tab from combobox must wrap cleanly back to close button. ${JSON.stringify(reverseTrapped)}`);
     await enPage.keyboard.press('Escape');
     assert.deepEqual(enErrors, []);
     await enPage.close();

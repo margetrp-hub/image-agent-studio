@@ -60,7 +60,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-> If port `8080` is occupied by `image-agent-studio`, run `docker stop image-agent-studio` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`), **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`), and **88 MiB** raw video file for Inspiration sharing.
+> If port `8080` is occupied by `image-agent-studio` (or before switching to Compose below), run `docker rm -f image-agent-studio image-agent-studio-standalone` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`), **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`), and **88 MiB** raw video file for Inspiration sharing.
 
 Open in your browser (`http://localhost:8080/studio/`, or `/studio/admin.html` for initial `standalone` admin setup):
 
@@ -96,6 +96,12 @@ Prerequisites for running from source: **Node.js `>= 22.12.0`** (plus **Go `1.26
 ```bash
 npm ci
 npm run dev:local
+
+# Optional: test standalone multi-user login + Admin Console (/admin.html) locally
+# Bash:
+STUDIO_AUTH_MODE=standalone npm run dev:local
+# PowerShell:
+# $env:STUDIO_AUTH_MODE='standalone'; npm run dev:local
 ```
 
 This starts the local Go server (`http://127.0.0.1:8787`, automatically falling back to Node if Go is unavailable) and Vite dev server (`http://127.0.0.1:5173`), then open `http://127.0.0.1:5173/studio.html`.

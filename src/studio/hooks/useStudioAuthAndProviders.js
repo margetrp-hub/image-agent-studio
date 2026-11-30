@@ -92,6 +92,10 @@ export function useStudioAuthAndProviders({
   const [modelSyncError, setModelSyncError] = useState(null);
   const [usageSummary, setUsageSummary] = useState('');
   const [embeddedAuthStatus, setEmbeddedAuthStatus] = useState(() => (authorizingOnEntry ? 'pending' : 'idle'));
+  const lastModelSyncAtRef = useRef(0);
+  const modelsStatusRef = useRef(modelsStatus);
+  modelsStatusRef.current = modelsStatus;
+  const syncProviderModelsRef = useRef(null);
 
   const platformCatalog = usePlatformCatalog(client, STUDIO_STANDALONE && Boolean(session?.accessToken), settingsOpen);
   const workspaceProviderProfiles = [
@@ -309,7 +313,9 @@ export function useStudioAuthAndProviders({
   }
 
   function syncProviderModels(options = {}) {
-    setModelsStatus('loading');
+    if (!options.silent || (!modelOptions?.image?.length && !modelOptions?.video?.length)) {
+      setModelsStatus('loading');
+    }
     return syncGatewayModels({
       session,
       providerSettings,
@@ -318,6 +324,7 @@ export function useStudioAuthAndProviders({
       t
     })
       .then((result) => {
+        lastModelSyncAtRef.current = Date.now();
         setModelOptions(result.modelOptions);
         setModelsStatus(result.modelsStatus);
         setModelSyncError(result.modelSyncError || null);
@@ -337,6 +344,7 @@ export function useStudioAuthAndProviders({
       })
       .catch((error) => {
         if (error?.name === 'AbortError') return;
+        lastModelSyncAtRef.current = Date.now();
         setModelOptions({ image: [], responses: [], video: [] });
         setModelsStatus('fallback');
         setModelSyncError({
@@ -463,9 +471,18 @@ export function useStudioAuthAndProviders({
     firstRunOpen
   ]);
 
+  syncProviderModelsRef.current = syncProviderModels;
+
   useEffect(() => {
     hydrateSession({ keepExisting: true });
-    const sync = () => hydrateSession({ keepExisting: true });
+    const sync = (event) => {
+      hydrateSession({ keepExisting: true });
+      if (event?.type === 'visibilitychange' && document.visibilityState !== 'visible') return;
+      const stale = Date.now() - lastModelSyncAtRef.current >= 15000;
+      if (stale || ['fallback', 'error', 'empty'].includes(modelsStatusRef.current)) {
+        syncProviderModelsRef.current?.({ silent: true });
+      }
+    };
     window.addEventListener('focus', sync);
     window.addEventListener('storage', sync);
     document.addEventListener('visibilitychange', sync);

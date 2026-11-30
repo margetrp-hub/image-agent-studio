@@ -7,6 +7,10 @@
   .inspirationWorkspace .galleryWorkspaceHead { flex-wrap: wrap; }
   .inspirationWorkspace .gallerySearch { flex-basis: 100%; }
 }
+@media (max-width: 760px) {
+  .inspirationWorkspace .caseTileActions button,
+  .inspirationWorkspace .communityPromptStats button { min-width: 36px; height: 36px; }
+}
 @media (max-width: 560px) {
   .galleryWorkspacePanel.inspirationWorkspace { padding: 12px; }
   .inspirationWorkspace .galleryWorkspaceHead { gap: 10px; margin-bottom: 12px; }

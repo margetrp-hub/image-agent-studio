@@ -1534,15 +1534,17 @@ select:disabled {
 .workspaceEmptyPanel,
 .historyWorkspacePanel {
   grid-column: 1 / -1;
-  min-height: 420px;
-  padding: 24px;
+  min-height: 0;
+  padding: 18px 20px;
   border: 1px solid var(--studio-border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--studio-surface);
   box-shadow: var(--studio-shadow-soft);
 }
 
 .workspaceEmptyPanel {
+  min-height: 360px;
+  padding: 24px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -1581,10 +1583,17 @@ select:disabled {
 }
 
 .historyWorkspaceHero h2 {
-  margin: 6px 0;
+  margin: 4px 0 8px;
   color: var(--studio-text-strong);
-  font-size: 28px;
-  line-height: 1.1;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.historyPromptSection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 8px 0;
 }
 
 .historyWorkspaceHero p {

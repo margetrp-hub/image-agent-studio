@@ -57,7 +57,7 @@ docker run -d --name image-agent-studio-standalone `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**、灵感分享单视频原始文件上限为 **88 MiB**）：
+打开浏览器访问（若 8080 端口已被 `image-agent-studio` 占用或准备改用下方 Compose，请先执行 `docker rm -f image-agent-studio image-agent-studio-standalone`；`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**、灵感分享单视频原始文件上限为 **88 MiB**）：
 
 ```text
 http://localhost:8080/studio/
@@ -91,6 +91,12 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 ```bash
 npm ci
 npm run dev:local
+
+# 可选：在本地以独立多用户 + 管理后台（/admin.html）模式调试：
+# Bash / Git Bash：
+STUDIO_AUTH_MODE=standalone npm run dev:local
+# PowerShell：
+# $env:STUDIO_AUTH_MODE='standalone'; npm run dev:local
 ```
 
 脚本会自动并行拉起 Go 本地后端（`127.0.0.1:8787`，无 Go 环境时自动回退至 Node 历史服务）与 Vite 前端开发服务，浏览器打开 `http://127.0.0.1:5173/studio.html` 即可开始调试。

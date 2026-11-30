@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, History } from 'lucide-react';
 
 export const ComposerThread = forwardRef(function ComposerThread({
@@ -9,6 +9,14 @@ export const ComposerThread = forwardRef(function ComposerThread({
   const recentMessages = Array.isArray(messages) ? messages.slice(-8) : [];
   const hasContent = Boolean(recentMessages.length);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const prevCountRef = useRef(recentMessages.length);
+
+  useEffect(() => {
+    if (recentMessages.length > prevCountRef.current) {
+      setHistoryOpen(true);
+    }
+    prevCountRef.current = recentMessages.length;
+  }, [recentMessages.length]);
 
   if (!hasContent) return null;
 

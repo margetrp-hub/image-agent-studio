@@ -47,8 +47,8 @@ Push-Location apps/server-go; go test -count=1 ./...; go vet ./...; Pop-Location
 
 # 2. 快速无头静态与单元测试（无需下载 Chromium，仅需 Node.js）
 npm run help         # 打印完整命令速查表
-npm test             # 运行 68 项前端、架构、安全与运维单元测试（共 26 个测试文件，check:unit 别名）
-npm run check:fast   # 全量构建 + 156 文件 AST 契约 + i18n/CSS/文档/边界 + 68 项单元测试
+npm test             # 运行 72 项前端、架构、安全与运维单元测试（共 26 个测试文件，check:unit 别名）
+npm run check:fast   # 全量构建 + 156 文件 AST 契约 + i18n/CSS/文档/边界 + 72 项单元测试
 npm run check:docker # 校验 Docker Compose 配置与 Nginx 安全响应头
 
 # 3. 完整 Playwright 浏览器回归套件（首次需 `npx playwright install --with-deps chromium`）
@@ -76,7 +76,7 @@ npm run check:local
    - `apps/server-go` 所有出站请求必须经由 `netguard`（`ValidateOutboundURL` + `NewSafeHTTPClient`），禁止直接调用未校验的 `http.DefaultClient`。
    - 严禁将真实 API Key 或访问令牌写入 `localStorage`、会话快照、历史记录或备份文件。
    - 严禁提交真实凭据、私有线上域名、`.env*` 或本地 `data/` 数据目录。
-3. **契约与架构一致性**：调整架构边界、CSS 分层或适配器前请阅读 [architecture-v1.md](./docs/architecture-v1.md)、[CSS-ARCHITECTURE.md](./docs/CSS-ARCHITECTURE.md) 与 [NAMING-LINES.md](./docs/NAMING-LINES.md)。
+3. **契约与架构一致性**：调整架构边界、CSS 分层或适配器前请阅读 [architecture-v1.md](./docs/architecture-v1.md)、[CSS-ARCHITECTURE.md](./docs/CSS-ARCHITECTURE.md)、[NAMING-LINES.md](./docs/NAMING-LINES.md) 与 [3 步新增服务商指南](./docs/adapters/README.md)；打包纯网关轻量版可用 `npm run package:lite` 校验。
 
 ## 提交 PR 流程
 

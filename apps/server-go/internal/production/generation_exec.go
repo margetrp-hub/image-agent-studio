@@ -279,16 +279,17 @@ func parseEBMLDocType(buf []byte) (string, bool) {
 		return "", false
 	}
 	hdrSize, hdrLenBytes, ok := readEBMLVINT(buf, 4, false)
-	if !ok {
+	if !ok || hdrSize == 0 || hdrSize == (uint64(1)<<uint(hdrLenBytes*7))-1 {
 		return "", false
 	}
 	pos := 4 + hdrLenBytes
-	headerEnd := len(buf)
-	if hdrSize > 0 && hdrSize < uint64(len(buf)-pos) {
-		headerEnd = pos + int(hdrSize)
+	maxEnd := len(buf)
+	if maxEnd > 4096 {
+		maxEnd = 4096
 	}
-	if headerEnd > len(buf) {
-		headerEnd = len(buf)
+	headerEnd := maxEnd
+	if hdrSize < uint64(maxEnd-pos) {
+		headerEnd = pos + int(hdrSize)
 	}
 	for pos < headerEnd {
 		elemID, idBytes, ok := readEBMLVINT(buf, pos, true)
@@ -348,12 +349,16 @@ func detectSupportedVideoMIME(buf []byte) (string, bool) {
 			brandPos = 16
 			compatStart = 24
 		case boxSize == 0:
+			return "", false
 		case boxSize >= 16:
 			if uint64(boxSize) < uint64(boxEnd) {
 				boxEnd = int(boxSize)
 			}
 		default:
 			return "", false
+		}
+		if boxEnd > 4096 {
+			boxEnd = 4096
 		}
 		majorBrand := strings.ToLower(string(buf[brandPos : brandPos+4]))
 		if blockedISOBMFFImageBrands[majorBrand] {

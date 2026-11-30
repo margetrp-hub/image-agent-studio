@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { loadSession } from '../../aiGatewayClient.js';
 import { waitForServerJob as waitForServerJobPure } from '../generation/taskBuilder.js';
+import { formatUserPrompt } from '../generation/promptComposition.js';
 import { createHistoryClient } from '../runtime/clients.js';
 import { IMAGE_MODELS } from '../runtime/studioShared.js';
 import {
@@ -83,7 +84,7 @@ export function useRemoteGenerationSync({
       return false;
     }
     const jobRequest = job.request && typeof job.request === 'object' ? job.request : {};
-    const jobPrompt = job.generationPrompt || jobRequest.generationPrompt || job.prompt || jobRequest.prompt || '';
+    const jobPrompt = formatUserPrompt(job.prompt || jobRequest.prompt || job.generationPrompt || jobRequest.generationPrompt || '');
     const jobWorkflow = job.workflow || jobRequest.workflow || null;
     const appended = appendCanvasNodes(displayUrls, {
       kind: 'image',

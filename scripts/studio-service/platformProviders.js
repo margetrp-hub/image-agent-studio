@@ -23,8 +23,9 @@ export class PlatformProviderError extends Error {
   }
 }
 
-function privateHost(value) {
-  const host = value.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+export function isPrivateOrBlockedHost(value) {
+  const host = String(value || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!host) return true;
   const family = isIP(host);
   return family
     ? blockedAddresses.check(host, family === 6 ? 'ipv6' : 'ipv4')
@@ -35,10 +36,22 @@ export function validatePlatformUrl(value, allowPrivateUrls = false, { asset = f
   let url;
   try { url = new URL(value); } catch { throw new PlatformProviderError('INVALID_PROVIDER_URL'); }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash
-      || (!asset && url.search) || (!allowPrivateUrls && privateHost(url.hostname))) {
+      || (!asset && url.search) || (!allowPrivateUrls && isPrivateOrBlockedHost(url.hostname))) {
     throw new PlatformProviderError('INVALID_PROVIDER_URL');
   }
   return url;
+}
+
+export function createSafeLookup(allowPrivateUrls = false, lookupImpl = lookup) {
+  return (host, options, callback) => {
+    lookupImpl(host, { ...options, all: true }, (error, addresses) => {
+      if (error) return callback(error);
+      if (!addresses?.length || (!allowPrivateUrls && addresses.some(({ address }) => isPrivateOrBlockedHost(address)))) {
+        return callback(new PlatformProviderError('INVALID_PROVIDER_URL'));
+      }
+      return options.all ? callback(null, addresses) : callback(null, addresses[0].address, addresses[0].family);
+    });
+  };
 }
 
 // Check the addresses actually used by the socket, so DNS cannot bypass the URL policy.
@@ -46,15 +59,7 @@ export function createPlatformProviderTransport({ allowPrivateUrls = false, fetc
   const dispatcher = new Agent({
     headersTimeout: 45 * 60_000,
     bodyTimeout: 45 * 60_000,
-    connect: { lookup(host, options, callback) {
-      lookupImpl(host, { ...options, all: true }, (error, addresses) => {
-        if (error) return callback(error);
-        if (!addresses?.length || (!allowPrivateUrls && addresses.some(({ address }) => privateHost(address)))) {
-          return callback(new PlatformProviderError('INVALID_PROVIDER_URL'));
-        }
-        return options.all ? callback(null, addresses) : callback(null, addresses[0].address, addresses[0].family);
-      });
-    } }
+    connect: { lookup: createSafeLookup(allowPrivateUrls, lookupImpl) }
   });
   return {
     async fetch(url, options = {}) {

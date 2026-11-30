@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { CheckCircle2, Clock3, ImageIcon, Layers3, Route, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
+import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import '../../styles/studio.generation-confirm-dialog.css';
 
 export function GenerationConfirmDialog({
@@ -23,13 +24,16 @@ export function GenerationConfirmDialog({
   onToggleSkipConfirm,
   t = (key, fallback) => fallback || key
 }) {
+  const dialogRef = useRef(null);
+
   useEffect(() => {
     if (!open) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return bindDialogFocusTrap(dialogRef.current, {
+      onEscape: (event) => {
+        event.preventDefault();
+        onClose();
+      }
+    });
   }, [open, onClose]);
 
   if (!open) return null;
@@ -79,6 +83,8 @@ export function GenerationConfirmDialog({
   return (
     <div className="generationConfirmBackdrop" role="presentation" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="generationConfirmDialog"
         role="dialog"
         aria-modal="true"

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Columns2, Download, MoveHorizontal, RotateCcw, SplitSquareHorizontal, X } from 'lucide-react';
+import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import '../../styles/studio.compare-overlay.css';
 
 export function CompareOverlay({
@@ -15,6 +16,7 @@ export function CompareOverlay({
   const [mode, setMode] = useState('split');
   const [position, setPosition] = useState(50);
   const [showingBefore, setShowingBefore] = useState(false);
+  const dialogRef = useRef(null);
   const stageRef = useRef(null);
   const draggingRef = useRef(false);
 
@@ -25,20 +27,26 @@ export function CompareOverlay({
   }, [open, beforeUrl, afterUrl]);
 
   useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
+    if (!open || !beforeUrl || !afterUrl) return undefined;
+    const unbindTrap = bindDialogFocusTrap(dialogRef.current, {
+      onEscape: (event) => {
         event.preventDefault();
         onClose?.();
-      } else if (event.key === 'ArrowLeft') {
+      }
+    });
+    const onKeyDown = (event) => {
+      if (event.key === 'ArrowLeft') {
         setPosition((current) => Math.max(0, current - 4));
       } else if (event.key === 'ArrowRight') {
         setPosition((current) => Math.min(100, current + 4));
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      unbindTrap?.();
+    };
+  }, [open, beforeUrl, afterUrl, onClose]);
 
   const updateFromClientX = useCallback((clientX) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -77,6 +85,8 @@ export function CompareOverlay({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="compareOverlayDialog"
         role="dialog"
         aria-modal="true"

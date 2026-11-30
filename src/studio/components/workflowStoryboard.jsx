@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 
 import { buildWorkflowScenes, workflowStats } from '../workflow/storyboard.js';
+import { formatUserPrompt } from '../generation/promptComposition.js';
+import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import { ProtectedStudioImage } from './media.jsx';
 import { displayResultUrl } from '../util/assets.js';
 import { compact } from '../util/formatters.js';
@@ -70,6 +72,17 @@ export function WorkflowStoryboard({
   const [checkedIds, setCheckedIds] = useState(() => new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [anchorsExpanded, setAnchorsExpanded] = useState(() => Boolean(anchorSuffix));
+  const batchDialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!confirmOpen) return undefined;
+    return bindDialogFocusTrap(batchDialogRef.current, {
+      onEscape: (event) => {
+        event.preventDefault();
+        setConfirmOpen(false);
+      }
+    });
+  }, [confirmOpen]);
   const imageNodes = useMemo(() => nodes.filter((node) => node.kind !== 'video' && node.url), [nodes]);
 
   useEffect(() => {
@@ -177,7 +190,7 @@ export function WorkflowStoryboard({
               <div className="workflowSceneHead">
                 <div>
                   <span>{t('workflow.scene', '场景 {number}', { number: scene.index })}</span>
-                  <strong>{compact(scene.root.prompt || scene.root.title || t('workflow.untitledScene', '未命名场景'), 56)}</strong>
+                  <strong>{compact(formatUserPrompt(scene.root.prompt) || scene.root.title || t('workflow.untitledScene', '未命名场景'), 56)}</strong>
                 </div>
                 <em>{t('workflow.shotCount', '{count} 个镜头', { count: scene.nodes.length })}</em>
               </div>
@@ -215,7 +228,7 @@ export function WorkflowStoryboard({
                       ) : null}
                       <div className="workflowShotBody">
                         <strong>{node.title || t('workflow.shot', '镜头 {number}', { number: node.canvasIndex || index + 1 })}</strong>
-                        <p>{compact(node.prompt || t('workflow.noPrompt', '暂无提示词'), 90)}</p>
+                        <p>{compact(formatUserPrompt(node.prompt) || t('workflow.noPrompt', '暂无提示词'), 90)}</p>
                       </div>
                       <div className="workflowShotActions">
                         <button type="button" onClick={() => onPreview(node)} title={t('canvas.preview', '预览')}>
@@ -235,6 +248,17 @@ export function WorkflowStoryboard({
                     </article>
                   );
                 })}
+                {scene.nodes.length ? (
+                  <button
+                    type="button"
+                    className="workflowAddShotCard"
+                    onClick={() => onContinue(scene.nodes[scene.nodes.length - 1])}
+                  >
+                    <span><Sparkles size={16} /></span>
+                    <strong>{t('workflow.addNextShot', '续写下一镜')}</strong>
+                    <small>{t('workflow.addNextShotHint', '承接上一镜的角色与构图继续衍生，或在上方一键批量转视频')}</small>
+                  </button>
+                ) : null}
               </div>
             </section>
           ))}
@@ -252,7 +276,7 @@ export function WorkflowStoryboard({
 
       {confirmOpen ? (
         <div className="workflowBatchBackdrop" role="presentation" onMouseDown={() => setConfirmOpen(false)}>
-          <section className="workflowBatchDialog" role="dialog" aria-modal="true" aria-labelledby="workflow-batch-title" onMouseDown={(event) => event.stopPropagation()}>
+          <section ref={batchDialogRef} tabIndex={-1} className="workflowBatchDialog" role="dialog" aria-modal="true" aria-labelledby="workflow-batch-title" onMouseDown={(event) => event.stopPropagation()}>
             <div>
               <span><Film size={18} /></span>
               <div>

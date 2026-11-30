@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -527,5 +528,56 @@ func TestResolveNewAPICredentialsStripsSetCookieAttributes(t *testing.T) {
 	}
 	if gotCookieHeader != "session=sess-tok-123; csrf=csrf-456" {
 		t.Fatalf("expected stripped Cookie header, got %q", gotCookieHeader)
+	}
+}
+
+func TestResolveNewAPICredentialsJSONFallbackCookiePreservesPairsAndStripsAttributes(t *testing.T) {
+	var gotCookieHeader string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/user/login":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"success": true,
+				"data": map[string]any{
+					"id":       8,
+					"username": "fallback-cookie-user",
+					"cookie":   "session=s1; Path=/; HttpOnly, csrf=c2; Max-Age=3600; Secure",
+				},
+			})
+		case "/api/token":
+			gotCookieHeader = r.Header.Get("Cookie")
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": []map[string]any{{"id": 100}}})
+		case "/api/token/100/key":
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{"key": "sk-newapi-json"}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	store, err := Open(StoreOptions{
+		DatabasePath:          filepath.Join(t.TempDir(), "cookie-json-fallback.sqlite"),
+		MasterKey:             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+		AllowPrivateURLs:      true,
+		PasswordIterations:    100_000,
+		MinimumPasswordLength: 8,
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer store.Close()
+
+	key, extUID, _, err := store.resolveNewAPICredentials(context.Background(), srv.URL+"/api", "fallback-cookie-user", "secret")
+	if err != nil {
+		t.Fatalf("resolveNewAPICredentials failed: %v", err)
+	}
+	if key != "sk-newapi-json" || extUID != "8" {
+		t.Fatalf("unexpected resolved credentials: key=%q uid=%q", key, extUID)
+	}
+	if gotCookieHeader != "session=s1; csrf=c2" {
+		t.Fatalf("expected fallback Cookie header to keep both pairs cleanly, got %q", gotCookieHeader)
+	}
+	if got := strings.Join(parseFallbackCookiePairs("session=a; csrf=b; Path=/; Secure"), "; "); got != "session=a; csrf=b" {
+		t.Fatalf("expected semicolon-separated fallback pairs preserved, got %q", got)
 	}
 }

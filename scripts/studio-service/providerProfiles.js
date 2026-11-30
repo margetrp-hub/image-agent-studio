@@ -27,7 +27,7 @@ export function providerProfile(value) {
   return { type };
 }
 
-export function resolveProviderInvocation(providerType, modelId, mode) {
+export function resolveProviderInvocation(providerType, modelId, mode, meta = null) {
   const type = normalizeProviderType(providerType);
   const model = String(modelId || '').trim().toLowerCase();
   if (!model) return unsupported('Model id is empty');
@@ -36,16 +36,16 @@ export function resolveProviderInvocation(providerType, modelId, mode) {
     if (['xai-compatible', 'video-compatible'].includes(type) && model.includes('grok') && model.includes('image')) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.XAI_IMAGES);
     }
-    if (type === 'gemini-compatible' && isGeminiImageModel(model)) {
+    if (type === 'gemini-compatible' && (isGeminiImageModel(model) || metaIndicatesImage(meta))) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.GEMINI_IMAGES);
     }
-    if (type === 'video-compatible' && isDirectImageModel(model)) {
+    if (type === 'video-compatible' && (isDirectImageModel(model) || (metaIndicatesImage(meta) && !metaIndicatesVideo(meta)))) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.OPENAI_IMAGES);
     }
     if (supportsOpenAIChatImageRoute(type) && isChatImageModel(model)) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.OPENAI_CHAT_IMAGES);
     }
-    if (['openai-compatible', 'newapi-compatible', 'sub2api-compatible'].includes(type) && isDirectImageModel(model)) {
+    if (['openai-compatible', 'newapi-compatible', 'sub2api-compatible'].includes(type) && (isDirectImageModel(model) || (metaIndicatesImage(meta) && !metaIndicatesVideo(meta)))) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.OPENAI_IMAGES);
     }
   }
@@ -57,13 +57,13 @@ export function resolveProviderInvocation(providerType, modelId, mode) {
     if (type === 'video-compatible' && model.includes('sora')) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.OPENAI_VIDEOS);
     }
-    if (type === 'video-compatible' && isTaskVideoModel(model)) {
+    if (type === 'video-compatible' && (isTaskVideoModel(model) || metaIndicatesVideo(meta))) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.NEWAPI_TASK_VIDEO);
     }
     if (['openai-compatible', 'newapi-compatible', 'sub2api-compatible'].includes(type) && model.includes('sora')) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.OPENAI_VIDEOS);
     }
-    if (['newapi-compatible', 'sub2api-compatible'].includes(type) && isTaskVideoModel(model)) {
+    if (['newapi-compatible', 'sub2api-compatible'].includes(type) && (isTaskVideoModel(model) || metaIndicatesVideo(meta))) {
       return verified(PROVIDER_INVOCATION_ADAPTERS.NEWAPI_TASK_VIDEO);
     }
   }
@@ -80,8 +80,8 @@ export function annotateProviderModels(payload, providerType) {
       id,
       discoveryStatus: 'discovered',
       invocations: {
-        image: resolveProviderInvocation(providerType, id, 'image'),
-        video: resolveProviderInvocation(providerType, id, 'video')
+        image: resolveProviderInvocation(providerType, id, 'image', model),
+        video: resolveProviderInvocation(providerType, id, 'video', model)
       }
     };
   };
@@ -355,12 +355,38 @@ function supportsOpenAIChatImageRoute(type) {
   return ['openai-compatible', 'newapi-compatible', 'sub2api-compatible'].includes(type);
 }
 
+function metaIndicatesImage(meta) {
+  if (!meta || typeof meta !== 'object') return false;
+  const tags = [
+    meta.type,
+    meta.modality,
+    meta.category,
+    ...(Array.isArray(meta.supported_endpoint_types) ? meta.supported_endpoint_types : []),
+    ...(Array.isArray(meta.architecture?.output_modalities) ? meta.architecture.output_modalities : [])
+  ].map((item) => String(item || '').toLowerCase());
+  return tags.some((tag) => tag === 'image' || tag === 'images' || tag.includes('dall-e') || tag.includes('image-generation'));
+}
+
+function metaIndicatesVideo(meta) {
+  if (!meta || typeof meta !== 'object') return false;
+  const tags = [
+    meta.type,
+    meta.modality,
+    meta.category,
+    ...(Array.isArray(meta.supported_endpoint_types) ? meta.supported_endpoint_types : []),
+    ...(Array.isArray(meta.architecture?.output_modalities) ? meta.architecture.output_modalities : [])
+  ].map((item) => String(item || '').toLowerCase());
+  return tags.some((tag) => tag === 'video' || tag === 'videos' || tag.includes('video-generation'));
+}
+
 function isDirectImageModel(model) {
-  return containsAny(model, [
-    'gpt-image', 'dall-e', 'dall_e', 'grok-imagine-image', 'imagen-', 'seedream', 'flux',
-    'ideogram', 'recraft', 'stable-diffusion', 'stable_diffusion', 'sdxl', 'sd3',
-    'doubao-image', 'doubao_image', 'qwen-image', 'qwen_image', 'cogview', 'kolors',
-    'hunyuan-image', 'hunyuan_image'
+  return (model.includes('grok') && model.includes('image')) || containsAny(model, [
+    'gpt-image', 'gpt-4o-image', 'gpt_4o_image', 'chatgpt-image', 'chatgpt_image',
+    'sora-image', 'sora_image', 'dall-e', 'dall_e', 'grok-imagine-image', 'imagen',
+    'seedream', 'flux', 'ideogram', 'recraft', 'stable-diffusion', 'stable_diffusion',
+    'sdxl', 'sd3', 'doubao-image', 'doubao_image', 'qwen-image', 'qwen_image', 'wanx',
+    'cogview', 'kolors', 'hunyuan-image', 'hunyuan_image', 'midjourney', 'mj-imagine',
+    'mj_imagine', 'playground', 'firefly', 'leonardo', 'hidream', 'photon', 'omnigen', 'janus'
   ]) || isJimengImageModel(model);
 }
 

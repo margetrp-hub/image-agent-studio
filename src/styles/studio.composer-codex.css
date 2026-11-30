@@ -1494,8 +1494,8 @@
 /* Final lock for the expanded parameter shelf. Older live-status guards have
    higher specificity, so keep this after studio.composer-codex.css. */
 @media (min-width: 761px) {
-  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded:has(.composerParamShelf.isExpanded),
-  .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded:has(.composerParamShelf.isExpanded) {
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded:not(:has(.composerThread.isHistoryCollapsed)):not(.noThread):has(.composerParamShelf.isExpanded),
+  .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded:not(:has(.composerThread.isHistoryCollapsed)):not(.noThread):has(.composerParamShelf.isExpanded) {
     height: min(640px, calc(100dvh - 64px)) !important;
     min-height: min(520px, calc(100dvh - 64px)) !important;
     max-height: min(640px, calc(100dvh - 64px)) !important;

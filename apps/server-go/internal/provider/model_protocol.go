@@ -38,7 +38,7 @@ func AnnotateModels(providerType string, models []map[string]any) []map[string]a
 	return annotated
 }
 
-func ResolveInvocation(providerType, modelID, mode string, _ map[string]any) InvocationDecision {
+func ResolveInvocation(providerType, modelID, mode string, meta map[string]any) InvocationDecision {
 	providerType = strings.ToLower(strings.TrimSpace(providerType))
 	model := strings.ToLower(strings.TrimSpace(modelID))
 	mode = strings.ToLower(strings.TrimSpace(mode))
@@ -51,13 +51,13 @@ func ResolveInvocation(providerType, modelID, mode string, _ map[string]any) Inv
 		if providerType == "xai-compatible" && isXAIImageModel(model) {
 			return verifiedInvocation(AdapterXAIImages)
 		}
-		if providerType == "gemini-compatible" && isGeminiImageModel(model) {
+		if providerType == "gemini-compatible" && (isGeminiImageModel(model) || metaIndicatesImage(meta)) {
 			return verifiedInvocation(AdapterGeminiImages)
 		}
 		if supportsOpenAIChatImageRoute(providerType) && isChatImageModel(model) {
 			return verifiedInvocation(AdapterOpenAIChatImage)
 		}
-		if supportsOpenAIImageRoute(providerType) && isDirectImageModel(model) {
+		if supportsOpenAIImageRoute(providerType) && (isDirectImageModel(model) || (metaIndicatesImage(meta) && !metaIndicatesVideo(meta))) {
 			return verifiedInvocation(AdapterOpenAIImages)
 		}
 	case "video":
@@ -67,7 +67,7 @@ func ResolveInvocation(providerType, modelID, mode string, _ map[string]any) Inv
 		if supportsOpenAIVideoRoute(providerType) && isSoraModel(model) {
 			return verifiedInvocation(AdapterOpenAIVideos)
 		}
-		if supportsNewAPITaskRoute(providerType) && isTaskVideoModel(model) {
+		if supportsNewAPITaskRoute(providerType) && (isTaskVideoModel(model) || metaIndicatesVideo(meta)) {
 			return verifiedInvocation(AdapterNewAPITaskVideo)
 		}
 	default:
@@ -116,12 +116,65 @@ func supportsNewAPITaskRoute(providerType string) bool {
 	return providerType == "newapi-compatible" || providerType == "sub2api-compatible"
 }
 
+func metaTags(meta map[string]any) []string {
+	if len(meta) == 0 {
+		return nil
+	}
+	var out []string
+	for _, key := range []string{"type", "modality", "category"} {
+		if s, ok := meta[key].(string); ok && s != "" {
+			out = append(out, strings.ToLower(s))
+		}
+	}
+	appendSlice := func(raw any) {
+		switch items := raw.(type) {
+		case []string:
+			for _, item := range items {
+				if item != "" {
+					out = append(out, strings.ToLower(item))
+				}
+			}
+		case []any:
+			for _, item := range items {
+				if s, ok := item.(string); ok && s != "" {
+					out = append(out, strings.ToLower(s))
+				}
+			}
+		}
+	}
+	appendSlice(meta["supported_endpoint_types"])
+	if arch, ok := meta["architecture"].(map[string]any); ok {
+		appendSlice(arch["output_modalities"])
+	}
+	return out
+}
+
+func metaIndicatesImage(meta map[string]any) bool {
+	for _, tag := range metaTags(meta) {
+		if tag == "image" || tag == "images" || strings.Contains(tag, "dall-e") || strings.Contains(tag, "image-generation") {
+			return true
+		}
+	}
+	return false
+}
+
+func metaIndicatesVideo(meta map[string]any) bool {
+	for _, tag := range metaTags(meta) {
+		if tag == "video" || tag == "videos" || strings.Contains(tag, "video-generation") {
+			return true
+		}
+	}
+	return false
+}
+
 func isDirectImageModel(model string) bool {
-	return containsAny(model,
-		"gpt-image", "dall-e", "dall_e", "grok-imagine-image", "imagen-",
+	return (strings.Contains(model, "grok") && strings.Contains(model, "image")) || containsAny(model,
+		"gpt-image", "gpt-4o-image", "gpt_4o_image", "chatgpt-image", "chatgpt_image",
+		"sora-image", "sora_image", "dall-e", "dall_e", "grok-imagine-image", "imagen",
 		"seedream", "flux", "ideogram", "recraft", "stable-diffusion", "stable_diffusion",
-		"sdxl", "sd3", "doubao-image", "doubao_image", "qwen-image", "qwen_image",
-		"cogview", "kolors", "hunyuan-image", "hunyuan_image",
+		"sdxl", "sd3", "doubao-image", "doubao_image", "qwen-image", "qwen_image", "wanx",
+		"cogview", "kolors", "hunyuan-image", "hunyuan_image", "midjourney", "mj-imagine",
+		"mj_imagine", "playground", "firefly", "leonardo", "hidream", "photon", "omnigen", "janus",
 	) || isJimengImageModel(model)
 }
 

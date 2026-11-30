@@ -45,20 +45,20 @@
   width: min(1040px, calc(100% - 72px)) !important;
   min-width: min(760px, calc(100% - 72px)) !important;
   max-width: 1040px !important;
-  height: clamp(360px, 44vh, 440px) !important;
-  min-height: min(360px, calc(100dvh - 44px)) !important;
-  max-height: min(440px, calc(100dvh - 40px)) !important;
-  grid-template-rows: 44px minmax(0, 1fr) 104px 44px !important;
+  height: clamp(360px, 44vh, 440px);
+  min-height: min(360px, calc(100dvh - 44px));
+  max-height: min(440px, calc(100dvh - 40px));
+  grid-template-rows: 44px minmax(0, 1fr) 104px 44px;
   overflow: hidden !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerParamShelf.isExpanded),
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded),
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) {
-  height: clamp(420px, 50vh, 520px) !important;
-  min-height: min(420px, calc(100dvh - 44px)) !important;
-  max-height: min(520px, calc(100dvh - 40px)) !important;
-  grid-template-rows: 44px minmax(0, 1fr) 104px 96px !important;
+  height: clamp(420px, 50vh, 520px);
+  min-height: min(420px, calc(100dvh - 44px));
+  max-height: min(520px, calc(100dvh - 40px));
+  grid-template-rows: 44px minmax(0, 1fr) 104px 96px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus,
@@ -336,10 +336,10 @@
   width: min(1040px, calc(100% - 72px)) !important;
   min-width: min(760px, calc(100% - 72px)) !important;
   max-width: 1040px !important;
-  height: clamp(360px, 44vh, 440px) !important;
-  min-height: min(360px, calc(100dvh - 44px)) !important;
-  max-height: min(440px, calc(100dvh - 40px)) !important;
-  grid-template-rows: 44px minmax(0, 1fr) 104px 44px !important;
+  height: clamp(360px, 44vh, 440px);
+  min-height: min(360px, calc(100dvh - 44px));
+  max-height: min(440px, calc(100dvh - 40px));
+  grid-template-rows: 44px minmax(0, 1fr) 104px 44px;
 }
 
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer,

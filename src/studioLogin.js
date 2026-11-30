@@ -294,19 +294,22 @@ async function submitResetPassword() {
 }
 
 const rawInitialHash = typeof window !== 'undefined' ? String(window.location.hash || '') : '';
-const hadWorkspaceTokenHash = rawInitialHash.includes('workspace_token=');
-if (hadWorkspaceTokenHash && typeof window !== 'undefined') {
+const initialHashParams = new URLSearchParams(rawInitialHash.replace(/^#/, ''));
+const hadWorkspaceTokenParam = initialHashParams.has('workspace_token');
+const hasNonEmptyWorkspaceTokenHash = Boolean(String(initialHashParams.get('workspace_token') || '').trim());
+if (hadWorkspaceTokenParam && typeof window !== 'undefined') {
   if (!STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY) {
     studioWorkspaceToken();
-  } else {
-    try {
-      const hashParams = new URLSearchParams(rawInitialHash.replace(/^#/, ''));
-      hashParams.delete('workspace_token');
-      const nextHash = hashParams.toString();
+  }
+  try {
+    const cleanParams = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+    if (cleanParams.has('workspace_token')) {
+      cleanParams.delete('workspace_token');
+      const nextHash = cleanParams.toString();
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`);
-    } catch {
-      // Ignore history API restrictions cleanly.
     }
+  } catch {
+    // Ignore history API restrictions cleanly.
   }
 }
 
@@ -329,18 +332,21 @@ if (STUDIO_GATEWAY_PROXY) {
     const historyClient = new StudioHistoryClient({ session: null });
     const reasonParam = new URLSearchParams(window.location.search).get('reason');
     let workspaceTokenLocked = reasonParam === 'workspace_token';
-    if (!workspaceTokenLocked || hadWorkspaceTokenHash) {
+    let redirectedToStudio = false;
+    if (!workspaceTokenLocked || hasNonEmptyWorkspaceTokenHash) {
       try {
         await historyClient.listRecords({ limit: 1 });
         workspaceTokenLocked = false;
-        if (hadWorkspaceTokenHash) {
+        if (hasNonEmptyWorkspaceTokenHash) {
           openStudio();
+          redirectedToStudio = true;
         }
       } catch (probeError) {
         if (probeError?.status === 401) workspaceTokenLocked = true;
       }
     }
-    const hideIds = ['studio-login-mode-tabs', 'studio-login-recovery-link', 'studio-login-reward', 'studio-login-identifier-field', 'studio-login-email-field', 'studio-login-username-field', 'studio-login-reset-token-field', 'studio-login-bootstrap-token-field', 'studio-login-password-confirm-field'];
+    if (!redirectedToStudio) {
+      const hideIds = ['studio-login-mode-tabs', 'studio-login-recovery-link', 'studio-login-reward', 'studio-login-identifier-field', 'studio-login-email-field', 'studio-login-username-field', 'studio-login-reset-token-field', 'studio-login-bootstrap-token-field', 'studio-login-password-confirm-field'];
     for (const id of hideIds) {
       const el = document.getElementById(id);
       if (el) el.hidden = true;
@@ -407,6 +413,7 @@ if (STUDIO_GATEWAY_PROXY) {
         event.preventDefault();
         openStudio();
       });
+    }
     }
   }
 } else {

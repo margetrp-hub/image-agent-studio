@@ -204,7 +204,7 @@ func (u *UserStore) WriteRecords(userDir string, records []map[string]any) error
 		}
 		if jobs, err := u.ReadJobs(userDir); err == nil {
 			for _, j := range jobs {
-				if isActiveJobStatus(strField(j, "status")) {
+				if isProtectedJob(j) {
 					if id := strField(j, "id"); id != "" {
 						keep[id] = true
 					}
@@ -367,27 +367,38 @@ func (u *UserStore) StoreSharedResultURL(userDir, shareID, value string) (string
 		return val, nil
 	}
 	if strings.HasPrefix(val, "data:") {
-		return u.StoreResultURL(userDir, shareID, val, 0)
-	}
-	// Check local history/generation-jobs asset URL
-	parts := strings.Split(strings.TrimPrefix(val, "/"), "/")
-	if len(parts) == 5 && parts[0] == "studio-api" && (parts[1] == "history" || parts[1] == "generation-jobs") && parts[3] == "assets" && recordIDPattern.MatchString(parts[2]) && assetFilePattern.MatchString(parts[4]) {
-		srcPath := filepath.Join(userDir, "assets", parts[2], parts[4])
-		if data, err := os.ReadFile(srcPath); err == nil {
-			ext := strings.TrimPrefix(filepath.Ext(parts[4]), ".")
-			mime := "image/png"
-			switch ext {
-			case "jpg":
-				mime = "image/jpeg"
-			case "webp":
-				mime = "image/webp"
-			case "mp4":
-				mime = "video/mp4"
-			case "webm":
-				mime = "video/webm"
-			}
-			return u.WriteAssetBuffer(userDir, shareID, data, mime, 0)
+		mime, buf, err := decodeSharedMediaDataURL(val, u.cfg.MaxImageBytes, u.cfg.MaxVideoBytes)
+		if err != nil {
+			return "", err
 		}
+		return u.WriteAssetBuffer(userDir, shareID, buf, mime, 0)
+	}
+	if strings.HasPrefix(val, "/studio-api/") {
+		parts := strings.Split(strings.TrimPrefix(val, "/"), "/")
+		if len(parts) != 5 || parts[0] != "studio-api" || (parts[1] != "history" && parts[1] != "generation-jobs") || parts[3] != "assets" || !recordIDPattern.MatchString(parts[2]) || !assetFilePattern.MatchString(parts[4]) {
+			return "", errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Invalid shared asset reference.")
+		}
+		srcPath := filepath.Join(userDir, "assets", parts[2], parts[4])
+		data, err := os.ReadFile(srcPath)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return "", errAPI(http.StatusNotFound, "SHARE_ASSET_NOT_FOUND", "Shared source asset could not be found.")
+			}
+			return "", err
+		}
+		ext := strings.TrimPrefix(filepath.Ext(parts[4]), ".")
+		mime := "image/png"
+		switch ext {
+		case "jpg":
+			mime = "image/jpeg"
+		case "webp":
+			mime = "image/webp"
+		case "mp4":
+			mime = "video/mp4"
+		case "webm":
+			mime = "video/webm"
+		}
+		return u.WriteAssetBuffer(userDir, shareID, data, mime, 0)
 	}
 	if strings.HasPrefix(val, "http://") || strings.HasPrefix(val, "https://") {
 		if err := netguard.ValidateOutboundURL(val, false, true); err != nil {
@@ -395,7 +406,7 @@ func (u *UserStore) StoreSharedResultURL(userDir, shareID, value string) (string
 		}
 		return val, nil
 	}
-	return "", nil
+	return "", errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Invalid shared media reference.")
 }
 
 func (u *UserStore) RemoveRecordAssets(userDir, recordID string) error {

@@ -407,11 +407,7 @@ func (s *Store) resolveNewAPICredentials(ctx context.Context, apiBase, identifie
 	}
 	if len(cookiePairs) == 0 {
 		if fallbackRaw := firstNonEmptyString(loginPayload, "cookie"); fallbackRaw != "" {
-			for _, part := range strings.Split(fallbackRaw, ",") {
-				if pair := strings.TrimSpace(strings.SplitN(part, ";", 2)[0]); pair != "" && strings.Contains(pair, "=") {
-					cookiePairs = append(cookiePairs, pair)
-				}
-			}
+			cookiePairs = parseFallbackCookiePairs(fallbackRaw)
 		}
 	}
 	cookie := strings.Join(cookiePairs, "; ")
@@ -620,6 +616,11 @@ func computeModelCapabilities(providerID, modelID string) PlatformModelCapabilit
 
 // ResolveInvocationCompat wraps provider.ResolveInvocation with full video-compatible support matching providerProfiles.js.
 func ResolveInvocationCompat(providerType, modelID, mode string) provider.InvocationDecision {
+	return ResolveInvocationCompatWithMeta(providerType, modelID, mode, nil)
+}
+
+// ResolveInvocationCompatWithMeta evaluates both model identifier and upstream metadata tags.
+func ResolveInvocationCompatWithMeta(providerType, modelID, mode string, meta map[string]any) provider.InvocationDecision {
 	pt := strings.ToLower(strings.TrimSpace(providerType))
 	m := strings.ToLower(strings.TrimSpace(modelID))
 	if pt == "video-compatible" {
@@ -627,7 +628,7 @@ func ResolveInvocationCompat(providerType, modelID, mode string) provider.Invoca
 			if strings.Contains(m, "grok") && strings.Contains(m, "image") {
 				return provider.InvocationDecision{Status: "verified", Adapter: provider.AdapterXAIImages}
 			}
-			return provider.ResolveInvocation("openai-compatible", modelID, "image", nil)
+			return provider.ResolveInvocation("openai-compatible", modelID, "image", meta)
 		}
 		if mode == "video" {
 			if strings.Contains(m, "grok") && strings.Contains(m, "video") {
@@ -636,10 +637,10 @@ func ResolveInvocationCompat(providerType, modelID, mode string) provider.Invoca
 			if strings.Contains(m, "sora") {
 				return provider.InvocationDecision{Status: "verified", Adapter: provider.AdapterOpenAIVideos}
 			}
-			return provider.ResolveInvocation("newapi-compatible", modelID, "video", nil)
+			return provider.ResolveInvocation("newapi-compatible", modelID, "video", meta)
 		}
 	}
-	return provider.ResolveInvocation(pt, modelID, mode, nil)
+	return provider.ResolveInvocation(pt, modelID, mode, meta)
 }
 
 func modelIsUsable(m PlatformModel) bool {
@@ -658,4 +659,56 @@ func platformGatewayURL(baseURL, providerID string) string {
 		return b
 	}
 	return b + "/v1"
+}
+
+func splitFallbackSetCookies(raw string) []string {
+	var parts []string
+	start := 0
+	for i := 0; i < len(raw); i++ {
+		if raw[i] != ',' {
+			continue
+		}
+		rest := strings.TrimSpace(raw[i+1:])
+		semi := strings.IndexByte(rest, ';')
+		head := rest
+		if semi >= 0 {
+			head = rest[:semi]
+		}
+		eq := strings.IndexByte(head, '=')
+		if eq > 0 && !strings.ContainsAny(head[:eq], " \t\r\n,;") {
+			parts = append(parts, raw[start:i])
+			start = i + 1
+		}
+	}
+	parts = append(parts, raw[start:])
+	return parts
+}
+
+func parseFallbackCookiePairs(raw string) []string {
+	var pairs []string
+	for _, entry := range splitFallbackSetCookies(raw) {
+		segments := strings.Split(entry, ";")
+		for idx, seg := range segments {
+			trimmed := strings.TrimSpace(seg)
+			if trimmed == "" {
+				continue
+			}
+			eq := strings.IndexByte(trimmed, '=')
+			if eq <= 0 {
+				continue
+			}
+			name := strings.TrimSpace(trimmed[:eq])
+			if strings.ContainsAny(name, " \t\r\n,;") {
+				continue
+			}
+			if idx > 0 {
+				switch strings.ToLower(name) {
+				case "path", "domain", "expires", "max-age", "samesite", "priority", "httponly", "secure", "partitioned":
+					continue
+				}
+			}
+			pairs = append(pairs, trimmed)
+		}
+	}
+	return pairs
 }

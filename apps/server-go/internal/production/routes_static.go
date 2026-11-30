@@ -55,6 +55,10 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) bool {
 	if s.cfg.AuthMode != "standalone" && (clean == "admin.html" || clean == "admin") {
 		return false
 	}
+	if s.cfg.AuthMode == "standalone" && clean == "admin" {
+		http.Redirect(w, r, s.cfg.BasePath+"admin.html", http.StatusMovedPermanently)
+		return true
+	}
 	if s.cfg.StaticFS == nil && s.cfg.StaticDir != "" {
 		evalRoot, rootErr := filepath.EvalSymlinks(s.cfg.StaticDir)
 		targetPath := filepath.Join(s.cfg.StaticDir, filepath.FromSlash(clean))
@@ -184,7 +188,10 @@ func (s *Server) clientIP(r *http.Request) string {
 					continue
 				}
 				parsed := net.ParseIP(cand)
-				if parsed != nil && !s.isTrustedProxy(parsed) {
+				if parsed == nil {
+					break
+				}
+				if !s.isTrustedProxy(parsed) {
 					return parsed.String()
 				}
 			}

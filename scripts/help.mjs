@@ -4,7 +4,8 @@ const sections = [
     items: [
       ['npm run dev:local', 'Start pure-Go backend (127.0.0.1:8787) + Vite UI (127.0.0.1:5173)'],
       ['npm run dev:studio', 'Start Vite frontend only and open /studio.html'],
-      ['npm run history:service', 'Run Node compatibility history/session service']
+      ['npm run history:service', 'Run Node compatibility history/session service'],
+      ['npm run auth:create-admin', 'Bootstrap an initial admin account for standalone SQLite auth']
     ]
   },
   {
@@ -13,7 +14,9 @@ const sections = [
       ['npm test', 'Run frontend unit tests (alias of check:unit)'],
       ['npm run check:fast', 'Run build, subpath asset check, AST/i18n/CSS/UI/contracts & unit tests'],
       ['npm run check:docker', 'Validate Compose config, hardening flags & Nginx security headers'],
-      ['npm run check:desktop:go', 'Run Go vet & unit tests for apps/desktop-go']
+      ['npm run smoke:docker', 'Build and probe Docker runtime endpoints end-to-end'],
+      ['npm run check:desktop:go', 'Run Go vet & unit tests for apps/desktop-go'],
+      ['cd apps/server-go && go test -count=1 ./...', 'Run Go vet & unit tests for all apps/server-go packages']
     ]
   },
   {

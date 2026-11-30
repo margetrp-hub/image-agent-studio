@@ -253,7 +253,16 @@ export function useDeskSnapshotHelpers({
     setResults(next.results);
     setVideoResults(next.videoResults);
     setResultBatchMeta(next.resultBatchMeta);
-    setCanvasNodes(next.canvasNodes);
+    const prevNodesById = new Map((Array.isArray(canvasNodesRef.current) ? canvasNodesRef.current : []).map((node) => [node.id, node]));
+    const mergedCanvasNodes = (Array.isArray(next.canvasNodes) ? next.canvasNodes : []).map((node) => {
+      const prev = prevNodesById.get(node.id);
+      const incomingPersisted = node.persistedUrl || node.url || '';
+      if (prev && typeof prev.url === 'string' && prev.url.startsWith('blob:') && incomingPersisted && prev.persistedUrl === incomingPersisted) {
+        return { ...node, url: prev.url, persistedUrl: prev.persistedUrl };
+      }
+      return node;
+    });
+    setCanvasNodes(mergedCanvasNodes);
     setCanvasCustomLinks(next.canvasCustomLinks);
     generationQueueRef.current = next.generationQueue;
     setGenerationQueue(next.generationQueue);

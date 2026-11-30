@@ -149,9 +149,11 @@ export function createAuthStorage({
       const hashText = String(window.location.hash || '');
       if (hashText.includes('workspace_token=')) {
         const hashParams = new URLSearchParams(hashText.replace(/^#/, ''));
-        const hashToken = String(hashParams.get('workspace_token') || '').trim();
-        if (hashToken) {
-          saveWorkspaceToken(hashToken);
+        if (hashParams.has('workspace_token')) {
+          const hashToken = String(hashParams.get('workspace_token') || '').trim();
+          if (hashToken) {
+            saveWorkspaceToken(hashToken);
+          }
           hashParams.delete('workspace_token');
           const nextHash = hashParams.toString();
           window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`);

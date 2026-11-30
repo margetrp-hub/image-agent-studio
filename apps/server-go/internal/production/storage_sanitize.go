@@ -458,6 +458,59 @@ func decodeImageDataURL(raw string, maxBytes int64) (string, []byte, bool) {
 	return detectedMIME, buf, true
 }
 
+func decodeSharedMediaDataURL(raw string, maxImageBytes, maxVideoBytes int64) (string, []byte, error) {
+	if !strings.HasPrefix(raw, "data:") {
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Invalid shared media data URL.")
+	}
+	idx := strings.Index(raw, ";base64,")
+	if idx < 5 {
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Invalid shared media data URL.")
+	}
+	mime := strings.ToLower(strings.TrimSpace(raw[5:idx]))
+	isVideo := false
+	switch mime {
+	case "image/png", "image/jpeg", "image/webp":
+	case "video/mp4", "video/webm":
+		isVideo = true
+	default:
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Unsupported shared media type.")
+	}
+	limit := maxImageBytes
+	if isVideo {
+		const maxShareVideoBytes int64 = 88 * 1024 * 1024
+		limit = maxShareVideoBytes
+		if maxVideoBytes > 0 && maxVideoBytes < limit {
+			limit = maxVideoBytes
+		}
+	}
+	cleanB64 := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "").Replace(raw[idx+8:])
+	if cleanB64 == "" {
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Shared media data URL payload is empty.")
+	}
+	if limit > 0 && int64(base64.StdEncoding.DecodedLen(len(cleanB64))) > limit+4 {
+		return "", nil, errAPI(http.StatusRequestEntityTooLarge, "SHARE_ASSET_SIZE_INVALID", "Shared media exceeds the maximum allowed size.")
+	}
+	buf, err := base64.StdEncoding.DecodeString(cleanB64)
+	if err != nil || len(buf) == 0 {
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Shared media base64 payload is invalid.")
+	}
+	if limit > 0 && int64(len(buf)) > limit {
+		return "", nil, errAPI(http.StatusRequestEntityTooLarge, "SHARE_ASSET_SIZE_INVALID", "Shared media exceeds the maximum allowed size.")
+	}
+	if isVideo {
+		detectedMIME, ok := detectSupportedVideoMIME(buf)
+		if !ok || detectedMIME != mime {
+			return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Shared video signature does not match declared MIME type.")
+		}
+		return detectedMIME, buf, nil
+	}
+	detectedMIME, ok := detectSupportedImageMIME(buf)
+	if !ok || detectedMIME != mime {
+		return "", nil, errAPI(http.StatusBadRequest, "SHARE_ASSET_INVALID", "Shared image signature does not match declared MIME type.")
+	}
+	return detectedMIME, buf, nil
+}
+
 func assetExt(mime string) string {
 	switch strings.ToLower(strings.TrimSpace(mime)) {
 	case "image/jpeg":

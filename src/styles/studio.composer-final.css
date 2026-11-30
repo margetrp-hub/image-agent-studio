@@ -3000,15 +3000,15 @@
   max-height: 34px !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:not(.hasLiveStatus):not(.paramsExpanded) {
-  height: max(440px, 42vh) !important;
-  min-height: 440px !important;
+.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerThread.isHistoryOpen):not(.hasLiveStatus):not(.paramsExpanded) {
+  height: max(440px, 42vh);
+  min-height: 440px;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.hasThread.isExpandedComposer.noReferences:not(.hasLiveStatus),
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences:not(.hasLiveStatus):not(.paramsExpanded) {
-  height: max(440px, 42vh) !important;
-  min-height: 440px !important;
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.hasThread.isExpandedComposer.noReferences:has(.composerThread.isHistoryOpen):not(.hasLiveStatus),
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences:has(.composerThread.isHistoryOpen):not(.hasLiveStatus):not(.paramsExpanded) {
+  height: max(440px, 42vh);
+  min-height: 440px;
 }
 
 @media (max-width: 760px) {
@@ -3079,11 +3079,11 @@
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) {
   width: min(860px, calc(100% - 72px)) !important;
   min-width: min(640px, calc(100% - 72px)) !important;
-  height: 186px !important;
-  min-height: 186px !important;
-  max-height: 186px !important;
-  bottom: clamp(42px, 9vh, 56px) !important;
-  grid-template-rows: 40px 76px 34px !important;
+  height: auto;
+  min-height: 218px;
+  max-height: 250px;
+  bottom: 20px !important;
+  grid-template-rows: 40px 108px 44px;
   gap: 8px !important;
   padding: 14px 16px !important;
 }
@@ -3105,12 +3105,12 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .composerPromptRow {
   grid-row: 2 !important;
-  height: 76px !important;
-  min-height: 76px !important;
-  max-height: 76px !important;
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 66px !important;
-  grid-template-rows: 76px !important;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  grid-template-rows: 108px;
   gap: 10px !important;
   align-items: stretch !important;
   overflow: visible !important;
@@ -3119,16 +3119,16 @@
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .bottomComposerInput {
   grid-column: 1 !important;
   grid-row: 1 !important;
-  height: 76px !important;
-  min-height: 76px !important;
-  max-height: 76px !important;
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
   align-self: stretch !important;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .bottomComposerInput textarea {
-  height: 76px !important;
-  min-height: 76px !important;
-  max-height: 76px !important;
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
   padding: 14px 16px !important;
 }
 
@@ -3139,30 +3139,30 @@
   inset: auto !important;
   margin: 0 !important;
   transform: none !important;
-  height: 76px !important;
-  width: 66px !important;
-  min-width: 66px !important;
-  max-width: 66px !important;
+  height: 108px;
+  width: 72px;
+  min-width: 72px;
+  max-width: 72px;
   display: grid !important;
-  grid-template-rows: 35px 35px !important;
-  gap: 6px !important;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px !important;
   align-self: stretch !important;
   justify-self: end !important;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .composerAssistantAction,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .composerGenerateAction {
-  height: 35px !important;
-  min-height: 35px !important;
-  max-height: 35px !important;
+  height: auto;
+  min-height: 48px;
+  max-height: none;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .composerParamShelf,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noThread:not(.hasLiveStatus) .composerParamShelf.isCollapsed {
   grid-row: 3 !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  max-height: 34px !important;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus .composerParamShelf,
@@ -3177,13 +3177,13 @@
 }
 
 @media (min-width: 761px) {
-  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:not(.hasLiveStatus) {
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerThread.isHistoryOpen):not(.hasLiveStatus) {
     height: min(440px, calc(100% - 40px)) !important;
     min-height: min(440px, calc(100% - 40px)) !important;
     max-height: min(540px, calc(100% - 40px)) !important;
   }
 
-  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:not(.hasLiveStatus) .composerThread {
+  .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:has(.composerThread.isHistoryOpen):not(.hasLiveStatus) .composerThread {
     min-height: 120px !important;
   }
 }

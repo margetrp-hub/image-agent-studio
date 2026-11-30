@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bot, Check, KeyRound, Link2, Pencil, Plus, RefreshCw, Rocket, Save, Search, Server, Trash2, X } from 'lucide-react';
+import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import '../../styles/studio.provider-settings.css';
 import '../../styles/studio.provider-settings-responsive.css';
 import '../../styles/studio.provider-settings-sync.css';
@@ -185,14 +186,16 @@ export function SettingsPanel({
     || '';
   const isActiveDraft = Boolean(editing && selectedProfileId && selectedProfileId === activeId);
   const gatewayAccountDisabled = draft.apiKeySource === 'manual';
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose();
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return bindDialogFocusTrap(dialogRef.current, {
+      onEscape: (event) => {
+        event.preventDefault();
+        onClose();
+      }
+    });
   }, [open, onClose]);
 
   useEffect(() => {
@@ -435,7 +438,14 @@ export function SettingsPanel({
     <div className="settingsOverlay" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
-      <section className="settingsDialog">
+      <section
+        ref={dialogRef}
+        tabIndex={-1}
+        className="settingsDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={STUDIO_STANDALONE ? t('settings.serviceTitle', '生成服务') : t('settings.title', '连接')}
+      >
         <div className={`settingsTitle ${editing ? 'isEditing' : ''}`}>
           {editing ? (
             <button type="button" className="providerEditorBack" onClick={handleCancelEditing} aria-label={t('settings.backToLibrary', '返回供应商库')} title={t('settings.backToLibrary', '返回供应商库')}>

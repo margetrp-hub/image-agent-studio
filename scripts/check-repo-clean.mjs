@@ -174,9 +174,10 @@ for (const regFile of registeredTests) {
   }
 }
 
-// Verify all static bare imports/requires across vite.config.js, src/, and scripts/ are declared in package.json.
-const declaredDeps = new Set([
-  ...Object.keys(pkg.dependencies || {}),
+// Verify all static bare imports/requires across vite.config.js, src/, scripts/, and packages/ are declared in package.json.
+const runtimeDeps = new Set(Object.keys(pkg.dependencies || {}));
+const allDeclaredDeps = new Set([
+  ...runtimeDeps,
   ...Object.keys(pkg.devDependencies || {})
 ]);
 const nodeBuiltins = new Set(builtinModules.map((mod) => mod.replace(/^node:/, '')));
@@ -188,8 +189,16 @@ const toPackageName = (specifier) => {
   }
   return specifier.split('/')[0];
 };
+const staticStringValue = (argNode) => {
+  if (!argNode) return '';
+  if (argNode.type === 'StringLiteral') return argNode.value;
+  if (argNode.type === 'TemplateLiteral' && argNode.expressions.length === 0 && argNode.quasis.length === 1) {
+    return argNode.quasis[0].value.cooked || '';
+  }
+  return '';
+};
 const sourceFilesForDepCheck = ['vite.config.js'];
-for (const dirName of ['src', 'scripts']) {
+for (const dirName of ['src', 'scripts', 'packages']) {
   const walkSources = (dirPath) => {
     for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
       if (entry.name === 'node_modules' || entry.name === '.git') continue;
@@ -212,18 +221,29 @@ for (const relFile of sourceFilesForDepCheck.sort()) {
     fail(`Failed to parse ${relFile} for dependency audit: ${err.message}`);
     continue;
   }
+  const createRequireAliases = new Set(['require']);
   const specifiers = new Set();
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { node.forEach(visit); return; }
+    if (node.type === 'VariableDeclarator' && node.id?.type === 'Identifier' && node.init?.type === 'CallExpression') {
+      const calleeName = node.init.callee?.type === 'Identifier' ? node.init.callee.name : '';
+      if (calleeName === 'createRequire') createRequireAliases.add(node.id.name);
+    }
     if ((node.type === 'ImportDeclaration' || node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration') && node.source?.type === 'StringLiteral') {
       specifiers.add(node.source.value);
-    } else if (node.type === 'CallExpression' && node.arguments?.[0]?.type === 'StringLiteral') {
-      if ((node.callee?.type === 'Identifier' && node.callee.name === 'require') || node.callee?.type === 'Import') {
-        specifiers.add(node.arguments[0].value);
+    } else if (node.type === 'ImportExpression') {
+      const spec = staticStringValue(node.source);
+      if (spec) specifiers.add(spec);
+    } else if (node.type === 'CallExpression') {
+      const spec = staticStringValue(node.arguments?.[0]);
+      if (spec) {
+        const c = node.callee;
+        const isDirectReq = c?.type === 'Identifier' && (createRequireAliases.has(c.name) || c.name === 'require');
+        const isReqResolve = c?.type === 'MemberExpression' && !c.computed && c.object?.type === 'Identifier'
+          && createRequireAliases.has(c.object.name) && c.property?.type === 'Identifier' && c.property.name === 'resolve';
+        if (isDirectReq || isReqResolve || c?.type === 'Import') specifiers.add(spec);
       }
-    } else if (node.type === 'ImportExpression' && node.source?.type === 'StringLiteral') {
-      specifiers.add(node.source.value);
     }
     for (const key of Object.keys(node)) {
       if (key === 'loc' || key === 'start' || key === 'end' || key === 'extra') continue;
@@ -231,10 +251,13 @@ for (const relFile of sourceFilesForDepCheck.sort()) {
     }
   };
   visit(ast.program);
+  const isSrcRuntimeFile = relFile.startsWith('src/') && !/\.test\.[cm]?js$/.test(relFile);
   for (const spec of specifiers) {
     const depName = toPackageName(spec);
     if (!depName || nodeBuiltins.has(depName)) continue;
-    if (!declaredDeps.has(depName)) {
+    if (isSrcRuntimeFile && !runtimeDeps.has(depName)) {
+      fail(`Runtime frontend file ${relFile} imports non-production dependency "${depName}" via "${spec}" (must be in package.json dependencies).`);
+    } else if (!allDeclaredDeps.has(depName)) {
       fail(`Phantom dependency "${depName}" imported via "${spec}" in ${relFile} is not declared in package.json dependencies or devDependencies.`);
     }
   }

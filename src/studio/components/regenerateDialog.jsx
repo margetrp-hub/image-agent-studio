@@ -1,6 +1,7 @@
-﻿import React from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import { Redo2, SlidersHorizontal, X } from 'lucide-react';
 import { ProgressBar, progressText } from './generationStatus.jsx';
+import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import '../../styles/studio.regenerate-dialog.css';
 
 export function RegenerateDialog({
@@ -43,6 +44,18 @@ export function RegenerateDialog({
   onVideoDurationChange,
   onVideoModelChange
 }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    return bindDialogFocusTrap(dialogRef.current, {
+      onEscape: (event) => {
+        event.preventDefault();
+        onClose?.();
+      }
+    });
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const progressVisible = Boolean(
@@ -60,6 +73,8 @@ export function RegenerateDialog({
   return (
     <div className="regenerateDialogBackdrop" role="presentation" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="regenerateDialog"
         role="dialog"
         aria-modal="true"

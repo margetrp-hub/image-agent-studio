@@ -301,28 +301,38 @@ export function useCreationDeskState({
   ), [currentImageProvider]);
   const imageOutputFormatOptions = useMemo(() => providerParameterList(currentImageProvider, 'outputFormats', OUTPUT_FORMATS), [currentImageProvider]);
   const imageCountRange = useMemo(() => providerCountRange(currentImageProvider), [currentImageProvider]);
+  const dedupeModelOptions = (list) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of Array.isArray(list) ? list : []) {
+      const id = String(item?.id || '').trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ ...item, id, label: item?.label || id });
+    }
+    return out;
+  };
   const defaultImageModelOptions = IMAGE_MODELS.map((id) => ({ id, label: id }));
-  const configuredImageModelOptions = [
+  const configuredImageModelOptions = dedupeModelOptions([
     providerSettings.imageGenerationModel,
     providerSettings.imageEditModel
-  ].map((id) => String(id || '').trim()).filter(Boolean).map((id) => ({ id, label: id }));
-  const baseImageModelOptions = modelOptions?.image?.length ? modelOptions.image : defaultImageModelOptions;
+  ].map((id) => String(id || '').trim()).filter(Boolean).map((id) => ({ id, label: id })));
+  const syncedImageModelOptions = dedupeModelOptions(modelOptions?.image);
   const imageModelOptions = usesPlatformProvider ? (modelOptions?.image || [])
     .filter((item) => platformModelSupports(item, mode === 'edit' || mode === 'mask' ? 'edit' : 'image'))
-    .map((item) => ({ ...item, billingOperation: mode === 'edit' || mode === 'mask' ? 'edit' : 'image', label: `${item.name || item.id} · ${platformPriceLabel(item, mode === 'edit' || mode === 'mask' ? 'edit' : 'image', 1, t)}` })) : [
-    ...configuredImageModelOptions.filter((item) => !baseImageModelOptions.some((option) => option.id === item.id)),
-    ...baseImageModelOptions
-  ];
+    .map((item) => ({ ...item, billingOperation: mode === 'edit' || mode === 'mask' ? 'edit' : 'image', label: `${item.name || item.id} · ${platformPriceLabel(item, mode === 'edit' || mode === 'mask' ? 'edit' : 'image', 1, t)}` }))
+    : syncedImageModelOptions.length
+      ? dedupeModelOptions([...syncedImageModelOptions, ...configuredImageModelOptions, ...(model ? [{ id: model, label: model }] : [])])
+      : dedupeModelOptions([...configuredImageModelOptions, ...defaultImageModelOptions]);
   const configuredVideoModel = String(providerSettings.videoModel || '').trim();
-  const baseVideoModelOptions = modelOptions?.video?.length ? modelOptions.video : VIDEO_MODELS.map((id) => ({ id, label: id }));
-  const syncedVideoModelOptions = configuredVideoModel && !baseVideoModelOptions.some((item) => item.id === configuredVideoModel)
-    ? [{ id: configuredVideoModel, label: configuredVideoModel }, ...baseVideoModelOptions]
+  const baseVideoModelOptions = dedupeModelOptions(modelOptions?.video?.length ? modelOptions.video : VIDEO_MODELS.map((id) => ({ id, label: id })));
+  const syncedVideoModelOptions = configuredVideoModel
+    ? dedupeModelOptions([...baseVideoModelOptions, { id: configuredVideoModel, label: configuredVideoModel }])
     : baseVideoModelOptions;
   const videoModelOptions = usesPlatformProvider ? (modelOptions?.video || [])
     .filter((item) => platformModelSupports(item, 'video'))
-    .map((item) => ({ ...item, billingOperation: 'video', label: `${item.name || item.id} · ${platformPriceLabel(item, 'video', 1, t)}` })) : videoModel && !syncedVideoModelOptions.some((item) => item.id === videoModel)
-    ? [{ id: videoModel, label: videoModel }, ...syncedVideoModelOptions]
-    : syncedVideoModelOptions;
+    .map((item) => ({ ...item, billingOperation: 'video', label: `${item.name || item.id} · ${platformPriceLabel(item, 'video', 1, t)}` }))
+    : dedupeModelOptions([...syncedVideoModelOptions, ...(videoModel ? [{ id: videoModel, label: videoModel }] : [])]);
   const activeModelInfo = imageModelOptions.find((item) => item.id === model);
   const activeVideoModelInfo = videoModelOptions.find((item) => item.id === videoModel);
   const hasSyncedVideoModels = usesPlatformProvider ? videoModelOptions.length > 0 : syncedVideoModelOptions.length > 0;

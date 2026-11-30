@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -19,7 +19,7 @@ import { createCommunityPromptStore, sanitizeCommunityPrompt } from './studio-se
 import { atomicWriteJson, parseJsonText } from './studio-service/jsonFiles.js';
 import { createKeyedLock } from './studio-service/keyedLock.js';
 import { serverJobFingerprint } from './studio-service/jobFingerprint.js';
-import { PlatformProviderError, redactPlatformValue } from './studio-service/platformProviders.js';
+import { createSafeLookup, PlatformProviderError, redactPlatformValue, validatePlatformUrl } from './studio-service/platformProviders.js';
 import { createPublicPromptStore } from './studio-service/publicPrompts.js';
 import {
   annotateProviderModels,
@@ -358,6 +358,58 @@ const videoPollAgent = new Agent({
   ...(JOB_CONCURRENCY > 0 ? { connections: Math.max(4, JOB_CONCURRENCY * 2) } : {}),
   pipelining: 0
 });
+const TRUSTED_ENV_ORIGINS = new Set(
+  [PROVIDER_BASE_URL, AI_GATEWAY_BASE_URL, STUDIO_EMBED_GATEWAY_BASE_URL]
+    .map((raw) => {
+      try {
+        return raw ? new URL(raw).origin : '';
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean)
+);
+const ssrfSafeGatewayAgent = new Agent({
+  headersTimeout: GATEWAY_FETCH_TIMEOUT_MS,
+  bodyTimeout: GATEWAY_FETCH_TIMEOUT_MS,
+  keepAliveTimeout: 120_000,
+  keepAliveMaxTimeout: 120_000,
+  ...(JOB_CONCURRENCY > 0 ? { connections: Math.max(8, JOB_CONCURRENCY * 4) } : {}),
+  connect: { lookup: createSafeLookup(false) }
+});
+const ssrfSafeVideoPollAgent = new Agent({
+  headersTimeout: GATEWAY_FETCH_TIMEOUT_MS,
+  bodyTimeout: GATEWAY_FETCH_TIMEOUT_MS,
+  keepAliveTimeout: 10_000,
+  keepAliveMaxTimeout: 10_000,
+  ...(JOB_CONCURRENCY > 0 ? { connections: Math.max(4, JOB_CONCURRENCY * 2) } : {}),
+  pipelining: 0,
+  connect: { lookup: createSafeLookup(false) }
+});
+
+async function safeOutboundFetch(rawUrl, options = {}, { poll = false, fetchImpl = undiciFetch } = {}) {
+  let parsed;
+  try {
+    parsed = new URL(String(rawUrl || ''));
+  } catch {
+    throw new PlatformProviderError('INVALID_PROVIDER_URL');
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
+    throw new PlatformProviderError('INVALID_PROVIDER_URL');
+  }
+  const allowTarget = ALLOW_PRIVATE_PROVIDER_URLS || TRUSTED_ENV_ORIGINS.has(parsed.origin);
+  if (!allowTarget) {
+    validatePlatformUrl(rawUrl, false, { asset: true });
+  }
+  const dispatcher = allowTarget
+    ? (poll ? videoPollAgent : gatewayFetchAgent)
+    : (poll ? ssrfSafeVideoPollAgent : ssrfSafeGatewayAgent);
+  return fetchImpl(rawUrl, {
+    ...options,
+    dispatcher: options.dispatcher || dispatcher,
+    redirect: 'error'
+  });
+}
 
 function sendJson(res, status, payload) {
   res.writeHead(status, {
@@ -403,9 +455,12 @@ function initLocalWorkspaceToken() {
   const tokenPath = path.join(DATA_DIR, '.local-workspace-token');
   try {
     const existing = readFileSync(tokenPath, 'utf8').trim();
-    if (existing) return existing;
+    if (existing.length >= 16) {
+      try { chmodSync(tokenPath, 0o600); } catch {}
+      return existing;
+    }
   } catch {
-    // Missing token file will be created below.
+    // Missing or undersized token file will be regenerated below.
   }
   const generated = randomBytes(32).toString('hex');
   try {
@@ -435,7 +490,7 @@ function sendCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   }
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, New-Api-User, X-Studio-Bootstrap-Token');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, New-Api-User, X-Client-Request-ID, X-Studio-Bootstrap-Token');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   return allowed;
 }
@@ -1747,6 +1802,9 @@ function standaloneProviderRuntime(request = {}, userId = '') {
     error.status = 503;
     throw error;
   }
+  if (manual && !ALLOW_PRIVATE_PROVIDER_URLS && !TRUSTED_ENV_ORIGINS.has(url.origin)) {
+    validatePlatformUrl(url.toString(), false, { asset: true });
+  }
   return {
     apiKey,
     apiKeySource: manual ? 'manual' : 'legacy-env',
@@ -1777,12 +1835,11 @@ function modelSyncEndpointUrl(gatewayBaseUrl, providerType = '') {
 }
 
 async function fetchGatewayModels(apiKey, gatewayBaseUrl, providerType, signal) {
-  const response = await undiciFetch(modelSyncEndpointUrl(gatewayBaseUrl, providerType), {
+  const response = await safeOutboundFetch(modelSyncEndpointUrl(gatewayBaseUrl, providerType), {
     headers: {
       ...providerAuthHeaders(apiKey, providerType),
       'Content-Type': 'application/json'
     },
-    dispatcher: gatewayFetchAgent,
     signal
   });
   return readGatewayResponse(response);
@@ -1996,12 +2053,12 @@ async function persistRemoteImage(auth, recordId, rawUrl, index) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 60 * 1000);
   try {
-    const response = await fetch(rawUrl, { signal: controller.signal });
+    const response = await safeOutboundFetch(rawUrl, { signal: controller.signal });
     if (!response.ok) return rawUrl;
-    const mime = String(response.headers.get('content-type') || 'image/png').split(';')[0].trim().toLowerCase();
-    if (!/^image\/(png|jpeg|webp)$/.test(mime)) return rawUrl;
-    const buffer = Buffer.from(await response.arrayBuffer());
-    return await writeAssetBuffer(auth, recordId, buffer, mime, index) || rawUrl;
+    const buffer = await readLimitedResponseBuffer(response, MAX_IMAGE_BYTES);
+    const detectedMime = detectImageMime(buffer, '');
+    if (!detectedMime) return rawUrl;
+    return await writeAssetBuffer(auth, recordId, buffer, detectedMime, index) || rawUrl;
   } catch {
     return rawUrl;
   } finally {
@@ -2058,28 +2115,26 @@ function imageInputDataUrl(image) {
 }
 
 async function getJsonFromGateway(url, apiKey, clientRequestId, signal) {
-  const response = await undiciFetch(url, {
+  const response = await safeOutboundFetch(url, {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
       ...(clientRequestId ? { 'X-Client-Request-ID': clientRequestId } : {})
     },
-    dispatcher: gatewayFetchAgent,
     signal
   });
   return readGatewayResponse(response);
 }
 
 async function getVideoTaskFromGateway(url, apiKey, clientRequestId, signal, fetchImpl = undiciFetch) {
-  const response = await fetchImpl(url, {
+  const response = await safeOutboundFetch(url, {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
       ...(clientRequestId ? { 'X-Client-Request-ID': clientRequestId } : {})
     },
-    dispatcher: videoPollAgent,
     signal
-  });
+  }, { poll: true, fetchImpl });
   return readGatewayResponse(response, apiKey);
 }
 
@@ -2122,14 +2177,13 @@ async function persistGatewayVideo(auth, recordId, rawUrl, index, runtime, clien
   if (!url) return '';
   const gatewayOrigin = new URL(runtime.gatewayBaseUrl).origin;
   const assetOrigin = new URL(url).origin;
-  const response = await (runtime.fetch || undiciFetch)(url, {
+  const response = await safeOutboundFetch(url, {
     headers: assetOrigin === gatewayOrigin ? {
       Authorization: `Bearer ${runtime.apiKey}`,
       ...(clientRequestId ? { 'X-Client-Request-ID': clientRequestId } : {})
     } : {},
-    dispatcher: gatewayFetchAgent,
     signal
-  });
+  }, { fetchImpl: runtime.fetch || undiciFetch });
   if (!response.ok) await readGatewayResponse(response, runtime.apiKey);
   const contentType = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (contentType && !['video/mp4', 'application/octet-stream'].includes(contentType)) {
@@ -2503,7 +2557,7 @@ function providerAuthHeaders(apiKey, providerType = '') {
 
 async function postJsonToGateway(url, apiKey, body, clientRequestId, signal, providerType = '', fetchImpl = undiciFetch) {
   signal?.throwIfAborted();
-  const response = await fetchImpl(url, {
+  const response = await safeOutboundFetch(url, {
     method: 'POST',
     headers: {
       ...providerAuthHeaders(apiKey, providerType),
@@ -2512,15 +2566,14 @@ async function postJsonToGateway(url, apiKey, body, clientRequestId, signal, pro
       'X-Request-ID': clientRequestId
     },
     body: JSON.stringify(body),
-    dispatcher: gatewayFetchAgent,
     signal
-  });
+  }, { fetchImpl });
   return readGatewayResponse(response, apiKey);
 }
 
 async function postMultipartToGateway(url, apiKey, form, clientRequestId, signal, fetchImpl = undiciFetch) {
   signal?.throwIfAborted();
-  const response = await fetchImpl(url, {
+  const response = await safeOutboundFetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -2528,9 +2581,8 @@ async function postMultipartToGateway(url, apiKey, form, clientRequestId, signal
       'X-Request-ID': clientRequestId
     },
     body: form,
-    dispatcher: gatewayFetchAgent,
     signal
-  });
+  }, { fetchImpl });
   return readGatewayResponse(response, apiKey);
 }
 
@@ -3627,11 +3679,10 @@ async function handler(req, res) {
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'generation-jobs' && parts.length === 2) {
       const sessionId = text(url.searchParams.get('sessionId'), 120);
       const requestedLimit = Math.max(1, Number(url.searchParams.get('limit') || 40));
-      const limit = JOB_LIMIT > 0 ? Math.min(JOB_LIMIT, requestedLimit) : requestedLimit;
       const jobs = await readJobs(auth);
       await recoverPersistedVideoJobs(auth, jobs);
       const filtered = sessionId ? jobs.filter((job) => job.sessionId === sessionId) : jobs;
-      return sendJson(res, 200, { ok: true, jobs: filtered.slice(0, limit) });
+      return sendJson(res, 200, { ok: true, jobs: truncateNodeJobsPreservingProtected(filtered, requestedLimit, JOB_ACTIVE_STATUSES) });
     }
 
     if (req.method === 'POST' && parts[0] === 'studio-api' && parts[1] === 'generation-jobs' && parts.length === 2) {

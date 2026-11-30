@@ -167,3 +167,97 @@ test('checkFrontendSourcesInMemory enforces CanvasPlane 6-bundle keys, buildDesk
   assert.ok(res.issues.some((x) => x.includes('missing "derived" bundle passed to buildDeskPanelProps()')));
   assert.ok(res.issues.some((x) => x.includes('non-static derived bundle passed to buildDeskPanelProps()')));
 });
+
+test('checkFrontendSourcesInMemory blocks namespace/same-file bypasses, memo CanvasPlane omissions, top-level contract breaches, scope shadowing, and useDeskViewModels early returns', () => {
+  const bypassRes = checkFrontendSourcesInMemory({
+    'src/CanvasPlane.jsx': `
+      import { memo } from 'react';
+      export const CanvasPlane = memo(function CanvasPlane({ viewportState, graphState, editorState, generationState, previewState }) {
+        const { zoom } = viewportState;
+        const { nodes } = graphState;
+        const { open } = editorState;
+        const { busy } = generationState;
+        const { url } = previewState;
+        return [zoom, nodes, open, busy, url];
+      });
+    `,
+    'src/useDeskPanelProps.js': `
+      export function buildDeskPanelProps({ state, derived }) {
+        const { ready } = derived;
+        const canvasPlaneProps = {
+          viewportState: { zoom: ready },
+          graphState: { nodes: [] },
+          editorState: { open: false },
+          generationState: { busy: false },
+          previewState: { url: '' },
+          nodeActions: {}
+        };
+        const selfBypass = buildDeskPanelProps({ state, derived: { ready: true }, bogusTop: 1 });
+        return { state, canvasPlaneProps, selfBypass };
+      }
+    `,
+    'src/NamespaceAndScopeBypass.jsx': `
+      import * as panelMod from './useDeskPanelProps.js';
+      export function shadowSource() {
+        const cfg = { state: {}, derived: { ready: true } };
+        return cfg;
+      }
+      export function Caller(cfg) {
+        const dynNs = panelMod.buildDeskPanelProps(cfg);
+        const nestedDynDerived = panelMod.buildDeskPanelProps({ derived: { ...cfg } });
+        return [dynNs, nestedDynDerived];
+      }
+    `,
+    'src/EarlyReturnVm.js': `
+      import { buildDeskPanelProps } from './useDeskPanelProps.js';
+      export function useDeskViewModels(flag) {
+        const panelProps = buildDeskPanelProps({ state: {}, derived: { ready: true } });
+        if (flag) return { partial: true };
+        return { ...panelProps };
+      }
+    `
+  });
+
+  assert.ok(bypassRes.issues.some((x) => x.includes('CanvasPlane is missing destructured domain group "nodeActions"')));
+  assert.ok(bypassRes.issues.some((x) => x.includes('unknown top-level prop "bogusTop" passed to buildDeskPanelProps()')));
+  assert.ok(bypassRes.issues.some((x) => x.includes('non-static argument passed to panelMod.buildDeskPanelProps()')));
+  assert.ok(bypassRes.issues.some((x) => x.includes('missing top-level prop "state" passed to panelMod.buildDeskPanelProps()')));
+  assert.ok(bypassRes.issues.some((x) => x.includes('non-static derived bundle passed to panelMod.buildDeskPanelProps()')));
+  assert.ok(bypassRes.issues.some((x) => x.includes('useDeskViewModels return must spread ...panelProps')));
+
+  const cleanRes = checkFrontendSourcesInMemory({
+    'src/CanvasPlane.jsx': `
+      export function CanvasPlane({ viewportState, graphState, editorState, generationState, previewState, nodeActions }) {
+        const { zoom } = viewportState;
+        const { nodes } = graphState;
+        const { open } = editorState;
+        const { busy } = generationState;
+        const { url } = previewState;
+        const { select } = nodeActions;
+        return [zoom, nodes, open, busy, url, select];
+      }
+    `,
+    'src/useDeskPanelProps.js': `
+      export function buildDeskPanelProps({ state, derived }) {
+        const { ready } = derived;
+        const canvasPlaneProps = {
+          viewportState: { zoom: ready },
+          graphState: { nodes: [] },
+          editorState: { open: false },
+          generationState: { busy: false },
+          previewState: { url: '' },
+          nodeActions: { select: () => {} }
+        };
+        return { state, canvasPlaneProps };
+      }
+    `,
+    'src/useDeskViewModels.js': `
+      import { buildDeskPanelProps } from './useDeskPanelProps.js';
+      export function useDeskViewModels() {
+        const panelProps = buildDeskPanelProps({ state: {}, derived: { ready: true } });
+        return { ownAction: () => {}, ...panelProps };
+      }
+    `
+  });
+  assert.deepEqual(cleanRes.issues, []);
+});

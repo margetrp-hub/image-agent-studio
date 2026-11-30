@@ -11,7 +11,7 @@
 ```text
 /opt/image-agent-studio-repo/     # Git 仓库 checkout
 /var/www/image-agent-studio/      # Nginx 读取的静态目录
-/opt/image-agent-studio/          # Node 历史/会话服务运行目录
+/opt/image-agent-studio/          # 服务端运行目录（Go studio-server 二进制或 Node 兼容服务）
 /var/lib/image-agent-studio/      # 历史、会话、队列、生成图片和受保护素材库
 ```
 
@@ -106,7 +106,7 @@ sudo BRANCH=main \
 1. 从 GitHub 拉取指定分支。
 2. 在 VPS 本地执行 `npm ci` 和 `/studio/` 子路径构建。
 3. 覆盖静态目录里的 `studio.html` 和 `studio-assets/`。
-4. 更新 Node 历史/会话服务脚本。
+4. 更新服务端脚本或 Go 二进制（兼容 Node 服务或纯 Go `studio-server`）。
 5. 写入 systemd runtime overrides，保留 `DATA_DIR`。
 6. 重启历史/会话服务。
 7. 校验静态文件、JS/CSS hash、服务健康检查、素材库数量和 Nginx 配置。

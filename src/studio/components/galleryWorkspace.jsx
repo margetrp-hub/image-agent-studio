@@ -36,6 +36,7 @@ import '../../styles/studio.gallery-workspace-base.css';
 import '../../styles/studio.gallery-cards.css';
 
 import { compact, templateKey } from '../util/formatters.js';
+import { formatUserPrompt } from '../generation/promptComposition.js';
 import { displayResultUrl } from '../util/assets.js';
 import { prepareCommunityInspirationDraft } from '../util/share.js';
 import { createZipBlob } from '../util/zipExport.js';
@@ -325,8 +326,8 @@ function HistoryCard({
   const meta = isVideo
     ? [item.model, item.aspectRatio || item.aspect, item.duration ? `${item.duration}s` : '', item.fps ? `${item.fps}fps` : '', usage].filter(Boolean)
     : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? formatQualityLabel(item.quality, t) : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : '', usage].filter(Boolean);
-  const titleText = isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(item.prompt, 32);
-  const promptExcerpt = compact(item.prompt, 74);
+  const titleText = isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || compact(formatUserPrompt(item.prompt), 32);
+  const promptExcerpt = compact(formatUserPrompt(item.prompt), 74);
   const showPromptExcerpt = Boolean(promptExcerpt) && !isDuplicatePreview(titleText, promptExcerpt);
   return (
     <div className={`historyTile ${selected ? 'selected' : ''}`}>
@@ -390,6 +391,7 @@ function HistoryPromptDisclosure({ prompt, onPreview, t = (key, fallback) => fal
   if (!value) {
     return <p className="promptEmptyText">{t('gallery.promptUnavailable', '暂无可用提示词')}</p>;
   }
+  const cleanExcerpt = compact(formatUserPrompt(value) || value, 180);
   return (
     <div className="historyPromptDisclosure">
       <button
@@ -401,7 +403,7 @@ function HistoryPromptDisclosure({ prompt, onPreview, t = (key, fallback) => fal
         <span>{t('gallery.expandPrompt', '查看完整提示词')}</span>
         <MessageSquareText size={14} />
       </button>
-      <p className="historyPromptExcerpt">{compact(value, 280)}</p>
+      <p className="historyPromptExcerpt">{cleanExcerpt}</p>
     </div>
   );
 }
@@ -421,6 +423,19 @@ function HistoryDetailPanel({ item, onOpenWorkspace, onShare, onClose, t = (key,
   const resultMetadata = resultItems.map((result) => downloadMetaFromHistoryItem(result, isVideo));
   const previewMeta = resultMetadata[preview?.index] || downloadMeta;
   const promptItems = resultItems.length ? resultItems : [{ id: item.id, prompt: item.prompt || item.generationPrompt || '' }];
+  const visiblePromptItems = promptItems.slice(0, 6).map((result, index) => ({
+    key: result.id || `${result.displayUrl || result.url || 'prompt'}-${index}`,
+    index,
+    label: `#${index + 1}`,
+    rawPrompt: result.generationPrompt || result.prompt || item.generationPrompt || item.prompt || '',
+    cleanPrompt: formatUserPrompt(result.prompt || item.prompt || result.generationPrompt || item.generationPrompt || '')
+  }));
+  const sharedCleanPrompt = visiblePromptItems.length > 1
+    && visiblePromptItems[0].cleanPrompt
+    && visiblePromptItems.every((entry) => entry.cleanPrompt === visiblePromptItems[0].cleanPrompt);
+  const renderedPromptItems = sharedCleanPrompt
+    ? [{ ...visiblePromptItems[0], label: `#1–#${visiblePromptItems.length}` }]
+    : visiblePromptItems;
   const meta = isVideo
     ? [item.model, item.aspectRatio || item.aspect, item.duration ? `${item.duration}s` : '', item.fps ? `${item.fps}fps` : ''].filter(Boolean)
     : [item.model, item.resolutionTier ? (RESOLUTION_TIER_LABELS[item.resolutionTier] || item.resolutionTier) : item.size, item.quality ? formatQualityLabel(item.quality, t) : '', item.outputFormat ? OUTPUT_FORMAT_LABELS[item.outputFormat] || item.outputFormat : ''].filter(Boolean);
@@ -445,10 +460,10 @@ function HistoryDetailPanel({ item, onOpenWorkspace, onShare, onClose, t = (key,
           <span>{isVideo ? t('gallery.videoTask', '视频任务') : t('gallery.imageTask', '图片任务')} · {formatHistoryTime(item.createdAt)}</span>
           <h2>{isVideo ? t('rail.videoGeneration', '视频生成') : item.case?.title || t('gallery.imageGeneration', '图片生成')}</h2>
           <div className="historyPromptSection">
-            {promptItems.slice(0, 6).map((result, index) => (
-              <article className="historyPromptItem" key={result.id || `${result.displayUrl || result.url || 'prompt'}-${index}`}>
-                <strong>#{index + 1}</strong>
-                <HistoryPromptDisclosure prompt={result.generationPrompt || result.prompt || item.generationPrompt || item.prompt} onPreview={() => setPreview({ index, promptOnly: true })} t={t} />
+            {renderedPromptItems.map((entry) => (
+              <article className="historyPromptItem" key={entry.key}>
+                <strong>{entry.label}</strong>
+                <HistoryPromptDisclosure prompt={entry.rawPrompt} onPreview={() => setPreview({ index: entry.index, promptOnly: true })} t={t} />
               </article>
             ))}
           </div>
@@ -830,6 +845,9 @@ export function GalleryWorkspacePanel({
             </button>
           </div>
         ) : null}
+        {historyItems.length && visibleHistoryItems.length && selectedHistoryItem ? (
+          <HistoryDetailPanel item={selectedHistoryItem} onOpenWorkspace={onOpenWorkspace} onShare={handleGalleryShare} onClose={onCloseHistoryDetail} t={t} />
+        ) : null}
         {historyItems.length ? (
           visibleHistoryItems.length ? (
             <div className="historyGalleryGrid">
@@ -895,9 +913,6 @@ export function GalleryWorkspacePanel({
             ) : null}
           </div>
         )}
-        {visibleHistoryItems.length && selectedHistoryItem ? (
-          <HistoryDetailPanel item={selectedHistoryItem} onOpenWorkspace={onOpenWorkspace} onShare={handleGalleryShare} onClose={onCloseHistoryDetail} t={t} />
-        ) : null}
       </section>
     );
   }

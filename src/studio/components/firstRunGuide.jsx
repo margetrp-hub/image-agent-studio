@@ -4,7 +4,7 @@ import '../../styles/studio.first-run.css';
 
 import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
-import { FOCUSABLE_SELECTOR, trapTabKey } from '../util/focusTrap.js';
+import { getFocusableElements, trapTabKey } from '../util/focusTrap.js';
 import { FirstRunPlatformChoice } from './firstRunPlatformChoice.jsx';
 
 function providerDefaults(providerId) {
@@ -64,14 +64,24 @@ export function FirstRunGuide({
     if (!open) return undefined;
     const previousActive = document.activeElement;
     const dialogEl = dialogRef.current;
-    const focusables = dialogEl ? Array.from(dialogEl.querySelectorAll(FOCUSABLE_SELECTOR)) : [];
+    const focusables = getFocusableElements(dialogEl);
     (focusables[0] || dialogEl)?.focus?.();
     return () => {
-      if (previousActive && typeof previousActive.focus === 'function') {
+      if (previousActive && previousActive.isConnected !== false && typeof previousActive.focus === 'function') {
         previousActive.focus();
       }
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const dialogEl = dialogRef.current;
+    if (!dialogEl) return undefined;
+    if (!dialogEl.contains(document.activeElement)) {
+      const focusables = getFocusableElements(dialogEl);
+      (focusables[0] || dialogEl)?.focus?.();
+    }
+  }, [open, step]);
 
   useEffect(() => {
     if (!open) return undefined;

@@ -138,6 +138,21 @@ jobs:
           path: release/desktop-go
       - name: Build Linux amd64/arm64 Go server packages
         run: node scripts/package-desktop-go.mjs --skip-windows
+      - name: Verify Linux amd64 tarball & binary version
+        env:
+          TARGET_TAG: ${{ needs.resolve-ref.outputs.target_tag }}
+        run: |
+          tarball=$(ls release/desktop-go/image-agent-studio-server-go-*-linux-amd64.tar.gz | head -n 1)
+          test -n "$tarball"
+          rm -rf /tmp/studio-server-tarball-check && mkdir -p /tmp/studio-server-tarball-check
+          tar -xzf "$tarball" -C /tmp/studio-server-tarball-check
+          ver=$(/tmp/studio-server-tarball-check/studio-server -version)
+          echo "studio-server -version => $ver"
+          if [ -n "$TARGET_TAG" ]; then
+            expected="${TARGET_TAG#v}"
+            echo "$ver" | grep -Fq "$expected" || { echo "Version mismatch: expected $expected in $ver"; exit 1; }
+          fi
+          rm -rf /tmp/studio-server-tarball-check
       - name: Build core and service upgrade archives
         run: |
           npm run package:release

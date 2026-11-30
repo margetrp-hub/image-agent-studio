@@ -69,7 +69,7 @@
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowScenes {
-  padding-bottom: 360px;
+  padding-bottom: 252px;
 }
 
 .studioLayout .creationDesk:not(.composerOpen) .workflowStoryboard {
@@ -203,13 +203,13 @@
 }
 
 .workflowScene {
-  padding: 14px 0 18px;
-  border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent);
+  margin-bottom: 10px;
+  padding: 12px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--studio-surface-strong) 72%, transparent);
 }
-
-.workflowScene:first-child {
-  padding-top: 4px;
-}
+.workflowScene:first-child { padding-top: 12px; }
 
 .workflowSceneHead {
   min-height: 40px;
@@ -233,6 +233,7 @@
   font-style: normal;
   font-weight: 740;
 }
+.workflowSceneHead em { flex-shrink: 0; white-space: nowrap; }
 
 .workflowSceneHead strong {
   overflow: hidden;
@@ -244,9 +245,15 @@
 
 .workflowShotRail {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(244px, 308px));
+  align-items: stretch;
+  gap: 12px;
 }
+.workflowAddShotCard { min-height: 248px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)); border-radius: 8px; background: color-mix(in srgb, var(--studio-surface-soft) 55%, transparent); color: var(--studio-text); text-align: center; cursor: pointer; transition: border-color 150ms ease, background 150ms ease; }
+.workflowAddShotCard:hover { border-color: var(--studio-primary); background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); }
+.workflowAddShotCard > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 12%, transparent); color: var(--studio-primary); }
+.workflowAddShotCard > strong { font-size: 12.5px; font-weight: 780; }
+.workflowAddShotCard > small { max-width: 210px; color: var(--studio-muted); font-size: 11px; line-height: 1.45; }
 
 .workflowShot {
   position: relative;
@@ -317,24 +324,20 @@
 
 .workflowShotCheck {
   position: absolute;
-  top: 103px;
+  bottom: 8px;
   right: 8px;
   z-index: 2;
-  width: 25px !important;
-  min-width: 25px !important;
-  max-width: 25px !important;
-  height: 25px !important;
-  min-height: 25px !important;
-  max-height: 25px !important;
+  width: 24px !important; min-width: 24px !important; max-width: 24px !important;
+  height: 24px !important; min-height: 24px !important; max-height: 24px !important;
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.82);
-  color: transparent;
+  background: rgba(15, 23, 42, 0.48);
+  color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.24);
   backdrop-filter: blur(6px);
 }
 

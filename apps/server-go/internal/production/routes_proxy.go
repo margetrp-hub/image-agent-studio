@@ -533,8 +533,8 @@ func annotateGatewayModels(payload any, providerType string) any {
 			model["id"] = id
 			model["discoveryStatus"] = "discovered"
 			model["invocations"] = map[string]any{
-				"image": sqliteauth.ResolveInvocationCompat(providerType, id, "image"),
-				"video": sqliteauth.ResolveInvocationCompat(providerType, id, "video"),
+				"image": sqliteauth.ResolveInvocationCompatWithMeta(providerType, id, "image", model),
+				"video": sqliteauth.ResolveInvocationCompatWithMeta(providerType, id, "video", model),
 			}
 			out = append(out, model)
 		}

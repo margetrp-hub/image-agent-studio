@@ -6,12 +6,17 @@ const docTargets = [
   'README.md',
   'README.zh-CN.md',
   'CHANGELOG.md',
+  'CODE_OF_CONDUCT.md',
   'CONTRIBUTING.md',
   'CONTRIBUTING.zh-CN.md',
   'RELEASE_NOTES.md',
   'SECURITY.md',
-  '.github/PULL_REQUEST_TEMPLATE.md',
-  'docs'
+  '.github',
+  'apps',
+  'deploy',
+  'docs',
+  'packages',
+  'scripts'
 ];
 const suspiciousPatterns = [
   /\uFFFD/,
@@ -34,6 +39,7 @@ function walk(target) {
   const stat = fs.statSync(fullPath);
   if (stat.isFile()) return [target];
   return fs.readdirSync(fullPath, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === 'node_modules' || entry.name === '.git') return [];
     const child = path.join(target, entry.name).replace(/\\/g, '/');
     if (entry.isDirectory()) return walk(child);
     return entry.isFile() ? [child] : [];
@@ -93,6 +99,36 @@ function getDocAnchors(absPath) {
   return anchors;
 }
 
+function verifyLocalTarget(file, absFile, lineNum, rawTarget, failures) {
+  const trimmed = String(rawTarget || '').trim();
+  if (!trimmed || /^(?:https?:|mailto:|tel:|data:)/i.test(trimmed)) return;
+  const hashIdx = trimmed.indexOf('#');
+  const rawBeforeHash = hashIdx >= 0 ? trimmed.slice(0, hashIdx) : trimmed;
+  const rawHash = hashIdx >= 0 ? trimmed.slice(hashIdx + 1) : '';
+  const targetWithoutHash = rawBeforeHash.split('?')[0];
+  let targetPath = absFile;
+  if (targetWithoutHash) {
+    const fileDir = path.dirname(absFile);
+    targetPath = path.resolve(fileDir, targetWithoutHash);
+    if (!fs.existsSync(targetPath)) {
+      failures.push(`${file}:${lineNum}: broken local link "${trimmed}"`);
+      return;
+    }
+  }
+  if (rawHash && /\.md$/i.test(targetPath) && fs.statSync(targetPath).isFile()) {
+    let decodedHash = rawHash;
+    try {
+      decodedHash = decodeURIComponent(rawHash);
+    } catch {
+      // Keep raw hash if malformed percent encoding
+    }
+    const anchors = getDocAnchors(targetPath);
+    if (!anchors.has(decodedHash) && !anchors.has(decodedHash.toLowerCase())) {
+      failures.push(`${file}:${lineNum}: broken Markdown anchor "#${rawHash}" in "${trimmed}"`);
+    }
+  }
+}
+
 const failures = [];
 for (const file of files) {
   const absFile = path.join(root, file);
@@ -126,36 +162,13 @@ for (const file of files) {
 
     if (inFence) return;
 
-    // Strip inline code spans before scanning Markdown links.
+    // Strip inline code spans before scanning Markdown and inline HTML links.
     const cleanLine = line.replace(/`[^`]*`/g, '');
     for (const linkMatch of cleanLine.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-      const rawTarget = linkMatch[1].trim();
-      if (!rawTarget || /^(?:https?:|mailto:|tel:|data:)/i.test(rawTarget)) continue;
-      const hashIdx = rawTarget.indexOf('#');
-      const rawBeforeHash = hashIdx >= 0 ? rawTarget.slice(0, hashIdx) : rawTarget;
-      const rawHash = hashIdx >= 0 ? rawTarget.slice(hashIdx + 1) : '';
-      const targetWithoutHash = rawBeforeHash.split('?')[0];
-      let targetPath = absFile;
-      if (targetWithoutHash) {
-        const fileDir = path.dirname(absFile);
-        targetPath = path.resolve(fileDir, targetWithoutHash);
-        if (!fs.existsSync(targetPath)) {
-          failures.push(`${file}:${lineNum}: broken local link "${rawTarget}"`);
-          continue;
-        }
-      }
-      if (rawHash && /\.md$/i.test(targetPath) && fs.statSync(targetPath).isFile()) {
-        let decodedHash = rawHash;
-        try {
-          decodedHash = decodeURIComponent(rawHash);
-        } catch {
-          // Keep raw hash if malformed percent encoding
-        }
-        const anchors = getDocAnchors(targetPath);
-        if (!anchors.has(decodedHash) && !anchors.has(decodedHash.toLowerCase())) {
-          failures.push(`${file}:${lineNum}: broken Markdown anchor "#${rawHash}" in "${rawTarget}"`);
-        }
-      }
+      verifyLocalTarget(file, absFile, lineNum, linkMatch[1], failures);
+    }
+    for (const htmlMatch of cleanLine.matchAll(/<(?:img|a)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi)) {
+      verifyLocalTarget(file, absFile, lineNum, htmlMatch[1], failures);
     }
   });
 

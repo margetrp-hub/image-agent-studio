@@ -1,5 +1,17 @@
+import postcss from 'postcss';
+import { transform as lightningTransform } from 'lightningcss';
+
+// Target engines older than CSS dvh/lvh/svh (Chrome 108/Safari 15.4) and color-mix (Chrome 111/Safari 16.2)
+// so LightningCSS preserves explicit progressive-enhancement fallbacks like `height: 100vh; height: 100dvh;`.
+export const STUDIO_LIGHTNINGCSS_TARGETS = {
+  chrome: 100 << 16,
+  edge: 100 << 16,
+  firefox: 100 << 16,
+  safari: (15 << 16) | (0 << 8)
+};
+
 export function isProgressiveFallbackValue(val) {
-  return /\b(?:dvh|svh|lvh|dvw|svw|lvw)\b|color-mix\(|env\(|clamp\(/i.test(val);
+  return /\b(?:dvh|svh|lvh|dvw|svw|lvw)\b|(?:color-mix|env|clamp|var|oklch|lab|lch|light-dark)\(/i.test(val);
 }
 
 function normalizedSelector(rule) {
@@ -13,23 +25,35 @@ function normalizedAtRuleKey(node) {
 function eliminateRuleEntries(entries) {
   if (entries.length < 2) return;
   const seen = new Map();
+  const seenBase = new Map();
   for (let i = entries.length - 1; i >= 0; i--) {
     const r = entries[i];
     const keepHere = new Map();
+    const keepBaseHere = new Map();
     for (const d of [...r.nodes].reverse()) {
       if (d.type !== 'decl') continue;
       const prop = d.prop.toLowerCase();
       const later = seen.get(prop);
-      if (later && (later.important || !d.important) && !isProgressiveFallbackValue(later.value)) {
+      const laterBase = seenBase.get(prop);
+      const declIsProgressive = isProgressiveFallbackValue(d.value);
+      const shadowedByNonProgressive = laterBase && (laterBase.important || !d.important);
+      const shadowedDirectly = later && (later.important || !d.important) && !isProgressiveFallbackValue(later.value);
+      if (shadowedDirectly || (!declIsProgressive && shadowedByNonProgressive)) {
         d.remove();
         continue;
       }
       if (!keepHere.has(prop) || (!keepHere.get(prop).important && d.important)) {
         keepHere.set(prop, { important: Boolean(d.important), value: d.value });
       }
+      if (!declIsProgressive && (!keepBaseHere.has(prop) || (!keepBaseHere.get(prop).important && d.important))) {
+        keepBaseHere.set(prop, { important: Boolean(d.important), value: d.value });
+      }
     }
     for (const [k, v] of keepHere) {
       if (!seen.has(k) || (!seen.get(k).important && v.important)) seen.set(k, v);
+    }
+    for (const [k, v] of keepBaseHere) {
+      if (!seenBase.has(k) || (!seenBase.get(k).important && v.important)) seenBase.set(k, v);
     }
     if (!r.nodes.some((n) => n.type !== 'comment')) r.remove();
   }
@@ -79,6 +103,8 @@ export function dedupeCssShadows(container) {
   const anonymousLayers = [];
   const topRules = [];
 
+  const nestedAtContainers = [];
+
   for (const node of container.nodes) {
     if (node.type === 'rule') {
       topRules.push(node);
@@ -94,10 +120,17 @@ export function dedupeCssShadows(container) {
         if (!namedLayerGroups.has(key)) namedLayerGroups.set(key, []);
         namedLayerGroups.get(key).push(node);
       }
+    } else if (node.type === 'atrule' && node.nodes && (node.name === 'supports' || node.name === 'container' || node.name === 'scope')) {
+      nestedAtContainers.push(node);
     }
   }
 
   dedupeRulesBySelector(topRules);
+
+  for (const nested of nestedAtContainers) {
+    dedupeCssShadows(nested);
+    if (!nested.nodes.some((n) => n.type !== 'comment')) nested.remove();
+  }
 
   // Anonymous @layer {} blocks each create a distinct cascade layer and must never merge.
   for (const anon of anonymousLayers) {
@@ -142,4 +175,18 @@ export function dedupeCssShadows(container) {
 
   // Only merge contiguous same-condition @media blocks after source-safe pruning.
   mergeContiguousAtMedia(container);
+}
+
+export function minifyAndDedupeCss(rawCss, filename = 'studio.css') {
+  const cleanRaw = String(rawCss || '').replace(/\uFEFF/g, '');
+  const root = postcss.parse(cleanRaw);
+  dedupeCssShadows(root);
+  const deduped = root.toString();
+  const { code } = lightningTransform({
+    filename,
+    code: Buffer.from(deduped, 'utf8'),
+    minify: true,
+    targets: STUDIO_LIGHTNINGCSS_TARGETS
+  });
+  return Buffer.from(code).toString('utf8');
 }

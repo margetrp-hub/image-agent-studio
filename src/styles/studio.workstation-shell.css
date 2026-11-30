@@ -239,79 +239,37 @@
   min-width: 0;
   max-width: none;
   transform: none;
+  animation: none;
   margin: 0;
   z-index: 42;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer,
-.studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer,
-.studioLayout .creationDesk.paramRailCollapsed.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsCollapsed,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-  height: clamp(460px, 58vh, 620px) !important;
-  min-height: 460px !important;
-  max-height: min(620px, calc(100dvh - 86px)) !important;
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer,
+.studioLayout .creationDesk.creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer,
+.studioLayout .creationDesk.creationDesk.paramRailCollapsed.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer,
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread,
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread,
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsExpanded,
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.paramsCollapsed,
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
   display: grid !important;
-  grid-template-rows: 42px minmax(0, 1fr) 108px 46px !important;
   gap: 10px !important;
   padding: 14px !important;
   border-radius: var(--studio-radius-panel) !important;
-  box-shadow:
-    0 24px 80px rgba(15, 23, 42, 0.18),
-    0 0 0 1px color-mix(in srgb, var(--studio-border) 70%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent) !important;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.18), 0 0 0 1px color-mix(in srgb, var(--studio-border) 70%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent) !important;
 }
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus {
-  grid-template-rows: 42px 68px minmax(0, 1fr) 108px 46px !important;
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer:has(.composerParamShelf.isExpanded) {
-  height: clamp(520px, 64vh, 680px);
-  min-height: 520px;
-  max-height: min(680px, calc(100dvh - 70px));
-  grid-template-rows: 42px minmax(0, 1fr) 108px minmax(118px, auto);
-}
-
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) {
-  grid-template-rows: 42px 68px minmax(0, 1fr) 108px minmax(118px, auto) !important;
-}
-
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded,
-.studioLayout .creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded {
-  height: 86px;
-  min-height: 86px;
-  max-height: 86px;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  grid-template-rows: 62px;
-  gap: 10px;
-  border-radius: var(--studio-radius-panel);
-}
-
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPanelHead {
-  grid-column: 1;
-  grid-row: 1;
-  width: 42px;
-  min-width: 42px;
-  max-width: 42px;
-  height: 62px;
-  min-height: 62px;
-  display: grid;
-  place-items: center;
-}
-
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
-  grid-column: 2;
-  grid-row: 1;
-  height: 62px;
-  min-height: 62px;
-  max-height: 62px;
-}
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread:not(.hasLiveStatus) { height: auto; min-height: 214px; max-height: 244px; grid-template-rows: 40px 104px 44px; }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread:not(.hasLiveStatus):has(.composerThread.isHistoryCollapsed) { height: auto !important; min-height: 254px !important; max-height: 286px !important; grid-template-rows: 40px 34px 104px 44px !important; }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread:not(.hasLiveStatus):has(.composerThread.isHistoryOpen) { height: clamp(440px, 56vh, 580px); min-height: 440px; max-height: min(620px, calc(100dvh - 70px)); grid-template-rows: 40px minmax(120px, 1fr) 104px 44px; }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus { min-height: 440px; max-height: min(620px, calc(100dvh - 70px)); grid-template-rows: 42px 68px minmax(0, 1fr) 104px 44px !important; }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread:not(.hasLiveStatus):has(.composerParamShelf.isExpanded) { min-height: 304px; max-height: min(440px, calc(100dvh - 56px)); grid-template-rows: 40px 104px minmax(118px, auto); }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread:not(.hasLiveStatus):has(.composerThread.isHistoryCollapsed):has(.composerParamShelf.isExpanded) { height: auto !important; min-height: 348px !important; max-height: min(460px, calc(100dvh - 56px)) !important; grid-template-rows: 40px 34px 104px minmax(132px, auto) !important; }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasThread:not(.hasLiveStatus):has(.composerThread.isHistoryOpen):has(.composerParamShelf.isExpanded) { height: clamp(520px, 64vh, 680px); min-height: 520px; max-height: min(680px, calc(100dvh - 60px)); grid-template-rows: 40px minmax(120px, 1fr) 104px minmax(118px, auto); }
+.studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) { grid-template-rows: 42px 68px minmax(0, 1fr) 104px minmax(118px, auto) !important; }
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded,
+.studioLayout .creationDesk.creationDesk.referencesOpen.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded { left: 22px; right: calc(var(--workbench-side-reserved) + 22px); bottom: 18px; width: auto; min-width: 0; max-width: none; transform: none; animation: none; margin: 0; height: 82px; min-height: 82px; max-height: 82px; padding: 10px 12px; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: 60px; grid-template-areas: none; align-items: center; gap: 10px; overflow: hidden; border-radius: var(--studio-radius-panel); }
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerPanelHead { position: static; inset: auto; grid-area: auto; grid-column: 1; grid-row: 1; width: 40px; min-width: 40px; max-width: 40px; height: 60px; min-height: 60px; max-height: 60px; margin: 0; display: grid; place-items: center; }
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow { position: static; inset: auto; grid-area: auto; grid-column: 2; grid-row: 1; width: 100%; height: 60px; min-height: 60px; max-height: 60px; margin: 0; padding: 0; transform: none; display: grid; grid-template-columns: minmax(0, 1fr) 92px; grid-template-rows: 60px; align-items: center; gap: 8px; }
 
 .studioLayout .creationDesk .bottomComposerReopenDock {
   position: absolute;
@@ -348,19 +306,45 @@
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerPromptRow {
   min-width: 0;
-  height: 108px;
-  min-height: 108px;
-  max-height: 108px;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 72px;
-  grid-template-rows: 108px;
+  grid-template-rows: 104px;
   gap: 10px;
   align-items: stretch;
 }
 
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
-  grid-template-columns: minmax(0, 1fr) 58px;
-  grid-template-rows: 62px;
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
+  grid-template-columns: minmax(0, 1fr) 92px;
+  grid-template-rows: 60px;
+  gap: 8px;
+}
+
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .bottomComposerInput {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .bottomComposerInput textarea {
+  width: 100%;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  margin: 0;
+  padding: 10px 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-y: auto;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .bottomComposerInput,
@@ -383,22 +367,30 @@
   width: 72px;
   min-width: 72px;
   max-width: 72px;
-  height: 108px;
-  min-height: 108px;
-  max-height: 108px;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
   display: grid;
   grid-template-rows: 1fr 1fr;
   gap: 8px;
 }
 
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerActionGroup {
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
-  height: 62px;
-  min-height: 62px;
-  max-height: 62px;
-  gap: 6px;
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerActionGroup {
+  grid-column: 2;
+  grid-row: 1;
+  width: 92px;
+  min-width: 92px;
+  max-width: 92px;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  display: grid;
+  grid-template-columns: 42px 42px;
+  grid-template-rows: 42px;
+  align-items: center;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction,
@@ -406,9 +398,9 @@
   width: 72px;
   min-width: 72px;
   max-width: 72px;
-  height: 50px;
-  min-height: 50px;
-  max-height: 50px;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
   padding: 0 6px;
   display: grid;
   grid-template-columns: 1fr;
@@ -421,15 +413,21 @@
   transition: transform 160ms ease, box-shadow 180ms ease, filter 160ms ease, border-color 160ms ease;
 }
 
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerGenerateAction,
-.studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerAssistantAction {
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
-  height: 28px;
-  min-height: 28px;
-  max-height: 28px;
-  grid-template-rows: 1fr;
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerGenerateAction,
+.studioLayout .creationDesk.creationDesk.composerOpen.composerFolded .bottomComposerBar.bottomComposerBar.codexComposerPanel.isFolded .composerAssistantAction {
+  grid-column: auto;
+  grid-row: 1;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction {
@@ -666,8 +664,7 @@
     transform: none !important;
   }
 
-  .studioLayout .creationDesk.referencesOpen.referencesOpen.composerOpen.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.codexComposerPanel.isExpandedComposer.isExpandedComposer.hasThread.hasReferences.paramsExpanded:has(.composerParamShelf.isExpanded),
-  .studioLayout .creationDesk.referencesOpen.referencesOpen.composerOpen.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.codexComposerPanel.isExpandedComposer.isExpandedComposer.noThread.hasReferences.paramsExpanded:has(.composerParamShelf.isExpanded) {
+  .studioLayout .creationDesk.referencesOpen.referencesOpen.composerOpen.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.codexComposerPanel.isExpandedComposer.isExpandedComposer.hasThread.hasReferences.paramsExpanded:has(.composerThread.isHistoryOpen):has(.composerParamShelf.isExpanded) {
     height: clamp(520px, 64vh, 680px) !important;
     min-height: 520px !important;
     max-height: min(680px, calc(100dvh - 70px)) !important;
@@ -796,7 +793,7 @@
     max-height: 42px;
   }
 }
-@media (max-width: 460px) { :root[lang^="en"] .studioLayout .creationDesk.creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed { top: 102px; } }
+@media (max-width: 460px) { :root[lang^="en"] .studioLayout .creationDesk.creationDesk .referenceSidePanel.referenceSidePanel.isCollapsed { top: 120px; } }
 
 /* === merged from studio.playground-polish.css === */
 /* GPT Image Playground inspired final polish. Keep tiny: the main CSS budget is tight. */
@@ -851,7 +848,7 @@
 
 .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.noLiveStatus .composerActionGroup {
   height: 104px;
-  min-height: 104px !important;
+  min-height: 104px;
   max-height: 104px;
 }
 

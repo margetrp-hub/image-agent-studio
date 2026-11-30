@@ -31,7 +31,8 @@
 .canvasViewToolbar span { width: 42px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--studio-muted); }
 @media (max-width: 760px) {
   .canvasViewToolbar { top: 66px; left: 8px; flex-direction: column; }
-  .canvasViewToolbar span { width: 32px; }
+  .canvasViewToolbar button { width: 36px; height: 36px; min-height: 36px; }
+  .canvasViewToolbar span { width: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .canvasViewToolbar button { transition: none; } }
 }

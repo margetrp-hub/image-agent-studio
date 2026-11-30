@@ -66,7 +66,7 @@
   stroke-dasharray: 10 10;
   opacity: 0.62;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--studio-primary) 30%, transparent));
-  animation: canvasLinkDash 18s linear infinite;
+  animation: none;
 }
 
 .canvasLinkPreview {
@@ -106,7 +106,7 @@
   filter:
     drop-shadow(0 0 6px color-mix(in srgb, var(--studio-primary) 48%, transparent))
     drop-shadow(0 0 13px color-mix(in srgb, var(--studio-info) 24%, transparent));
-  animation-duration: 7s;
+  animation: none;
 }
 
 .canvasLinkGroup.direct .canvasLinkPath {
@@ -195,7 +195,6 @@
     0 0 0 7px color-mix(in srgb, var(--studio-primary) 10%, transparent),
     0 0 34px color-mix(in srgb, var(--studio-primary) 30%, transparent),
     0 28px 72px rgba(10, 163, 156, 0.24);
-  transform: translateY(-2px);
 }
 
 .graphNode.linkingSource {
@@ -1022,6 +1021,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   color: var(--studio-text);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
   transform: translateY(-50%);
+  pointer-events: none;
   backdrop-filter: blur(16px);
 }
 

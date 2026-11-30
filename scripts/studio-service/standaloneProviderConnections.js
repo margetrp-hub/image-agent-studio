@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createPlatformProviderTransport, isPrivateOrBlockedHost } from './platformProviders.js';
 
 const CIPHER = 'aes-256-gcm';
 
@@ -15,12 +16,14 @@ export function createStandaloneProviderConnectionStore({
   database,
   masterKey,
   allowPrivateUrls = false,
-  fetchImpl = globalThis.fetch,
+  fetchImpl = null,
   now = Date.now
 } = {}) {
   if (!database || typeof database.exec !== 'function') throw new TypeError('database is required.');
-  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl is required.');
+  if (fetchImpl !== null && typeof fetchImpl !== 'function') throw new TypeError('fetchImpl is required.');
   if (typeof now !== 'function') throw new TypeError('now must be a function.');
+  const safeTransport = fetchImpl ? null : createPlatformProviderTransport({ allowPrivateUrls });
+  const outboundFetch = fetchImpl || safeTransport.fetch;
 
   const key = parseMasterKey(masterKey);
   database.exec(`
@@ -72,7 +75,7 @@ export function createStandaloneProviderConnectionStore({
       password,
       accessToken,
       apiKey,
-      fetchImpl
+      fetchImpl: outboundFetch
     });
     const id = randomUUID();
     const timestamp = now();
@@ -130,8 +133,13 @@ export function createStandaloneProviderConnectionStore({
 
   async function test(userId, connectionId) {
     const current = runtime(userId, connectionId);
-    const response = await fetchImpl(`${current.gatewayBaseUrl}/models`, {
-      headers: { Authorization: `Bearer ${current.apiKey}`, Accept: 'application/json' }
+    const parsed = new URL(`${current.gatewayBaseUrl}/models`);
+    if (!allowPrivateUrls && isPrivateOrBlockedHost(parsed.hostname)) {
+      throw new StandaloneProviderConnectionError('INVALID_PROVIDER_URL', 'Provider URL must be a public http(s) endpoint.');
+    }
+    const response = await outboundFetch(parsed.toString(), {
+      headers: { Authorization: `Bearer ${current.apiKey}`, Accept: 'application/json' },
+      redirect: 'error'
     });
     if (!response.ok) throw new StandaloneProviderConnectionError('PROVIDER_CONNECTION_TEST_FAILED', `Provider returned HTTP ${response.status}.`, { status: 502 });
     database.prepare('UPDATE studio_provider_connections SET last_checked_at = ?, last_error = \'\', updated_at = ? WHERE id = ? AND user_id = ?').run(now(), now(), String(connectionId), String(userId));
@@ -279,7 +287,7 @@ function normalizeProviderType(value) {
 function normalizeBaseUrl(value, provider, allowPrivateUrls) {
   let url;
   try { url = new URL(String(value || '').trim()); } catch { throw new StandaloneProviderConnectionError('INVALID_PROVIDER_URL', 'Provider URL is invalid.'); }
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || (!allowPrivateUrls && privateHost(url.hostname))) {
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash || (!allowPrivateUrls && isPrivateOrBlockedHost(url.hostname))) {
     throw new StandaloneProviderConnectionError('INVALID_PROVIDER_URL', 'Provider URL must be a public http(s) endpoint.');
   }
   const origin = url.origin;
@@ -291,11 +299,6 @@ function normalizeBaseUrl(value, provider, allowPrivateUrls) {
     apiBaseUrl: `${root || origin}${apiSuffix}`.replace(/\/+$/, ''),
     gatewayBaseUrl: `${root || origin}/v1`.replace(/\/+$/, '')
   };
-}
-
-function privateHost(hostname) {
-  const host = String(hostname || '').toLowerCase();
-  return host === 'localhost' || host.endsWith('.localhost') || host === 'metadata.google.internal' || host === '::1' || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
 }
 
 export function parseMasterKey(value) {

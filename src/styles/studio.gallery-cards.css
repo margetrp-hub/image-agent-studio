@@ -330,7 +330,7 @@
 .historyGalleryThumb {
   border-radius: var(--studio-radius-card, 11px) !important;
 }
-.historyGalleryWorkspace { display: flex !important; flex-direction: column !important; gap: 14px !important; padding: 20px 24px !important; overflow-y: auto !important; }
+.historyGalleryWorkspace { height: 100%; max-height: 100%; min-height: 0; display: flex !important; flex-direction: column !important; gap: 14px !important; padding: 20px 24px 36px !important; overflow-y: auto !important; }
 .historyGalleryWorkspace .galleryWorkspaceHead { margin-bottom: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
 .historyGalleryWorkspace .galleryWorkspaceHead h2 { margin: 0 !important; font-size: 20px !important; line-height: 1.3 !important; }
 .historyGalleryWorkspace .galleryWorkspaceHead p { margin: 3px 0 0 !important; font-size: 12.5px !important; color: var(--studio-muted) !important; }
@@ -338,8 +338,9 @@
 .historyGalleryGrid .historyTile { height: auto !important; min-height: 0 !important; padding: 12px !important; display: flex !important; flex-direction: column !important; gap: 10px !important; border: 1px solid var(--studio-border) !important; border-radius: 12px !important; background: var(--studio-surface-strong) !important; overflow: hidden !important; }
 .historyGalleryGrid .historyTile.selected { border-color: var(--studio-primary) !important; }
 .historyGalleryGrid .historyOpen { min-height: 0 !important; padding: 0 !important; display: grid !important; grid-template-columns: 96px minmax(0, 1fr) !important; gap: 12px !important; align-items: center !important; background: transparent !important; border: 0 !important; text-align: left !important; }
+.historyGalleryGrid .historyOpen > div { min-width: 0; display: grid; gap: 4px; }
 .historyGalleryGrid .historyThumb { width: 96px !important; height: 96px !important; min-width: 96px !important; border-radius: 8px !important; overflow: hidden !important; }
-.historyGalleryGrid .historyActions { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin-top: auto !important; padding-top: 8px !important; border-top: 1px solid var(--studio-border) !important; }
+.historyGalleryGrid .historyActions { position: static; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin-top: auto !important; padding-top: 8px !important; border-top: 1px solid var(--studio-border) !important; }
 .historyGalleryGrid .historyActions > a,
 .historyGalleryGrid .historyActions > button { height: 30px !important; min-height: 30px !important; padding: 0 10px !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; border: 1px solid var(--studio-border) !important; border-radius: 7px !important; background: var(--studio-surface-soft) !important; color: var(--studio-text) !important; font-size: 12px !important; white-space: nowrap !important; }
 .historyGalleryGrid .historyActions > .historyExportSelect { margin-right: auto !important; }

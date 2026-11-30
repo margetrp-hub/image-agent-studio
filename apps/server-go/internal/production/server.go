@@ -89,6 +89,7 @@ func NewServer(cfg Config) *Server {
 		if raw, err := os.ReadFile(tokenPath); err == nil {
 			if candidate := strings.TrimSpace(string(raw)); len(candidate) >= 16 {
 				token = candidate
+				_ = os.Chmod(tokenPath, 0o600)
 			}
 		}
 		if token == "" {

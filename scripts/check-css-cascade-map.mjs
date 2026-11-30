@@ -329,6 +329,10 @@ function inspectTopLevelCssLayers(rawBody) {
       const clean = prelude.trim();
       const declMatch = clean.match(/^@layer\s+([a-zA-Z0-9_,\s-]+)$/);
       if (declMatch) {
+        if (clean.includes(',') && !clean.endsWith(declaredLayerHeader.slice(0, -1))) {
+          // Reject multi-layer reordering statements outside entry stylesheet
+          unlayeredSamples.push(`line ${preludeLine}: ${clean.slice(0, 64)};`);
+        }
         declMatch[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((name) => usedLayers.add(name));
       } else if (clean) {
         unlayeredSamples.push(`line ${preludeLine}: ${clean.slice(0, 64)};`);
@@ -422,6 +426,13 @@ const standalonePageCssFiles = [
   'src/styles/studio.login.css'
 ];
 
+const standalonePageMaxLines = {
+  'src/admin/platformProviders.css': 300,
+  'src/styles/studio.admin.css': 1200,
+  'src/styles/studio.foundation.css': 600,
+  'src/styles/studio.login.css': 600
+};
+
 for (const standaloneFile of standalonePageCssFiles) {
   if (!fs.existsSync(path.join(root, standaloneFile))) {
     failures.push(`Missing standalone entrypoint CSS file: ${standaloneFile}`);
@@ -430,6 +441,14 @@ for (const standaloneFile of standalonePageCssFiles) {
   const rawStandalone = readText(standaloneFile);
   if (rawStandalone.charCodeAt(0) === 0xFEFF) {
     failures.push(`${standaloneFile} starts with UTF-8 BOM; remove BOM bytes.`);
+  }
+  const lineCount = rawStandalone.split(/\r?\n/).length;
+  if (lineCount < 5) {
+    failures.push(`${standaloneFile} is unexpectedly empty (${lineCount} lines).`);
+  }
+  const budget = standalonePageMaxLines[standaloneFile];
+  if (budget && lineCount > budget) {
+    failures.push(`${standaloneFile} has ${lineCount} lines, exceeding ${budget} line budget.`);
   }
 }
 

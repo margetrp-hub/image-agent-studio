@@ -32,6 +32,8 @@ func TestResolveInvocationUsesProviderAndModelProtocol(t *testing.T) {
 		adapter  string
 	}{
 		{provider: "openai-compatible", model: "gpt-image-2", mode: "image", adapter: AdapterOpenAIImages},
+		{provider: "openai-compatible", model: "gpt-4o-image", mode: "image", adapter: AdapterOpenAIImages},
+		{provider: "openai-compatible", model: "grok-2-image-1212", mode: "image", adapter: AdapterOpenAIImages},
 		{provider: "openai-compatible", model: "gemini-2.5-flash-image", mode: "image", adapter: AdapterOpenAIChatImage},
 		{provider: "sub2api-compatible", model: "nano-banana", mode: "image", adapter: AdapterOpenAIChatImage},
 		{provider: "gemini-compatible", model: "gemini-3.1-flash-image", mode: "image", adapter: AdapterGeminiImages},
@@ -58,6 +60,15 @@ func TestResolveInvocationRejectsUnverifiedCombination(t *testing.T) {
 	decision := ResolveInvocation("openai-compatible", "veo-3.1-generate-preview", "video", nil)
 	if decision.Status != "unsupported" || decision.Adapter != "" {
 		t.Fatalf("unexpected decision: %#v", decision)
+	}
+}
+
+func TestResolveInvocationSupportsExplicitImageMetadata(t *testing.T) {
+	decision := ResolveInvocation("openai-compatible", "brand-new-model-2026", "image", map[string]any{
+		"architecture": map[string]any{"output_modalities": []string{"image"}},
+	})
+	if decision.Status != "verified" || decision.Adapter != AdapterOpenAIImages {
+		t.Fatalf("metadata-tagged image model must be verified: %#v", decision)
 	}
 }
 

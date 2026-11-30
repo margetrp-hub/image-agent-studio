@@ -61,6 +61,13 @@ test('createAuthStorage handles authHeadersFromSession, workspace tokens, and st
     assert.equal(syncedToken, 'ws-token-999');
     assert.equal(replacedUrl, '/studio/#keep=1');
 
+    // Empty workspace_token= hash parameter is still scrubbed cleanly from URL hash
+    globalThis.window.location.hash = '#workspace_token=&keep=2';
+    replacedUrl = '';
+    const emptySynced = auth.studioWorkspaceToken();
+    assert.equal(emptySynced, 'ws-token-999');
+    assert.equal(replacedUrl, '/studio/#keep=2');
+
     // Corrupted JSON falls back cleanly without throwing
     globalThis.localStorage.setItem('broken', '{invalid-json');
     assert.equal(auth.readJsonStorage('broken'), null);

@@ -51,7 +51,14 @@ const backendEnv = {
   STUDIO_DATA_DIR: dataDir,
   STUDIO_LIBRARY_DIR: path.join(root, 'public'),
   STUDIO_LIBRARY_ASSET_DIR: path.join(root, 'public', 'image-library'),
-  STUDIO_ALLOWED_ORIGINS: `http://127.0.0.1:${vitePort},http://localhost:${vitePort}`
+  STUDIO_ALLOWED_ORIGINS: Array.from(new Set([
+    `http://127.0.0.1:${vitePort}`,
+    `http://localhost:${vitePort}`,
+    ...String(process.env.STUDIO_ALLOWED_ORIGINS || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+  ])).join(',')
 };
 
 const goBin = detectGoExecutable();
@@ -158,7 +165,13 @@ try {
     viteProc.on('exit', (code) => {
       if (!shuttingDown) shutdown(code ?? 1);
     });
-    console.log(`\n  Studio URL: http://127.0.0.1:${vitePort}/studio.html\n`);
+    console.log(`\n  Studio URL: http://127.0.0.1:${vitePort}/studio.html`);
+    if (backendEnv.STUDIO_AUTH_MODE === 'standalone') {
+      console.log(`  Admin URL:  http://127.0.0.1:${vitePort}/admin.html`);
+      console.log('  Standalone setup: configure STUDIO_MASTER_KEY or run `npm run auth:create-admin` after bootstrap.\n');
+    } else {
+      console.log('');
+    }
   }
 } catch (error) {
   console.error(`[dev:local] ${error.message}`);

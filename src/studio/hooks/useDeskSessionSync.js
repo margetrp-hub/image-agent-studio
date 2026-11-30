@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { formatUserPrompt } from '../generation/promptComposition.js';
 import { notifySessionSnapshotChange } from '../state/sessionApply.js';
 import {
   IMAGE_MODELS,
@@ -95,6 +96,15 @@ export function useDeskSessionSync({
     const remoteUpdated = Date.parse(remoteSession.updatedAt) || 0;
     const localSession = currentSessionRef.current;
     const localUpdated = Date.parse(localSession?.updatedAt || '') || 0;
+    const remoteComparePayload = sessionSnapshotComparePayload(remoteSession);
+    const localComparePayload = localSession ? sessionSnapshotComparePayload(localSession) : '';
+    if (
+      (localComparePayload && remoteComparePayload === localComparePayload)
+      || (lastSessionSnapshotPayloadRef?.current && remoteComparePayload === lastSessionSnapshotPayloadRef.current)
+    ) {
+      appliedRemoteSessionRef.current = remoteSessionMarker;
+      return;
+    }
     if (localUpdated && localUpdated > remoteUpdated && hasMeaningfulSessionContent(localSession)) return;
     appliedRemoteSessionRef.current = remoteSessionMarker;
     currentSessionRef.current = remoteSession;
@@ -107,7 +117,7 @@ export function useDeskSessionSync({
       setMode(activeWorkspace === 'video' ? 'video' : selectedHistory.mode === 'mask' ? 'mask' : selectedHistory.mode === 'edit' ? 'edit' : 'image');
     }
     const selectedResultItems = historyResultItems(selectedHistory);
-    const primaryPrompt = selectedResultItems[0]?.generationPrompt || selectedResultItems[0]?.prompt || selectedHistory.prompt || '';
+    const primaryPrompt = formatUserPrompt(selectedResultItems[0]?.prompt || selectedHistory.prompt || selectedResultItems[0]?.generationPrompt || '');
     setPrompt(primaryPrompt);
     setModel(selectedHistory.model || IMAGE_MODELS[0]);
     const nextSize = normalizeSize(selectedHistory.size || '1024x1024');

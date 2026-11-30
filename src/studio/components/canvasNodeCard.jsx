@@ -12,7 +12,7 @@ import { displayResultUrl } from '../util/assets.js';
 import { clamp, compact } from '../util/formatters.js';
 import { buildStudioDownloadFilename, resultExtension, resultVideoExtension } from '../util/resultFiles.js';
 import { nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
-import { buildCanvasContinuationPlan } from '../generation/promptComposition.js';
+import { buildCanvasContinuationPlan, formatUserPrompt } from '../generation/promptComposition.js';
 
 function workflowLabelForMode(mode, t) {
   if (mode === 'video') return t('canvas.workflowVideo', '视频');
@@ -63,7 +63,7 @@ function CanvasNodePlaceholder({ node }) {
   return <div className="canvasNodePlaceholder">
     <ImageIcon size={20} />
     <strong>#{node.canvasIndex || ''}</strong>
-    <span>{compact(node.prompt || node.title || '', 32)}</span>
+    <span>{compact(formatUserPrompt(node.prompt) || node.title || '', 32)}</span>
   </div>;
 }
 
@@ -394,7 +394,7 @@ const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
         aria-label={`${t('canvas.resize', '拖拽调整窗口大小')} #${node.canvasIndex || ''}`}
         title={t('canvas.resize', '拖拽调整窗口大小')}
       />
-      <small>{compact(node.prompt, 46)}</small>
+      <small>{compact(formatUserPrompt(node.prompt), 46)}</small>
       {showNextHint ? (
         <div className="canvasNextHint">
           <strong>{t('canvas.continueTitle', '继续这张图')}</strong>

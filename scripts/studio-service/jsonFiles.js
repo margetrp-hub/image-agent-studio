@@ -58,7 +58,7 @@ export async function atomicWriteFile(filePath, data, options = {}) {
   const fileName = path.basename(filePath);
   const tempPath = path.join(directory, `.${fileName}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`);
   try {
-    await fs.writeFile(tempPath, data, { mode: options.mode ?? 0o640 });
+    await fs.writeFile(tempPath, data, { mode: options.mode ?? 0o600 });
     // Windows can briefly deny replacement while a reader/scanner holds the target.
     // Retry the same completed temp file; never repeat the upstream operation.
     for (let attempt = 0; ; attempt += 1) {

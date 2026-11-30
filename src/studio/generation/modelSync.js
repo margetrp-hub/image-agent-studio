@@ -6,8 +6,8 @@ import { AiGatewayClient, STUDIO_STANDALONE, getConfiguredBaseUrls } from '../..
 import { formatUsageValue } from '../util/billing.js';
 import { platformModelOptions } from '../providers/platformCatalog.js';
 
-const IMAGE_MODEL_PATTERN = /(?:^|[^a-z0-9])(?:gpt-)?image[-_a-z0-9]*\d|(?:^|[^a-z0-9])dall[-_a-z0-9]*\d|grok[-_.]imagine[-_.]image|(?:^|[-_.])(seedream|nano[-_.]?banana|flux|ideogram|recraft|stable[-_.]?diffusion|sdxl|sd3|jimeng|doubao[-_.]?image|gemini[-_.a-z0-9]*image|imagen|midjourney|mj|firefly|leonardo|playground|kolors|qwen[-_.]?image|hunyuan[-_.]?image|hidream|photon|cogview)(?:[-_.0-9]|$)/i;
-const VIDEO_MODEL_PATTERN = /grok[-_.]imagine[-_.]video|(?:^|[-_.])(video|sora|veo|kling|runway|luma|hailuo|jimeng|seedance|wan|vidu|minimax|hunyuan|pixverse|pika|dreamina)(?:[-_.0-9]|$)/i;
+const IMAGE_MODEL_PATTERN = /(?:^|[-_./])(?:gpt[-_.]?(?:4o[-_.])?image[-_a-z0-9]*|chatgpt[-_.]?image[-_a-z0-9]*|dall[-_.]?e[-_a-z0-9]*\d|grok[-_.a-z0-9]*image[-_a-z0-9]*|sora[-_.]?image|gemini[-_.a-z0-9]*image|nano[-_.]?banana|seedream|flux|ideogram|recraft|stable[-_.]?diffusion|sdxl|sd3|jimeng[-_.]?(?:high_aes|image|imagegen)|doubao[-_.]?image|imagen|midjourney|mj[-_.]?imagine|firefly|leonardo|playground|kolors|qwen[-_.]?image|wanx|hunyuan[-_.]?image|hidream|photon|omnigen|janus)(?:[-_.0-9]|$)/i;
+const VIDEO_MODEL_PATTERN = /grok[-_.]imagine[-_.]video|(?:^|[-_./])(video|sora|veo|kling|runway|luma|hailuo|jimeng|seedance|wan|vidu|minimax|hunyuan|pixverse|pika|dreamina)(?:[-_.0-9]|$)/i;
 const IMAGE_MODEL_NAMES = ['即梦', '豆包图片', '豆包图像', '通义万相', '混元图片', '混元图像'];
 const VIDEO_MODEL_NAMES = ['即梦', '可灵', '海螺', '豆包视频', '通义万相视频'];
 

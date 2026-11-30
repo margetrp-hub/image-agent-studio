@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import postcss from 'postcss';
-import { dedupeCssShadows } from './lib/cssShadowDedupe.mjs';
+import { dedupeCssShadows, minifyAndDedupeCss } from './lib/cssShadowDedupe.mjs';
 
 test('dedupeCssShadows preserves source order across intervening @media blocks', () => {
   const input = `
@@ -40,4 +40,26 @@ test('dedupeCssShadows merges contiguous identical @media blocks and keeps anony
   assert.match(out, /\.hero\s*\{[^}]*height:\s*100vh;\s*height:\s*100dvh;/);
   assert.match(out, /\.overridden\s*\{\s*height:\s*90vh;\s*\}/);
   assert.doesNotMatch(out, /\.overridden\s*\{[^}]*100vh/);
+});
+
+test('minifyAndDedupeCss preserves progressive 100vh/color fallbacks through full postcss + lightningcss pipeline', () => {
+  const input = `
+    @layer base {
+      .hero { height: 50vh; }
+      .hero { height: 100vh; height: 100dvh; }
+      .tint { min-height: 100vh; min-height: 100svh; }
+      @supports (display: grid) {
+        .box { width: 10px; }
+        .box { width: 20px; }
+      }
+    }
+  `;
+  const minified = minifyAndDedupeCss(input, 'studio.css');
+  assert.doesNotMatch(minified, /50vh/);
+  assert.match(minified, /height:\s*100vh/);
+  assert.match(minified, /height:\s*100dvh/);
+  assert.match(minified, /min-height:\s*100vh/);
+  assert.match(minified, /min-height:\s*100svh/);
+  assert.doesNotMatch(minified, /width:\s*10px/);
+  assert.match(minified, /width:\s*20px/);
 });

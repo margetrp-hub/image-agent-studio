@@ -58,3 +58,39 @@ test('trapTabKey excludes tabindex=-1 option buttons and wraps Tab from close bu
     globalThis.document = prevDoc;
   }
 });
+
+test('trapTabKey skips hidden controls and wraps Shift+Tab cleanly', () => {
+  const prevDoc = globalThis.document;
+  const prevWindow = globalThis.window;
+  const firstBtn = createMockElement({ tag: 'button' });
+  const hiddenBtn = createMockElement({ tag: 'button' });
+  hiddenBtn.hidden = true;
+  const displayNoneBtn = createMockElement({ tag: 'button' });
+  const lastBtn = createMockElement({ tag: 'button' });
+  const all = [firstBtn, hiddenBtn, displayNoneBtn, lastBtn];
+  const container = {
+    querySelectorAll() { return all; },
+    contains(el) { return all.includes(el); },
+    focus() {}
+  };
+  globalThis.window = {
+    getComputedStyle(el) {
+      return el === displayNoneBtn
+        ? { display: 'none', visibility: 'visible' }
+        : { display: 'inline-flex', visibility: 'visible' };
+    }
+  };
+  globalThis.document = { activeElement: firstBtn };
+
+  try {
+    let prevented = false;
+    trapTabKey(container, { key: 'Tab', shiftKey: true, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(lastBtn.focused, true);
+    assert.equal(hiddenBtn.focused, false);
+    assert.equal(displayNoneBtn.focused, false);
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.window = prevWindow;
+  }
+});

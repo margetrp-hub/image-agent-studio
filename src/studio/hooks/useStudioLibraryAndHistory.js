@@ -515,13 +515,6 @@ export function useStudioLibraryAndHistory({
     sessionSaveRef.current.timer = window.setTimeout(() => {
       const historyClient = createHistoryClient({ session: latestSession });
       historyClient.saveCurrentSession(payload)
-        .then((savedSession) => {
-          setRemoteSession((current) => {
-            const currentUpdated = Date.parse(current?.updatedAt || '') || 0;
-            const savedUpdated = Date.parse(savedSession?.updatedAt || '') || 0;
-            return savedUpdated >= currentUpdated ? savedSession : current;
-          });
-        })
         .catch(() => { sessionSaveRef.current.lastPayload = ''; });
     }, 800);
   }

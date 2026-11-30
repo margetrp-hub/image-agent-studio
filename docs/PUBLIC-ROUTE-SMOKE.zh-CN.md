@@ -1,16 +1,24 @@
 # 线上页面路由验收
 
-每次 VPS 从 GitHub 同步并部署完成后，除了确认页面能打开，还要确认线上页面实际加载了新构建，并且生成按钮没有走 `/v1/responses`。
+[English](./PUBLIC-ROUTE-SMOKE.md) | 简体中文
+
+每次 VPS 从 GitHub 同步并部署完成后，除了确认页面能打开，还要确认线上页面实际加载了最新构建、静态资源 hash 正确，并且生成按钮没有绕过 `/studio-api/generation-jobs` 直接走 `/v1/responses`。配合部署流程详见 [VPS-GIT-SYNC.zh-CN.md](./VPS-GIT-SYNC.zh-CN.md)。
 
 ## 命令
 
-在仓库目录执行：
+在仓库目录执行（默认测试地址可通过位置参数或 `PUBLIC_STUDIO_URL` 传入）：
 
 ```bash
 npm run smoke:public:route -- https://studio.example.com/studio/
+
+# 可选：同时校验构建产物中的最新 JS/CSS 文件名是否已生效
+PUBLIC_STUDIO_URL=https://studio.example.com/studio/ \
+EXPECTED_STUDIO_JS=studio-xxxx.js \
+EXPECTED_STUDIO_CSS=studio-yyyy.css \
+  npm run smoke:public:route
 ```
 
-这个脚本会打开公网真实页面，注入一个测试用手动网关地址，并拦截上游请求返回 1px 假图片，不会消耗真实生图额度。
+这个脚本会打开公网真实页面，注入一个测试用手动网关地址，并拦截上游与本地任务接口返回 1px 测试图片，不会消耗真实生图额度。
 
 ## 通过标准
 
@@ -19,9 +27,14 @@ npm run smoke:public:route -- https://studio.example.com/studio/
 ```json
 {
   "ok": true,
+  "pageUrl": "https://studio.example.com/studio/",
+  "jsAssets": ["studio-xxxx.js"],
+  "cssAssets": ["studio-yyyy.css"],
+  "resultImages": ["data:image/png;base64,..."],
   "requests": {
     "generations": [],
     "responses": [],
+    "chat": [],
     "jobs": [
       {
         "method": "POST",

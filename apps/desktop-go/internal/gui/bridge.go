@@ -466,15 +466,17 @@ func normalizeOrigin(rawURL string) string {
 		return ""
 	}
 	scheme := strings.ToLower(parsed.Scheme)
-	host := parsed.Host
-	hostname := parsed.Hostname()
+	hostname := strings.ToLower(parsed.Hostname())
 	port := parsed.Port()
-	if (scheme == "https" && port == "443") || (scheme == "http" && port == "80") {
+	var host string
+	if port == "" || (scheme == "https" && port == "443") || (scheme == "http" && port == "80") {
 		if strings.Contains(hostname, ":") {
 			host = "[" + hostname + "]"
 		} else {
 			host = hostname
 		}
+	} else {
+		host = net.JoinHostPort(hostname, port)
 	}
 	return scheme + "://" + host
 }

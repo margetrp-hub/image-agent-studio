@@ -237,6 +237,20 @@ func TestHostBridgeDynamicRemoteOriginSyncAfterLocalSwitch(t *testing.T) {
 	if !strings.Contains(defaultPortRes, `"trusted":true`) {
 		t.Fatalf("expected explicit :443 remote origin normalized cleanly, got %s", defaultPortRes)
 	}
+	t.Setenv("STUDIO_ALLOW_INSECURE_REMOTE_HTTP", "true")
+	mixedCase := b.HandleHostCall(nonce, "switchMode", `{"mode":"remote","remoteUrl":"http://Studio.Example.com:80/studio/"}`)
+	if !strings.Contains(mixedCase, `"ok":true`) {
+		t.Fatalf("expected switchMode with :80 URL succeed, got %s", mixedCase)
+	}
+	if res := normalizeOrigin("https://Studio.Example.com:8443/studio/"); res != "https://studio.example.com:8443" {
+		t.Fatalf("expected uppercase non-default host normalized to lowercase, got %q", res)
+	}
+	if res := normalizeOrigin("http://[::1]:80/studio/"); res != "http://[::1]" {
+		t.Fatalf("expected IPv6 default :80 stripped cleanly, got %q", res)
+	}
+	if res := normalizeOrigin("http://[::1]:18787/studio/"); res != "http://[::1]:18787" {
+		t.Fatalf("expected IPv6 non-default port preserved cleanly, got %q", res)
+	}
 	evilRes := b.HandleHostCall(nonce, "checkRemoteOrigin", `{"origin":"https://evil.example.com"}`)
 	if !strings.Contains(evilRes, `"trusted":false`) {
 		t.Fatalf("expected foreign origin rejected, got %s", evilRes)

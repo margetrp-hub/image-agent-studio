@@ -16,12 +16,12 @@
   z-index: 34 !important;
   width: min(1180px, calc(100% - 96px)) !important;
   min-width: min(760px, calc(100% - 96px)) !important;
-  height: clamp(540px, 62vh, 660px) !important;
-  min-height: 540px !important;
-  max-height: min(640px, calc(100% - 52px)) !important;
+  height: clamp(540px, 62vh, 660px);
+  min-height: 540px;
+  max-height: min(640px, calc(100% - 52px));
   padding: 20px 22px 18px !important;
   display: grid !important;
-  grid-template-rows: 50px minmax(0, 1fr) 112px 44px !important;
+  grid-template-rows: 50px minmax(0, 1fr) 112px 44px;
   gap: 14px !important;
   overflow: hidden !important;
   transform: translateX(-50%) !important;
@@ -410,7 +410,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   max-height: min(620px, calc(100dvh - 56px)) !important;
   padding: 18px !important;
   display: grid !important;
-  grid-template-rows: 40px minmax(0, 1fr) 96px 40px !important;
+  grid-template-rows: 40px minmax(0, 1fr) 104px 40px !important;
   gap: 10px !important;
   border: 1px solid color-mix(in srgb, var(--studio-border) 54%, transparent) !important;
   border-radius: 24px !important;
@@ -567,9 +567,9 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerPromptRow,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.paramsCollapsed .composerPromptRow,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.paramsExpanded .composerPromptRow {
-  height: 96px !important;
-  min-height: 96px !important;
-  max-height: 96px !important;
+  height: 104px !important;
+  min-height: 104px !important;
+  max-height: 104px !important;
   padding: 0 !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) 62px !important;
@@ -592,9 +592,9 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   align-self: stretch !important;
   justify-self: stretch !important;
   width: 100% !important;
-  height: 96px !important;
+  height: 104px !important;
   min-height: 0 !important;
-  max-height: 96px !important;
+  max-height: 104px !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -787,9 +787,9 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   width: 62px !important;
   min-width: 62px !important;
   max-width: 62px !important;
-  height: 96px !important;
-  min-height: 96px !important;
-  max-height: 96px !important;
+  height: 104px !important;
+  min-height: 104px !important;
+  max-height: 104px !important;
   margin: 0 !important;
   display: grid !important;
   grid-template-columns: 62px !important;
@@ -984,12 +984,12 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
   width: min(720px, calc(100vw - var(--rail-width, 58px) - var(--reference-sidebar-width, 300px) - 96px)) !important;
   min-width: min(520px, calc(100vw - var(--rail-width, 58px) - var(--reference-sidebar-width, 300px) - 96px)) !important;
   max-width: 720px !important;
-  height: min(560px, calc(100dvh - 52px)) !important;
-  min-height: min(482px, calc(100dvh - 52px)) !important;
-  max-height: min(560px, calc(100dvh - 52px)) !important;
+  height: min(560px, calc(100dvh - 52px));
+  min-height: min(482px, calc(100dvh - 52px));
+  max-height: min(560px, calc(100dvh - 52px));
   padding: 16px !important;
   display: grid !important;
-  grid-template-rows: 38px minmax(0, 1fr) 92px 38px !important;
+  grid-template-rows: 38px minmax(0, 1fr) 92px 38px;
   gap: 10px !important;
   border-radius: 22px !important;
   transform: translateX(calc(-50% + (var(--rail-width, 58px) - var(--reference-sidebar-width, 300px)) / 2)) !important;

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs/promises';
@@ -12,6 +13,7 @@ import {
   clientIpFromRequest,
   evaluateCors,
   isIpInCidr,
+  isLoopbackHostHeader,
   isLoopbackOrPrivateIp,
   truncateNodeJobsPreservingProtected
 } from './studio-service/networkSecurity.js';
@@ -206,4 +208,115 @@ test('Node security helpers enforce IPv6 CIDR, right-to-left XFF, scheme-strict 
     { id: 'refund-1', status: 'canceled', billing: { refundPending: true } }
   ], 1, new Set(['queued', 'dispatching', 'gateway', 'upstream', 'image', 'video', 'saving']));
   assert.deepEqual(retained.map((j) => j.id), ['disp-1', 'refund-1']);
+
+  // Hex IPv4-mapped IPv6, ::ffff:/104 CIDR, bare ::1 host, XFF invalid-hop cutoff, and X-Forwarded-Host rejection
+  assert.equal(isLoopbackOrPrivateIp('::ffff:7f00:1'), true);
+  assert.equal(isLoopbackOrPrivateIp('0:0:0:0:0:ffff:10.0.0.5'), true);
+  assert.equal(isIpInCidr('::ffff:10.1.2.3', '::ffff:10.0.0.0/104'), true);
+  assert.equal(isLoopbackHostHeader('::1'), true);
+  assert.equal(clientIpFromRequest({
+    socket: { remoteAddress: '10.0.0.5' },
+    headers: { 'x-forwarded-for': '198.51.100.77, not-an-ip, 10.0.0.9' }
+  }, ['10.0.0.0/8']), '10.0.0.5');
+
+  const spoofedForwardedHost = evaluateCors({
+    socket: { remoteAddress: '10.0.0.5' },
+    headers: {
+      origin: 'https://evil.example.com',
+      host: 'studio.example.com',
+      'x-forwarded-host': 'evil.example.com',
+      'x-forwarded-proto': 'https'
+    }
+  }, { authMode: 'standalone', allowedOrigins: [], trustedProxies: ['10.0.0.0/8'] });
+  assert.equal(spoofedForwardedHost.allowed, false);
+
+  const mixedCaseSameOrigin = evaluateCors({
+    socket: { remoteAddress: '10.0.0.5' },
+    headers: {
+      origin: 'https://Studio.Example.com',
+      host: 'studio.example.com',
+      'x-forwarded-proto': 'https'
+    }
+  }, { authMode: 'standalone', allowedOrigins: [], trustedProxies: ['10.0.0.0/8'] });
+  assert.equal(mixedCaseSameOrigin.allowed, true);
+});
+
+test('Node local runtime blocks manual client SSRF targets and preserves protected jobs on disk with 0600 permissions', async () => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'studio-node-ssrf-disk-'));
+  const child = spawn(process.execPath, ['scripts/image-agent-studio-history-service.mjs'], {
+    cwd: process.cwd(),
+    env: {
+      ...process.env,
+      HOST: '127.0.0.1',
+      PORT: '0',
+      STUDIO_AUTH_MODE: 'local',
+      STUDIO_DATA_DIR: dataDir,
+      STUDIO_JOB_LIMIT: '1',
+      STUDIO_ALLOW_PRIVATE_PROVIDER_URLS: 'false'
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let baseUrl = '';
+  const stderr = [];
+  child.stderr.on('data', (d) => stderr.push(d.toString()));
+  try {
+    baseUrl = await new Promise((resolve, reject) => {
+      let buf = '';
+      const timer = setTimeout(() => reject(new Error(`Timeout: ${buf} ${stderr.join('')}`)), 10_000);
+      child.stdout.on('data', (chunk) => {
+        buf += chunk.toString();
+        const match = buf.match(/listening on (http:\/\/[^\s]+)/);
+        if (match) {
+          clearTimeout(timer);
+          resolve(new URL(match[1]).origin);
+        }
+      });
+    });
+
+    const localUserKey = createHash('sha256').update('local:local-browser-client').digest('hex');
+    const userDir = path.join(dataDir, 'users', localUserKey);
+    const jobsPath = path.join(userDir, 'jobs.json');
+    const { atomicWriteJson } = await import('./studio-service/jsonFiles.js');
+    await fs.mkdir(userDir, { recursive: true });
+    await atomicWriteJson(jobsPath, [
+      { id: 'done-old', status: 'completed', prompt: 'old' },
+      { id: 'disp-disk', status: 'dispatching', prompt: 'active', updatedAt: new Date().toISOString() },
+      { id: 'refund-disk', status: 'canceled', prompt: 'refund', billing: { refundPending: true } }
+    ]);
+    if (process.platform !== 'win32') {
+      assert.equal((await fs.stat(jobsPath)).mode & 0o777, 0o600);
+    }
+
+    const listRes = await fetch(`${baseUrl}/studio-api/generation-jobs`, {
+      headers: { Authorization: 'Bearer local-browser-client' }
+    });
+    assert.equal(listRes.status, 200);
+    const listData = await listRes.json();
+    assert.deepEqual(listData.jobs.map((j) => j.id), ['disp-disk', 'refund-disk']);
+
+    const ssrfRes = await fetch(`${baseUrl}/studio-api/model-sync`, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer local-browser-client',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        apiKey: 'test-key',
+        providerId: 'openai-compatible',
+        gatewayBaseUrl: 'http://169.254.169.254/latest/meta-data/'
+      })
+    });
+    assert.equal(ssrfRes.status, 400);
+    const ssrfBody = await ssrfRes.json();
+    assert.equal(ssrfBody.error, 'INVALID_PROVIDER_URL');
+
+    const corsPreflight = await fetch(`${baseUrl}/studio-api/history`, {
+      method: 'OPTIONS',
+      headers: { Origin: baseUrl }
+    });
+    assert.match(String(corsPreflight.headers.get('access-control-allow-headers') || ''), /X-Client-Request-ID/i);
+  } finally {
+    child.kill('SIGTERM');
+    await fs.rm(dataDir, { recursive: true, force: true }).catch(() => {});
+  }
 });

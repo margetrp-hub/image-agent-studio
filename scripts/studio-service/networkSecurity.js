@@ -6,17 +6,27 @@ export function normalizeIpAddress(raw = '') {
   if (trimmed.startsWith('[') && trimmed.includes(']')) {
     return trimmed.slice(1, trimmed.indexOf(']')).split('%')[0];
   }
-  const clean = trimmed.split('%')[0];
-  return clean.startsWith('::ffff:') ? clean.slice(7) : clean;
+  return trimmed.split('%')[0];
 }
 
 export function isLoopbackHostHeader(hostHeader = '') {
   const raw = String(hostHeader || '').trim().toLowerCase();
   if (!raw) return false;
-  const hostOnly = raw.startsWith('[')
-    ? raw.slice(1, raw.indexOf(']') > 0 ? raw.indexOf(']') : raw.length)
-    : raw.split(':')[0];
-  return hostOnly === '127.0.0.1' || hostOnly === 'localhost' || hostOnly === '::1';
+  let hostOnly = '';
+  if (raw.startsWith('[')) {
+    const closeIdx = raw.indexOf(']');
+    hostOnly = closeIdx > 0 ? raw.slice(1, closeIdx) : raw.slice(1);
+  } else if (raw.indexOf(':') !== raw.lastIndexOf(':')) {
+    hostOnly = raw;
+  } else {
+    hostOnly = raw.split(':')[0];
+  }
+  if (hostOnly === 'localhost' || hostOnly.endsWith('.localhost')) return true;
+  const parsed = parseIpToBigInt(hostOnly);
+  if (!parsed) return false;
+  return parsed.family === 4
+    ? (parsed.value >> 24n) === 127n
+    : parsed.value === 1n;
 }
 
 export function hasNonLoopbackOrigin(origins = []) {
@@ -38,12 +48,10 @@ export function parseIpToBigInt(rawIp) {
     const parts = ip.split('.').map(Number);
     if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
     const v4 = ((BigInt(parts[0]) << 24n) | (BigInt(parts[1]) << 16n) | (BigInt(parts[2]) << 8n) | BigInt(parts[3]));
-    // Store as 128-bit IPv4-mapped form alongside family bit for unambiguous matching
     return { family: 4, value: v4 };
   }
   if (family === 6) {
     let addr = ip;
-    // Handle trailing embedded IPv4 like ::ffff:127.0.0.1 or fe80::1.2.3.4
     const lastColon = addr.lastIndexOf(':');
     if (lastColon !== -1 && addr.slice(lastColon + 1).includes('.')) {
       const embedded = parseIpToBigInt(addr.slice(lastColon + 1));
@@ -65,6 +73,10 @@ export function parseIpToBigInt(rawIp) {
       if (!/^[0-9a-f]{1,4}$/i.test(h)) return null;
       v6 = (v6 << 16n) | BigInt(parseInt(h, 16));
     }
+    // Unwrap IPv4-mapped IPv6 (::ffff:0:0/96, both dotted and hex forms) to IPv4 for Go parity.
+    if ((v6 >> 32n) === 0xffffn) {
+      return { family: 4, value: v6 & 0xffffffffn, mappedFromV6: true };
+    }
     return { family: 6, value: v6 };
   }
   return null;
@@ -75,10 +87,14 @@ export function isIpInCidr(ip, cidr) {
   const candParsed = parseIpToBigInt(ip);
   const netParsed = parseIpToBigInt(rawNet);
   if (!candParsed || !netParsed || candParsed.family !== netParsed.family) return false;
-  const maxBits = netParsed.family === 4 ? 32 : 128;
+  let maxBits = netParsed.family === 4 ? 32 : 128;
   if (rawPrefix === undefined) return candParsed.value === netParsed.value;
   if (!/^\d+$/.test(rawPrefix.trim())) return false;
-  const prefix = Number(rawPrefix);
+  let prefix = Number(rawPrefix);
+  if (netParsed.mappedFromV6) {
+    if (prefix < 96 || prefix > 128) return false;
+    prefix -= 96;
+  }
   if (!Number.isInteger(prefix) || prefix < 0 || prefix > maxBits) return false;
   if (prefix === 0) return true;
   const shift = BigInt(maxBits - prefix);
@@ -116,7 +132,7 @@ export function isLoopbackOrigin(origin) {
 export function clientIpFromRequest(req, trustedProxies = []) {
   const rawRemote = String(req?.socket?.remoteAddress || 'unknown').trim();
   const remoteIp = normalizeIpAddress(rawRemote);
-  if (!isIP(remoteIp) || !isTrustedProxyIp(remoteIp, trustedProxies)) {
+  if (!parseIpToBigInt(remoteIp) || !isTrustedProxyIp(remoteIp, trustedProxies)) {
     return (remoteIp || rawRemote || 'unknown').slice(0, 120);
   }
   const xffRaw = String(req?.headers?.['x-forwarded-for'] || '').trim();
@@ -124,29 +140,30 @@ export function clientIpFromRequest(req, trustedProxies = []) {
     const chain = xffRaw.split(',').map((item) => normalizeIpAddress(item)).filter(Boolean);
     for (let i = chain.length - 1; i >= 0; i -= 1) {
       const cand = chain[i];
-      if (!isIP(cand)) continue;
+      if (!parseIpToBigInt(cand)) break;
       if (!isTrustedProxyIp(cand, trustedProxies)) return cand.slice(0, 120);
     }
   }
   const realIp = normalizeIpAddress(String(req?.headers?.['x-real-ip'] || ''));
-  if (isIP(realIp)) return realIp.slice(0, 120);
+  if (parseIpToBigInt(realIp)) return realIp.slice(0, 120);
   return remoteIp.slice(0, 120);
 }
 
 export function evaluateCors(req, { authMode, allowedOrigins = [], trustedProxies = [] } = {}) {
-  const origin = String(req?.headers?.origin || '').replace(/\/+$/, '');
+  const origin = String(req?.headers?.origin || '').trim().replace(/\/+$/, '');
   const trustedProxy = isTrustedProxyIp(req?.socket?.remoteAddress, trustedProxies);
-  const forwardedHost = trustedProxy ? String(req?.headers?.['x-forwarded-host'] || '').split(',')[0].trim() : '';
   const forwardedProto = trustedProxy ? String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() : '';
-  const host = forwardedHost || String(req?.headers?.host || '').trim();
+  const host = String(req?.headers?.host || '').trim();
   const reqScheme = (trustedProxy && (forwardedProto === 'http' || forwardedProto === 'https'))
     ? forwardedProto
     : (req?.socket?.encrypted ? 'https' : 'http');
 
-  const expectedSameOrigin = host ? `${reqScheme}://${host}` : '';
-  const sameHostAllowed = Boolean(expectedSameOrigin && origin === expectedSameOrigin)
+  const originLower = origin.toLowerCase();
+  const expectedSameOrigin = host ? `${reqScheme}://${host}`.toLowerCase() : '';
+  const explicitAllowed = Boolean(origin && allowedOrigins.some((candidate) => String(candidate || '').trim().replace(/\/+$/, '').toLowerCase() === originLower));
+  const sameHostAllowed = Boolean(expectedSameOrigin && originLower === expectedSameOrigin)
     && (authMode !== 'local' || !allowedOrigins.length || isLoopbackOrigin(origin));
-  const allowOrigin = !origin || allowedOrigins.includes(origin) || sameHostAllowed ? origin : '';
+  const allowOrigin = !origin || explicitAllowed || sameHostAllowed ? origin : '';
   return {
     allowOrigin,
     allowed: Boolean(!origin || allowOrigin)

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -13,6 +14,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -1420,10 +1422,17 @@ func TestContainerLocalModeLoopbackGuardAndPersistentToken(t *testing.T) {
 	cfgPublic.Host = "0.0.0.0"
 	cfgPublic.AllowedOrigins = []string{"https://studio.example.com"}
 	srvPub1 := NewServer(cfgPublic)
-	tokenBytes, err := os.ReadFile(filepath.Join(cfgPublic.DataDir, ".local-workspace-token"))
+	tokenPath := filepath.Join(cfgPublic.DataDir, ".local-workspace-token")
+	tokenBytes, err := os.ReadFile(tokenPath)
 	if err != nil {
 		srvPub1.Close()
 		t.Fatalf("expected persisted .local-workspace-token file, err=%v", err)
+	}
+	if runtime.GOOS != "windows" {
+		if info, statErr := os.Stat(tokenPath); statErr != nil || info.Mode().Perm() != 0o600 {
+			srvPub1.Close()
+			t.Fatalf("expected 0600 permission on .local-workspace-token, err=%v mode=%v", statErr, info.Mode().Perm())
+		}
 	}
 	persistedToken := strings.TrimSpace(string(tokenBytes))
 	if len(persistedToken) != 64 {
@@ -1541,11 +1550,50 @@ func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("direct ReadJobs failed: %v", err)
 	}
-	if len(directRead) != 4 || strField(directRead[0], "id") != "pending-refund" || strField(directRead[1], "id") != "disp-1" {
+	if len(directRead) != 4 || strField(directRead[0], "id") != "pending-refund" || strField(directRead[1], "id") != "disp-1" || strField(directRead[2], "id") != "img-1" || strField(directRead[3], "id") != "active-2" {
 		t.Fatalf("expected direct ReadJobs on >JobLimit disk file to preserve all 4 protected jobs, got %+v", directRead)
 	}
 	if got, err := store.StoreResultURL(userDir, "rec-private", "http://127.0.0.1:8080/internal.png", 0); err != nil || got != "" {
 		t.Fatalf("expected private StoreResultURL rejected cleanly, got %q err=%v", got, err)
+	}
+}
+
+func TestStoreSharedResultURLHandlesVideoAndRejectsInvalidOrOversizedMedia(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.MaxImageBytes = 64
+	cfg.MaxVideoBytes = 1024
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "share-media-test")
+
+	// 1. Valid MP4 data URL is decoded, validated and stored with .mp4 extension.
+	mp4Bytes := []byte{
+		0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p',
+		'i', 's', 'o', 'm', 0x00, 0x00, 0x02, 0x00,
+		'i', 's', 'o', 'm', 'i', 's', 'o', '2',
+	}
+	mp4URL, err := store.StoreSharedResultURL(userDir, "share-22222222-2222-4222-8222-222222222222", "data:video/mp4;base64,"+base64.StdEncoding.EncodeToString(mp4Bytes))
+	if err != nil || !strings.HasSuffix(mp4URL, "/0.mp4") {
+		t.Fatalf("expected video/mp4 data URL to persist .mp4 asset, got url=%q err=%v", mp4URL, err)
+	}
+
+	// 2. Valid WebM data URL is decoded, validated and stored with .webm extension.
+	webmBytes := []byte{0x1A, 0x45, 0xDF, 0xA3, 0x87, 0x42, 0x82, 0x84, 'w', 'e', 'b', 'm'}
+	webmURL, err := store.StoreSharedResultURL(userDir, "share-33333333-3333-4333-8333-333333333333", "data:video/webm;base64,"+base64.StdEncoding.EncodeToString(webmBytes))
+	if err != nil || !strings.HasSuffix(webmURL, "/0.webm") {
+		t.Fatalf("expected video/webm data URL to persist .webm asset, got url=%q err=%v", webmURL, err)
+	}
+
+	// 3. Oversized image data URL returns SHARE_ASSET_SIZE_INVALID instead of silently dropping media.
+	bigPNG := append([]byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}, bytes.Repeat([]byte{0x41}, 120)...)
+	var sizeErr *APIError
+	if _, err := store.StoreSharedResultURL(userDir, "share-44444444-4444-4444-8444-444444444444", "data:image/png;base64,"+base64.StdEncoding.EncodeToString(bigPNG)); !errors.As(err, &sizeErr) || sizeErr.Code != "SHARE_ASSET_SIZE_INVALID" || sizeErr.Status != http.StatusRequestEntityTooLarge {
+		t.Fatalf("expected oversized image share to fail with 413 SHARE_ASSET_SIZE_INVALID, got err=%v", err)
+	}
+
+	// 4. Spoofed MIME/signature or corrupted data URL returns SHARE_ASSET_INVALID.
+	var invalidErr *APIError
+	if _, err := store.StoreSharedResultURL(userDir, "share-55555555-5555-4555-8555-555555555555", "data:video/mp4;base64,"+base64.StdEncoding.EncodeToString([]byte("not-a-video"))); !errors.As(err, &invalidErr) || invalidErr.Code != "SHARE_ASSET_INVALID" || invalidErr.Status != http.StatusBadRequest {
+		t.Fatalf("expected invalid video signature to fail with 400 SHARE_ASSET_INVALID, got err=%v", err)
 	}
 }
 

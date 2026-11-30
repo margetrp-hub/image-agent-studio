@@ -77,6 +77,31 @@ export function buildCanvasContinuationPlan(node, instruction, { mode = 'image',
   };
 }
 
+export function formatUserPrompt(value) {
+  let text = String(value || '').trim();
+  if (!text || !text.includes('Root prompt:')) return text;
+  for (let depth = 0; depth < 4 && text.includes('Root prompt:'); depth += 1) {
+    const changeMatches = [...text.matchAll(/(?:^|\n)Next change request:\s*\n([\s\S]*?)(?=\n{2}(?:Lineage summary:|Continuity rules:)|$)/g)];
+    if (changeMatches.length) {
+      const candidate = String(changeMatches[changeMatches.length - 1][1] || '').trim();
+      if (candidate) {
+        text = candidate;
+        continue;
+      }
+    }
+    const rootMatch = text.match(/(?:^|\n)Root prompt:\s*\n([\s\S]*?)(?=\n{2}(?:Previous result prompt to inherit:|Next change request:|Lineage summary:|Continuity rules:)|$)/);
+    if (rootMatch) {
+      const candidate = String(rootMatch[1] || '').trim();
+      if (candidate) {
+        text = candidate;
+        continue;
+      }
+    }
+    break;
+  }
+  return text;
+}
+
 export function composeCanvasContinuationPrompt(node, instruction, options = {}) {
   return buildCanvasContinuationPlan(node, instruction, options).generationPrompt;
 }
