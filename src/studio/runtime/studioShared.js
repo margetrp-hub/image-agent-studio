@@ -35,6 +35,7 @@ import {
   normalizeVideoStyle
 } from '../util/videoOptions.js';
 
+export const STUDIO_AUTHOR = 'ohlao';
 export const IMAGE_MODELS = ['gpt-image-2', 'gpt-image-1', 'gpt-image-1-mini'];
 export const VIDEO_MODELS = [];
 export const IMAGE_GENERATION_ROUTE_LABEL = '自动选择';

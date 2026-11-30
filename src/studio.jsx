@@ -1,3 +1,4 @@
+// Image Agent Studio — Author: ohlao
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { KeyRound } from 'lucide-react';

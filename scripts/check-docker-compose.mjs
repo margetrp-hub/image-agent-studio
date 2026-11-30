@@ -17,6 +17,7 @@ function composeConfigJson() {
   return JSON.parse(raw);
 }
 
+const expectedVersion = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
 const config = composeConfigJson();
 const services = config.services || {};
 const web = services['studio-web'];
@@ -58,7 +59,7 @@ assert('AI_GATEWAY_BASE_URL' in history.environment, 'history service must recei
 assert(history.environment?.STUDIO_AUTH_REGISTRATION_MODE === 'open', 'studio-history must default to user self-registration.', history.environment);
 assert(history.environment?.STUDIO_PROVIDER_TYPE === 'openai-compatible', 'studio-history must expose the provider family setting.', history.environment);
 assert(history.environment?.STUDIO_DATA_DIR === '/data', 'studio-history must write persisted data to /data.', history.environment);
-assert(history.environment?.STUDIO_VERSION === '1.0.34', 'studio-history must expose the documented service version.', history.environment);
+assert(history.environment?.STUDIO_VERSION === expectedVersion, 'studio-history must expose the documented service version.', history.environment);
 assert(history.environment?.STUDIO_GATEWAY_FETCH_TIMEOUT_MS === '2640000', 'studio-history must allow slow native image jobs to outlast the default fetch timeout.', history.environment);
 assert(history.environment?.STUDIO_JOB_CONCURRENCY === '0', 'studio-history must default to no Workbench-side concurrency cap with an explicit environment override.', history.environment);
 assert(history.environment?.STUDIO_ALLOWED_ORIGINS === 'http://localhost:8080,http://127.0.0.1:8080', 'studio-history must read allowed origins from .env.example.', history.environment);
@@ -75,7 +76,7 @@ assert(serverGo.read_only === true, 'studio-server-go must run with read_only ro
 assert(serverGo.environment?.STUDIO_GO_HOST === '0.0.0.0', 'studio-server-go must listen on all container interfaces.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_PORT) === '8788', 'studio-server-go must listen on container port 8788.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_DATA_DIR === '/data/server-go', 'studio-server-go must isolate gradual data below the shared volume.', serverGo.environment);
-assert(serverGo.environment?.STUDIO_VERSION === '1.0.34', 'studio-server-go must expose the documented service version.', serverGo.environment);
+assert(serverGo.environment?.STUDIO_VERSION === expectedVersion, 'studio-server-go must expose the documented service version.', serverGo.environment);
 assert('STUDIO_MASTER_KEY' in (serverGo.environment || {}), 'studio-server-go must accept the server-side master key.', serverGo.environment);
 assert(serverGo.environment?.STUDIO_MASTER_KEY_VERSION === 'v1', 'studio-server-go must expose the master key version.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_ALLOW_PRIVATE_PROVIDER_URLS) === 'false', 'studio-server-go must block private provider URLs by default.', serverGo.environment);
@@ -105,7 +106,7 @@ assert(dockerDoc.includes('npm run ops:self-check'), 'Docker doc must include th
 assert(dockerDoc.includes('npm run ops:upgrade'), 'Docker doc must document the upgrade helper.');
 assert(dockerDoc.includes('STUDIO_SKIP_BACKUP=true'), 'Docker doc must mention the explicit backup bypass flag.');
 assert(dockerDoc.includes('STUDIO_SKIP_PULL=true'), 'Docker doc must mention the local-image pull bypass flag.');
-assert(dockerDoc.includes('STUDIO_VERSION=1.0.34'), 'Docker doc must document the Docker service version.');
+assert(dockerDoc.includes(`STUDIO_VERSION=${expectedVersion}`), 'Docker doc must document the Docker service version.');
 assert(dockerDoc.includes('image-agent-studio-web:local') && dockerDoc.includes('image-agent-studio-history:local'), 'Docker doc must use the Image Agent Studio image names.');
 assert(deployDoc.includes('npm run check:docker') && deployDoc.includes('npm run smoke:docker'), 'Deploy doc must include Docker verification commands.');
 for (const route of ['location /v1/', 'location /api/', 'location /login']) {

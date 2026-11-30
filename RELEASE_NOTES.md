@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.35
+
+### Highlights
+
+- **Production CSS Cascade & Cache-Busting Fix**: Prepends `@layer mobile-canvas-composer,tokens,base,components,utilities,workbench;` to all `@layer`-scoped production CSS assets (`scripts/lib/cssShadowDedupe.mjs`), verifies every built stylesheet in `check:studio-base`, and re-hashes post-processed CSS assets in `vite.config.js` so CDN/browser caches update cleanly.
+- **Canvas, Rail & Queue UI Hotfix**: Fixed desktop folded composer overlap (`42x42` action buttons inside a `92px` grid track), left-aligned `.sidePrimaryNav button` labels, and fixed `.canvasQueueClearDone` / `.canvasQueueConcurrencySelect` wrapping and `42px` height expansion (`26px` single-line `nowrap`).
+- **Source Author Attribution**: Stamped `ohlao` in `package.json`, `LICENSE`, HTML `<meta name="author" content="ohlao" />`, and internal runtime source headers.
+
 ## 1.0.34
 
 ### Highlights

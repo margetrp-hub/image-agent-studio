@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, normalizePath } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { minifyAndDedupeCss } from './scripts/lib/cssShadowDedupe.mjs';
 
@@ -7,13 +8,56 @@ function studioCssShadowDedupe() {
   return {
     name: 'studio-css-shadow-dedupe',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_options, bundle) {
+      const renames = [];
       for (const [fileName, chunk] of Object.entries(bundle)) {
         if (chunk.type !== 'asset' || !/^studio-assets\/.*\.css$/.test(fileName)) continue;
         const raw = typeof chunk.source === 'string'
           ? chunk.source
           : Buffer.from(chunk.source).toString('utf8');
-        chunk.source = minifyAndDedupeCss(raw, fileName);
+        const nextCss = minifyAndDedupeCss(raw, fileName);
+        chunk.source = nextCss;
+        const match = fileName.match(/^(studio-assets\/.+)-([A-Za-z0-9_-]{8})\.css$/);
+        if (!match) continue;
+        const nextHash = createHash('sha256').update(nextCss, 'utf8').digest('base64url').slice(0, 8);
+        const nextFileName = `${match[1]}-${nextHash}.css`;
+        if (nextFileName !== fileName) {
+          delete bundle[fileName];
+          this.emitFile({
+            type: 'asset',
+            fileName: nextFileName,
+            source: nextCss
+          });
+          renames.push({
+            oldFileName: fileName,
+            nextFileName,
+            oldBase: fileName.slice('studio-assets/'.length),
+            nextBase: nextFileName.slice('studio-assets/'.length)
+          });
+        }
+      }
+      if (!renames.length) return;
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'asset' && item.fileName.endsWith('.html')) {
+          let html = typeof item.source === 'string'
+            ? item.source
+            : Buffer.from(item.source).toString('utf8');
+          for (const { oldBase, nextBase } of renames) {
+            html = html.replaceAll(oldBase, nextBase);
+          }
+          item.source = html;
+        } else if (item.type === 'chunk') {
+          let code = String(item.code || '');
+          for (const { oldFileName, nextFileName, oldBase, nextBase } of renames) {
+            code = code.replaceAll(oldBase, nextBase);
+            if (item.viteMetadata?.importedCss?.has(oldFileName)) {
+              item.viteMetadata.importedCss.delete(oldFileName);
+              item.viteMetadata.importedCss.add(nextFileName);
+            }
+          }
+          item.code = code;
+        }
       }
     }
   };

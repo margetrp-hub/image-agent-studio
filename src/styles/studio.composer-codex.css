@@ -856,11 +856,11 @@
   min-height: 60px;
   max-height: 60px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 58px;
+  grid-template-columns: minmax(0, 1fr) 92px;
   grid-template-rows: 60px;
   align-items: stretch;
   align-self: stretch;
-  gap: 10px;
+  gap: 8px;
   overflow: visible;
 }
 
@@ -894,18 +894,18 @@
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded.noThread.noReferences.paramsCollapsed .composerActionGroup {
   grid-column: 2;
   grid-row: 1;
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
+  width: 92px;
+  min-width: 92px;
+  max-width: 92px;
   height: 60px;
   min-height: 60px;
   max-height: 60px;
   display: grid;
-  grid-template-columns: 58px;
-  grid-template-rows: 27px 27px;
-  align-items: stretch;
-  align-content: stretch;
-  justify-items: stretch;
+  grid-template-columns: 42px 42px;
+  grid-template-rows: 42px;
+  align-items: center;
+  align-content: center;
+  justify-items: center;
   align-self: stretch;
   gap: 8px;
   overflow: visible;
@@ -919,12 +919,12 @@
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded.noReferences .composerAssistantAction,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded.noThread.noReferences.paramsCollapsed .composerGenerateAction,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded.noThread.noReferences.paramsCollapsed .composerAssistantAction {
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
-  height: 27px;
-  min-height: 27px;
-  max-height: 27px;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
 }
 
 @media (max-width: 760px) {

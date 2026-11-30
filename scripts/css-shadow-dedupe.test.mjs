@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import postcss from 'postcss';
-import { dedupeCssShadows, minifyAndDedupeCss } from './lib/cssShadowDedupe.mjs';
+import { STUDIO_LAYER_ORDER_DECLARATION, dedupeCssShadows, minifyAndDedupeCss } from './lib/cssShadowDedupe.mjs';
 
 test('dedupeCssShadows preserves source order across intervening @media blocks', () => {
   const input = `
@@ -62,4 +62,15 @@ test('minifyAndDedupeCss preserves progressive 100vh/color fallbacks through ful
   assert.match(minified, /min-height:\s*100svh/);
   assert.doesNotMatch(minified, /width:\s*10px/);
   assert.match(minified, /width:\s*20px/);
+});
+
+test('minifyAndDedupeCss locks 6-layer cascade order on every @layer chunk without affecting unlayered chunks', () => {
+  const sharedChunk = minifyAndDedupeCss('@layer workbench { .workbenchPanel { color: red; } }', 'share.css');
+  assert.ok(sharedChunk.startsWith(STUDIO_LAYER_ORDER_DECLARATION), `Expected layer order lock prefix, got: ${sharedChunk}`);
+
+  const reorderedChunk = minifyAndDedupeCss('@layer workbench { .a { color: red; } }\n@layer base { .a { color: blue; } }', 'bundle.css');
+  assert.ok(reorderedChunk.startsWith(STUDIO_LAYER_ORDER_DECLARATION), `Expected layer order lock prefix, got: ${reorderedChunk}`);
+
+  const unlayeredChunk = minifyAndDedupeCss('.adminCard { color: #111; }', 'admin.css');
+  assert.ok(!unlayeredChunk.includes('@layer'), `Did not expect @layer prefix on unlayered CSS: ${unlayeredChunk}`);
 });

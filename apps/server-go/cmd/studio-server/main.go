@@ -1,3 +1,4 @@
+// Author: ohlao
 package main
 
 import (
@@ -25,7 +26,9 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 )
 
-var version = "1.0.34"
+var version = "1.0.35"
+
+const studioAuthor = "ohlao"
 
 func runHealthcheck(targetURL string) int {
 	if strings.TrimSpace(targetURL) == "" {

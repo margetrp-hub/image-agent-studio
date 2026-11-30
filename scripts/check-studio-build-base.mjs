@@ -8,6 +8,7 @@ const maxStudioEntryBytes = 380 * 1024;
 // first-screen stylesheet. Keep a small headroom for generated CSS while
 // continuing to catch accidental full-page style regressions.
 const maxStudioEntryCssBytes = 710 * 1024;
+const expectedLayerOrderDeclaration = '@layer mobile-canvas-composer,tokens,base,components,utilities,workbench;';
 
 if (!fs.existsSync(htmlPath)) {
   console.error('dist/studio.html is missing. Run npm run build:studio before checking the /studio/ asset base.');
@@ -111,6 +112,26 @@ if (cssAssets.some((asset) => asset.body.includes('\uFEFF'))) {
   process.exit(1);
 }
 const lazyCssAssets = cssAssets.filter((asset) => asset.file !== studioCssMatch[1]);
+const htmlCssLinks = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']\/studio\/studio-assets\/([^"']+\.css)["']/g)].map((m) => m[1]);
+if (!htmlCssLinks.length) {
+  console.error('Studio HTML stylesheet check failed: expected at least one <link rel="stylesheet"> in dist/studio.html.');
+  process.exit(1);
+}
+for (const linkedFile of htmlCssLinks) {
+  const asset = cssAssets.find((item) => item.file === linkedFile);
+  if (!asset) {
+    console.error(`Linked stylesheet is missing from dist/studio-assets: ${linkedFile}`);
+    process.exit(1);
+  }
+  if (/@layer\b/.test(asset.body) && !asset.body.startsWith(expectedLayerOrderDeclaration)) {
+    console.error([
+      `Studio @layer cascade order lock failed in ${linkedFile}.`,
+      `Expected every @layer CSS asset linked by dist/studio.html (especially first-loaded shared chunks) to start with:`,
+      expectedLayerOrderDeclaration
+    ].join('\n'));
+    process.exit(1);
+  }
+}
 
 function assertLazyCssSelector(selector, label) {
   if (mainCss?.body.includes(selector)) {

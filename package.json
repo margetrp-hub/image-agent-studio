@@ -1,7 +1,7 @@
 {
   "name": "image-agent-studio",
   "private": true,
-  "version": "1.0.34",
+  "version": "1.0.35",
   "type": "module",
   "scripts": {
     "check:deploy": "node scripts/check-deploy-config.mjs",
@@ -162,7 +162,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "author": "margetrp-hub",
+  "author": "ohlao",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/margetrp-hub/image-agent-studio/issues"

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.35] - 2026-11-30
+
+### Fixed
+- **Production CSS `@layer` Cascade Order & Cache-Busting Hash Remap**: Preserved the explicit `@layer mobile-canvas-composer,tokens,base,components,utilities,workbench;` declaration at the head of all `@layer`-containing production CSS bundles in `scripts/lib/cssShadowDedupe.mjs` (enforced by `scripts/check-studio-build-base.mjs`) and updated `vite.config.js` (`studioCssShadowDedupe`) to emit fresh content-hashed `.css` filenames and rewrite HTML/JS chunk references so CDN/browser immutable caches always invalidate cleanly.
+- **Workstation Layout & Queue Dock Polish**: Restored desktop folded composer geometry (`92px` action column and `42x42` non-overlapping buttons in `src/styles/studio.composer-codex.css`), restored left-aligned primary rail navigation labels (`justify-content: flex-start` in `src/styles/studio.polish-legacy.css`), and constrained `.canvasQueueClearDone` and `.canvasQueueConcurrencySelect` (`26px` height, `white-space: nowrap` in `src/styles/studio.queue-progress.css`) so queue actions stay single-line.
+
+### Attribution
+- **Source Author Metadata (`ohlao`)**: Added internal source attribution (`package.json`, `LICENSE`, HTML `<meta name="author" content="ohlao" />`, and core frontend/Go/service source files).
+
 ## [1.0.34] - 2026-11-30
 
 ### Highlights (Creators & Self-Hosters)
@@ -256,7 +265,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...HEAD
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...HEAD
+[1.0.35]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...v1.0.35
 [1.0.34]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.33...v1.0.34
 [1.0.33]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.32...v1.0.33
 [1.0.32]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.31...v1.0.32

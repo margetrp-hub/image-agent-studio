@@ -1,3 +1,4 @@
+// Author: ohlao
 package main
 
 import (
@@ -16,7 +17,9 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/gui"
 )
 
-var version = "1.0.34"
+var version = "1.0.35"
+
+const studioAuthor = "ohlao"
 
 func flagPassed(name string) bool {
 	found := false

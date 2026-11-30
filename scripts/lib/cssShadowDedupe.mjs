@@ -177,6 +177,8 @@ export function dedupeCssShadows(container) {
   mergeContiguousAtMedia(container);
 }
 
+export const STUDIO_LAYER_ORDER_DECLARATION = '@layer mobile-canvas-composer,tokens,base,components,utilities,workbench;';
+
 export function minifyAndDedupeCss(rawCss, filename = 'studio.css') {
   const cleanRaw = String(rawCss || '').replace(/\uFEFF/g, '');
   const root = postcss.parse(cleanRaw);
@@ -188,5 +190,9 @@ export function minifyAndDedupeCss(rawCss, filename = 'studio.css') {
     minify: true,
     targets: STUDIO_LIGHTNINGCSS_TARGETS
   });
-  return Buffer.from(code).toString('utf8');
+  const minified = Buffer.from(code).toString('utf8');
+  if (/@layer\b/.test(minified) && !minified.startsWith(STUDIO_LAYER_ORDER_DECLARATION)) {
+    return `${STUDIO_LAYER_ORDER_DECLARATION}${minified}`;
+  }
+  return minified;
 }
