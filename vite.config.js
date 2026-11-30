@@ -5,7 +5,7 @@ import postcss from 'postcss';
 import { transform as lightningTransform } from 'lightningcss';
 
 function isProgressiveFallbackValue(val) {
-  return /\b(?:dvh|svh|lvh|dvw|svw|lvw)\b|color-mix\(|env\(/i.test(val);
+  return /\b(?:dvh|svh|lvh|dvw|svw|lvw)\b|color-mix\(|env\(|clamp\(/i.test(val);
 }
 
 function dedupeCssShadows(container) {
@@ -69,24 +69,17 @@ function dedupeCssShadows(container) {
     if (!first.nodes.some((n) => n.type !== 'comment')) first.remove();
   }
   for (const mNodes of mediaGroups.values()) {
-    if (mNodes.length === 1) {
-      dedupeCssShadows(mNodes[0]);
-      if (!mNodes[0].nodes.some((n) => n.type !== 'comment')) mNodes[0].remove();
-      continue;
-    }
-    const mBySel = new Map();
-    for (const m of mNodes) {
-      for (const n of m.nodes) {
-        if (n.type !== 'rule') continue;
-        const sel = n.selector.replace(/\s+/g, ' ').trim();
-        if (!mBySel.has(sel)) mBySel.set(sel, []);
-        mBySel.get(sel).push(n);
+    const first = mNodes[0];
+    for (let i = 1; i < mNodes.length; i++) {
+      const extra = mNodes[i];
+      for (const child of [...extra.nodes]) {
+        child.remove();
+        first.append(child);
       }
+      extra.remove();
     }
-    for (const list of mBySel.values()) eliminate(list);
-    for (const m of mNodes) {
-      if (!m.nodes.some((n) => n.type !== 'comment')) m.remove();
-    }
+    dedupeCssShadows(first);
+    if (!first.nodes.some((n) => n.type !== 'comment')) first.remove();
   }
 }
 

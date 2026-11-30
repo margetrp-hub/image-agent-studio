@@ -139,6 +139,25 @@ try {
       if (!baseline) checkLayout(result, options);
     };
     await record('390');
+    await page.locator('.mobileMenuButton').click();
+    await page.locator('.templateRail.mobileOpen').waitFor();
+    const drawerBox = await page.locator('.templateRail.mobileOpen').evaluate((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return {
+        display: style.display,
+        width: box.width,
+        height: box.height,
+        hit: center === el || el.contains(center)
+      };
+    });
+    assert(
+      drawerBox.display === 'flex' && drawerBox.width >= 240 && drawerBox.height >= 700 && drawerBox.hit,
+      `Mobile navigation drawer must open visibly on 390px viewport. ${JSON.stringify(drawerBox)}`
+    );
+    await page.locator('.mobileRailBackdrop').click({ position: { x: 350, y: 120 } });
+    assert.equal(await page.locator('.templateRail.mobileOpen').count(), 0, 'Mobile drawer backdrop click must close navigation drawer.');
     await page.locator('.composerParamSummary').click();
     await record('parameters');
     await page.locator('.composerParamFoldButton').click();

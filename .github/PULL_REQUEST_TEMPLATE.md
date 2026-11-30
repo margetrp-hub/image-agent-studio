@@ -8,7 +8,8 @@ Closes #
 
 ## Verification Checklist
 
+- [ ] Fast headless gate passes (`npm run check:fast` — covers Vite build, AST contracts, i18n, 40-file CSS cascade, deploy/doc/naming/repo checks & unit tests)
 - [ ] Go tests, vet & `go mod verify` pass (`apps/server-go`, `apps/desktop-go` if touched)
-- [ ] Unit / i18n / CSS / Deploy / Docs / Naming / Repo checks pass (`npm run check:unit`, `npm run check:i18n`, `npm run check:css`, `npm run check:deploy`, `npm run check:docs`, `npm run check:naming`, `npm run check:repo`)
+- [ ] Docker & release config checks pass if deployment templates changed (`npm run check:docker`)
 - [ ] No private domains, raw API keys, `.env*`, or `data/` files committed
 - [ ] Bilingual UI strings (`zh-CN` & `en`) and documentation updated where applicable

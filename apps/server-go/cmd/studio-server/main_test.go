@@ -3,12 +3,14 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/config"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/production"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
 
 func TestRunHealthcheckStatusAndEnvResolution(t *testing.T) {
@@ -84,5 +86,36 @@ func TestBuildProductionAndLegacyServers(t *testing.T) {
 	legacySrv.ServeHTTP(lRec, httptest.NewRequest(http.MethodGet, "/studio-api/health", nil))
 	if lRec.Code != http.StatusOK {
 		t.Fatalf("expected legacy /studio-api/health 200, got %d", lRec.Code)
+	}
+}
+
+func TestRunCreateAdminCLI(t *testing.T) {
+	dataDir := t.TempDir()
+	dbPath := filepath.Join(dataDir, "auth.sqlite")
+	pwFile := filepath.Join(dataDir, "pw.txt")
+	if err := os.WriteFile(pwFile, []byte("StrongAdminPass123\n"), 0o600); err != nil {
+		t.Fatalf("write pw file: %v", err)
+	}
+	t.Setenv("STUDIO_DATA_DIR", dataDir)
+	t.Setenv("STUDIO_AUTH_DB_PATH", dbPath)
+	t.Setenv("STUDIO_AUTH_PASSWORD_ITERATIONS", "1000")
+
+	if err := runCreateAdminCLI("cli-admin@example.com", "cliadmin", pwFile); err != nil {
+		t.Fatalf("runCreateAdminCLI failed: %v", err)
+	}
+	store, err := sqliteauth.Open(sqliteauth.StoreOptions{
+		DatabasePath:       dbPath,
+		PasswordIterations: 1000,
+	})
+	if err != nil {
+		t.Fatalf("reopen auth db: %v", err)
+	}
+	defer store.Close()
+	res, err := store.Login("cliadmin", "StrongAdminPass123", "127.0.0.1:cliadmin")
+	if err != nil {
+		t.Fatalf("login created admin failed: %v", err)
+	}
+	if res.User.Role != "admin" {
+		t.Fatalf("expected admin role, got %q", res.User.Role)
 	}
 }

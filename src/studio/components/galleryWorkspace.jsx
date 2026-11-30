@@ -1080,8 +1080,16 @@ export function GalleryWorkspacePanel({
       </div>
       {!isVideo ? (
         <div className="galleryLicenseLine">
-          <a href={licenseNotice?.url || COMMUNITY_LICENSE_NOTICE.url} target="_blank" rel="noreferrer">{licenseNotice?.name || COMMUNITY_LICENSE_NOTICE.name}</a>
-          <p>{licenseNotice?.notice || licenseNotice?.text || COMMUNITY_LICENSE_NOTICE.text}</p>
+          <a href={licenseNotice?.url || COMMUNITY_LICENSE_NOTICE.url} target="_blank" rel="noreferrer">
+            {licenseNotice?.name && licenseNotice.name !== COMMUNITY_LICENSE_NOTICE.name
+              ? licenseNotice.name
+              : t('gallery.licenseName', COMMUNITY_LICENSE_NOTICE.name)}
+          </a>
+          <p>
+            {(licenseNotice?.notice || licenseNotice?.text) && (licenseNotice?.notice || licenseNotice?.text) !== COMMUNITY_LICENSE_NOTICE.text
+              ? (licenseNotice?.notice || licenseNotice?.text)
+              : t('gallery.licenseText', COMMUNITY_LICENSE_NOTICE.text)}
+          </p>
           <strong>{`${filteredSourceCases.length} / ${Math.max(totalCaseCount, filteredSourceCases.length)}`}</strong>
         </div>
       ) : null}

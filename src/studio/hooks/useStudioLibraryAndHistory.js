@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { loadSession } from '../../aiGatewayClient';
+import { getLoginUrl, loadSession, STUDIO_GATEWAY_PROXY, STUDIO_STANDALONE } from '../../aiGatewayClient';
 import { createHistoryClient } from '../runtime/clients.js';
 import {
   clearCurrentSessionCache,
@@ -184,8 +184,18 @@ export function useStudioLibraryAndHistory({
         setHistoryNextOffset(nextOffset);
         setHistoryStatus('synced');
       })
-      .catch(async () => {
+      .catch(async (error) => {
         if (!active) return;
+        if (
+          !STUDIO_STANDALONE
+          && !STUDIO_GATEWAY_PROXY
+          && error?.status === 401
+          && (error?.code === 'WORKSPACE_TOKEN_REQUIRED' || error?.code === 'AUTH_REQUIRED')
+          && typeof window !== 'undefined'
+        ) {
+          window.location.replace(getLoginUrl({ reason: 'workspace_token' }));
+          return;
+        }
         const localRecords = await loadPersistedHistory(scope);
         if (!active) return;
         setHistoryItems(localRecords);

@@ -5,6 +5,7 @@ EXPOSE 8080
 
 FROM node:22-alpine AS service
 WORKDIR /app
+RUN apk upgrade --no-cache
 COPY package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY scripts ./scripts

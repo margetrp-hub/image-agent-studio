@@ -4,8 +4,8 @@ Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 
 ### 2 问极简决策树
 
-1. **平时使用 Docker 吗？** 不用 → **方式一（Windows 纯 Go 桌面绿包）**；用 → 看第 2 问。
-2. **需要独立账号与积分后台吗？** 不需要（或接现有 Sub2API/NewAPI）→ **方式二（单容器 `local`）** 或 **方式四（网关模式）**；需要 → 在方式二追加 `-e STUDIO_AUTH_MODE=standalone` 后访问 `/studio/admin.html`。
+1. **平时使用 Docker 吗？** 不用（Windows）→ **方式一（Windows 纯 Go 桌面绿包）**；不用（macOS / Linux）→ **方式三（`npm ci && npm run dev:local`）**；用 Docker → 看第 2 问。
+2. **需要独立账号与积分后台吗？** 不需要（或接现有 Sub2API/NewAPI）→ **方式二（单容器 `local`）** 或 **方式四（网关模式）**；需要 → 运行下方 `standalone` 示例（`-e STUDIO_AUTH_MODE=standalone`）并访问 `/studio/admin.html` 初始化管理员。
 
 ---
 
@@ -39,22 +39,23 @@ docker run -d --name image-agent-studio \
   ghcr.io/margetrp-hub/image-agent-studio:latest
 
 # 方式 B：使用源码 Compose 构建并启动（配套运维：npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart）
+# 注意：修改 .env.quickstart 中的 STUDIO_PORT / STUDIO_BIND_HOST 后请务必追加 --env-file deploy/quickstart/.env.quickstart
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
-Windows PowerShell 免编译多用户站示例：
+Windows PowerShell 免编译多用户站示例（独立容器名 `image-agent-studio-standalone` 与数据卷 `studio-standalone-data`，不与单人版冲突；若 8080 已占用可先 `docker stop image-agent-studio`）：
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-docker run -d --name image-agent-studio `
+docker run -d --name image-agent-studio-standalone `
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
   --cap-drop ALL --security-opt no-new-privileges:true `
-  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-打开浏览器访问：
+打开浏览器访问（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**）：
 
 ```text
 http://localhost:8080/studio/
@@ -62,8 +63,18 @@ http://localhost:8080/studio/
 
 如需自定义端口、开放局域网绑定（`STUDIO_BIND_HOST=0.0.0.0`）、切换网关模式（`STUDIO_AUTH_MODE=gateway`）或多用户独立账号（`STUDIO_AUTH_MODE=standalone`），请复制 `deploy/quickstart/.env.quickstart.example` 为 `deploy/quickstart/.env.quickstart` 并编辑后**务必重建容器**使配置生效：
 
+**Bash / Git Bash / Linux / macOS**：
+
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
+```
+
+**Windows (`PowerShell` 5.1 / 7+)**：
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
+(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 

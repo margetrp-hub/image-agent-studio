@@ -13,10 +13,16 @@
 ![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
 <details>
-<summary>亮色主题对照截图（点击展开）</summary>
+<summary>更多实景截图：亮色主题、灵感广场与 390px 移动端画布（点击展开）</summary>
 
 <p align="center">
   <img src="docs/screenshots/workstation-light-zh.png" alt="Image Agent Studio 亮色主题工作台（中文）" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/gallery-zh.png" alt="Image Agent Studio 灵感广场与预设筛选（中文）" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile-zh.png" alt="Image Agent Studio 390px 移动端画布工作流（暗色中文）" width="390" />
 </p>
 
 </details>
@@ -33,6 +39,7 @@
 
 1. **平时使用 Docker 吗？**
    - **不用（Windows 本机直接画图）** → 下载 **Windows 纯 Go 桌面绿包 `.zip`**（方式 1，双击即用）。
+   - **不用（macOS / Linux 本机）** → 使用 **方式 3** 直接从源码拉起（`npm ci && npm run dev:local`）。
    - **用 Docker** → 看第 2 问。
 2. **需要内置多用户账号与积分后台吗？**
    - **不需要（个人使用或已挂载 Sub2API / NewAPI 网关）** → 运行 **Go 单容器极简版**（方式 2）或 **网关模式 Compose**（方式 4）。
@@ -42,21 +49,21 @@
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
 | **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
-| **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
+| **3. 本地源码一键开发** | 开发者、macOS/Linux 本地运行与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.zh-CN.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL` 与 `STUDIO_ALLOWED_ORIGINS`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
 
 <details>
 <summary>免编译 GHCR 独立多用户积分站一键启动（支持 Bash 与 Windows PowerShell）</summary>
 
-> 容器安全加固提示：默认建议保留 `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true`。若需对局域网或反代外放端口，请将 `-p 127.0.0.1:8080:8080` 改为 `-p 8080:8080` 并追加 `-e STUDIO_ALLOWED_ORIGINS=...`。
+> 容器隔离提示：采用独立容器名 `image-agent-studio-standalone` 与独立数据卷 `studio-standalone-data`，避免与方式 2 冲突；若 `:8080` 已被占用，请先 `docker stop image-agent-studio` 或更换端口（`-p 127.0.0.1:8081:8080 -e STUDIO_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081`）。请保持 `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true`。
 
 **Linux / macOS / Git Bash (`bash`)**：
 
 ```bash
-docker run -d --name image-agent-studio \
+docker run -d --name image-agent-studio-standalone \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --cap-drop ALL --security-opt no-new-privileges:true \
-  -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data \
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
   -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
   ghcr.io/margetrp-hub/image-agent-studio:latest
@@ -66,16 +73,16 @@ docker run -d --name image-agent-studio \
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-docker run -d --name image-agent-studio `
+docker run -d --name image-agent-studio-standalone `
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
   --cap-drop ALL --security-opt no-new-privileges:true `
-  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
   -e STUDIO_MASTER_KEY="$MasterKey" `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员创建（若使用仓库 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 自检与 `npm run ops:upgrade:quickstart` 一键升级）。
+启动后访问 `http://localhost:8080/studio/admin.html` 即可在页面引导中直接初始化首个管理员（公网访问请配置 `STUDIO_BOOTSTRAP_TOKEN`，或使用容器命令：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。若使用 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 与 `npm run ops:upgrade:quickstart`。
 
 </details>
 
@@ -83,11 +90,11 @@ docker run -d --name image-agent-studio `
 
 | 运行模式（`STUDIO_AUTH_MODE`） | 适用场景 | 账号与密钥归属 | 持久化存储 |
 | :--- | :--- | :--- | :--- |
-| **`local`**（桌面端 / 单容器快速版） | 个人创作与私密自托管 | 免登录单工作区（非回环地址自动启用 `STUDIO_LOCAL_WORKSPACE_TOKEN`） | 本地 `data/` 与 SQLite WAL |
+| **`local`**（桌面端 / 单容器快速版） | 个人创作与私密自托管 | 本机回环零配置直通（非回环 Origin 自动持久化 `.local-workspace-token`，也可手动指定 `STUDIO_LOCAL_WORKSPACE_TOKEN`） | 本地 `data/` 与 SQLite WAL |
 | **`gateway`**（标准 Compose 默认） | 已有 Sub2API / NewAPI 团队站 | 账号与额度归属上游网关；手动 API Key 仅存 `sessionStorage` | 网关凭据 + Studio 工作区 |
 | **`standalone`**（独立多用户站点） | 团队/商业积分与平台模型分发 | PBKDF2-SHA256 独立账号、AES-256-GCM 渠道密钥与积分/CDK 账本 | 纯 Go SQLite WAL（`auth.sqlite`） |
 
-**独立多用户积分站（`standalone`）快速启动**（幂等配置，请在 Bash / Git Bash / WSL 下执行，单容器含账号与积分台账）：
+**独立多用户积分站（`standalone`）Compose 快速启动**（单容器含账号与积分台账，Windows PowerShell 命令见 [Docker 部署手册](./docs/DOCKER.zh-CN.md)）：
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart && sed -i.bak '/^STUDIO_AUTH_MODE=/d;/^STUDIO_CREDITS_ENABLED=/d;/^STUDIO_MASTER_KEY=/d' deploy/quickstart/.env.quickstart && rm -f deploy/quickstart/.env.quickstart.bak
@@ -95,7 +102,7 @@ printf "STUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
-启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`）。
+启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`；默认单次请求体上限为 **120 MiB**，单张图片上限为 **32 MiB**）。
 
 ---
 
@@ -121,8 +128,8 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
   - 默认启用全栈 SSRF 防护（`netguard` 拦截内网、IPv4-mapped IPv6、CGNAT 与云元数据并执行 DNS Pinning 与重定向禁止）、受信任代理 `TrustedProxies` 限流、SVG CSP 沙盒、`0700/0600` 原子文件落盘与响应脱敏。
 - **纯 Go Windows 桌面端（`apps/desktop-go`）**：
   - 通过 `//go:embed all:dist` 将前端产物直接打进可执行文件，借助系统内置 Edge WebView2 渲染；支持同级 `data/` / `portable.flag` 绿色便携模式、稳定端口探测（`18787..18799`）与 `Ctrl + Shift + D` 本地/远端无缝切换。
-- **专业创作工具链**：
-  - 单图工作流 + 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、PNG `tEXt` 元数据嵌入与解析、纯前端批量 ZIP 打包导出，以及全量 **简体中文 / English** 双语切换。
+- **专业创作工具链与只读 Agent 桥接**：
+  - 单图工作流 + 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、PNG `tEXt` 元数据嵌入与解析、纯前端批量 ZIP 打包导出、全量 **简体中文 / English** 双语切换，以及无密钥泄露风险的 **只读 Agent Bridge**（`GET /studio-api/agent/context` 与 `/studio-api/generation-jobs/stream` SSE —— 详见 [Agent Bridge 指南](./docs/AGENT-BRIDGE.md)）。
 
 ---
 
@@ -153,7 +160,7 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 
 ## 演进路线图（Roadmap）
 
-- **全链路 Go 后台调度对等**：持续完善纯 Go 任务队列、恢复与多模态异步执行能力，进一步简化边缘与低配 VPS 部署。
+- **全链路 Go 后台调度与 Webhook 对等**：持续完善纯 Go 任务队列、恢复、Webhook 回调与多模态异步执行能力，进一步简化边缘与低配 VPS 部署。
 - **跨平台 Go 原生桌面端**：在保留单文件绿包与 SQLite WAL 可移植性的基础上，逐步拓展 macOS / Linux 桌面封装。
 - **可分享的工作流与风格配方**：支持工作流分镜连线与常用风格配方一键导入导出。
 
@@ -170,15 +177,16 @@ npm run help
 # 一键运行纯静态契约、构建与快速单元测试（无需 Chromium）
 npm run check:fast
 
-# 运行 Go 服务端与桌面端单元测试及静态检查
-cd apps/server-go && go test -count=1 ./... && go vet ./...
-cd ../desktop-go && go test -count=1 ./... && go vet ./...
+# 运行 Go 服务端与桌面端单元测试及静态检查（Bash / Zsh）
+cd apps/server-go && go test -count=1 ./... && go vet ./... && cd ../desktop-go && go test -count=1 ./... && go vet ./... && cd ../..
+# PowerShell (Windows):
+# Push-Location apps/server-go; go test -count=1 ./...; go vet ./...; Pop-Location; npm run check:desktop:go
 
 # 运行完整 Playwright 浏览器冒烟与持久化回归
 npm run check:local
 ```
 
 - 欢迎前往 **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)** 交流提问、展示作品或提议新服务商适配。
-- 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)、[3 步新增服务商适配器指南](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide)、[CSS 样式层治理规范](./docs/CSS-ARCHITECTURE.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
+- 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)（[English](./CONTRIBUTING.md)）、[3 步新增服务商适配器指南](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide)、[CSS 样式层治理规范](./docs/CSS-ARCHITECTURE.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
 - 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](./SECURITY.md) 私密提交。
 - 欢迎加入社区交流 QQ 群：`260789529`。采用 [MIT License](./LICENSE) 开源。

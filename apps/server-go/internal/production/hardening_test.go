@@ -3,6 +3,7 @@ package production
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -1349,5 +1350,186 @@ func TestDetectSupportedVideoMIMEEnforcesMP4BoundsAndBrands(t *testing.T) {
 	}
 	if mime, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 0x20, 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'i', 's', 'o', '2', 'm', 'p', '4', '1'}); !ok || mime != "video/mp4" {
 		t.Fatalf("expected valid 64-bit largesize mp4 ftyp box to pass, got mime=%q ok=%v", mime, ok)
+	}
+	if _, ok := detectSupportedVideoMIME([]byte{0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 0x10, 'i', 's', 'o', 'm', 0, 0, 0, 0, 'm', 'p', '4', '1'}); ok {
+		t.Fatal("expected 64-bit largesize < 24 to be rejected")
+	}
+	// Truncate boxEnd to largeSize (28) so subsequent mdat bytes containing "avif" are ignored.
+	ftypPlusMdat := []byte{
+		0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 28, 'i', 's', 'o', 'm', 0, 0, 0x02, 0x00, 'm', 'p', '4', '1',
+		'a', 'v', 'i', 'f',
+	}
+	if mime, ok := detectSupportedVideoMIME(ftypPlusMdat); !ok || mime != "video/mp4" {
+		t.Fatalf("expected 64-bit largesize=28 box to stop scanning before mdat bytes, got mime=%q ok=%v", mime, ok)
+	}
+	// Unknown majorBrand followed by "isom" after boxEnd must NOT pass.
+	badBrandMdat := []byte{
+		0x00, 0x00, 0x00, 0x01, 'f', 't', 'y', 'p', 0, 0, 0, 0, 0, 0, 0, 28, 'e', 'v', 'i', 'l', 0, 0, 0, 0, 'n', 'o', 'n', 'e',
+		'i', 's', 'o', 'm',
+	}
+	if _, ok := detectSupportedVideoMIME(badBrandMdat); ok {
+		t.Fatal("expected unknown majorBrand followed by mdat isom beyond largeSize to be rejected")
+	}
+}
+
+func TestContainerLocalModeLoopbackGuardAndPersistentToken(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.Host = "0.0.0.0"
+	cfg.AllowedOrigins = []string{"http://localhost:8080", "http://127.0.0.1:8080"}
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// 1. Docker bridge private IP + loopback Host succeeds zero-config.
+	okReq := httptest.NewRequest(http.MethodGet, "/studio-api/history", nil)
+	okReq.RemoteAddr = "172.17.0.1:45678"
+	okReq.Host = "localhost:8080"
+	okReq.Header.Set("Authorization", "Bearer local-browser-client")
+	okRec := httptest.NewRecorder()
+	srv.ServeHTTP(okRec, okReq)
+	if okRec.Code != http.StatusOK {
+		t.Fatalf("expected Docker bridge loopback request to succeed zero-config, got %d body=%s", okRec.Code, okRec.Body.String())
+	}
+
+	// 2. Public IP without token is blocked.
+	pubReq := httptest.NewRequest(http.MethodGet, "/studio-api/history", nil)
+	pubReq.RemoteAddr = "203.0.113.10:12345"
+	pubReq.Host = "localhost:8080"
+	pubReq.Header.Set("Authorization", "Bearer local-browser-client")
+	pubRec := httptest.NewRecorder()
+	srv.ServeHTTP(pubRec, pubReq)
+	if pubRec.Code != http.StatusUnauthorized || !strings.Contains(pubRec.Body.String(), "WORKSPACE_TOKEN_REQUIRED") {
+		t.Fatalf("expected public peer in container local mode to be blocked with 401 WORKSPACE_TOKEN_REQUIRED, got %d body=%s", pubRec.Code, pubRec.Body.String())
+	}
+
+	// 3. DNS Rebinding non-loopback Host from private peer is blocked.
+	rebindReq := httptest.NewRequest(http.MethodGet, "/studio-api/history", nil)
+	rebindReq.RemoteAddr = "172.17.0.1:45678"
+	rebindReq.Host = "evil.example.com:8080"
+	rebindReq.Header.Set("Authorization", "Bearer local-browser-client")
+	rebindRec := httptest.NewRecorder()
+	srv.ServeHTTP(rebindRec, rebindReq)
+	if rebindRec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected non-loopback Host header to be blocked with 401, got %d", rebindRec.Code)
+	}
+
+	// 4. Non-loopback AllowedOrigins persists .local-workspace-token across restarts.
+	cfgPublic := newHardeningTestConfig(t)
+	cfgPublic.AuthMode = "local"
+	cfgPublic.Host = "0.0.0.0"
+	cfgPublic.AllowedOrigins = []string{"https://studio.example.com"}
+	srvPub1 := NewServer(cfgPublic)
+	tokenBytes, err := os.ReadFile(filepath.Join(cfgPublic.DataDir, ".local-workspace-token"))
+	if err != nil {
+		srvPub1.Close()
+		t.Fatalf("expected persisted .local-workspace-token file, err=%v", err)
+	}
+	persistedToken := strings.TrimSpace(string(tokenBytes))
+	if len(persistedToken) != 64 {
+		srvPub1.Close()
+		t.Fatalf("expected 64-hex persisted workspace token, got %q", persistedToken)
+	}
+	srvPub1.Close()
+
+	srvPub2 := NewServer(cfgPublic)
+	defer srvPub2.Close()
+	if srvPub2.cfg.LocalWorkspaceToken != persistedToken {
+		t.Fatalf("expected restarted server to reuse persisted workspace token")
+	}
+}
+
+func TestStandaloneBootstrapAdminAndConcurrency(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "standalone"
+	cfg.AuthLoginMaxConcurrency = 8
+	cfg.BootstrapToken = "bootstrap-secret-abc"
+	cfg.AllowedOrigins = []string{"http://localhost:8080"}
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// Check auth/config reports bootstrap.needed=true.
+	cfgReq := httptest.NewRequest(http.MethodGet, "/studio-api/auth/config", nil)
+	cfgReq.RemoteAddr = "127.0.0.1:1234"
+	cfgReq.Host = "localhost:8080"
+	cfgRec := httptest.NewRecorder()
+	srv.ServeHTTP(cfgRec, cfgReq)
+	var cfgPayload map[string]any
+	_ = json.Unmarshal(cfgRec.Body.Bytes(), &cfgPayload)
+	bootstrapMeta, _ := cfgPayload["bootstrap"].(map[string]any)
+	if bootstrapMeta["needed"] != true || bootstrapMeta["tokenRequired"] != true {
+		t.Fatalf("expected bootstrap.needed=true and tokenRequired=true, got %+v", cfgRec.Body.String())
+	}
+
+	// Wrong bootstrap token rejected with 403.
+	badReq := httptest.NewRequest(http.MethodPost, "/studio-api/auth/bootstrap", strings.NewReader(`{"email":"admin@example.com","username":"admin","password":"StrongPassword123"}`))
+	badReq.RemoteAddr = "127.0.0.1:1234"
+	badReq.Host = "localhost:8080"
+	badReq.Header.Set("X-Studio-Bootstrap-Token", "wrong-token")
+	badRec := httptest.NewRecorder()
+	srv.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for invalid bootstrap token, got %d body=%s", badRec.Code, badRec.Body.String())
+	}
+
+	// Concurrent bootstrap attempts: exactly 1 wins with 201, others fail with 409.
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	created := 0
+	conflicts := 0
+	for i := 0; i < 5; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			payload := fmt.Sprintf(`{"email":"admin%d@example.com","username":"admin%d","password":"StrongPassword123"}`, idx, idx)
+			req := httptest.NewRequest(http.MethodPost, "/studio-api/auth/bootstrap", strings.NewReader(payload))
+			req.RemoteAddr = "127.0.0.1:1234"
+			req.Host = "localhost:8080"
+			req.Header.Set("X-Studio-Bootstrap-Token", "bootstrap-secret-abc")
+			rec := httptest.NewRecorder()
+			srv.ServeHTTP(rec, req)
+			mu.Lock()
+			defer mu.Unlock()
+			switch rec.Code {
+			case http.StatusCreated:
+				if !strings.Contains(rec.Body.String(), `"role":"admin"`) {
+					t.Errorf("expected created bootstrap user to have admin role, body=%s", rec.Body.String())
+				}
+				created++
+			case http.StatusConflict:
+				conflicts++
+			default:
+				t.Errorf("unexpected bootstrap status %d body=%s", rec.Code, rec.Body.String())
+			}
+		}(i)
+	}
+	wg.Wait()
+	if created != 1 || conflicts != 4 {
+		t.Fatalf("expected exactly 1 bootstrap success and 4 conflicts, got created=%d conflicts=%d", created, conflicts)
+	}
+}
+
+func TestWriteJobsLimitPreservesRefundPendingAndActiveJobs(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.JobLimit = 2
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "job-limit-preserve")
+	jobs := []map[string]any{
+		{"id": "done-1", "status": "completed"},
+		{"id": "done-2", "status": "failed"},
+		{"id": "pending-refund", "status": "canceled", "billing": map[string]any{"refundPending": true}},
+		{"id": "active-1", "status": "running"},
+	}
+	if err := store.WriteJobs(userDir, jobs); err != nil {
+		t.Fatalf("WriteJobs failed: %v", err)
+	}
+	readBack, err := store.ReadJobs(userDir)
+	if err != nil {
+		t.Fatalf("ReadJobs failed: %v", err)
+	}
+	if len(readBack) != 2 || strField(readBack[0], "id") != "pending-refund" || strField(readBack[1], "id") != "active-1" {
+		t.Fatalf("expected protected jobs to survive JobLimit truncation, got %+v", readBack)
+	}
+	if got, err := store.StoreResultURL(userDir, "rec-private", "http://127.0.0.1:8080/internal.png", 0); err != nil || got != "" {
+		t.Fatalf("expected private StoreResultURL rejected cleanly, got %q err=%v", got, err)
 	}
 }

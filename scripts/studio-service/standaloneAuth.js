@@ -246,6 +246,30 @@ export class StandaloneAuthStore {
     `);
   }
 
+  userCount() {
+    const row = this.database.prepare('SELECT COUNT(*) AS count FROM users').get();
+    return Number(row?.count || 0);
+  }
+
+  bootstrapAdmin({ email, username, password } = {}) {
+    this.database.exec('BEGIN IMMEDIATE');
+    try {
+      if (this.userCount() > 0) {
+        throw new StandaloneAuthError('BOOTSTRAP_ALREADY_DONE', 'Initial administrator already exists.', { status: 409 });
+      }
+      const user = this.createUser({ email, username, password, role: 'admin' });
+      this.database.exec('COMMIT');
+      return user;
+    } catch (error) {
+      try {
+        this.database.exec('ROLLBACK');
+      } catch {
+        // Ignore rollback if transaction was not active.
+      }
+      throw error;
+    }
+  }
+
   register({ email, username, password } = {}) {
     const user = this.createUser({ email, username, password, role: 'user' });
     this.billing.grantRegistrationBonus(user.id);

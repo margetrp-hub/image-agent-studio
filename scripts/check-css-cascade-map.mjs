@@ -38,11 +38,6 @@ const lazyCssImports = [
   './styles/studio.workflow-board.css',
   './styles/studio.first-run.css'
 ];
-const cssFiles = [...expectedCssImports, ...lazyCssImports, './styles/studio.canvas-view-toolbar.css'].map((importPath) => (
-  importPath === './studio.css'
-    ? 'src/studio.css'
-    : `src/${importPath.slice(2)}`
-));
 const cssBudgets = {
   'src/styles/studio.canvas-view-toolbar.css': {
     lines: 42,
@@ -171,6 +166,38 @@ const cssBudgets = {
   'src/styles/studio.provider-library.css': {
     lines: 575,
     important: 83
+  },
+  'src/ui/primitives.css': {
+    lines: 138,
+    important: 0
+  },
+  'src/styles/studio.account-billing.css': {
+    lines: 28,
+    important: 0
+  },
+  'src/styles/studio.command-palette.css': {
+    lines: 180,
+    important: 0
+  },
+  'src/styles/studio.compare-overlay.css': {
+    lines: 230,
+    important: 0
+  },
+  'src/styles/studio.gallery-cards-responsive.css': {
+    lines: 40,
+    important: 2
+  },
+  'src/styles/studio.provider-connections.css': {
+    lines: 236,
+    important: 10
+  },
+  'src/styles/studio.provider-settings-responsive.css': {
+    lines: 84,
+    important: 9
+  },
+  'src/styles/studio.provider-settings-sync.css': {
+    lines: 120,
+    important: 14
   }
 };
 const selectorOwnership = [
@@ -418,7 +445,7 @@ if (!workflowStoryboardBody.includes("import '../../styles/studio.workflow-board
 }
 
 const selectorCounts = new Map();
-const report = cssFiles.map((file) => {
+const report = layeredWorkstationCssFiles.map((file) => {
   if (!fs.existsSync(path.join(root, file))) {
     failures.push(`Missing CSS file: ${file}`);
     return null;
@@ -439,6 +466,9 @@ const report = cssFiles.map((file) => {
   };
 
   const budget = cssBudgets[file];
+  if (!budget) {
+    failures.push(`${file} is missing a line/!important debt budget in cssBudgets.`);
+  }
   if (budget?.lines && item.lines > budget.lines) {
     failures.push(`${file} has ${item.lines} lines, above the current debt ceiling of ${budget.lines}. Move styles into owned modules instead of growing the base file.`);
   }

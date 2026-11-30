@@ -60,7 +60,7 @@ export function useAdminData() {
   useEffect(() => {
     mounted.current = true;
     if (!STUDIO_STANDALONE) { window.location.replace('./studio.html'); return; }
-    if (!loadSession()?.accessToken) { window.location.replace(getLoginUrl()); return; }
+    if (!loadSession()?.accessToken) { window.location.replace(getLoginUrl({ redirect: './admin.html' })); return; }
     client.me().then(async (nextUser) => {
       if (!mounted.current) return;
       if (nextUser?.role !== 'admin') {
@@ -72,7 +72,7 @@ export function useAdminData() {
       await refresh();
     }).catch((loadError) => {
       if (!mounted.current) return;
-      if (loadError?.status === 401) { clearSession(); window.location.replace(getLoginUrl()); }
+      if (loadError?.status === 401) { clearSession(); window.location.replace(getLoginUrl({ redirect: './admin.html' })); }
       else { setError(getErrorMessage(loadError)); setLoading(false); }
     });
     return () => { mounted.current = false; };

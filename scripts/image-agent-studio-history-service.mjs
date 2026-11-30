@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
@@ -2964,13 +2964,51 @@ async function serveLibraryAsset(req, res, auth, parts) {
   createReadStream(filePath).pipe(res);
 }
 
+function isLoopbackHostHeader(hostHeader = '') {
+  const raw = String(hostHeader || '').trim().toLowerCase();
+  if (!raw) return false;
+  const hostOnly = raw.startsWith('[')
+    ? raw.slice(1, raw.indexOf(']') > 0 ? raw.indexOf(']') : raw.length)
+    : raw.split(':')[0];
+  return hostOnly === '127.0.0.1' || hostOnly === 'localhost' || hostOnly === '::1';
+}
+
+function hasNonLoopbackOrigin(origins = []) {
+  for (const candidate of origins) {
+    try {
+      const parsed = new URL(String(candidate || '').trim());
+      if (parsed.host && !isLoopbackHostHeader(parsed.host)) return true;
+    } catch {
+      // Ignore malformed origin entries.
+    }
+  }
+  return false;
+}
+
+function bootstrapAdminSecret() {
+  return String(process.env.STUDIO_BOOTSTRAP_TOKEN || process.env.STUDIO_GO_ADMIN_BOOTSTRAP_TOKEN || '').trim();
+}
+
+function isBootstrapTokenRequiredForReq(req) {
+  if (bootstrapAdminSecret() || hasNonLoopbackOrigin(ALLOWED_ORIGINS)) return true;
+  if (!isLoopbackHostHeader(req.headers.host)) return true;
+  const ip = clientIp(req);
+  if (!ip || ip === 'unknown') return true;
+  return !/^(?:(?:::ffff:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[0-1])\.)|::1|fc00:|fd00:|fe80:)/i.test(ip);
+}
+
 async function handleStandaloneAuthRoute(req, res, parts, url) {
   if (!standaloneAuthStore) return sendJson(res, 404, { ok: false, error: 'NOT_FOUND' });
 
   if (req.method === 'GET' && parts.length === 3 && parts[2] === 'config') {
     const settings = standaloneAuthStore.getBillingSettings();
+    const bootstrapNeeded = standaloneAuthStore.userCount() === 0;
     return sendJson(res, 200, {
       ok: true,
+      bootstrap: {
+        needed: bootstrapNeeded,
+        tokenRequired: bootstrapNeeded && isBootstrapTokenRequiredForReq(req)
+      },
       registration: {
         enabled: AUTH_REGISTRATION_MODE === 'open' && settings.registrationEnabled,
         bonusCredits: settings.creditsEnabled ? settings.registrationBonusCredits : 0,
@@ -2989,6 +3027,45 @@ async function handleStandaloneAuthRoute(req, res, parts, url) {
         providers: ['sub2api-compatible', 'newapi-compatible']
       }
     });
+  }
+
+  if (req.method === 'POST' && parts.length === 3 && parts[2] === 'bootstrap') {
+    if (standaloneAuthStore.userCount() > 0) {
+      return sendJson(res, 409, { ok: false, error: 'BOOTSTRAP_ALREADY_DONE' });
+    }
+    const body = await readJsonBody(req, Math.max(1024, Number(AUTH_LOGIN_MAX_BODY_BYTES) || 16 * 1024));
+    const ipKey = clientIp(req);
+    requireGlobalLoginCapacity();
+    requireLoginBucket(standaloneLoginIpLimiter, ipKey);
+    const releaseLoginWork = beginLoginWork();
+    let result;
+    try {
+      if (isBootstrapTokenRequiredForReq(req)) {
+        const expected = bootstrapAdminSecret();
+        const provided = String(req.headers['x-studio-bootstrap-token'] || body.bootstrapToken || '').trim();
+        const valid = Boolean(expected)
+          && provided.length === expected.length
+          && timingSafeEqual(Buffer.from(provided, 'utf8'), Buffer.from(expected, 'utf8'));
+        if (!valid) {
+          standaloneLoginIpLimiter.recordFailure(ipKey);
+          return sendJson(res, 403, { ok: false, error: 'BOOTSTRAP_TOKEN_REQUIRED' });
+        }
+      }
+      const user = standaloneAuthStore.bootstrapAdmin({
+        email: body.email,
+        username: body.username,
+        password: body.password
+      });
+      result = await standaloneAuthStore.login({
+        identifier: user.email,
+        password: body.password,
+        rateLimitKey: loginRateLimitKey(req, user.email)
+      });
+    } finally {
+      releaseLoginWork();
+    }
+    standaloneAuthStore.secureDatabaseFiles();
+    return sendJson(res, 201, { ok: true, ...result });
   }
 
   if (req.method === 'POST' && parts.length === 4 && parts[2] === 'password' && parts[3] === 'reset') {

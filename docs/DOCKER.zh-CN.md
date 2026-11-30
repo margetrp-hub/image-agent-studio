@@ -21,28 +21,39 @@ docker run -d --name image-agent-studio \
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-**Windows PowerShell**（GHCR `standalone` 多用户积分站免编译示例）：
+**Windows PowerShell**（GHCR `standalone` 多用户积分站免编译示例；采用独立容器名 `image-agent-studio-standalone` 与数据卷 `studio-standalone-data` 避免冲突，若 `8080` 已被 `image-agent-studio` 占用请先 `docker stop image-agent-studio`）：
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-docker run -d --name image-agent-studio `
+docker run -d --name image-agent-studio-standalone `
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
   --cap-drop ALL --security-opt no-new-privileges:true `
-  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-- **默认访问地址**：`http://localhost:8080/studio/`
-- **默认认证模式**：`STUDIO_AUTH_MODE=local`（本地私人工作台；首次打开自动弹出 2 步新手预设向导）。
-- **持久化存储**：挂载命名 Docker Volume `studio-go-data` 至容器内 `/data`。
+- **默认访问地址**：`http://localhost:8080/studio/`（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 可直接在页面完成首次管理员创建，或使用内置 CLI：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。
+- **默认认证模式**：`STUDIO_AUTH_MODE=local`（本机回环容器开箱零配置直通；当 `STUDIO_ALLOWED_ORIGINS` 含非回环源时自动生成并持久化 `data/.local-workspace-token`）。
+- **上传与图片大小上限**：默认请求体上限 **120 MiB**（`STUDIO_MAX_BODY_BYTES=125829120` / Nginx `120m`）、单张图片上限 **32 MiB**（`STUDIO_MAX_IMAGE_BYTES=33554432`）。
+- **持久化存储**：挂载命名 Docker Volume `studio-go-data`（`local`）或 `studio-standalone-data`（`standalone`）至容器内 `/data`。
 - **内置运行时加固**：非 root 用户 `studio`（UID 1000）、`read_only: true` 根文件系统 + `/tmp` `tmpfs`、`no-new-privileges:true`、`cap_drop: [ALL]`、`mem_limit`/`pids_limit` 资源约束，内置 `/usr/local/bin/studio-server -healthcheck` 自探活。
 - **回环绑定**：默认绑定 `127.0.0.1:${STUDIO_PORT:-8080}`（可通过 `.env` 或环境中 `STUDIO_BIND_HOST=0.0.0.0` 对反代或局域网开放）。
 
-如需覆盖端口、切换模式（`gateway` / `standalone`）或设置 `STUDIO_BASE_PATH`，请先复制 `deploy/quickstart/.env.quickstart.example` 为 `deploy/quickstart/.env.quickstart` 后执行：
+如需覆盖端口、切换模式（`gateway` / `standalone`）或设置 `STUDIO_BASE_PATH`，请先复制 `deploy/quickstart/.env.quickstart.example` 为 `deploy/quickstart/.env.quickstart` 后加 `--env-file` 重建容器：
+
+**Bash / Linux / macOS**：
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
+```
+
+**Windows (`PowerShell` 5.1 / 7+)**：
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
+(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 

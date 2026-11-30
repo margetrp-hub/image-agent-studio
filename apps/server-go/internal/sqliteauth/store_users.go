@@ -14,15 +14,34 @@ import (
 	"time"
 )
 
+func (s *Store) UserCount() (int, error) {
+	if s == nil || s.db == nil {
+		return 0, errors.New("auth database not initialized")
+	}
+	if err := s.lockRead(); err != nil {
+		return 0, err
+	}
+	defer s.unlockRead()
+	var count int
+	if err := s.reader().QueryRow(`SELECT COUNT(*) FROM users`).Scan(&count); err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
+func (s *Store) BootstrapAdmin(email, username, password string) (PublicUser, error) {
+	return s.createUserWithGuard(email, username, password, "admin", false, true)
+}
+
 func (s *Store) Register(email, username, password string) (PublicUser, error) {
-	return s.createUserInternal(email, username, password, "user", true)
+	return s.createUserWithGuard(email, username, password, "user", true, false)
 }
 
 func (s *Store) CreateUser(email, username, password, role string) (PublicUser, error) {
-	return s.createUserInternal(email, username, password, role, false)
+	return s.createUserWithGuard(email, username, password, role, false, false)
 }
 
-func (s *Store) createUserInternal(email, username, password, role string, grantBonus bool) (PublicUser, error) {
+func (s *Store) createUserWithGuard(email, username, password, role string, grantBonus, onlyIfEmpty bool) (PublicUser, error) {
 	if s == nil || s.db == nil {
 		return PublicUser{}, errors.New("auth database not initialized")
 	}
@@ -69,6 +88,16 @@ func (s *Store) createUserInternal(email, username, password, role string, grant
 		return PublicUser{}, err
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	if onlyIfEmpty {
+		var count int
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&count); err != nil {
+			return PublicUser{}, err
+		}
+		if count > 0 {
+			return PublicUser{}, newAuthError("BOOTSTRAP_ALREADY_DONE", "Initial administrator already exists.", http.StatusConflict)
+		}
+	}
 
 	_, err = tx.Exec(`
 		INSERT INTO users (

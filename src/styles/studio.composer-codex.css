@@ -761,11 +761,11 @@
 
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction span,
   .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerAssistantAction span {
-    max-width: 44px;
-    overflow: hidden;
-    font-size: 10.5px;
+    max-width: none;
+    overflow: visible;
+    font-size: 11px;
     line-height: 1;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     white-space: nowrap;
   }
 

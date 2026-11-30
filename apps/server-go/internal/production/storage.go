@@ -264,12 +264,47 @@ func (u *UserStore) ReadJobs(userDir string) ([]map[string]any, error) {
 	return jobs, nil
 }
 
+func isProtectedJob(job map[string]any) bool {
+	if job == nil {
+		return false
+	}
+	status := strings.ToLower(strField(job, "status"))
+	if status == "queued" || status == "running" || status == "gateway" || status == "upstream" || status == "saving" || status == "reserving" {
+		return true
+	}
+	if billing, ok := job["billing"].(map[string]any); ok && billing != nil {
+		if pending, ok := billing["refundPending"].(bool); ok && pending {
+			return true
+		}
+		if strings.EqualFold(strField(billing, "status"), "reserving") {
+			return true
+		}
+	}
+	return false
+}
+
 func (u *UserStore) WriteJobs(userDir string, jobs []map[string]any) error {
 	if err := u.EnsureUserDirs(userDir); err != nil {
 		return err
 	}
 	if u.cfg.JobLimit > 0 && len(jobs) > u.cfg.JobLimit {
-		jobs = jobs[:u.cfg.JobLimit]
+		protectedCount := 0
+		for _, job := range jobs {
+			if isProtectedJob(job) {
+				protectedCount++
+			}
+		}
+		remainingSlots := max(0, u.cfg.JobLimit-protectedCount)
+		kept := make([]map[string]any, 0, max(u.cfg.JobLimit, protectedCount))
+		for _, job := range jobs {
+			if isProtectedJob(job) {
+				kept = append(kept, job)
+			} else if remainingSlots > 0 {
+				kept = append(kept, job)
+				remainingSlots--
+			}
+		}
+		jobs = kept
 	}
 	if jobs == nil {
 		jobs = []map[string]any{}
@@ -310,6 +345,9 @@ func (u *UserStore) StoreResultURL(userDir, recordID, value string, index int) (
 	}
 	lowerVal := strings.ToLower(val)
 	if !strings.HasPrefix(lowerVal, "http://") && !strings.HasPrefix(lowerVal, "https://") {
+		return "", nil
+	}
+	if err := netguard.ValidateOutboundURL(val, u.cfg.AllowPrivateProviderURLs, true); err != nil {
 		return "", nil
 	}
 	if len(val) > 2000 {

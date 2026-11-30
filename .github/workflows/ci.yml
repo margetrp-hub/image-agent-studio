@@ -146,10 +146,23 @@ jobs:
         run: npm run smoke:docker
       - name: Build optional Go runtime image
         run: docker build --target server-go --tag image-agent-studio-server-go:ci .
-      - name: Build and verify all-in-one Go quickstart container with restart persistence
+      - name: Build and verify all-in-one Go quickstart container with zero-config loopback & restart persistence
         run: |
           docker volume create studio-ci-data >/dev/null
           docker build --target studio-go-allinone --tag image-agent-studio-allinone:ci .
+          docker run -d --name allinone-zero-ci --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -p 18081:8080 image-agent-studio-allinone:ci
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/studio-api/health >/dev/null
+          STATUS_ZERO="$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer local-ci-zero' -H 'Host: localhost:8080' http://127.0.0.1:18081/studio-api/history)"
+          if [ "$STATUS_ZERO" != "200" ]; then
+            echo "Expected 200 on zero-config local container loopback request, got ${STATUS_ZERO}"
+            exit 1
+          fi
+          STATUS_REBIND="$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer local-ci-zero' -H 'Host: evil.example.com:8080' http://127.0.0.1:18081/studio-api/history)"
+          if [ "$STATUS_REBIND" != "401" ]; then
+            echo "Expected 401 on non-loopback Host in zero-config local mode, got ${STATUS_REBIND}"
+            exit 1
+          fi
+          docker rm -f allinone-zero-ci || true
           docker run -d --name allinone-ci --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -e STUDIO_ALLOWED_ORIGINS=http://127.0.0.1:18080,http://localhost:18080 -e STUDIO_LOCAL_WORKSPACE_TOKEN=ci-smoke-token -v studio-ci-data:/data -p 18080:8080 image-agent-studio-allinone:ci
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio-api/health >/dev/null
           curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/studio/ >/dev/null
@@ -174,5 +187,5 @@ jobs:
       - name: Clean up all-in-one verification container and volume
         if: always()
         run: |
-          docker rm -f allinone-ci || true
+          docker rm -f allinone-zero-ci allinone-ci || true
           docker volume rm -f studio-ci-data || true

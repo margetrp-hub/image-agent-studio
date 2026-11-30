@@ -398,7 +398,14 @@ func (s *Store) resolveNewAPICredentials(ctx context.Context, apiBase, identifie
 	if err != nil {
 		return "", "", "", err
 	}
-	cookie := strings.Join(respHeaders.Values("Set-Cookie"), "; ")
+	var cookiePairs []string
+	for _, rawCookie := range respHeaders.Values("Set-Cookie") {
+		pair := strings.TrimSpace(strings.SplitN(rawCookie, ";", 2)[0])
+		if pair != "" {
+			cookiePairs = append(cookiePairs, pair)
+		}
+	}
+	cookie := strings.Join(cookiePairs, "; ")
 	if cookie == "" {
 		cookie = firstNonEmptyString(loginPayload, "cookie")
 	}

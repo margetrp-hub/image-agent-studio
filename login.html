@@ -33,6 +33,11 @@
             <h2>找回你的账号</h2>
             <p>向管理员获取一次性重置码，在这里设置新密码。</p>
           </div>
+          <div class="studioLoginRecoveryHeading" id="studio-login-bootstrap-heading" hidden>
+            <span class="studioLoginKicker">INITIAL SETUP</span>
+            <h2>初始化管理员账号</h2>
+            <p>这是首次启动，创建首个管理员后即可配置供应商与管理用户。</p>
+          </div>
           <div class="studioLoginReward" id="studio-login-reward" role="status" hidden>
             <span class="studioLoginRewardMark" aria-hidden="true">+</span>
             <span><strong id="studio-login-reward-amount">200</strong> 积分注册即到账</span>
@@ -53,6 +58,10 @@
             <label class="studioLoginField" id="studio-login-reset-token-field" for="studio-login-reset-token" hidden>
               <span>一次性重置码</span>
               <input class="iasInput" id="studio-login-reset-token" name="resetToken" type="text" autocomplete="one-time-code" maxlength="128" />
+            </label>
+            <label class="studioLoginField" id="studio-login-bootstrap-token-field" for="studio-login-bootstrap-token" hidden>
+              <span>初始化令牌</span>
+              <input class="iasInput" id="studio-login-bootstrap-token" name="bootstrapToken" type="password" autocomplete="one-time-code" maxlength="256" />
             </label>
             <label class="studioLoginField" for="studio-login-password">
               <span id="studio-login-password-label">密码</span>

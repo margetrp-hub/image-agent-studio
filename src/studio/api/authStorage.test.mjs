@@ -45,9 +45,21 @@ test('createAuthStorage handles authHeadersFromSession, workspace tokens, and st
     const asyncHeaders = await auth.studioAuthHeadersAsync(null);
     assert.equal(asyncHeaders.Authorization, `Bearer ${tokenA}`);
 
-    const standaloneAuth = createAuthStorage({ standalone: true });
+    const standaloneAuth = createAuthStorage({ standalone: true, baseUrl: '/studio/' });
     assert.equal(standaloneAuth.studioWorkspaceToken(), '');
     assert.deepEqual(standaloneAuth.studioAuthHeaders(null), {});
+    const adminLogin = new URL(standaloneAuth.getLoginUrl({ redirect: './admin.html' }));
+    assert.equal(adminLogin.searchParams.get('redirect'), '/studio/admin.html');
+
+    // Hash workspace_token is persisted to localStorage and scrubbed from URL hash
+    globalThis.window.location.hash = '#workspace_token=ws-token-999&keep=1';
+    let replacedUrl = '';
+    globalThis.window.history = {
+      replaceState(_state, _title, nextUrl) { replacedUrl = nextUrl; }
+    };
+    const syncedToken = auth.studioWorkspaceToken();
+    assert.equal(syncedToken, 'ws-token-999');
+    assert.equal(replacedUrl, '/studio/#keep=1');
 
     // Corrupted JSON falls back cleanly without throwing
     globalThis.localStorage.setItem('broken', '{invalid-json');

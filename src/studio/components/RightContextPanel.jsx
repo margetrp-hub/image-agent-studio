@@ -55,7 +55,7 @@ export function RightContextPanel({
               <strong>{t('context.title', '创作上下文')}</strong>
               <span>{`${mode === 'mask' ? t('context.maskEdits', '蒙版与局部重绘') : referenceFiles.length || videoReferenceFiles.length ? t('references.selected', '已选择 {count} 张', { count: mode === 'video' ? videoReferenceFiles.length : referenceFiles.length }) : t('references.sideHint', '拖拽、粘贴或上传')} · ${sidePromptText ? sidePromptSource : t('context.promptEmpty', '空')}`}</span>
             </div>
-            <button type="button" onClick={() => toggleLayoutSection('references')} aria-label={t('references.collapse', '收起参考图')}>
+            <button type="button" aria-expanded="true" onClick={() => toggleLayoutSection('references')} aria-label={t('references.collapse', '收起参考图')}>
               <PanelLeftClose size={15} />
             </button>
           </div>
@@ -316,7 +316,13 @@ export function RightContextPanel({
           </div>
         </>
       ) : (
-        <button type="button" className="referenceSideCollapsed" aria-label={t('context.title', '创作上下文')} onClick={() => toggleLayoutSection('references')}>
+        <button
+          type="button"
+          className="referenceSideCollapsed"
+          aria-expanded="false"
+          aria-label={collapsedCount > 0 ? t('context.collapsedWithCount', '创作上下文（已选 {count} 张参考）', { count: collapsedCount }) : t('context.title', '创作上下文')}
+          onClick={() => toggleLayoutSection('references')}
+        >
           <Images size={17} />
           {collapsedCount > 0 ? <em className="referenceSideCollapsedBadge">{collapsedCount}</em> : null}
           <span>{t('context.title', '创作上下文')}</span>

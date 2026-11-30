@@ -136,7 +136,7 @@ Both `apps/server-go/internal/sqliteauth` (backed by pure-Go SQLite WAL) and the
 
 The job worker records the chosen price in a credit reservation before dispatch. Duplicate identifiers cannot spend the same reservation twice. Confirmed failure refunds derive from the original ledger entry; ambiguous upstream outcomes remain available for reconciliation. Personal Key and linked-account requests do not consume platform credits. Platform access is disabled when credits are disabled.
 
-Operational policies remain in `studio_settings`; master keys, network access policy, storage locations and runtime limits stay in deployment configuration. See [configuration ownership](./OPERATIONS.zh-CN.md#后台与配置归属).
+Operational policies remain in `studio_settings`; master keys, network access policy, storage locations and runtime limits stay in deployment configuration. See [configuration ownership](./OPERATIONS.md#1-configuration-ownership-admin-ui-vs-environment-variables).
 
 ### Shared admin links
 

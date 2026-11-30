@@ -68,6 +68,9 @@ test('loadOpsEnv prioritizes explicit STUDIO_ENV_FILE even when quickstartOnly i
     const loaded = loadOpsEnv(dir, { quickstartOnly: true });
     assert.equal(loaded.STUDIO_PORT, '7777');
     assert.equal(loaded.STUDIO_AUTH_MODE, 'gateway');
+
+    process.env.STUDIO_ENV_FILE = path.join(dir, 'does-not-exist.env');
+    assert.throws(() => loadOpsEnv(dir), /does not exist/i);
   });
 });
 

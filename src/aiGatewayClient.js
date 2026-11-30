@@ -100,6 +100,7 @@ const {
   loadSub2ApiSession,
   authHeadersFromSession,
   studioWorkspaceToken,
+  saveWorkspaceToken,
   studioAuthHeaders,
   studioAuthHeadersAsync,
   loadSession,
@@ -132,7 +133,9 @@ export {
   loadSelectedKeyId,
   saveSelectedKeyId,
   getLoginUrl,
-  getImageUrls
+  getImageUrls,
+  saveWorkspaceToken,
+  studioAuthHeaders
 };
 
 const {
@@ -456,6 +459,25 @@ export class AiGatewayClient {
     });
     const session = sessionFromAuthResponse(data);
     if (!session.accessToken) throw new Error('STANDALONE_REGISTER_TOKEN_MISSING');
+    this.session = session;
+    saveSession(session);
+    return session;
+  }
+
+  async bootstrapAdmin({ email, username, password, bootstrapToken = '' }) {
+    if (!STUDIO_STANDALONE) {
+      throw new Error('STANDALONE_BOOTSTRAP_UNSUPPORTED');
+    }
+    const headers = bootstrapToken ? { 'X-Studio-Bootstrap-Token': String(bootstrapToken).trim() } : {};
+    const data = await this.request('/auth/bootstrap', {
+      method: 'POST',
+      skipAuth: true,
+      skipRefresh: true,
+      headers,
+      body: JSON.stringify({ email, username, password })
+    });
+    const session = sessionFromAuthResponse(data);
+    if (!session.accessToken) throw new Error('STANDALONE_BOOTSTRAP_TOKEN_MISSING');
     this.session = session;
     saveSession(session);
     return session;

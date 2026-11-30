@@ -2,20 +2,26 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/config"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/httpapi"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/production"
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 )
 
@@ -51,10 +57,91 @@ func runHealthcheck(targetURL string) int {
 	return 1
 }
 
+func readAdminPasswordInput(passwordFile string) (string, error) {
+	if trimmed := strings.TrimSpace(passwordFile); trimmed != "" {
+		info, err := os.Stat(trimmed)
+		if err != nil {
+			return "", err
+		}
+		if !info.Mode().IsRegular() {
+			return "", errors.New("admin password file must be a regular file")
+		}
+		if runtime.GOOS != "windows" && (info.Mode().Perm()&0o077) != 0 {
+			return "", errors.New("admin password file must not be accessible by group or other users (chmod 600)")
+		}
+		raw, err := os.ReadFile(trimmed)
+		if err != nil {
+			return "", err
+		}
+		return strings.TrimRight(string(raw), "\r\n"), nil
+	}
+	if info, err := os.Stdin.Stat(); err == nil && (info.Mode()&os.ModeCharDevice) != 0 {
+		return "", errors.New("provide -admin-password-file PATH or pipe the password via stdin")
+	}
+	raw, err := io.ReadAll(io.LimitReader(os.Stdin, 16*1024+1))
+	if err != nil {
+		return "", err
+	}
+	if len(raw) > 16*1024 {
+		return "", errors.New("password input is too large")
+	}
+	return strings.TrimRight(string(raw), "\r\n"), nil
+}
+
+func runCreateAdminCLI(email, username, passwordFile string) error {
+	if strings.TrimSpace(email) == "" || strings.TrimSpace(username) == "" {
+		return errors.New("both -admin-email and -admin-username are required")
+	}
+	password, err := readAdminPasswordInput(passwordFile)
+	if err != nil {
+		return err
+	}
+	prodCfg := production.LoadConfig()
+	if err := os.MkdirAll(prodCfg.DataDir, 0o700); err != nil {
+		return err
+	}
+	_ = os.Chmod(prodCfg.DataDir, 0o700)
+	authStore, err := sqliteauth.Open(sqliteauth.StoreOptions{
+		DatabasePath:          prodCfg.AuthDatabasePath,
+		SessionTTL:            prodCfg.AuthSessionTTL,
+		PasswordIterations:    prodCfg.AuthPasswordIterations,
+		MinimumPasswordLength: prodCfg.AuthPasswordMinLength,
+		LoginMaxFailures:      prodCfg.AuthLoginMaxFailures,
+		LoginFailureWindow:    prodCfg.AuthLoginFailureWindow,
+		MasterKey:             prodCfg.MasterKey,
+		AllowPrivateURLs:      prodCfg.AllowPrivateProviderURLs,
+		BillingDefaults:       sqliteauth.BillingSettings{CreditsEnabled: prodCfg.CreditsEnabled},
+		HTTPClient:            netguard.NewSafeHTTPClient(prodCfg.AllowPrivateProviderURLs, 30*time.Second),
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = authStore.Close() }()
+	user, err := authStore.CreateUser(email, username, password, "admin")
+	if err != nil {
+		return err
+	}
+	authStore.SecureDatabaseFiles()
+	out, err := json.MarshalIndent(map[string]any{
+		"ok":           true,
+		"databasePath": prodCfg.AuthDatabasePath,
+		"user":         user,
+	}, "", "  ")
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(out))
+	return nil
+}
+
 func main() {
 	versionFlag := flag.Bool("version", false, "Print studio-server version and exit")
 	healthcheckFlag := flag.Bool("healthcheck", false, "Probe local /studio-api/health and exit")
 	healthcheckURLFlag := flag.String("healthcheck-url", "", "Override healthcheck target URL")
+	createAdminFlag := flag.Bool("create-admin", false, "Create a standalone administrator user and exit")
+	adminEmailFlag := flag.String("admin-email", "", "Administrator email for -create-admin")
+	adminUsernameFlag := flag.String("admin-username", "", "Administrator username for -create-admin")
+	adminPasswordFileFlag := flag.String("admin-password-file", "", "Optional password file for -create-admin (defaults to stdin)")
 	flag.Parse()
 	if *versionFlag {
 		fmt.Println(version)
@@ -62,6 +149,13 @@ func main() {
 	}
 	if *healthcheckFlag {
 		os.Exit(runHealthcheck(*healthcheckURLFlag))
+	}
+	if *createAdminFlag {
+		if err := runCreateAdminCLI(*adminEmailFlag, *adminUsernameFlag, *adminPasswordFileFlag); err != nil {
+			slog.Error("create-admin failed", "error", err)
+			os.Exit(1)
+		}
+		os.Exit(0)
 	}
 
 	hardenProcessUmask()

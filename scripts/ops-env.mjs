@@ -51,8 +51,15 @@ export function buildQuickstartSubprocessArgs(scriptPath, quickstartOnly = false
 export function loadOpsEnv(cwd = process.cwd(), options = {}) {
   const { quickstartOnly = false } = options || {};
   const quickstartRel = path.join('deploy', 'quickstart', '.env.quickstart');
+  const explicitEnvFile = String(process.env.STUDIO_ENV_FILE || '').trim();
+  if (explicitEnvFile) {
+    const explicitAbs = path.isAbsolute(explicitEnvFile) ? explicitEnvFile : path.join(cwd, explicitEnvFile);
+    if (!fs.existsSync(explicitAbs)) {
+      throw new Error(`Configured STUDIO_ENV_FILE does not exist: ${explicitAbs}`);
+    }
+  }
   const candidates = [
-    process.env.STUDIO_ENV_FILE,
+    explicitEnvFile,
     quickstartOnly ? '' : (fs.existsSync(path.join(cwd, '.env')) ? '.env' : ''),
     fs.existsSync(path.join(cwd, quickstartRel)) ? quickstartRel : ''
   ].filter(Boolean);

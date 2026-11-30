@@ -153,7 +153,7 @@ func (s *Server) applyCORS(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Access-Control-Allow-Origin", origin)
 	w.Header().Set("Vary", "Origin")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, New-Api-User, X-Client-Request-ID")
+	w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, New-Api-User, X-Client-Request-ID, X-Studio-Bootstrap-Token")
 	return true
 }
 

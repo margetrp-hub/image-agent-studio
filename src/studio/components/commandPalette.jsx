@@ -126,6 +126,10 @@ export function CommandPalette({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="studio-command-listbox"
+            aria-activedescendant={filtered[activeIndex] ? `studio-cmd-option-${filtered[activeIndex].id}` : undefined}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -144,13 +148,14 @@ export function CommandPalette({
           </button>
         </div>
 
-        <div ref={listRef} className="commandPaletteList" role="listbox">
+        <div ref={listRef} id="studio-command-listbox" className="commandPaletteList" role="listbox">
           {filtered.length ? filtered.map((item, index) => {
             const Icon = item.icon || Sparkles;
             const active = index === activeIndex;
             return (
               <button
                 key={item.id}
+                id={`studio-cmd-option-${item.id}`}
                 type="button"
                 role="option"
                 aria-selected={active}

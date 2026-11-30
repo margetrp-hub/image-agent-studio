@@ -122,8 +122,15 @@ function collectObjectBindings(ast) {
 function resolveSpreadKeys(expr, objectBindings, exportedFactoryBundles) {
   if (!expr) return null;
   if (expr.type === 'ObjectExpression') return extractObjectLiteralKeys(expr);
-  if (expr.type === 'Identifier' && objectBindings.has(expr.name)) {
-    return objectBindings.get(expr.name).keys;
+  if (expr.type === 'Identifier') {
+    if (objectBindings.has(expr.name)) {
+      return objectBindings.get(expr.name).keys;
+    }
+    for (const bundleMap of exportedFactoryBundles.values()) {
+      if (bundleMap.has(expr.name)) {
+        return bundleMap.get(expr.name);
+      }
+    }
   }
   if (expr.type === 'MemberExpression' && !expr.computed && expr.property?.type === 'Identifier') {
     if (expr.object?.type === 'Identifier') {
@@ -303,9 +310,16 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
       const imp = importTargets.get(node.callee.name);
       const schema = exportedFactoryBundles.get(`${imp.targetRelPath}#contract:${imp.importedName}`);
       if (schema && node.arguments?.[0]?.type === 'ObjectExpression') {
+        const providedGroups = new Set();
+        let hasTopSpread = false;
         for (const prop of node.arguments[0].properties) {
+          if (prop.type === 'SpreadElement') {
+            hasTopSpread = true;
+            continue;
+          }
           if (prop.type !== 'ObjectProperty' || prop.computed || prop.key?.type !== 'Identifier') continue;
           const groupName = prop.key.name;
+          providedGroups.add(groupName);
           const line = prop.loc?.start.line || node.loc?.start.line || 0;
           if (!schema.has(groupName)) {
             issues.push(`${relPath}:${line} unknown group "${groupName}" passed to ${node.callee.name}()`);
@@ -313,13 +327,35 @@ function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps, e
           }
           const allowedSubKeys = schema.get(groupName);
           if (allowedSubKeys && prop.value?.type === 'ObjectExpression') {
+            const providedSubKeys = new Set();
+            let hasSubSpread = false;
             for (const subProp of prop.value.properties) {
+              if (subProp.type === 'SpreadElement') {
+                hasSubSpread = true;
+                continue;
+              }
               if (subProp.type === 'ObjectProperty' && !subProp.computed && subProp.key?.type === 'Identifier') {
+                providedSubKeys.add(subProp.key.name);
                 if (!allowedSubKeys.has(subProp.key.name)) {
                   const subLine = subProp.loc?.start.line || line;
                   issues.push(`${relPath}:${subLine} unknown nested key "${groupName}.${subProp.key.name}" passed to ${node.callee.name}()`);
                 }
               }
+            }
+            if (!hasSubSpread) {
+              for (const requiredSub of allowedSubKeys) {
+                if (!providedSubKeys.has(requiredSub)) {
+                  issues.push(`${relPath}:${line} missing nested key "${groupName}.${requiredSub}" passed to ${node.callee.name}()`);
+                }
+              }
+            }
+          }
+        }
+        if (!hasTopSpread) {
+          const callLine = node.loc?.start.line || 0;
+          for (const requiredGroup of schema.keys()) {
+            if (!providedGroups.has(requiredGroup)) {
+              issues.push(`${relPath}:${callLine} missing group "${requiredGroup}" passed to ${node.callee.name}()`);
             }
           }
         }

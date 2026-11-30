@@ -4,8 +4,8 @@ Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with e
 
 ### 2-Question Quick Picker
 
-1. **Do you use Docker?** No → **Option 1 (Windows Desktop `.zip`)**. Yes → Question 2.
-2. **Do you need built-in multi-user accounts & credit ledgers?** No → **Option 2 (`local` single-container)** or **Option 4 (existing Sub2API/NewAPI relay)**. Yes → add `-e STUDIO_AUTH_MODE=standalone` in Option 2 and open `/studio/admin.html`.
+1. **Do you use Docker?** No (Windows) → **Option 1 (Windows Desktop `.zip`)**; No (macOS / Linux) → **Option 3 (`npm ci && npm run dev:local`)**. Yes → Question 2.
+2. **Do you need built-in multi-user accounts & credit ledgers?** No → **Option 2 (`local` single-container)** or **Option 4 (existing Sub2API/NewAPI relay)**. Yes → run `standalone` (below) with `-e STUDIO_AUTH_MODE=standalone` and open `/studio/admin.html`.
 
 ---
 
@@ -42,31 +42,44 @@ docker run -d --name image-agent-studio \
   ghcr.io/margetrp-hub/image-agent-studio:latest
 
 # Option B: Build & run locally with Docker Compose (ops helpers: npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart)
+# Note: Add `--env-file deploy/quickstart/.env.quickstart` when overriding host port (`STUDIO_PORT`) or bind address (`STUDIO_BIND_HOST`)
 docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
 ```
 
-For Windows PowerShell (`standalone` multi-user example without local build):
+For Windows PowerShell (`standalone` multi-user example without local build — uses an isolated container name & volume so it won't collide with Option A):
 
 ```powershell
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-docker run -d --name image-agent-studio `
+docker run -d --name image-agent-studio-standalone `
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
   --cap-drop ALL --security-opt no-new-privileges:true `
-  -p 127.0.0.1:8080:8080 -v studio-go-data:/data `
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
   ghcr.io/margetrp-hub/image-agent-studio:latest
 ```
 
-Open in your browser:
+> If port `8080` is occupied by `image-agent-studio`, run `docker stop image-agent-studio` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`) and **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`).
+
+Open in your browser (`http://localhost:8080/studio/`, or `/studio/admin.html` for initial `standalone` admin setup):
 
 ```text
 http://localhost:8080/studio/
 ```
 
-To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and force container recreation so environment changes take effect cleanly:
+To customize ports, switch auth mode (`STUDIO_AUTH_MODE=gateway` or `standalone`), or bind a non-loopback address (`STUDIO_BIND_HOST=0.0.0.0`), copy `deploy/quickstart/.env.quickstart.example` to `deploy/quickstart/.env.quickstart`, edit it, and recreate the container (container CLI admin creation is also built in: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`):
+
+**Bash / Git Bash / macOS / Linux**:
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
+docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
+```
+
+**Windows (`PowerShell` 5.1 / 7+)**:
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
+(Get-Content deploy/quickstart/.env.quickstart.example | Where-Object { $_ -notmatch '^STUDIO_(AUTH_MODE|CREDITS_ENABLED|MASTER_KEY)=' }) + @('STUDIO_AUTH_MODE=standalone','STUDIO_CREDITS_ENABLED=true',"STUDIO_MASTER_KEY=$MasterKey") | Set-Content -Encoding UTF8 deploy/quickstart/.env.quickstart
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 

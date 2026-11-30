@@ -247,4 +247,7 @@ func TestBridgeInitScriptContainsOriginSyncAndNoopenerGuard(t *testing.T) {
 	if !strings.Contains(script, "noopener") || !strings.Contains(script, "noreferrer") {
 		t.Fatalf("expected target=_blank noopener noreferrer hardening inside bridge init script")
 	}
+	if !strings.Contains(script, "var _URL = window.URL;") || !strings.Contains(script, "new _URL(initial.remoteUrl)") {
+		t.Fatalf("expected cached _URL inside bridge init script to prevent global URL tampering")
+	}
 }

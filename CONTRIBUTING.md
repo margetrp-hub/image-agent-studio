@@ -1,5 +1,7 @@
 # Contributing to Image Agent Studio
 
+**[English](./CONTRIBUTING.md)** · **[简体中文](./CONTRIBUTING.zh-CN.md)**
+
 Thank you for helping make **Image Agent Studio** easier to self-host, safer to run, and smoother for creators!
 
 ## Prerequisites

@@ -132,10 +132,31 @@ export function createAuthStorage({
       : {};
   }
 
+  function saveWorkspaceToken(token) {
+    const clean = String(token || '').trim();
+    if (!clean) return;
+    try {
+      localStorage.setItem(STUDIO_WORKSPACE_TOKEN_KEY, clean);
+    } catch {
+      // Ignore storage quota / privacy mode errors cleanly.
+    }
+  }
+
   function studioWorkspaceToken() {
     if (standalone) return '';
     if (cachedDesktopWorkspaceToken) return cachedDesktopWorkspaceToken;
     try {
+      const hashText = String(window.location.hash || '');
+      if (hashText.includes('workspace_token=')) {
+        const hashParams = new URLSearchParams(hashText.replace(/^#/, ''));
+        const hashToken = String(hashParams.get('workspace_token') || '').trim();
+        if (hashToken) {
+          saveWorkspaceToken(hashToken);
+          hashParams.delete('workspace_token');
+          const nextHash = hashParams.toString();
+          window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`);
+        }
+      }
       let token = localStorage.getItem(STUDIO_WORKSPACE_TOKEN_KEY);
       if (!token) {
         const random = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -237,8 +258,8 @@ export function createAuthStorage({
     else localStorage.removeItem(SELECTED_KEY_ID);
   }
 
-  function getLoginUrl() {
-    if (standalone || gatewayProxy) {
+  function getLoginUrl({ redirect = '', reason = '' } = {}) {
+    if (standalone || gatewayProxy || reason === 'workspace_token') {
       const currentPath = String(window.location.pathname || '');
       const inferredBase = currentPath === '/studio' || currentPath.startsWith('/studio/')
         ? '/studio/'
@@ -247,11 +268,21 @@ export function createAuthStorage({
       const targetBase = configuredBase && configuredBase !== '/' ? configuredBase : inferredBase;
       const appBase = new URL(targetBase.endsWith('/') ? targetBase : `${targetBase}/`, window.location.origin);
       const loginUrl = new URL('login.html', appBase);
-      const safeUrl = new URL(window.location.href);
-      for (const key of ['token', 'access_token', 'refresh_token', 'user_id', 'ui_mode', 'src_host', 'src_url']) {
-        safeUrl.searchParams.delete(key);
+      if (redirect) {
+        const resolved = new URL(redirect, appBase);
+        if (resolved.origin === window.location.origin) {
+          loginUrl.searchParams.set('redirect', `${resolved.pathname}${resolved.search}${resolved.hash}`);
+        } else {
+          loginUrl.searchParams.set('redirect', `${appBase.pathname}studio.html`);
+        }
+      } else {
+        const safeUrl = new URL(window.location.href);
+        for (const key of ['token', 'access_token', 'refresh_token', 'user_id', 'ui_mode', 'src_host', 'src_url']) {
+          safeUrl.searchParams.delete(key);
+        }
+        loginUrl.searchParams.set('redirect', `${safeUrl.pathname}${safeUrl.search}${safeUrl.hash}`);
       }
-      loginUrl.searchParams.set('redirect', `${safeUrl.pathname}${safeUrl.search}${safeUrl.hash}`);
+      if (reason) loginUrl.searchParams.set('reason', reason);
       return loginUrl.toString();
     }
     const loginBase = envLoginUrl || `${trimTrailingSlash(envBaseUrl || defaultDevOrigin() || window.location.origin)}/login`;
@@ -290,6 +321,7 @@ export function createAuthStorage({
     loadSub2ApiSession,
     authHeadersFromSession,
     studioWorkspaceToken,
+    saveWorkspaceToken,
     studioAuthHeaders,
     studioAuthHeadersAsync,
     loadSession,

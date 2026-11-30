@@ -295,6 +295,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
   var _stringify = JSON.stringify;
   var _parse = JSON.parse;
   var _resolve = Promise.resolve.bind(Promise);
+  var _URL = window.URL;
   var _hostCall = window.studioDesktopHost;
   if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
     try {
@@ -313,7 +314,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
     if (isLoopbackPage()) return true;
     if (!initial.remoteUrl) return false;
     try {
-      return window.location.origin === new URL(initial.remoteUrl).origin;
+      return window.location.origin === new _URL(initial.remoteUrl).origin;
     } catch (e) {
       return false;
     }

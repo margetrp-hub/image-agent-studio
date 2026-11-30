@@ -338,11 +338,18 @@ func detectSupportedVideoMIME(buf []byte) (string, bool) {
 			if len(buf) < 24 {
 				return "", false
 			}
+			largeSize := binary.BigEndian.Uint64(buf[8:16])
+			if largeSize < 24 {
+				return "", false
+			}
+			if largeSize < uint64(boxEnd) {
+				boxEnd = int(largeSize)
+			}
 			brandPos = 16
 			compatStart = 24
 		case boxSize == 0:
 		case boxSize >= 16:
-			if int(boxSize) < boxEnd {
+			if uint64(boxSize) < uint64(boxEnd) {
 				boxEnd = int(boxSize)
 			}
 		default:

@@ -3,8 +3,10 @@ import {
   clearSession,
   getLoginUrl,
   loadSession,
+  saveWorkspaceToken,
   STUDIO_GATEWAY_PROXY,
-  STUDIO_STANDALONE
+  STUDIO_STANDALONE,
+  StudioHistoryClient
 } from './aiGatewayClient.js';
 import { safeSameOriginRedirect } from './studio/authRedirect.js';
 import { createTranslator, loadStudioLanguage } from './studio/i18n.js';
@@ -32,6 +34,12 @@ if (typeof document !== 'undefined') {
   if (recTitle) recTitle.textContent = t('login.recoveryTitle', '找回你的账号');
   const recHint = document.querySelector('#studio-login-recovery-heading p');
   if (recHint) recHint.textContent = t('login.recoveryHint', '向管理员获取一次性重置码，在这里设置新密码。');
+  const bootTitle = document.querySelector('#studio-login-bootstrap-heading h2');
+  if (bootTitle) bootTitle.textContent = t('login.bootstrapTitle', '初始化管理员账号');
+  const bootHint = document.querySelector('#studio-login-bootstrap-heading p');
+  if (bootHint) bootHint.textContent = t('login.bootstrapHint', '这是首次启动，创建首个管理员后即可配置供应商与管理用户。');
+  const bootTokenSpan = document.querySelector('#studio-login-bootstrap-token-field > span');
+  if (bootTokenSpan) bootTokenSpan.textContent = t('login.bootstrapTokenLabel', '初始化令牌（STUDIO_BOOTSTRAP_TOKEN）');
   const emailSpan = document.querySelector('#studio-login-email-field > span');
   if (emailSpan) emailSpan.textContent = t('login.emailLabel', '邮箱');
   const userSpan = document.querySelector('#studio-login-username-field > span');
@@ -57,6 +65,9 @@ const usernameField = document.querySelector('#studio-login-username-field');
 const usernameInput = document.querySelector('#studio-login-username');
 const resetTokenField = document.querySelector('#studio-login-reset-token-field');
 const resetTokenInput = document.querySelector('#studio-login-reset-token');
+const bootstrapHeading = document.querySelector('#studio-login-bootstrap-heading');
+const bootstrapTokenField = document.querySelector('#studio-login-bootstrap-token-field');
+const bootstrapTokenInput = document.querySelector('#studio-login-bootstrap-token');
 const passwordInput = document.querySelector('#studio-login-password');
 const passwordLabel = document.querySelector('#studio-login-password-label');
 const passwordConfirmField = document.querySelector('#studio-login-password-confirm-field');
@@ -82,6 +93,8 @@ let mode = 'login';
 let registrationEnabled = true;
 let registrationPasswordMinLength = 8;
 let registrationBonusCredits = 0;
+let bootstrapNeeded = false;
+let bootstrapTokenRequired = false;
 
 function setStatus(message, state = '') {
   status.textContent = message;
@@ -89,8 +102,8 @@ function setStatus(message, state = '') {
 }
 
 function clearFieldErrors() {
-  for (const input of [identifierInput, emailInput, usernameInput, resetTokenInput, passwordInput, passwordConfirmInput]) {
-    input.removeAttribute('aria-invalid');
+  for (const input of [identifierInput, emailInput, usernameInput, resetTokenInput, bootstrapTokenInput, passwordInput, passwordConfirmInput]) {
+    if (input) input.removeAttribute('aria-invalid');
   }
 }
 
@@ -112,28 +125,41 @@ function setFieldActive(field, input, active) {
 }
 
 function setMode(nextMode) {
-  mode = nextMode === 'reset'
-    ? 'reset'
-    : nextMode === 'register' && registrationEnabled
-      ? 'register'
-      : 'login';
-  const isRegister = mode === 'register';
+  mode = nextMode === 'bootstrap' && bootstrapNeeded
+    ? 'bootstrap'
+    : nextMode === 'reset'
+      ? 'reset'
+      : nextMode === 'register' && registrationEnabled
+        ? 'register'
+        : 'login';
+  const isBootstrap = mode === 'bootstrap';
+  const isRegister = mode === 'register' || isBootstrap;
   const isReset = mode === 'reset';
   setFieldActive(identifierField, identifierInput, !isRegister);
   setFieldActive(emailField, emailInput, isRegister);
   setFieldActive(usernameField, usernameInput, isRegister);
   setFieldActive(resetTokenField, resetTokenInput, isReset);
+  if (bootstrapTokenField && bootstrapTokenInput) {
+    setFieldActive(bootstrapTokenField, bootstrapTokenInput, isBootstrap && bootstrapTokenRequired);
+  }
   setFieldActive(passwordConfirmField, passwordConfirmInput, isReset);
   identifierLabel.textContent = isReset ? t('login.identifierResetLabel', '邮箱或用户名') : t('login.identifierLabel', '账号');
   passwordLabel.textContent = isReset ? t('login.passwordNewLabel', '新密码') : t('login.passwordLabel', '密码');
   passwordInput.autocomplete = isRegister || isReset ? 'new-password' : 'current-password';
   passwordInput.minLength = isRegister || isReset ? registrationPasswordMinLength : 0;
-  submitButton.textContent = isRegister ? t('login.submitRegister', '创建并进入') : isReset ? t('login.submitReset', '更新密码') : t('login.submitLogin', '登录');
-  modeTabs.hidden = isReset;
+  submitButton.textContent = isBootstrap
+    ? t('login.submitBootstrap', '创建管理员并进入')
+    : isRegister
+      ? t('login.submitRegister', '创建并进入')
+      : isReset
+        ? t('login.submitReset', '更新密码')
+        : t('login.submitLogin', '登录');
+  modeTabs.hidden = isReset || isBootstrap;
   recoveryHeading.hidden = !isReset;
+  if (bootstrapHeading) bootstrapHeading.hidden = !isBootstrap;
   recoveryLink.hidden = isRegister;
   recoveryLink.textContent = isReset ? t('login.backToLogin', '返回登录') : t('login.forgotPassword', '忘记密码？');
-  reward.hidden = isReset || !registrationEnabled || registrationBonusCredits <= 0;
+  reward.hidden = isReset || isBootstrap || !registrationEnabled || registrationBonusCredits <= 0;
   passwordHint.textContent = isRegister
     ? t('login.passwordHintRegister', '创建账号时，密码至少 {min} 位。', { min: registrationPasswordMinLength })
     : isReset
@@ -157,6 +183,8 @@ function errorMessage(error) {
   if (error?.status === 429 || code === 'LOGIN_RATE_LIMITED' || code === 'LOGIN_BUSY') {
     return t('login.rateLimited', '尝试次数过多，请稍后再试。');
   }
+  if (code === 'BOOTSTRAP_TOKEN_REQUIRED') return t('login.bootstrapTokenRequired', '初始化令牌无效，或公网部署尚未配置 STUDIO_BOOTSTRAP_TOKEN。');
+  if (code === 'BOOTSTRAP_ALREADY_DONE') return t('login.bootstrapAlreadyDone', '管理员已初始化，请直接登录或联系管理员。');
   if (code === 'USER_EXISTS') return t('login.userExists', '这个邮箱或用户名已经被使用。');
   if (code === 'REGISTRATION_DISABLED') return t('login.registrationDisabled', '当前部署没有开放自助注册。');
   if (code === 'INVALID_EMAIL') return t('login.invalidEmail', '请输入有效的邮箱地址。');
@@ -164,20 +192,28 @@ function errorMessage(error) {
   if (code === 'INVALID_PASSWORD') return t('login.invalidPassword', '密码至少需要 {min} 位。', { min: registrationPasswordMinLength });
   if (code === 'ACCOUNT_DISABLED') return t('login.accountDisabled', '这个账号已被禁用，请联系管理员。');
   if (code === 'RESET_TOKEN_INVALID') return t('login.resetTokenInvalid', '重置码无效或已过期，请联系管理员重新生成。');
-  return mode === 'register'
+  return mode === 'bootstrap'
     ? t('login.registerFailed', '创建失败，请检查信息后再试。')
-    : mode === 'reset'
-      ? t('login.resetFailed', '密码更新失败，请检查重置码后再试。')
-      : t('login.loginFailed', '账号或密码不正确。');
+    : mode === 'register'
+      ? t('login.registerFailed', '创建失败，请检查信息后再试。')
+      : mode === 'reset'
+        ? t('login.resetFailed', '密码更新失败，请检查重置码后再试。')
+        : t('login.loginFailed', '账号或密码不正确。');
 }
 
 function applyRegistrationConfig(config) {
+  bootstrapNeeded = config?.bootstrap?.needed === true;
+  bootstrapTokenRequired = config?.bootstrap?.tokenRequired === true;
   registrationEnabled = config?.registration?.enabled !== false;
   const configuredMinimum = Number(config?.registration?.passwordMinLength);
   if (Number.isInteger(configuredMinimum) && configuredMinimum > 0 && configuredMinimum <= 4096) {
     registrationPasswordMinLength = configuredMinimum;
   }
   registrationBonusCredits = Number(config?.registration?.bonusCredits || 0);
+  if (bootstrapNeeded) {
+    setMode('bootstrap');
+    return;
+  }
   passwordInput.minLength = mode === 'register' || mode === 'reset' ? registrationPasswordMinLength : 0;
   passwordHint.textContent = mode === 'register'
     ? t('login.passwordHintRegister', '创建账号时，密码至少 {min} 位。', { min: registrationPasswordMinLength })
@@ -219,6 +255,26 @@ async function submitRegister() {
   await client.register({ email, username, password });
 }
 
+async function submitBootstrap() {
+  clearFieldErrors();
+  const email = emailInput.value.trim();
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value;
+  const bootstrapToken = bootstrapTokenInput?.value?.trim() || '';
+  if (!email) return rejectField(emailInput, t('login.requireEmail', '请输入邮箱。'));
+  if (!emailInput.checkValidity()) return rejectField(emailInput, t('login.invalidEmail', '请输入有效的邮箱地址。'));
+  if (!username) return rejectField(usernameInput, t('login.requireUsername', '请输入用户名。'));
+  if (!password) return rejectField(passwordInput, t('login.requirePassword', '请输入密码。'));
+  if (password.length < registrationPasswordMinLength) {
+    return rejectField(passwordInput, t('login.invalidPassword', '密码至少需要 {min} 位。', { min: registrationPasswordMinLength }));
+  }
+  if (bootstrapTokenRequired && !bootstrapToken) {
+    return rejectField(bootstrapTokenInput, t('login.requireBootstrapToken', '当前部署要求填写初始化令牌，请检查环境变量配置。'));
+  }
+  const client = new AiGatewayClient({ session: null });
+  await client.bootstrapAdmin({ email, username, password, bootstrapToken });
+}
+
 async function submitResetPassword() {
   clearFieldErrors();
   const identifier = identifierInput.value.trim();
@@ -252,27 +308,81 @@ if (STUDIO_GATEWAY_PROXY) {
   if (externalLogin && !(window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
     window.location.replace(targetLoginUrl);
   } else {
-    document.querySelector('.studioLoginShell')?.classList.add('isLocalLaunch');
-    for (const id of ['studio-login-mode-tabs', 'studio-login-recovery-link', 'studio-login-reward', 'studio-login-identifier-field', 'studio-login-email-field', 'studio-login-username-field', 'studio-login-reset-token-field', 'studio-login-password-confirm-field']) {
+    const historyClient = new StudioHistoryClient({ session: null });
+    const reasonParam = new URLSearchParams(window.location.search).get('reason');
+    let workspaceTokenLocked = reasonParam === 'workspace_token';
+    if (!workspaceTokenLocked) {
+      try {
+        await historyClient.listRecords({ limit: 1 });
+      } catch (probeError) {
+        if (probeError?.status === 401) workspaceTokenLocked = true;
+      }
+    }
+    const hideIds = ['studio-login-mode-tabs', 'studio-login-recovery-link', 'studio-login-reward', 'studio-login-identifier-field', 'studio-login-email-field', 'studio-login-username-field', 'studio-login-reset-token-field', 'studio-login-bootstrap-token-field', 'studio-login-password-confirm-field'];
+    for (const id of hideIds) {
       const el = document.getElementById(id);
       if (el) el.hidden = true;
     }
-    const passwordField = passwordInput?.closest('.studioLoginField');
-    if (passwordField) passwordField.hidden = true;
-    for (const input of [identifierInput, emailInput, usernameInput, resetTokenInput, passwordInput, passwordConfirmInput]) {
+    for (const input of [identifierInput, emailInput, usernameInput, resetTokenInput, bootstrapTokenInput, passwordConfirmInput]) {
       if (input) {
         input.required = false;
         input.disabled = true;
       }
     }
-    const introTitle = document.querySelector('.studioLoginIntro strong');
-    if (introTitle) introTitle.textContent = t('login.localReadyTitle', '工作台已就绪。');
-    submitButton.textContent = t('login.localSubmit', '直接进入创作工作台');
-    setStatus(t('login.localReadyStatus', '当前环境未开启独立账号拦截，可直接在工作台内配置模型与接口。'), 'success');
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      openStudio();
-    });
+    const passwordField = passwordInput?.closest('.studioLoginField');
+    if (workspaceTokenLocked) {
+      if (passwordField) passwordField.hidden = false;
+      passwordInput.required = true;
+      passwordInput.disabled = false;
+      passwordInput.autocomplete = 'one-time-code';
+      passwordLabel.textContent = t('login.workspaceTokenLabel', '工作区令牌（STUDIO_LOCAL_WORKSPACE_TOKEN）');
+      passwordHint.textContent = t('login.workspaceTokenHint', '当前单人部署启用了访问令牌保护（可在环境变量或 data/.local-workspace-token 中查看）。');
+      passwordHint.hidden = false;
+      const introTitle = document.querySelector('.studioLoginIntro strong');
+      if (introTitle) introTitle.textContent = t('login.workspaceTokenTitle', '输入工作区访问令牌');
+      submitButton.textContent = t('login.workspaceTokenSubmit', '验证并进入工作台');
+      passwordToggle?.addEventListener('click', () => {
+        const visible = passwordInput.type === 'text';
+        passwordInput.type = visible ? 'password' : 'text';
+        passwordToggle.textContent = visible ? t('login.showPassword', '显示') : t('login.hidePassword', '隐藏');
+      });
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (submitButton.disabled) return;
+        const candidate = passwordInput.value.trim();
+        if (!candidate) return rejectField(passwordInput, t('login.workspaceTokenInvalid', '工作区访问令牌无效，请检查后重试。'));
+        submitButton.disabled = true;
+        try {
+          const probeRes = await fetch(`${historyClient.baseUrl}/studio-api/history?limit=1`, {
+            headers: { Authorization: `Bearer ${candidate}` }
+          });
+          if (!probeRes.ok) {
+            return rejectField(passwordInput, t('login.workspaceTokenInvalid', '工作区访问令牌无效，请检查后重试。'));
+          }
+          saveWorkspaceToken(candidate);
+          openStudio();
+        } catch {
+          setStatus(t('login.workspaceTokenInvalid', '工作区访问令牌无效，请检查后重试。'), 'error');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    } else {
+      document.querySelector('.studioLoginShell')?.classList.add('isLocalLaunch');
+      if (passwordField) passwordField.hidden = true;
+      if (passwordInput) {
+        passwordInput.required = false;
+        passwordInput.disabled = true;
+      }
+      const introTitle = document.querySelector('.studioLoginIntro strong');
+      if (introTitle) introTitle.textContent = t('login.localReadyTitle', '工作台已就绪。');
+      submitButton.textContent = t('login.localSubmit', '直接进入创作工作台');
+      setStatus(t('login.localReadyStatus', '当前环境未开启独立账号拦截，可直接在工作台内配置模型与接口。'), 'success');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        openStudio();
+      });
+    }
   }
 } else {
   setMode('login');
@@ -303,15 +413,25 @@ if (STUDIO_GATEWAY_PROXY) {
 
     submitButton.disabled = true;
     setStatus(
-      mode === 'register'
-        ? t('login.statusRegistering', '正在创建账号...')
-        : mode === 'reset'
-          ? t('login.statusResetting', '正在更新密码...')
-          : t('login.statusLoggingIn', '正在登录...'),
+      mode === 'bootstrap'
+        ? t('login.statusBootstrapping', '正在初始化管理员账号...')
+        : mode === 'register'
+          ? t('login.statusRegistering', '正在创建账号...')
+          : mode === 'reset'
+            ? t('login.statusResetting', '正在更新密码...')
+            : t('login.statusLoggingIn', '正在登录...'),
       'loading'
     );
     try {
-      const submitted = await (mode === 'register' ? submitRegister() : mode === 'reset' ? submitResetPassword() : submitLogin());
+      const submitted = await (
+        mode === 'bootstrap'
+          ? submitBootstrap()
+          : mode === 'register'
+            ? submitRegister()
+            : mode === 'reset'
+              ? submitResetPassword()
+              : submitLogin()
+      );
       if (submitted === false) return;
       if (mode === 'reset') {
         const resetIdentifier = identifierInput.value.trim();

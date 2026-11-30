@@ -75,6 +75,11 @@ func (s *Server) authenticate(r *http.Request) (AuthContext, error) {
 				return AuthContext{}, errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
 			}
 			workspaceIdent = "local:" + expected
+		} else if !isLoopbackHost(s.cfg.Host) {
+			// Container local mode listening on 0.0.0.0 without explicit token: allow loopback Host & loopback/private bridge peer only.
+			if !isLoopbackOrPrivateIP(s.requestRemoteIP(r)) || !isLoopbackHost(r.Host) {
+				return AuthContext{}, errAPI(http.StatusUnauthorized, "WORKSPACE_TOKEN_REQUIRED", "")
+			}
 		}
 		key := sha256Hex(workspaceIdent)
 		return AuthContext{
@@ -223,18 +228,34 @@ func (s *Server) requireAuthGateCapacity(gate *capacityGate, ipKey, accKey strin
 	return gate.acquire(s.cfg.AuthLoginFailureWindow, s.cfg.AuthGlobalLoginMaxAttempts, s.cfg.AuthLoginMaxConcurrency)
 }
 
+func (s *Server) isBootstrapTokenRequired(r *http.Request) bool {
+	if s.cfg.BootstrapToken != "" || s.hasNonLoopbackAllowedOrigin() {
+		return true
+	}
+	if !isLoopbackOrPrivateIP(s.requestRemoteIP(r)) || !isLoopbackHost(r.Host) {
+		return true
+	}
+	return false
+}
+
 func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Request, parts []string) error {
 	if s.authStore == nil {
 		return errAPI(http.StatusNotFound, "NOT_FOUND", "")
 	}
 	if r.Method == http.MethodGet && len(parts) == 3 && parts[2] == "config" {
 		settings := s.authStore.GetBillingSettings()
+		userCount, _ := s.authStore.UserCount()
+		bootstrapNeeded := userCount == 0
 		bonus := int64(0)
 		if settings.CreditsEnabled {
 			bonus = settings.RegistrationBonusCredits
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok": true,
+			"bootstrap": map[string]any{
+				"needed":        bootstrapNeeded,
+				"tokenRequired": bootstrapNeeded && s.isBootstrapTokenRequired(r),
+			},
 			"registration": map[string]any{
 				"enabled":      s.cfg.AuthRegistrationMode == "open" && settings.RegistrationEnabled,
 				"bonusCredits": bonus, "passwordMinLength": s.cfg.AuthPasswordMinLength,
@@ -245,6 +266,52 @@ func (s *Server) handleStandaloneAuthRoute(w http.ResponseWriter, r *http.Reques
 				"enabled":   settings.ProviderBindingEnabled && s.authStore.MasterKeyConfigured(),
 				"providers": []string{"sub2api-compatible", "newapi-compatible"},
 			},
+		})
+		return nil
+	}
+
+	if r.Method == http.MethodPost && len(parts) == 3 && parts[2] == "bootstrap" {
+		userCount, err := s.authStore.UserCount()
+		if err != nil {
+			return err
+		}
+		if userCount > 0 {
+			return errAPI(http.StatusConflict, "BOOTSTRAP_ALREADY_DONE", "")
+		}
+		body, err := s.readJSONBody(r, maxInt64(1024, s.cfg.AuthLoginMaxBodyBytes))
+		if err != nil {
+			return err
+		}
+		ipKey := s.clientIP(r)
+		accKey := "bootstrap:" + ipKey
+		if err := s.requireAuthGateCapacity(&s.authGate, ipKey, accKey); err != nil {
+			return err
+		}
+		defer s.authGate.release()
+		if s.isBootstrapTokenRequired(r) {
+			provided := strings.TrimSpace(r.Header.Get("X-Studio-Bootstrap-Token"))
+			if provided == "" {
+				provided = strField(body, "bootstrapToken")
+			}
+			expected := s.cfg.BootstrapToken
+			if expected == "" || len(provided) != len(expected) || subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) != 1 {
+				if s.ipLimiter != nil {
+					_, _ = s.ipLimiter.RecordFailure(ipKey)
+				}
+				return errAPI(http.StatusForbidden, "BOOTSTRAP_TOKEN_REQUIRED", "")
+			}
+		}
+		user, err := s.authStore.BootstrapAdmin(strField(body, "email"), strField(body, "username"), rawString(body["password"]))
+		if err != nil {
+			return err
+		}
+		res, err := s.authStore.Login(user.Email, rawString(body["password"]), ipKey+":"+strings.ToLower(user.Email))
+		if err != nil {
+			return err
+		}
+		s.authStore.SecureDatabaseFiles()
+		writeJSON(w, http.StatusCreated, map[string]any{
+			"ok": true, "token": res.Token, "tokenType": res.TokenType, "expiresAt": res.ExpiresAt, "user": res.User,
 		})
 		return nil
 	}

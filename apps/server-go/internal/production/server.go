@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -21,6 +22,8 @@ import (
 )
 
 type preloadedBodyKey struct{}
+
+type responseWriterKey struct{}
 
 var promptLenKeys = map[string]bool{
 	"prompt": true, "basePrompt": true, "rawPrompt": true,
@@ -80,14 +83,24 @@ func NewServer(cfg Config) *Server {
 		s.accountLimiter = sqliteauth.NewFailureLimiter(cfg.AuthLoginMaxFailures, cfg.AuthLoginFailureWindow, 10_000, nil)
 	}
 
-	if cfg.AuthMode == "local" && strings.TrimSpace(cfg.LocalWorkspaceToken) == "" {
-		hostLower := strings.ToLower(strings.TrimSpace(cfg.Host))
-		if hostLower != "" && hostLower != "127.0.0.1" && hostLower != "localhost" && hostLower != "::1" {
-			buf := make([]byte, 16)
-			if _, err := rand.Read(buf); err == nil {
-				s.cfg.LocalWorkspaceToken = hex.EncodeToString(buf)
-				slog.Warn("generated random STUDIO_LOCAL_WORKSPACE_TOKEN for non-loopback local mode", "host", cfg.Host, "tokenPrefix", s.cfg.LocalWorkspaceToken[:8]+"...")
+	if cfg.AuthMode == "local" && strings.TrimSpace(cfg.LocalWorkspaceToken) == "" && !isLoopbackHost(cfg.Host) && s.hasNonLoopbackAllowedOrigin() {
+		tokenPath := filepath.Join(cfg.DataDir, ".local-workspace-token")
+		token := ""
+		if raw, err := os.ReadFile(tokenPath); err == nil {
+			if candidate := strings.TrimSpace(string(raw)); len(candidate) >= 16 {
+				token = candidate
 			}
+		}
+		if token == "" {
+			buf := make([]byte, 32)
+			if _, err := rand.Read(buf); err == nil {
+				token = hex.EncodeToString(buf)
+				_ = atomicWriteFile(tokenPath, []byte(token+"\n"))
+			}
+		}
+		if token != "" {
+			s.cfg.LocalWorkspaceToken = token
+			slog.Warn("persisted STUDIO_LOCAL_WORKSPACE_TOKEN for non-loopback origin local mode", "host", cfg.Host, "tokenFile", tokenPath)
 		}
 	}
 
@@ -177,6 +190,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r = r.WithContext(context.WithValue(r.Context(), responseWriterKey{}, w))
 	err := s.routeAPI(w, r, parts)
 	if err != nil {
 		status, code, retryAfter, details := toErrorStatus(err)
@@ -772,9 +786,49 @@ func (s *Server) preloadJSONBody(w http.ResponseWriter, r *http.Request, maxByte
 	return r.WithContext(context.WithValue(r.Context(), preloadedBodyKey{}, body)), nil
 }
 
+func isLoopbackHost(host string) bool {
+	trimmed := strings.TrimSpace(host)
+	if trimmed == "" {
+		return false
+	}
+	if h, _, err := net.SplitHostPort(trimmed); err == nil {
+		trimmed = h
+	}
+	trimmed = strings.ToLower(strings.Trim(trimmed, "[]"))
+	return trimmed == "127.0.0.1" || trimmed == "localhost" || trimmed == "::1"
+}
+
+func isLoopbackOrPrivateIP(ip net.IP) bool {
+	if ip == nil {
+		return false
+	}
+	if ip4 := ip.To4(); ip4 != nil {
+		ip = ip4
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
+}
+
+func (s *Server) hasNonLoopbackAllowedOrigin() bool {
+	for _, origin := range s.cfg.AllowedOrigins {
+		u, err := url.Parse(strings.TrimSpace(origin))
+		if err != nil || u.Host == "" {
+			continue
+		}
+		if !isLoopbackHost(u.Host) {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Server) readJSONBody(r *http.Request, maxBytes int64) (map[string]any, error) {
 	if cached, ok := r.Context().Value(preloadedBodyKey{}).(map[string]any); ok && cached != nil {
 		return cached, nil
+	}
+	if w, ok := r.Context().Value(responseWriterKey{}).(http.ResponseWriter); ok && w != nil {
+		rc := http.NewResponseController(w)
+		_ = rc.SetReadDeadline(time.Now().Add(60 * time.Second))
+		defer func() { _ = rc.SetReadDeadline(time.Time{}) }()
 	}
 	if maxBytes <= 0 {
 		maxBytes = s.cfg.MaxBodyBytes

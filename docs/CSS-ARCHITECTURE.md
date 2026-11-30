@@ -2,7 +2,7 @@
 
 ## Six-Layer Explicit `@layer` Model
 
-Image Agent Studio organizes styles across explicit CSS cascade layers and consolidated physical stylesheets (zero `@import` forwarding buckets and zero top-level unlayered rules across all 19 entry stylesheets):
+Image Agent Studio organizes styles across explicit CSS cascade layers and consolidated physical stylesheets (zero `@import` forwarding buckets and zero top-level unlayered rules across all 40 workstation stylesheets):
 
 1. **Design Tokens, Base & Component Foundations (`packages/theme/`, `src/ui/primitives.css`, `src/studio.css`)**
    Declares the deterministic master layer order on line 1 of `src/studio.css`:
