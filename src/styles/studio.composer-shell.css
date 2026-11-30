@@ -199,7 +199,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction {
-  order: 1 !important;
+  order: 0 !important;
   grid-column: 1 !important;
   border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent) !important;
   background: color-mix(in srgb, var(--studio-surface-soft) 78%, transparent) !important;
@@ -207,7 +207,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-  order: 0 !important;
+  order: 1 !important;
   grid-column: 1 !important;
   border: 0 !important;
   background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77)) !important;
@@ -563,10 +563,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
     linear-gradient(135deg, color-mix(in srgb, var(--studio-primary) 16%, var(--studio-surface-strong)), color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-soft))) !important;
 }
 
-.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-  max-height: min(210px, 28dvh) !important;
-}
-
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionLead {
   border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 34%, transparent) !important;
 }
@@ -768,7 +764,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-  grid-row: 1 !important;
+  grid-row: 2 !important;
   border-color: color-mix(in srgb, var(--studio-primary) 58%, transparent) !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 96%, #fff 4%), color-mix(in srgb, var(--studio-primary) 82%, #000 10%)) !important;
@@ -778,7 +774,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction {
-  grid-row: 2 !important;
+  grid-row: 1 !important;
   border-color: color-mix(in srgb, var(--studio-border) 70%, transparent) !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--studio-surface-strong) 96%, transparent), color-mix(in srgb, var(--studio-surface-soft) 82%, transparent)) !important;
@@ -881,10 +877,6 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
     padding: 9px 10px !important;
     font-size: 12.5px !important;
     line-height: 1.5 !important;
-  }
-
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-    max-height: min(190px, 30dvh) !important;
   }
 
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerPromptRow,
@@ -1039,7 +1031,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .composerGenerateAction,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerGenerateAction,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread.noReferences .composerGenerateAction {
-  grid-row: 1 !important;
+  grid-row: 2 !important;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction,
@@ -1047,7 +1039,7 @@ html[lang="en"] .creationDesk.composerOpen:not(.composerFolded) .bottomComposerB
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread .composerAssistantAction,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.noReferences .composerAssistantAction,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasThread.noReferences .composerAssistantAction {
-  grid-row: 2 !important;
+  grid-row: 1 !important;
 }
 
 @media (max-width: 760px) {

@@ -20,58 +20,31 @@ const MaskEditor = React.lazy(() => import('./maskEditor.jsx').then((module) => 
 })));
 
 export function RightContextPanel({
-  layoutSections,
-  toggleLayoutSection,
-  mode,
-  referenceFiles,
-  videoReferenceFiles,
-  referenceSideCount,
-  referenceSideLimit,
-  sidePromptText,
-  sidePromptSource,
-  maskEditorRef,
-  maskSourceFile,
-  maskSourcePreview,
-  setReferenceItems,
-  maskExportUrl,
-  setMaskExportUrl,
-  setStatus,
-  setMessage,
-  clearReferenceImages,
-  handleMaskExportReady,
-  selectedCanvasNode,
-  generateMaskFromPanel,
-  status,
-  videoDropActive,
-  setVideoDropActive,
-  appendVideoReferenceImage,
-  videoReferencePasteFiles,
-  videoReferencePreviews,
-  setPreviewImage,
-  videoModel,
-  model,
-  prompt,
-  removeVideoReferenceImage,
-  referencePreviews,
-  selectedLibraryReferenceThumb,
-  selectedLibraryReferenceFull,
-  selectedLibraryReferenceFallback,
-  selectedLibraryReferenceTitle,
-  selectedCase,
-  referenceDropActive,
-  setReferenceDropActive,
-  appendReferenceImages,
-  referencePasteFiles,
-  referenceItems,
-  updateReferenceRole,
-  moveReferenceImage,
-  removeReferenceImage,
-  copySidePrompt,
-  promptSuggestion,
-  replaceSuggestion,
-  useSuggestionForGenerate,
+  uiState,
+  referenceState,
+  promptState,
+  providerState,
+  resultState,
   t
 }) {
+  const { layoutSections, toggleLayoutSection, mode, setStatus, setMessage, status } = uiState;
+  const {
+    referenceFiles, videoReferenceFiles, referenceSideCount, referenceSideLimit,
+    maskEditorRef, maskSourceFile, maskSourcePreview, setReferenceItems, maskExportUrl,
+    setMaskExportUrl, clearReferenceImages, handleMaskExportReady, selectedCanvasNode,
+    generateMaskFromPanel, videoDropActive, setVideoDropActive, appendVideoReferenceImage,
+    videoReferencePasteFiles, videoReferencePreviews, referencePreviews,
+    selectedLibraryReferenceThumb, selectedLibraryReferenceFull, selectedLibraryReferenceFallback,
+    selectedLibraryReferenceTitle, selectedCase, referenceDropActive, setReferenceDropActive,
+    appendReferenceImages, referencePasteFiles, referenceItems, updateReferenceRole,
+    moveReferenceImage, removeReferenceImage, removeVideoReferenceImage
+  } = referenceState;
+  const {
+    sidePromptText, sidePromptSource, prompt, copySidePrompt, promptSuggestion,
+    replaceSuggestion, useSuggestionForGenerate
+  } = promptState;
+  const { videoModel, model } = providerState;
+  const { setPreviewImage } = resultState;
   return (
     <aside className={`referenceSidePanel contextSidePanel ${layoutSections.references ? 'isOpen' : 'isCollapsed'} promptWorkspaceDocked`} aria-label={t('context.title', '创作上下文')}>
       {layoutSections.references ? (

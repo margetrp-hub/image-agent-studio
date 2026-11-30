@@ -1358,10 +1358,6 @@ label span,
 .studioError { color: var(--studio-text); }
 
 @media (max-width: 760px) {
-
-  .templateRail.collapsed {
-    min-height: 58px;
-  }
 }
 
 @media (max-width: 720px) {
@@ -1498,44 +1494,6 @@ label span,
 }
 
 /* === merged from studio.polish-prompt-first.css === */
-﻿/* Prompt-first studio layout matched to output/ui-concepts-imagegen/light/light-01-prompt-first.png */
-:root {
-  --studio-bg: #f7f8fb;
-  --studio-grid: rgba(17, 24, 39, 0.035);
-  --studio-surface: rgba(255, 255, 255, 0.86);
-  --studio-surface-strong: #ffffff;
-  --studio-surface-soft: #f5f7fa;
-  --studio-surface-hover: #eef7f7;
-  --studio-text: #111827;
-  --studio-text-strong: #0b1020;
-  --studio-muted: #6b7280;
-  --studio-border: rgba(17, 24, 39, 0.10);
-  --studio-border-strong: rgba(15, 118, 110, 0.38);
-  --studio-primary: #0aa39c;
-  --studio-primary-strong: #07817c;
-  --studio-accent: #0f766e;
-  --studio-info: #0f766e;
-  --studio-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
-  --studio-shadow-soft: 0 10px 26px rgba(15, 23, 42, 0.055);
-}
-
-:root[data-theme="dark"] {
-  --studio-bg: #070a0d;
-  --studio-grid: rgba(94, 234, 212, 0.06);
-  --studio-surface: rgba(17, 24, 39, 0.86);
-  --studio-surface-strong: #0d141d;
-  --studio-surface-soft: #111827;
-  --studio-surface-hover: #13242b;
-  --studio-text: #d8e2ea;
-  --studio-text-strong: #f8fafc;
-  --studio-muted: #91a2b4;
-  --studio-border: rgba(148, 163, 184, 0.16);
-  --studio-border-strong: rgba(45, 212, 191, 0.32);
-  --studio-primary: #2dd4bf;
-  --studio-primary-strong: #5eead4;
-  --studio-accent: #fb7185;
-  --studio-info: #38bdf8;
-}
 
 .studioTopbar {
   display: none;

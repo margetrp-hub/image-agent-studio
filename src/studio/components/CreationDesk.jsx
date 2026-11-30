@@ -219,21 +219,32 @@ export function CreationDesk(props) {
   });
 
   const generationEngine = useDeskGenerationEngine({
-    sessionId, workspaceFlowMode, mode, prompt, model, aspect, customSize, size: state.size,
-    quality, resolutionTier, outputFormat, moderation, countValue, videoModel, videoAspect,
-    videoDuration, videoFps, videoMotion, videoStyle, videoQuality, negativePrompt,
-    referenceItems, referenceFiles: referenceItems.map((item) => item.file), videoReferenceFiles,
-    selectedCase, selectedCanvasNode, selectedCanvasNodeId, layoutSections, status, progress,
-    caseResolving, providerSettings, apiKey, client, modelOptions, modelsStatus: props.modelsStatus,
-    hasSyncedVideoModels, usesPlatformProvider, isAuthenticated, remoteSessionReady, persistenceKey,
-    canClientGenerationFallback, currentGenerationPlan, currentEditPlan, maskEditorRef,
-    canvasNodesRef, generationRef, generationQueueRef, generationQueueRunnerRef,
-    generationQueueActiveCountRef, generationContextsRef, recoveredJobIdsRef, batchTaskResultsRef,
-    maxConcurrencyRef, setMaxConcurrency, commitGenerationQueue, applyGenerationTaskSnapshot,
-    appendCanvasNodes, selectedCanvasReferenceFiles: canvasNodeActions.selectedCanvasReferenceFiles,
-    composedGenerationPrompt, draftParameters, videoDraftParameters, showComposerForGeneration,
-    setResults, setVideoResults, setResultBatchMeta, setVideoTask, setPrompt, setStatus,
-    setProgress, setTiming, setMessage, onRequireLogin, onOpenSettings, onProfileRefresh, onHistoryAdd, t
+    state: {
+      sessionId, workspaceFlowMode, mode, prompt, model, aspect, customSize, size: state.size,
+      quality, resolutionTier, outputFormat, moderation, countValue, videoModel, videoAspect,
+      videoDuration, videoFps, videoMotion, videoStyle, videoQuality, negativePrompt,
+      referenceItems, referenceFiles: referenceItems.map((item) => item.file), videoReferenceFiles,
+      selectedCase, selectedCanvasNode, selectedCanvasNodeId, layoutSections, status, progress,
+      caseResolving
+    },
+    providerRuntime: {
+      providerSettings, apiKey, client, modelOptions, modelsStatus: props.modelsStatus,
+      hasSyncedVideoModels, usesPlatformProvider, isAuthenticated, remoteSessionReady, persistenceKey,
+      canClientGenerationFallback, currentGenerationPlan, currentEditPlan
+    },
+    refs: {
+      maskEditorRef, canvasNodesRef, generationRef, generationQueueRef, generationQueueRunnerRef,
+      generationQueueActiveCountRef, generationContextsRef, recoveredJobIdsRef, batchTaskResultsRef,
+      maxConcurrencyRef
+    },
+    callbacks: {
+      setMaxConcurrency, commitGenerationQueue, applyGenerationTaskSnapshot, appendCanvasNodes,
+      selectedCanvasReferenceFiles: canvasNodeActions.selectedCanvasReferenceFiles,
+      composedGenerationPrompt, draftParameters, videoDraftParameters, showComposerForGeneration,
+      setResults, setVideoResults, setResultBatchMeta, setVideoTask, setPrompt, setStatus,
+      setProgress, setTiming, setMessage, onRequireLogin, onOpenSettings, onProfileRefresh, onHistoryAdd
+    },
+    t
   });
 
   useEffect(() => {
@@ -427,7 +438,7 @@ export function CreationDesk(props) {
         setPreviewVideo={setPreviewVideo}
         outputFormat={outputFormat}
         currentDownloadMeta={state.currentDownloadMeta}
-        handleShareResult={viewModels.rightContextProps?.copySidePrompt ? viewModels.canvasPlaneProps.handleShareResult : undefined}
+        handleShareResult={viewModels.rightContextProps?.promptState?.copySidePrompt ? viewModels.canvasPlaneProps.handleShareResult : undefined}
         t={t}
         regenerateProps={viewModels.regenerateProps}
         generationConfirmProps={viewModels.generationConfirmProps}

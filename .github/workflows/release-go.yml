@@ -19,16 +19,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  resolve-ref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      target_tag: ${{ steps.resolve.outputs.target_tag }}
+      checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
+    steps:
+      - name: Resolve unified tag and checkout ref
+        id: resolve
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TARGET_TAG="${{ github.ref_name }}"
+            CHECKOUT_REF="${{ github.sha }}"
+          elif [[ -n "${{ inputs.tag }}" ]]; then
+            TARGET_TAG="${{ inputs.tag }}"
+            CHECKOUT_REF="refs/tags/${{ inputs.tag }}"
+          else
+            TARGET_TAG=""
+            CHECKOUT_REF="${{ github.sha }}"
+          fi
+          {
+            echo "target_tag=${TARGET_TAG}"
+            echo "checkout_ref=${CHECKOUT_REF}"
+          } >> "$GITHUB_OUTPUT"
+
   ci-gate:
+    needs: [resolve-ref]
     uses: ./.github/workflows/ci.yml
     with:
-      checkout_ref: ${{ github.sha }}
+      checkout_ref: ${{ needs.resolve-ref.outputs.checkout_ref }}
 
   verify-windows:
+    needs: [resolve-ref]
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.resolve-ref.outputs.checkout_ref }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: 24
@@ -56,17 +85,17 @@ jobs:
           retention-days: 3
 
   build-and-publish:
-    needs: [ci-gate, verify-windows]
+    needs: [resolve-ref, ci-gate, verify-windows]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      TARGET_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
+      TARGET_TAG: ${{ needs.resolve-ref.outputs.target_tag }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref || (inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha) }}
+          ref: ${{ needs.resolve-ref.outputs.checkout_ref }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: 24
@@ -156,19 +185,19 @@ jobs:
           retention-days: 7
 
   publish-ghcr:
-    needs: [build-and-publish]
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    needs: [resolve-ref, build-and-publish]
+    if: needs.resolve-ref.outputs.target_tag != ''
     permissions:
       contents: read
       packages: write
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      TARGET_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
+      TARGET_TAG: ${{ needs.resolve-ref.outputs.target_tag }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref || format('refs/tags/{0}', inputs.tag) }}
+          ref: ${{ needs.resolve-ref.outputs.checkout_ref }}
       - name: Compute lowercase GHCR image tags and build args
         id: meta
         run: |
@@ -179,7 +208,9 @@ jobs:
             echo "tags<<EOF"
             echo "${IMAGE_NAME}:${TAG}"
             echo "${IMAGE_NAME}:${VER}"
-            echo "${IMAGE_NAME}:latest"
+            if [[ "$TARGET_TAG" != *-* ]]; then
+              echo "${IMAGE_NAME}:latest"
+            fi
             echo "EOF"
             echo "build_args=STUDIO_VERSION=${VER}"
           } >> "$GITHUB_OUTPUT"
@@ -202,8 +233,8 @@ jobs:
           cache-to: type=gha,mode=max
 
   publish-lite:
-    needs: build-and-publish
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    needs: [resolve-ref, build-and-publish]
+    if: needs.resolve-ref.outputs.target_tag != ''
     uses: ./.github/workflows/publish-lite.yml
     permissions:
       contents: write

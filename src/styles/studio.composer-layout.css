@@ -176,10 +176,6 @@
     gap: 7px !important;
   }
 
-  .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionBody {
-    max-height: min(198px, 31dvh) !important;
-  }
-
   .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .promptSuggestion .promptSuggestionText {
     max-height: 92px !important;
   }

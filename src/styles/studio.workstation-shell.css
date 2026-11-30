@@ -3,11 +3,6 @@
 .studioLayout {
   --studio-topbar-height: 0px;
   --workbench-side-reserved: 0px;
-  --studio-radius-shell: 20px;
-  --studio-radius-panel: 16px;
-  --studio-radius-card: 14px;
-  --studio-radius-field: 12px;
-  --studio-radius-control: 11px;
   min-height: calc(100dvh - var(--studio-topbar-height)) !important;
   height: calc(100dvh - var(--studio-topbar-height)) !important;
   display: grid !important;
@@ -369,7 +364,7 @@
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
-  grid-template-columns: minmax(0, 1fr) 68px !important;
+  grid-template-columns: minmax(0, 1fr) 58px !important;
   grid-template-rows: 62px !important;
 }
 
@@ -402,9 +397,9 @@
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerActionGroup {
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
   height: 62px !important;
   min-height: 62px !important;
   max-height: 62px !important;
@@ -433,9 +428,9 @@
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerGenerateAction,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerAssistantAction {
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px !important;
@@ -814,14 +809,8 @@
 /* GPT Image Playground inspired final polish. Keep tiny: the main CSS budget is tight. */
 
 .studioLayout {
-  --studio-shell-gap: 12px;
-  --studio-left-rail-width: clamp(236px, 19vw, 292px);
   --workbench-side-width: clamp(260px, 20vw, 306px);
   --reference-sidebar-width: clamp(260px, 20vw, 306px);
-}
-
-.studioLayout.railCollapsed {
-  --studio-left-rail-width: 64px;
 }
 
 .studioLayout .creationDesk {

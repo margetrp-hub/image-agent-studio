@@ -15,8 +15,8 @@ import (
 )
 
 func (s *Store) ListPlatformProviders() ([]PublicPlatformProvider, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	rows, err := s.db.Query(`
 		SELECT id, name, provider_id, base_url, enabled, secret_ciphertext, models_json, last_synced_at, created_at, updated_at
 		FROM studio_platform_providers
@@ -426,9 +426,9 @@ func (s *Store) PlatformProviderRuntime(platformProviderID, modelID, mode, route
 	if !creditsEnabled {
 		return PlatformRuntime{}, newAuthError("PLATFORM_CREDITS_DISABLED", "PLATFORM_CREDITS_DISABLED", http.StatusForbidden)
 	}
-	s.mu.Lock()
+	s.mu.RLock()
 	row, err := s.getPlatformRowLocked(platformProviderID)
-	s.mu.Unlock()
+	s.mu.RUnlock()
 	if err != nil {
 		return PlatformRuntime{}, err
 	}

@@ -183,9 +183,20 @@
 .firstRunPromptField textarea {
   border-radius: var(--studio-radius-control, 10px) !important;
   border-color: var(--studio-border) !important;
-  background: var(--studio-surface) !important;
+  background-color: var(--studio-surface) !important;
   color: var(--studio-text) !important;
-  transition: border-color 160ms var(--studio-ease, ease), box-shadow 160ms var(--studio-ease, ease), background 160ms var(--studio-ease, ease) !important;
+  transition: border-color 160ms var(--studio-ease, ease), box-shadow 160ms var(--studio-ease, ease), background-color 160ms var(--studio-ease, ease) !important;
+}
+
+.firstRunFields select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 15px 15px;
+  cursor: pointer;
 }
 
 .firstRunFields input:focus,

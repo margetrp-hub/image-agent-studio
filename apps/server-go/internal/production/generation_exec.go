@@ -248,9 +248,18 @@ func detectSupportedVideoMIME(buf []byte) (string, bool) {
 		return "video/mp4", true
 	}
 	if len(buf) >= 4 && bytes.Equal(buf[:4], []byte{0x1A, 0x45, 0xDF, 0xA3}) {
-		headerEnd := min(len(buf), 64)
-		if bytes.Contains(bytes.ToLower(buf[:headerEnd]), []byte("webm")) {
-			return "video/webm", true
+		limit := min(len(buf), 128)
+		for i := 4; i+2 < limit; i++ {
+			if buf[i] == 0x42 && buf[i+1] == 0x82 {
+				vLen := int(buf[i+2] & 0x7F)
+				if vLen > 0 && i+3+vLen <= len(buf) {
+					docType := strings.ToLower(strings.TrimRight(string(buf[i+3:i+3+vLen]), "\x00"))
+					if docType == "webm" {
+						return "video/webm", true
+					}
+					return "", false
+				}
+			}
 		}
 	}
 	return "", false
@@ -314,7 +323,7 @@ func (g *GenerationManager) persistImageItem(ctx context.Context, auth AuthConte
 					return "", fmt.Errorf("IMAGE_ASSET_TOO_LARGE")
 				}
 				if rErr == nil && len(data) > 0 {
-					if detectedMIME, ok := detectSupportedImageMIME(data); ok {
+					if detectedMIME, ok := detectSupportedImageMIME(data); ok && detectedMIME == ct {
 						if stored, wErr := g.store.WriteAssetBuffer(auth.UserDir, recordID, data, detectedMIME, index); wErr == nil && stored != "" {
 							return stored, nil
 						}

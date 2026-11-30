@@ -11,98 +11,50 @@ import { RESOLUTION_TIER_LABELS } from '../util/resultFiles.js';
 import { VIDEO_ASPECT_OPTIONS, VIDEO_DURATIONS } from '../util/videoOptions.js';
 
 export function CanvasComposerSection({
-  workspaceFlowMode,
-  activeWorkspace,
-  layoutSections,
-  toggleLayoutSection,
-  updateLayoutSections,
-  composerFolded,
-  foldComposerPanel,
-  toggleComposerFold,
-  openComposerPanel,
-  composerRouteLabel,
-  composerThreadHasContent,
-  composerGenerationVisible,
-  selectedCanvasNode,
-  composerThreadRef,
-  assistantMessages,
-  setPrompt,
-  mode,
-  setMode,
-  model,
-  setModel,
-  videoModel,
-  setVideoModel,
-  prompt,
-  hasPrimaryResult,
-  videoResults,
-  results,
-  currentDownloadMeta,
-  setPreviewVideo,
-  setPreviewImage,
-  handleShareResult,
-  outputFormat,
-  isGenerating,
-  countValue,
-  setCount,
-  currentImageProvider,
-  compareBeforeUrl,
-  openCompareForResult,
-  handleExtendResultToCanvas,
-  progress,
-  status,
-  message,
-  timing,
-  stopGeneration,
-  openRegenerateDialog,
-  composerNow,
-  optimizingPrompt,
-  caseResolving,
-  generationActionClass,
-  generationActionDisabled,
-  compactGenerationActionIcon,
-  generationActionLabel,
-  referenceDropActive,
-  videoDropActive,
-  sendAssistantMessage,
-  handleComposerReferenceDragEnter,
-  handleComposerReferenceDragLeave,
-  handleComposerReferenceDragOver,
-  handleComposerReferenceDrop,
-  handleComposerPromptFocus,
-  handleGenerateAction,
-  handleComposerPromptKeyDown,
-  handleComposerPromptPaste,
-  composerPromptPlaceholder,
-  aspect,
-  setAspect,
-  aspectLabel,
-  deskModeLabel,
-  availableDeskModes,
-  hasVideoModels,
-  imageAspectOptions,
-  imageCountRange,
-  imageCountSuffix,
-  imageModelOptions,
-  imageQualityOptions,
-  imageResolutionTierOptions,
-  providerProfiles,
-  activeProviderProfileId,
-  onSelectProvider,
-  quality,
-  setQuality,
-  qualityLabel,
-  resolutionTier,
-  setResolutionTier,
-  resolutionTierLabel,
-  setCustomSize,
-  videoAspect,
-  setVideoAspect,
-  videoDuration,
-  setVideoDuration,
-  videoModelOptions,
+  uiState,
+  promptState,
+  referenceState,
+  providerState,
+  paramState,
+  generationState,
+  resultState,
   t
 }) {
+  const {
+    workspaceFlowMode, activeWorkspace, layoutSections, toggleLayoutSection, updateLayoutSections,
+    composerFolded, foldComposerPanel, toggleComposerFold, openComposerPanel, composerRouteLabel,
+    composerThreadHasContent, composerGenerationVisible, selectedCanvasNode, composerThreadRef,
+    mode, setMode, deskModeLabel, availableDeskModes
+  } = uiState;
+  const {
+    assistantMessages, setPrompt, prompt, optimizingPrompt, sendAssistantMessage,
+    handleComposerPromptFocus, handleComposerPromptKeyDown, handleComposerPromptPaste,
+    composerPromptPlaceholder
+  } = promptState;
+  const {
+    referenceDropActive, videoDropActive, handleComposerReferenceDragEnter,
+    handleComposerReferenceDragLeave, handleComposerReferenceDragOver, handleComposerReferenceDrop
+  } = referenceState;
+  const {
+    model, setModel, videoModel, setVideoModel, providerProfiles, activeProviderProfileId,
+    onSelectProvider, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
+  } = providerState;
+  const {
+    outputFormat, countValue, setCount, aspect, setAspect, aspectLabel, imageAspectOptions,
+    imageCountRange, imageCountSuffix, imageQualityOptions, imageResolutionTierOptions, quality,
+    setQuality, qualityLabel, resolutionTier, setResolutionTier, resolutionTierLabel,
+    setCustomSize, videoAspect, setVideoAspect, videoDuration, setVideoDuration
+  } = paramState;
+  const {
+    isGenerating, progress, status, message, timing, stopGeneration, openRegenerateDialog,
+    composerNow, caseResolving, generationActionClass, generationActionDisabled,
+    compactGenerationActionIcon, generationActionLabel, handleGenerateAction
+  } = generationState;
+  const {
+    hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
+    setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
+    handleExtendResultToCanvas
+  } = resultState;
   return (
     <>
       <section className={`resultStage ${hasPrimaryResult ? 'hasResult' : ''}`}>

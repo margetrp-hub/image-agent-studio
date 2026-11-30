@@ -363,8 +363,18 @@ func isValidReverseImageInput(raw string, maxBytes int64, allowPrivate bool) boo
 			return false
 		}
 		cleanB64 := strings.NewReplacer(" ", "", "\n", "", "\r", "", "\t", "").Replace(trimmed[idx+8:])
+		if maxBytes > 0 && int64(base64.StdEncoding.DecodedLen(len(cleanB64))) > maxBytes+4 {
+			return false
+		}
 		buf, err := base64.StdEncoding.DecodeString(cleanB64)
-		return err == nil && len(buf) > 0 && (maxBytes <= 0 || int64(len(buf)) <= maxBytes)
+		if err != nil || len(buf) == 0 || (maxBytes > 0 && int64(len(buf)) > maxBytes) {
+			return false
+		}
+		if mimeType == "image/gif" {
+			return len(buf) >= 6 && (string(buf[:6]) == "GIF87a" || string(buf[:6]) == "GIF89a")
+		}
+		detected, ok := detectSupportedImageMIME(buf)
+		return ok && detected == mimeType
 	}
 	return netguard.ValidateOutboundURL(trimmed, allowPrivate, true) == nil
 }

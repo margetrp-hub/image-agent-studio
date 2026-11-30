@@ -40,6 +40,24 @@ These profiles describe how common gateway families should be attached without c
 - Common breakage: account group does not enable image generation, upstream origin restrictions, or streaming-only responses without image payloads.
 - If the gateway requires account binding, websocket binding, or nonstandard headers, isolate that in adapter/client code.
 
+## Sub2API Compatible Key Profile
+
+- Preferred provider id: `sub2api-compatible` (single API key against a Sub2API `/v1` deployment) or `gateway-account` (logged-in account service).
+- Required routes: `/v1/models`, `/v1/images/generations`, `/v1/images/edits`, plus `/v1/chat/completions` when prompt optimization is used.
+- Behavior note: keeps manual API keys in session storage or server-side encrypted envelopes while delegating billing and quotas to Sub2API.
+
+## Nano Banana / Multimodal Chat Image Gateways
+
+- Preferred provider id: `nano-banana-compatible`.
+- Image & edit route: `/v1/chat/completions` with multimodal user parts (`text` + optional `image_url` data URLs for references/masks) resolved by `openai-chat-images`.
+- Common breakage: stripping data-URL parts or forcing `/v1/images/generations` on chat-image models.
+
+## Task-Style Video Gateways
+
+- Preferred provider id: `video-compatible`.
+- Video route: async task submission via `/v1/video/generations` (`newapi-task-video`) followed by polling until completion; xAI/Grok endpoints should instead use `xai-compatible` (`/v1/videos/generations`).
+- Behavior note: server-side adapters validate fetched video binaries (MP4 `ftyp` / WebM `webm` EBML DocType headers) before persisting local media assets.
+
 ## Acceptance Rule
 
 A gateway update is acceptable only when these remain true:

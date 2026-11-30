@@ -19,11 +19,13 @@ export function parseEnvFile(body) {
   return result;
 }
 
-export function loadOpsEnv(cwd = process.cwd()) {
+export function loadOpsEnv(cwd = process.cwd(), options = {}) {
+  const { quickstartOnly = false } = options || {};
+  const quickstartRel = path.join('deploy', 'quickstart', '.env.quickstart');
   const candidates = [
     process.env.STUDIO_ENV_FILE,
-    fs.existsSync(path.join(cwd, '.env')) ? '.env' : '',
-    fs.existsSync(path.join(cwd, 'deploy', 'quickstart', '.env.quickstart')) ? path.join('deploy', 'quickstart', '.env.quickstart') : ''
+    quickstartOnly ? '' : (fs.existsSync(path.join(cwd, '.env')) ? '.env' : ''),
+    fs.existsSync(path.join(cwd, quickstartRel)) ? quickstartRel : ''
   ].filter(Boolean);
   for (const rel of candidates) {
     const abs = path.isAbsolute(rel) ? rel : path.join(cwd, rel);

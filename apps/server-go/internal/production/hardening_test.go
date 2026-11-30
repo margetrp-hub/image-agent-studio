@@ -13,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
 
 func newHardeningTestConfig(t *testing.T) Config {
@@ -904,6 +906,9 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		case "/spoof.png":
 			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write([]byte("<html>not actually png</html>"))
+		case "/mismatch.png":
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte{0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 'J', 'F', 'I', 'F'})
 		case "/redirect.png":
 			http.Redirect(w, r, "/spoof.png", http.StatusFound)
 		case "/spoof.mp4":
@@ -912,6 +917,9 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		case "/matroska.webm":
 			w.Header().Set("Content-Type", "video/webm")
 			_, _ = w.Write([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x88, 'm', 'a', 't', 'r', 'o', 's', 'k', 'a'})
+		case "/spoof_ebml.webm":
+			w.Header().Set("Content-Type", "video/webm")
+			_, _ = w.Write([]byte{0x1A, 0x45, 0xDF, 0xA3, 'w', 'e', 'b', 'm', 0x42, 0x82, 0x88, 'm', 'a', 't', 'r', 'o', 's', 'k', 'a'})
 		case "/valid.webm":
 			w.Header().Set("Content-Type", "video/webm")
 			_, _ = w.Write([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0x82, 0x84, 'w', 'e', 'b', 'm'})
@@ -934,6 +942,12 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		t.Fatalf("expected IMAGE_PERSIST_FAILED for spoofed HTTP image, got %v", err)
 	}
 
+	if _, err := gmAllowed.persistImageItem(t.Context(), auth, "rec_mismatch_http", map[string]any{
+		"url": srv.URL + "/mismatch.png",
+	}, 0, "png", rt); err == nil || !strings.Contains(err.Error(), "IMAGE_PERSIST_FAILED") {
+		t.Fatalf("expected IMAGE_PERSIST_FAILED for HTTP Content-Type/magic mismatch, got %v", err)
+	}
+
 	if _, err := gmAllowed.persistImageItem(t.Context(), auth, "rec_redirect_http", map[string]any{
 		"url": srv.URL + "/redirect.png",
 	}, 0, "png", rt); err == nil || !strings.Contains(err.Error(), "IMAGE_PERSIST_FAILED") {
@@ -948,6 +962,10 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 		t.Fatalf("expected INVALID_VIDEO_MEDIA for matroska container labeled webm, got %v", err)
 	}
 
+	if _, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_spoof_ebml", "task1b2", srv.URL+"/spoof_ebml.webm", "", jobRuntime{GatewayBaseURL: srv.URL}); err == nil || !strings.Contains(err.Error(), "INVALID_VIDEO_MEDIA") {
+		t.Fatalf("expected INVALID_VIDEO_MEDIA when matroska header smuggles webm bytes, got %v", err)
+	}
+
 	webmURLs, _, _, err := gmAllowed.persistVideoResult(t.Context(), auth, "job_valid_webm", "task1c", srv.URL+"/valid.webm", "", jobRuntime{GatewayBaseURL: srv.URL})
 	if err != nil || len(webmURLs) != 1 || !strings.HasSuffix(webmURLs[0], ".webm") {
 		t.Fatalf("expected valid WebM persisted, got urls=%v err=%v", webmURLs, err)
@@ -959,11 +977,93 @@ func TestPersistMediaRejectsSpoofedHTTPAndDataURLAndRedirects(t *testing.T) {
 	}
 
 	// Verify server-side redactSecret covers parity patterns with frontend sanitizeErrorDisplay
-	raw := "Bearer tok.abc== Basic dXNlcjpwYXNz== sk-secret123456 AIzaSyD1234567890abcdef x-goog-api-key: goog-val https://e.co/v1?key=q1&refresh_token=rt1&client_secret=cs1&password=pw1"
+	raw := "Bearer s1 Bearer tok.abc== Basic dXNlcjpwYXNz== sk-secret123456 AIzaSyD1234567890abcdef x-goog-api-key 'goog-space' x-goog-api-key: goog-val https://e.co/v1?key=q1&refresh_token=rt1&client_secret=cs1&password=pw1"
 	redacted := redactSecret(raw)
-	for _, leaked := range []string{"tok.abc", "dXNlcjpwYXNz", "==", "sk-secret123456", "AIzaSyD", "goog-val", "q1", "rt1", "cs1", "pw1"} {
+	for _, leaked := range []string{"s1", "tok.abc", "dXNlcjpwYXNz", "==", "sk-secret123456", "AIzaSyD", "goog-space", "goog-val", "q1", "rt1", "cs1", "pw1"} {
 		if strings.Contains(redacted, leaked) {
 			t.Fatalf("expected %q redacted from %q", leaked, redacted)
 		}
+	}
+}
+
+func TestIsValidReverseImageInputVerifiesMagicHeaders(t *testing.T) {
+	validPNG := "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00})
+	validGIF := "data:image/gif;base64," + base64.StdEncoding.EncodeToString([]byte("GIF89a\x01\x00"))
+	spoofPNG := "data:image/png;base64," + base64.StdEncoding.EncodeToString([]byte("<html>no</html>"))
+	spoofGIF := "data:image/gif;base64," + base64.StdEncoding.EncodeToString([]byte("notgif"))
+	if !isValidReverseImageInput(validPNG, 1024, false) {
+		t.Fatal("expected valid PNG data URL to pass reverse image check")
+	}
+	if !isValidReverseImageInput(validGIF, 1024, false) {
+		t.Fatal("expected valid GIF data URL to pass reverse image check")
+	}
+	if isValidReverseImageInput(spoofPNG, 1024, false) || isValidReverseImageInput(spoofGIF, 1024, false) {
+		t.Fatal("expected spoofed PNG/GIF payloads to be rejected")
+	}
+}
+
+func TestRecoverInterruptedJobsReconcilesHalfCommittedReservation(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	authStore, err := sqliteauth.Open(sqliteauth.StoreOptions{
+		DatabasePath:       filepath.Join(cfg.DataDir, "auth.sqlite"),
+		PasswordIterations: 100000,
+	})
+	if err != nil {
+		t.Fatalf("sqliteauth.Open failed: %v", err)
+	}
+	defer authStore.Close()
+
+	user, err := authStore.CreateUser("crash@example.com", "crashuser", "crash-pass-12345", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	if _, err := authStore.AdjustCredits(user.ID, 50, "seed", "seed-crash-test"); err != nil {
+		t.Fatalf("AdjustCredits failed: %v", err)
+	}
+	if _, err := authStore.ReserveCredits(user.ID, 15, "generation:job_half_committed", map[string]any{"jobId": "job_half_committed"}, false); err != nil {
+		t.Fatalf("ReserveCredits failed: %v", err)
+	}
+
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", user.ID)
+	if err := os.MkdirAll(userDir, 0o700); err != nil {
+		t.Fatalf("MkdirAll failed: %v", err)
+	}
+	if err := store.WriteJobs(userDir, []map[string]any{
+		{
+			"id":     "job_half_committed",
+			"status": "queued",
+			"billing": map[string]any{
+				"userId":          user.ID,
+				"amount":          15,
+				"status":          "reserving",
+				"chargeReference": "generation:job_half_committed",
+				"refundReference": "generation-refund:job_half_committed",
+			},
+		},
+		{
+			"id":     "job_never_reserved",
+			"status": "queued",
+			"billing": map[string]any{
+				"userId":          user.ID,
+				"amount":          20,
+				"status":          "reserving",
+				"chargeReference": "generation:job_never_reserved",
+				"refundReference": "generation-refund:job_never_reserved",
+			},
+		},
+	}); err != nil {
+		t.Fatalf("WriteJobs failed: %v", err)
+	}
+
+	gm := NewGenerationManager(cfg, store, authStore)
+	gm.RecoverInterruptedJobs()
+
+	summary, err := authStore.GetCreditSummary(user.ID)
+	if err != nil {
+		t.Fatalf("GetCreditSummary failed: %v", err)
+	}
+	if summary.Balance != 50 {
+		t.Fatalf("expected exact restored balance 50 (15 refunded, 0 phantom refund), got %+v", summary)
 	}
 }

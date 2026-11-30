@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse } from '@babel/parser';
 
 const root = process.cwd();
 const failures = [];
@@ -53,6 +54,8 @@ const uiBoundaryFiles = [
   'src/studio/components/DeskParameterDrawer.jsx',
   'src/studio/components/CanvasComposerSection.jsx',
   'src/studio/hooks/useDeskGenerationEngine.js',
+  'src/studio/hooks/useRemoteGenerationSync.js',
+  'src/studio/hooks/useDeskQueueController.js',
   'src/studio/components/settingsPanel.jsx',
   'src/studio/components/generationConfirmDialog.jsx',
   'src/studio/components/bottomComposerPanel.jsx'
@@ -107,6 +110,71 @@ assertDoesNotInclude(
   'new StudioHistoryClient',
   'StudioApp should create history clients through src/studio/runtime/clients.js.'
 );
+
+// Full-repo AST circular dependency & unidirectional layer guard across src/**/*.{js,jsx}
+function walkSourceFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkSourceFiles(full));
+    else if (/\.(js|jsx)$/.test(entry.name) && !/\.test\.m?js$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+function resolveImportTarget(fromFile, specifier) {
+  if (!specifier || !specifier.startsWith('.')) return null;
+  const base = path.resolve(path.dirname(fromFile), specifier);
+  for (const cand of [base, `${base}.js`, `${base}.jsx`, path.join(base, 'index.js'), path.join(base, 'index.jsx')]) {
+    if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return path.relative(root, cand).replace(/\\/g, '/');
+  }
+  return null;
+}
+
+const sourceFiles = walkSourceFiles(path.join(root, 'src'));
+const importGraph = new Map();
+for (const absFile of sourceFiles) {
+  const rel = path.relative(root, absFile).replace(/\\/g, '/');
+  const code = fs.readFileSync(absFile, 'utf8');
+  const ast = parse(code, { sourceType: 'module', plugins: ['jsx'] });
+  const deps = [];
+  for (const node of ast.program.body) {
+    if ((node.type === 'ImportDeclaration' || node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration') && node.source?.value) {
+      const target = resolveImportTarget(absFile, node.source.value);
+      if (target) deps.push(target);
+    }
+  }
+  importGraph.set(rel, deps);
+  if (/^src\/studio\/(util|api|providers)\//.test(rel)) {
+    for (const dep of deps) {
+      if (/^src\/studio\/(components|hooks)\//.test(dep)) {
+        fail(`Layer inversion: ${rel} must not import upper layer ${dep}.`);
+      }
+    }
+  }
+}
+
+const visitState = new Map();
+const stack = [];
+for (const node of importGraph.keys()) {
+  if (visitState.get(node) === 2) continue;
+  const dfs = (cur) => {
+    visitState.set(cur, 1);
+    stack.push(cur);
+    for (const next of importGraph.get(cur) || []) {
+      const st = visitState.get(next) || 0;
+      if (st === 1) {
+        const cycleStart = stack.indexOf(next);
+        fail(`Circular module dependency detected: ${[...stack.slice(cycleStart), next].join(' -> ')}`);
+      } else if (st === 0) {
+        dfs(next);
+      }
+    }
+    stack.pop();
+    visitState.set(cur, 2);
+  };
+  dfs(node);
+}
 
 if (failures.length) {
   console.error(`Architecture boundary check failed:\n${failures.map((item) => `- ${item}`).join('\n')}`);

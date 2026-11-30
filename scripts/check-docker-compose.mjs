@@ -61,7 +61,7 @@ assert(history.environment?.STUDIO_DATA_DIR === '/data', 'studio-history must wr
 assert(history.environment?.STUDIO_VERSION === '1.0.34', 'studio-history must expose the documented service version.', history.environment);
 assert(history.environment?.STUDIO_GATEWAY_FETCH_TIMEOUT_MS === '2640000', 'studio-history must allow slow native image jobs to outlast the default fetch timeout.', history.environment);
 assert(history.environment?.STUDIO_JOB_CONCURRENCY === '0', 'studio-history must default to no Workbench-side concurrency cap with an explicit environment override.', history.environment);
-assert(history.environment?.STUDIO_ALLOWED_ORIGINS === 'https://studio.example.com', 'studio-history must read allowed origins from .env.example.', history.environment);
+assert(history.environment?.STUDIO_ALLOWED_ORIGINS === 'http://localhost:8080,http://127.0.0.1:8080', 'studio-history must read allowed origins from .env.example.', history.environment);
 assert(history.healthcheck?.test?.join(' ').includes('/studio-api/health'), 'studio-history healthcheck must verify /studio-api/health.', history.healthcheck);
 assert(history.healthcheck?.interval === '30s' && history.healthcheck?.timeout === '5s' && history.healthcheck?.retries === 5, 'studio-history healthcheck must keep production timing.', history.healthcheck);
 assert(web.image === 'image-agent-studio-web:local', 'studio-web image must use the Image Agent Studio name.', web.image);
@@ -83,7 +83,7 @@ assert(String(serverGo.environment?.STUDIO_REGISTRATION_ENABLED) === 'true', 'st
 assert(String(serverGo.environment?.STUDIO_ASSET_MAX_BYTES) === '268435456', 'studio-server-go must expose the asset size limit.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_EXECUTION_ENABLED) === 'false', 'studio-server-go execution must remain disabled by default.', serverGo.environment);
 assert(String(serverGo.environment?.STUDIO_GO_EXECUTION_TIMEOUT_SECONDS) === '300', 'studio-server-go must expose a bounded execution timeout.', serverGo.environment);
-assert(serverGo.environment?.STUDIO_ALLOWED_ORIGINS === 'https://studio.example.com', 'studio-server-go must read allowed origins from .env.example.', serverGo.environment);
+assert(serverGo.environment?.STUDIO_ALLOWED_ORIGINS === 'http://localhost:8080,http://127.0.0.1:8080', 'studio-server-go must read allowed origins from .env.example.', serverGo.environment);
 assert(serverGo.healthcheck?.test?.join(' ').includes('-healthcheck') && serverGo.healthcheck?.test?.join(' ').includes('127.0.0.1:8788/studio-api/health'), 'studio-server-go healthcheck must use built-in -healthcheck against /studio-api/health.', serverGo.healthcheck);
 assert(serverGo.healthcheck?.interval === '30s' && serverGo.healthcheck?.timeout === '5s' && serverGo.healthcheck?.retries === 5, 'studio-server-go healthcheck must keep production timing.', serverGo.healthcheck);
 

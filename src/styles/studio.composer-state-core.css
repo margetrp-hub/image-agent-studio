@@ -19,7 +19,7 @@
   inset: 0 var(--workbench-side-reserved) 0 0 !important;
   background-color: var(--studio-bg) !important;
 }
-.railPreferenceRow .railLanguageButton{display:flex!important;flex-direction:row!important}
+.railPreferenceRow .railLanguageButton{display:flex!important;flex-direction:row!important;gap:5px!important;padding:0 10px!important;min-width:54px!important;justify-content:center!important}
 
 .studioLayout .creationDesk.referencesOpen .workPreview.infiniteCanvas {
   border-right: 1px solid color-mix(in srgb, var(--studio-border) 42%, transparent) !important;
@@ -35,10 +35,10 @@
   max-width: none !important;
   height: auto !important;
   min-height: 214px !important;
-  max-height: min(236px, calc(100dvh - 44px)) !important;
+  max-height: min(244px, calc(100dvh - 44px)) !important;
   padding: 14px !important;
   display: grid !important;
-  grid-template-rows: 36px 108px 46px !important;
+  grid-template-rows: 36px 104px 42px !important;
   gap: 10px !important;
   overflow: hidden !important;
   transform: none !important;
@@ -49,10 +49,15 @@
   height: auto !important;
   min-height: 304px !important;
   max-height: min(380px, calc(100dvh - 40px)) !important;
-  grid-template-rows: 36px 108px minmax(132px, auto) !important;
+  grid-template-rows: 36px 104px minmax(132px, auto) !important;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPanelHead {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
   height: 36px !important;
   min-height: 36px !important;
   opacity: 1 !important;
@@ -85,12 +90,18 @@
 }
 
 .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPromptRow.composerPromptRow {
+  position: static !important;
+  inset: auto !important;
+  grid-column: 1 / -1 !important;
   grid-row: 2 !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 100% !important;
   min-height: 0 !important;
   max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 72px !important;
+  grid-template-columns: minmax(0, 1fr) 84px !important;
   grid-template-rows: minmax(0, 1fr) !important;
   gap: 10px !important;
   align-items: stretch !important;
@@ -114,9 +125,9 @@
 
 .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPromptRow.composerPromptRow .composerActionGroup.composerActionGroup {
   box-sizing: border-box !important;
-  width: 72px !important;
-  min-width: 72px !important;
-  max-width: 72px !important;
+  width: 84px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
   height: 100% !important;
   min-height: 0 !important;
   max-height: none !important;
@@ -128,31 +139,52 @@
 .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPromptRow.composerPromptRow .composerActionGroup.composerActionGroup .composerGenerateAction.composerGenerateAction,
 .studioLayout .creationDesk.creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPromptRow.composerPromptRow .composerActionGroup.composerActionGroup .composerAssistantAction.composerAssistantAction {
   box-sizing: border-box !important;
-  width: 72px !important;
-  min-width: 72px !important;
-  max-width: 72px !important;
+  width: 84px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
+  padding: 6px 8px !important;
   margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto auto !important;
+  align-content: center !important;
+  justify-items: center !important;
+  gap: 3px !important;
   align-self: stretch !important;
   transform: none !important;
 }
 
+.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf,
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isCollapsed,
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamSummary {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
   border-radius: var(--studio-radius-control, 16px) !important;
 }
 
+.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf,
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isCollapsed {
+  position: static !important;
+  inset: auto !important;
+  grid-column: 1 / -1 !important;
   grid-row: 3 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerParamShelf.isExpanded {
+  position: static !important;
+  inset: auto !important;
+  grid-column: 1 / -1 !important;
   grid-row: 3 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
   height: auto !important;
   min-height: 132px !important;
   max-height: none !important;
@@ -168,6 +200,7 @@
   min-height: 0 !important;
   max-height: calc(100% - 4px) !important;
   padding: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
   align-self: stretch !important;
   align-content: stretch !important;
@@ -183,6 +216,7 @@
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
+  padding: 6px 8px !important;
   margin: 0 !important;
   align-self: stretch !important;
 }

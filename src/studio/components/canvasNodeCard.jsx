@@ -367,7 +367,7 @@ const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
       {showNextHint ? (
         <div className="canvasNextHint">
           <strong>{t('canvas.continueTitle', '继续这张图')}</strong>
-          <span>{t('canvas.continueHint', '在下方会话补充要求，或点右上角继续优化。')}</span>
+          <span>{t('canvas.continueHint', '在下方会话补充要求，或使用节点上方工具栏继续。')}</span>
         </div>
       ) : null}
       </>}

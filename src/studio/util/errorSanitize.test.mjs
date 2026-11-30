@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import { sanitizeErrorDisplay } from './errorSanitize.js';
 
 test('sanitizeErrorDisplay redacts bearer/basic tokens, provider keys, headers, and sensitive query params', () => {
-  const raw = 'Request failed with Bearer abc.def.ghi== Basic dXNlcjpwYXNz== sk-secret123456 rk-rotate987654 pk-pub12345678 AIzaSyD1234567890abcdef x-goog-api-key: goog-secret-val https://example.com/v1?key=qkey123&apikey=abc123&refresh_token=rt777&client_secret=xyz789&password=pw888&token=tok999';
+  const raw = "Request failed with Bearer short12 Bearer abc.def.ghi== Basic dXNlcjpwYXNz== sk-secret123456 rk-rotate987654 pk-pub12345678 AIzaSyD1234567890abcdef x-goog-api-key 'goog-space-val' x-goog-api-key: goog-secret-val https://example.com/v1?key=qkey123&apikey=abc123&refresh_token=rt777&client_secret=xyz789&password=pw888&token=tok999";
   const sanitized = sanitizeErrorDisplay(raw, 500);
+  assert(!sanitized.includes('short12'));
   assert(!sanitized.includes('abc.def.ghi'));
   assert(!sanitized.includes('dXNlcjpwYXNz'));
   assert(!sanitized.includes('sk-secret123456'));
   assert(!sanitized.includes('rk-rotate987654'));
   assert(!sanitized.includes('pk-pub12345678'));
   assert(!sanitized.includes('AIzaSyD1234567890abcdef'));
+  assert(!sanitized.includes('goog-space-val'));
   assert(!sanitized.includes('goog-secret-val'));
   assert(!sanitized.includes('qkey123'));
   assert(!sanitized.includes('abc123'));

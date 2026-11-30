@@ -118,8 +118,8 @@ func DecryptSecret(key []byte, ciphertextB64, ivB64, tagB64, ownerID, connection
 }
 
 func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnection, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	rows, err := s.db.Query(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
@@ -143,8 +143,8 @@ func (s *Store) ListProviderConnections(userID string) ([]PublicProviderConnecti
 }
 
 func (s *Store) GetProviderConnection(userID, connectionID string) (*PublicProviderConnection, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	row := s.db.QueryRow(`
 		SELECT id, provider_type, base_url, external_user_id, external_username,
 			active, last_checked_at, last_error, created_at, updated_at
@@ -165,14 +165,14 @@ func (s *Store) GetProviderConnectionRuntime(userID, connectionID string) (Provi
 	if !s.MasterKeyConfigured() {
 		return ProviderConnectionRuntime{}, newAuthError("PROVIDER_CONNECTIONS_NOT_CONFIGURED", "Provider connections require STUDIO_MASTER_KEY.", http.StatusServiceUnavailable)
 	}
-	s.mu.Lock()
+	s.mu.RLock()
 	var id, pType, cipherText, iv, tag string
 	err := s.db.QueryRow(`
 		SELECT id, provider_type, secret_ciphertext, secret_iv, secret_tag
 		FROM studio_provider_connections
 		WHERE user_id = ? AND id = ? AND active = 1
 	`, userID, connectionID).Scan(&id, &pType, &cipherText, &iv, &tag)
-	s.mu.Unlock()
+	s.mu.RUnlock()
 	if errors.Is(err, sql.ErrNoRows) {
 		return ProviderConnectionRuntime{}, newAuthError("PROVIDER_CONNECTION_NOT_FOUND", "Provider connection not found.", http.StatusNotFound)
 	}

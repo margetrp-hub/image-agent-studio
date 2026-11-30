@@ -131,8 +131,8 @@ type BillingStats struct {
 }
 
 func (s *Store) GetBillingSettings() BillingSettings {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	return s.getBillingSettingsLocked()
 }
 
@@ -318,8 +318,8 @@ func (s *Store) ListCreditCodes(limit int) ([]CreditCode, error) {
 	if limit > 500 {
 		limit = 500
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	rows, err := s.db.Query(`
 		SELECT id, code_mask, amount, note, active, expires_at, redeemed_by, redeemed_at, created_at
 		FROM credit_codes
@@ -468,8 +468,8 @@ func (s *Store) RedeemCreditCode(userID, code string) (map[string]any, error) {
 }
 
 func (s *Store) GetBillingStats() (BillingStats, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	var stats BillingStats
 	_ = s.db.QueryRow(`SELECT COUNT(*) FROM users`).Scan(&stats.Users)
 	_ = s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE active = 1`).Scan(&stats.ActiveUsers)

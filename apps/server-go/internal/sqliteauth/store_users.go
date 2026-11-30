@@ -481,8 +481,8 @@ func (s *Store) ResetPassword(identifier, token, newPassword string) (PublicUser
 }
 
 func (s *Store) GetUserByID(userID string) (PublicUser, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	return s.getUserByIDLocked(userID)
 }
 
@@ -500,8 +500,8 @@ func (s *Store) GetUserWithBilling(userID string) (PublicUser, error) {
 }
 
 func (s *Store) ListUsersWithBilling(includeDisabled bool) ([]PublicUser, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	query := `
 		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at,
 		       COALESCE(ca.balance, 0), COALESCE(ca.lifetime_earned, 0), COALESCE(ca.lifetime_spent, 0),
@@ -642,8 +642,8 @@ func (s *Store) ResolveProviderLink(provider, providerUserID string) (*PublicUse
 	if err != nil {
 		return nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	row := s.db.QueryRow(`
 		SELECT u.id, u.email, u.username, u.role, u.active, u.created_at, u.updated_at, u.disabled_at
 		FROM provider_links p
@@ -703,8 +703,8 @@ func (r *credentialRow) toPublic() PublicUser {
 }
 
 func (s *Store) findCredentialRow(identifier string) (*credentialRow, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	query := `SELECT id, email, username, password_algorithm, password_hash, password_salt, password_iterations, role, active, created_at, updated_at, disabled_at FROM users WHERE username = ?`
 	if strings.Contains(identifier, "@") {
 		query = `SELECT id, email, username, password_algorithm, password_hash, password_salt, password_iterations, role, active, created_at, updated_at, disabled_at FROM users WHERE email = ?`

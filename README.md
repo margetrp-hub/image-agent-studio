@@ -25,7 +25,7 @@ Pick the deployment path that matches your workflow — no database setup or ext
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
 | **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` _(binds loopback `127.0.0.1`; for LAN/public access set `STUDIO_BIND_HOST=0.0.0.0` + matching `STUDIO_ALLOWED_ORIGINS`)_ | [Docker Guide](./docs/DOCKER.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` (or `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`) → `http://localhost:8080/studio/` _(binds loopback `127.0.0.1`; for LAN/public access set `STUDIO_BIND_HOST=0.0.0.0` + matching `STUDIO_ALLOWED_ORIGINS`)_ | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors & local customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
 | **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL`; for local test set `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
@@ -92,7 +92,7 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ## Deployment & Release Options
 
-- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md) (including prebuilt multi-arch `ghcr.io/margetrp-hub/image-agent-studio:latest` for `linux/amd64` + `linux/arm64`), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
+- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md) (including prebuilt multi-arch `ghcr.io/margetrp-hub/image-agent-studio:latest` for `linux/amd64` + `linux/arm64`), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (standard sync paths: `/opt/image-agent-studio-repo`, `/var/www/image-agent-studio`, `/opt/image-agent-studio`, `/var/lib/image-agent-studio`; or copy only the extracted `deploy/lite/` archive to run gateway deployments standalone — see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
 - **Release Archives**:
   - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux `amd64`/`arm64` Server Go tarballs + `.sha256` checksums (verified via `--headless-check`).
   - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
@@ -100,7 +100,15 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ---
 
-## Documentation & Verification
+## Roadmap
+
+- **Multi-User Go Native Worker Parity**: Complete native Go background generation scheduler & webhook parity alongside existing compatibility adapters.
+- **macOS & Linux Native Desktop Targets**: Extend `apps/desktop-go` WebView packaging beyond Windows while keeping single-binary SQLite WAL portability.
+- **Extensible Preset & Workflow Sharing**: Export/import portable storyboard & prompt chains across workspaces.
+
+---
+
+## Documentation, Verification & Community
 
 Browse all guides in the **[Documentation Index](./docs/README.md)**, or run local verification:
 
@@ -118,14 +126,6 @@ cd ../desktop-go && go test -count=1 ./... && go vet ./...
 # Run full pre-release Playwright browser & persistence suite
 npm run check:local
 ```
-
-## Roadmap
-
-- **Multi-User Go Native Worker Parity**: Complete native Go background generation scheduler & webhook parity alongside existing compatibility adapters.
-- **macOS & Linux Native Desktop Targets**: Extend `apps/desktop-go` WebView packaging beyond Windows while keeping single-binary SQLite WAL portability.
-- **Extensible Preset & Workflow Sharing**: Export/import portable storyboard & prompt chains across workspaces.
-
-## Contributing & Community
 
 Contributions, bug reports, and provider adapter suggestions are welcome!
 

@@ -286,3 +286,32 @@ func TestConcurrentCreditReservationAndIdempotentRefund(t *testing.T) {
 		t.Fatalf("expected final conserved balance 25, got %+v", finalSummary)
 	}
 }
+
+func TestFailureLimiterEvictsLeastRecentlyActiveKey(t *testing.T) {
+	nowMS := int64(1_000_000)
+	limiter := NewFailureLimiter(3, 15*time.Minute, 2, func() int64 { return nowMS })
+	if _, err := limiter.RecordFailure("attacker"); err != nil {
+		t.Fatalf("RecordFailure(attacker #1) failed: %v", err)
+	}
+	nowMS += 10
+	if _, err := limiter.RecordFailure("noise-1"); err != nil {
+		t.Fatalf("RecordFailure(noise-1) failed: %v", err)
+	}
+	nowMS += 10
+	// Refresh attacker so noise-1 becomes LRU
+	if _, err := limiter.RecordFailure("attacker"); err != nil {
+		t.Fatalf("RecordFailure(attacker #2) failed: %v", err)
+	}
+	nowMS += 10
+	// Adding noise-2 must evict noise-1, keeping attacker tracked
+	if _, err := limiter.RecordFailure("noise-2"); err != nil {
+		t.Fatalf("RecordFailure(noise-2) failed: %v", err)
+	}
+	res, err := limiter.RecordFailure("attacker")
+	if err != nil {
+		t.Fatalf("RecordFailure(attacker #3) failed: %v", err)
+	}
+	if res.Allowed {
+		t.Fatalf("expected attacker to remain locked at 3 failures instead of being evicted by LRU, got %+v", res)
+	}
+}

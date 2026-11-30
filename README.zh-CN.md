@@ -25,7 +25,7 @@
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；开放局域网/公网访问请设 `STUDIO_BIND_HOST=0.0.0.0` 并配置对应 `STUDIO_ALLOWED_ORIGINS`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；开放局域网/公网访问请设 `STUDIO_BIND_HOST=0.0.0.0` 并配置对应 `STUDIO_ALLOWED_ORIGINS`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
 
@@ -91,7 +91,7 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 
 ## 部署与发布资产
 
-- **多架构容器与 VPS 部署**：支持拉取 `ghcr.io/margetrp-hub/image-agent-studio:latest`（`linux/amd64` + `linux/arm64` 免编译即跑）或源码自建；VPS Git 同步标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
+- **多架构容器与 VPS 部署**：支持拉取 `ghcr.io/margetrp-hub/image-agent-studio:latest`（`linux/amd64` + `linux/arm64` 免编译即跑）或源码自建；VPS Git 同步标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（若只需网关轻量版，也可仅拷贝解压 `deploy/lite/` 归档包在 VPS 独立构建运行，详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
 - **版本构建与离线升级包**：
   - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux `amd64` / `arm64` 服务端 tar.gz（附 `.sha256`）。
   - `npm run package:release`：生成离线升级包 `image-agent-studio-core-update-*.zip` 与 `image-agent-studio-service-update-*.zip`。

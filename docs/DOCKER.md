@@ -56,7 +56,8 @@ STUDIO_VERSION=1.0.34
 
 If you place another reverse proxy (Nginx / Caddy / Traefik / Cloudflare) in front of the Go server:
 
-- Set `STUDIO_BASE_PATH=/studio` if hosting under a subpath.
+- **Prebuilt `/studio/` prefix on `studio-go-allinone`**: The prebuilt frontend assets inside `studio-go-allinone` (GHCR image and `deploy/quickstart/docker-compose.go.yml`) are built with the `/studio/` base prefix. Keep `/studio/` forwarding intact on your upstream reverse proxy, or add a root redirect `302 -> /studio/` alongside passing `/studio/` and `/studio-api/` through.
+- Set `STUDIO_BASE_PATH=/studio` if customizing Go server subpath routing.
 - Set `STUDIO_TRUSTED_PROXIES` (comma-separated CIDRs/IPs, e.g., `10.0.0.0/8,172.16.0.0/12`) so rate limiting and protocol detection trust forwarded headers only from your proxy.
 - Both `studio-web` (Nginx CSP + `read_only: true` + `tmpfs`) and `studio-history` / `studio-server-go` bind `127.0.0.1` by default; adjust `STUDIO_BIND_HOST` only when exposing ports intentionally.
 

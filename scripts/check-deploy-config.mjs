@@ -179,7 +179,8 @@ mustInclude('.env.example', 'STUDIO_AUTH_MODE=gateway', 'Example config must def
 mustInclude('.env.example', 'STUDIO_AUTH_REGISTRATION_MODE=open', 'Example config must default to user self-registration');
 mustInclude('.env.example', 'STUDIO_PROVIDER_BASE_URL=', 'Example config must document the server-owned provider URL');
 mustInclude('.env.example', 'STUDIO_PROVIDER_TYPE=', 'Example config must document the server-owned provider family');
-mustInclude('.env.example', 'STUDIO_ALLOWED_ORIGINS=https://studio.example.com', 'Example config must document production origin allow-listing');
+mustInclude('.env.example', 'STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080', 'Example config must document local origin allow-listing');
+mustInclude('.env.example', 'https://studio.example.com', 'Example config must also document production HTTPS origin allow-listing');
 
 mustInclude('package.json', '"check:docker": "node scripts/check-docker-compose.mjs"', 'Docker Compose config must have a dedicated parsed-config check');
 mustInclude('package.json', '"check:docs": "node scripts/check-doc-encoding.mjs"', 'Documentation encoding must have a dedicated pre-release check');

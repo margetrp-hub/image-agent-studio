@@ -154,6 +154,8 @@ func (l *FailureLimiter) RecordFailure(value string) (FailureCheckResult, error)
 		entry = &failureEntry{key: key}
 		entry.elem = l.order.PushBack(entry)
 		l.entries[key] = entry
+	} else if entry.elem != nil {
+		l.order.MoveToBack(entry.elem)
 	}
 	entry.timestamps = append(active, nowTS)
 	return l.resultLocked(entry.timestamps, nowTS), nil

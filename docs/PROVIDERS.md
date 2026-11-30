@@ -1,6 +1,9 @@
 ﻿# Provider and Gateway Notes
 
-Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **9 UI provider families** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `sub2api-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
+Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **9 UI provider IDs** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `sub2api-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
+
+> **Quick Reference — 7 Onboarding Presets vs 9 Registered Provider IDs**:
+> The onboarding wizard displays **7 one-click preset buttons** (`src/studio/providers/presets.js`: Official OpenAI -> `official-openai`, Google Gemini -> `gemini-compatible`, xAI Grok -> `xai-compatible`, OpenRouter -> `openai-compatible` with OpenRouter base URL, NewAPI / Aggregator -> `newapi-compatible`, Sub2API -> `sub2api-compatible`, and Custom OpenAI -> `openai-compatible`). Meanwhile `src/studio/providers/registry.js` registers **9 provider IDs** in total, additionally supporting dedicated `nano-banana-compatible` (multimodal chat-image models), `video-compatible` (task-style video polling), and `gateway-account` (logged-in gateway account mode).
 
 Adapter-level notes live under [`docs/adapters/`](./adapters/README.md):
 
@@ -160,11 +163,17 @@ The browser-side provider settings now carry two separate fields:
 
 Manual provider API keys are session-only secrets. The app keeps the raw key in browser `sessionStorage` for the current browser session and persists only non-secret provider configuration, such as provider family and base URL, in `localStorage`. Older browser settings that already contain `manualApiKey` are migrated out of persistent storage on load.
 
-`providerId` answers which provider family should describe capability and routing:
+`providerId` answers which of the 9 registered provider families should describe capability and routing:
 
+- `official-openai`: Official OpenAI Images / Edits / Prompt Assistant endpoint.
+- `openai-compatible`: manual OpenAI-compatible `/v1` endpoint (also used by the OpenRouter preset).
+- `xai-compatible`: xAI / Grok image and video polling endpoint (`/v1/images/generations`, `/v1/videos/generations`).
+- `gemini-compatible`: native Google Gemini `/v1beta/models/{model}:generateContent` endpoint.
+- `newapi-compatible`: NewAPI Playground or NewAPI-style endpoint with multi-channel image, edit, chat, response, and model-sync routes.
+- `sub2api-compatible`: Sub2API key-backed OpenAI-compatible `/v1` endpoint.
+- `nano-banana-compatible`: multimodal chat-completions image generation and reference-edit route (`/v1/chat/completions`).
+- `video-compatible`: async task-style video generation and polling route (`/v1/video/generations`).
 - `gateway-account`: account-backed OpenAI-compatible gateway.
-- `openai-compatible`: manual OpenAI-compatible endpoint.
-- `newapi-compatible`: NewAPI Playground or NewAPI-style endpoint with OpenAI-compatible image, edit, chat, response, and model-sync routes.
 
 Older browser settings that stored `apiKeySource: "sub2api"` are normalized to `apiKeySource: "gateway"` when loaded. This keeps existing users working while moving the new code path away from single-gateway naming.
 

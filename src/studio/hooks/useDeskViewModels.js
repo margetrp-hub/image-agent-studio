@@ -517,91 +517,142 @@ export function useDeskViewModels({
   };
 
   const rightContextProps = {
-    layoutSections, toggleLayoutSection, mode, referenceFiles, videoReferenceFiles,
-    referenceSideCount, referenceSideLimit, sidePromptText, sidePromptSource,
-    maskEditorRef, maskSourceFile, maskSourcePreview, setReferenceItems: state.setReferenceItems,
-    maskExportUrl, setMaskExportUrl, setStatus, setMessage, clearReferenceImages,
-    handleMaskExportReady, selectedCanvasNode, generateMaskFromPanel, status,
-    videoDropActive, setVideoDropActive, appendVideoReferenceImage, videoReferencePasteFiles,
-    videoReferencePreviews, setPreviewImage, videoModel, model, prompt, removeVideoReferenceImage,
-    referencePreviews, selectedLibraryReferenceThumb, selectedLibraryReferenceFull,
-    selectedLibraryReferenceFallback, selectedLibraryReferenceTitle, selectedCase,
-    referenceDropActive, setReferenceDropActive, appendReferenceImages, referencePasteFiles,
-    referenceItems, updateReferenceRole, moveReferenceImage, removeReferenceImage,
-    copySidePrompt, promptSuggestion, replaceSuggestion, useSuggestionForGenerate
+    uiState: { layoutSections, toggleLayoutSection, mode, setStatus, setMessage, status },
+    referenceState: {
+      referenceFiles, videoReferenceFiles, referenceSideCount, referenceSideLimit,
+      maskEditorRef, maskSourceFile, maskSourcePreview, setReferenceItems: state.setReferenceItems,
+      maskExportUrl, setMaskExportUrl, clearReferenceImages, handleMaskExportReady,
+      selectedCanvasNode, generateMaskFromPanel, videoDropActive, setVideoDropActive,
+      appendVideoReferenceImage, videoReferencePasteFiles, videoReferencePreviews,
+      referencePreviews, selectedLibraryReferenceThumb, selectedLibraryReferenceFull,
+      selectedLibraryReferenceFallback, selectedLibraryReferenceTitle, selectedCase,
+      referenceDropActive, setReferenceDropActive, appendReferenceImages, referencePasteFiles,
+      referenceItems, updateReferenceRole, moveReferenceImage, removeReferenceImage,
+      removeVideoReferenceImage
+    },
+    promptState: { sidePromptText, sidePromptSource, prompt, copySidePrompt, promptSuggestion, replaceSuggestion, useSuggestionForGenerate },
+    providerState: { videoModel, model },
+    resultState: { setPreviewImage }
   };
 
   const parameterDrawerProps = {
-    activeWorkspace, availableDeskModes, mode, setMode, deskModeLabel, selectedCase,
-    categoryLabel, visiblePromptPresets, applyPromptPreset, caseResolving, activeRecipeId,
-    applyCreativeRecipe, layoutSections, toggleLayoutSection, referenceFiles, videoReferenceFiles,
-    composerRouteLabel, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
-    videoDuration, setVideoDuration, videoAspect, setVideoAspect, videoFps, setVideoFps,
-    videoSize, videoMotion, setVideoMotion, videoMotionLabel, videoStyle, setVideoStyle,
-    videoStyleLabel, videoQuality, setVideoQuality, negativePrompt, setNegativePrompt,
-    model, setModel, imageModelOptions, countValue, setCount, imageCountRange,
-    currentImageProvider, aspect, setAspect, imageAspectOptions, aspectLabel, setCustomSize,
-    customSize, customSizeOptions, customSizeLabel, quality, setQuality, imageQualityOptions,
-    qualityLabel, resolutionTier, setResolutionTier, imageResolutionTierOptions,
-    resolutionTierLabel, outputFormat, setOutputFormat, imageOutputFormatOptions,
-    moderation, setModeration, moderationLabel, size, usesPlatformProvider, modelsStatus,
-    activeVideoModelInfo, activeModelInfo, videoTask, usageSummary, optimizeCurrentPrompt,
-    optimizingPrompt, handleGenerateAction, generationActionClass, generationActionDisabled,
-    generationActionIcon, generationActionLabel, progress, status, timing, message,
-    isGenerating, stopGeneration
+    uiState: {
+      activeWorkspace, availableDeskModes, mode, setMode, deskModeLabel, layoutSections,
+      toggleLayoutSection, composerRouteLabel
+    },
+    promptState: {
+      selectedCase, categoryLabel, visiblePromptPresets, applyPromptPreset, caseResolving,
+      activeRecipeId, applyCreativeRecipe, negativePrompt, setNegativePrompt,
+      optimizeCurrentPrompt, optimizingPrompt
+    },
+    referenceState: { referenceFiles, videoReferenceFiles },
+    providerState: {
+      hasVideoModels, videoModel, setVideoModel, videoModelOptions, model, setModel,
+      imageModelOptions, currentImageProvider, usesPlatformProvider, modelsStatus,
+      activeVideoModelInfo, activeModelInfo
+    },
+    paramState: {
+      videoDuration, setVideoDuration, videoAspect, setVideoAspect, videoFps, setVideoFps,
+      videoSize, videoMotion, setVideoMotion, videoMotionLabel, videoStyle, setVideoStyle,
+      videoStyleLabel, videoQuality, setVideoQuality, countValue, setCount, imageCountRange,
+      aspect, setAspect, imageAspectOptions, aspectLabel, setCustomSize, customSize,
+      customSizeOptions, customSizeLabel, quality, setQuality, imageQualityOptions, qualityLabel,
+      resolutionTier, setResolutionTier, imageResolutionTierOptions, resolutionTierLabel,
+      outputFormat, setOutputFormat, imageOutputFormatOptions, moderation, setModeration,
+      moderationLabel, size
+    },
+    generationState: {
+      videoTask, usageSummary, handleGenerateAction, generationActionClass, generationActionDisabled,
+      generationActionIcon, generationActionLabel, progress, status, timing, message, isGenerating,
+      stopGeneration
+    }
   };
 
   const composerSectionProps = {
-    workspaceFlowMode, activeWorkspace, layoutSections, toggleLayoutSection, updateLayoutSections,
-    composerFolded, foldComposerPanel, toggleComposerFold, openComposerPanel, composerRouteLabel,
-    composerThreadHasContent, composerGenerationVisible, selectedCanvasNode, composerThreadRef,
-    assistantMessages, setPrompt, mode, setMode, model, setModel, videoModel, setVideoModel,
-    prompt, hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
-    setPreviewImage, handleShareResult, outputFormat, isGenerating, countValue, setCount,
-    currentImageProvider, compareBeforeUrl, openCompareForResult, handleExtendResultToCanvas,
-    progress, status, message, timing, stopGeneration, openRegenerateDialog, composerNow,
-    optimizingPrompt, caseResolving, generationActionClass, generationActionDisabled,
-    compactGenerationActionIcon, generationActionLabel, referenceDropActive, videoDropActive,
-    sendAssistantMessage, handleComposerReferenceDragEnter, handleComposerReferenceDragLeave,
-    handleComposerReferenceDragOver, handleComposerReferenceDrop, handleComposerPromptFocus,
-    handleGenerateAction, handleComposerPromptKeyDown, handleComposerPromptPaste,
-    composerPromptPlaceholder, aspect, setAspect, aspectLabel, deskModeLabel, availableDeskModes,
-    hasVideoModels, imageAspectOptions, imageCountRange, imageCountSuffix, imageModelOptions,
-    imageQualityOptions, imageResolutionTierOptions, providerProfiles, activeProviderProfileId,
-    onSelectProvider, quality, setQuality, qualityLabel, resolutionTier, setResolutionTier,
-    resolutionTierLabel, setCustomSize, videoAspect, setVideoAspect, videoDuration,
-    setVideoDuration, videoModelOptions
+    uiState: {
+      workspaceFlowMode, activeWorkspace, layoutSections, toggleLayoutSection, updateLayoutSections,
+      composerFolded, foldComposerPanel, toggleComposerFold, openComposerPanel, composerRouteLabel,
+      composerThreadHasContent, composerGenerationVisible, selectedCanvasNode, composerThreadRef,
+      mode, setMode, deskModeLabel, availableDeskModes
+    },
+    promptState: {
+      assistantMessages, setPrompt, prompt, optimizingPrompt, sendAssistantMessage,
+      handleComposerPromptFocus, handleComposerPromptKeyDown, handleComposerPromptPaste,
+      composerPromptPlaceholder
+    },
+    referenceState: {
+      referenceDropActive, videoDropActive, handleComposerReferenceDragEnter,
+      handleComposerReferenceDragLeave, handleComposerReferenceDragOver, handleComposerReferenceDrop
+    },
+    providerState: {
+      model, setModel, videoModel, setVideoModel, providerProfiles, activeProviderProfileId,
+      onSelectProvider, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
+    },
+    paramState: {
+      outputFormat, countValue, setCount, aspect, setAspect, aspectLabel, imageAspectOptions,
+      imageCountRange, imageCountSuffix, imageQualityOptions, imageResolutionTierOptions, quality,
+      setQuality, qualityLabel, resolutionTier, setResolutionTier, resolutionTierLabel,
+      setCustomSize, videoAspect, setVideoAspect, videoDuration, setVideoDuration
+    },
+    generationState: {
+      isGenerating, progress, status, message, timing, stopGeneration, openRegenerateDialog,
+      composerNow, caseResolving, generationActionClass, generationActionDisabled,
+      compactGenerationActionIcon, generationActionLabel, handleGenerateAction
+    },
+    resultState: {
+      hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
+      setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
+      handleExtendResultToCanvas
+    }
   };
 
   const singleWorkspaceProps = {
-    t, prompt, setPrompt, handleComposerPromptPaste, handleSinglePromptKeyDown,
-    isVideoSingleMode, singleReferenceCount: isVideoSingleMode ? videoReferenceFiles.length : referenceFiles.length,
-    singleReferenceLimit: isVideoSingleMode ? 1 : IMAGE_REFERENCE_LIMIT, selectedCanvasNode,
-    handleReversePromptFromReference, reversingPrompt, detectedPngMeta, applyDetectedPngMeta,
-    setDetectedPngMeta, singleReferenceDropActive: isVideoSingleMode ? videoDropActive : referenceDropActive,
-    setVideoDropActive, setReferenceDropActive, appendVideoReferenceImage, appendReferenceImages,
-    videoReferencePasteFiles, referencePasteFiles,
-    singleReferencePreviews: isVideoSingleMode ? videoReferencePreviews : referencePreviews,
-    selectedLibraryReferenceThumb, selectedLibraryReferenceFull, selectedLibraryReferenceFallback,
-    selectedLibraryReferenceTitle, selectedCase,
-    singleReferenceFiles: isVideoSingleMode ? videoReferenceFiles : referenceFiles,
-    removeVideoReferenceImage, removeReferenceImage, setPreviewImage, providerProfiles,
-    activeProviderProfileId, onSelectProvider, onOpenSettings, providerSettings, apiKey,
-    hasVideoModels, videoModel, setVideoModel, videoModelOptions, model, setModel,
-    imageModelOptions, videoAspect, setVideoAspect, videoDuration, setVideoDuration, videoFps,
-    setVideoFps, videoMotion, setVideoMotion, videoMotionLabel, videoStyle, setVideoStyle,
-    videoStyleLabel, videoQuality, setVideoQuality, aspect, setAspect, aspectLabel,
-    imageAspectOptions, setCustomSize, customSize, customSizeOptions, customSizeLabel,
-    quality, setQuality, imageQualityOptions, qualityLabel, resolutionTier, setResolutionTier,
-    imageResolutionTierOptions, resolutionTierLabel, imageCountRange, countValue, setCount,
-    currentImageProvider, singleAdvancedOpen, setSingleAdvancedOpen, outputFormat, setOutputFormat,
-    imageOutputFormatOptions, moderation, setModeration, moderationLabel, optimizeCurrentPrompt,
-    optimizingPrompt, handleGenerateAction, generationActionClass, generationActionDisabled,
-    generationActionIcon, generationActionLabel, isGenerating, message, timing, progress,
-    status, stopGeneration, hasPrimaryResult,
-    singleResultCount: isVideoSingleMode ? videoResults.length : results.length,
-    videoResults, currentDownloadMeta, setPreviewVideo, handleShareResult, results,
-    compareBeforeUrl, openCompareForResult, handleExtendResultToCanvas
+    t,
+    promptState: {
+      prompt, setPrompt, handleComposerPromptPaste, handleSinglePromptKeyDown,
+      handleReversePromptFromReference, reversingPrompt, optimizeCurrentPrompt, optimizingPrompt
+    },
+    referenceState: {
+      isVideoSingleMode,
+      singleReferenceCount: isVideoSingleMode ? videoReferenceFiles.length : referenceFiles.length,
+      singleReferenceLimit: isVideoSingleMode ? 1 : IMAGE_REFERENCE_LIMIT,
+      selectedCanvasNode, detectedPngMeta, applyDetectedPngMeta, setDetectedPngMeta,
+      singleReferenceDropActive: isVideoSingleMode ? videoDropActive : referenceDropActive,
+      setVideoDropActive, setReferenceDropActive, appendVideoReferenceImage, appendReferenceImages,
+      videoReferencePasteFiles, referencePasteFiles,
+      singleReferencePreviews: isVideoSingleMode ? videoReferencePreviews : referencePreviews,
+      selectedLibraryReferenceThumb, selectedLibraryReferenceFull, selectedLibraryReferenceFallback,
+      selectedLibraryReferenceTitle, selectedCase,
+      singleReferenceFiles: isVideoSingleMode ? videoReferenceFiles : referenceFiles,
+      removeVideoReferenceImage, removeReferenceImage
+    },
+    providerState: {
+      providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings,
+      providerSettings, apiKey, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
+      model, setModel, imageModelOptions, currentImageProvider
+    },
+    paramState: {
+      videoAspect, setVideoAspect, videoDuration, setVideoDuration, videoFps, setVideoFps,
+      videoMotion, setVideoMotion, videoMotionLabel, videoStyle, setVideoStyle, videoStyleLabel,
+      videoQuality, setVideoQuality, aspect, setAspect, aspectLabel, imageAspectOptions,
+      setCustomSize, customSize, customSizeOptions, customSizeLabel, quality, setQuality,
+      imageQualityOptions, qualityLabel, resolutionTier, setResolutionTier,
+      imageResolutionTierOptions, resolutionTierLabel, imageCountRange, countValue, setCount,
+      singleAdvancedOpen, setSingleAdvancedOpen, outputFormat, setOutputFormat,
+      imageOutputFormatOptions, moderation, setModeration, moderationLabel
+    },
+    generationState: {
+      handleGenerateAction, generationActionClass, generationActionDisabled,
+      generationActionIcon, generationActionLabel, isGenerating, message, timing,
+      progress, status, stopGeneration
+    },
+    resultState: {
+      hasPrimaryResult,
+      singleResultCount: isVideoSingleMode ? videoResults.length : results.length,
+      videoResults, currentDownloadMeta, setPreviewVideo, setPreviewImage,
+      handleShareResult, results, compareBeforeUrl, openCompareForResult,
+      handleExtendResultToCanvas
+    }
   };
 
   const regenerateProps = {

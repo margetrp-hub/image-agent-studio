@@ -116,7 +116,7 @@ type Store struct {
 	loginLimiter          *FailureLimiter
 	dummyPasswordHash     []byte
 	dummyPasswordSalt     []byte
-	mu                    sync.Mutex
+	mu                    sync.RWMutex
 }
 
 func Open(opts StoreOptions) (*Store, error) {

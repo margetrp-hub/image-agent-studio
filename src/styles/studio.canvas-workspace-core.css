@@ -1015,7 +1015,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 
 .canvasNextHint {
   position: absolute;
-  left: calc(100% + 28px);
+  left: calc(100% + 38px);
   top: 50%;
   z-index: 3;
   width: 186px;
@@ -1036,7 +1036,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   position: absolute;
   right: 100%;
   top: 50%;
-  width: 28px;
+  width: 32px;
   border-top: 2px dashed color-mix(in srgb, var(--studio-primary) 72%, var(--studio-info));
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--studio-primary) 58%, transparent));
 }
@@ -1117,10 +1117,6 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   .templateRail,
   .templateRail.collapsed {
     width: auto;
-  }
-
-  .templateRail.collapsed {
-    height: auto;
   }
 
   .creationDesk .bottomComposerBar {

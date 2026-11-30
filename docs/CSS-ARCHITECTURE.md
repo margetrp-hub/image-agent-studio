@@ -7,7 +7,7 @@ Image Agent Studio organizes styles across three explicit layers:
 1. **Design Tokens & Primitives (`packages/theme/`, `src/ui/primitives.css`)**
    Shared color palette (`Atelier Slate`), radius, spacing, elevation, and light/dark CSS custom properties.
 2. **Workstation Entry Shell (`src/studio.jsx` ordered imports)**
-   Starts with base `./studio.css`, applies component/surface overrides across domain stylesheets (`studio.left-rail.css`, `studio.composer-*.css`, `studio.canvas-workspace*.css`, `studio.workstation-shell.css`, etc.), and closes with `./styles/studio.typography.css`.
+   Starts with base `./studio.css`, applies component/surface overrides across consolidated domain stylesheets (`studio.composer-*.css`, `studio.canvas-workspace*.css`, `studio.reference-panel.css`, `studio.workstation-shell.css`, `studio.apple-refinement.css`, `studio.single-flow.css`), and closes with `./styles/studio.typography.css`.
 3. **Feature-Owned Lazy Chunks**
    Dialogs and secondary workspaces (`firstRunGuide`, `settingsPanel`, `galleryWorkspace`, `workflowStoryboard`, `historyView`, `compareOverlay`, `commandPalette`, `accountBillingDialog`, `generationConfirmDialog`, `regenerateDialog`, `inspirationUploadDialog`, `providerLibrary`) import their own stylesheets so first-screen CSS stays small.
 

@@ -207,7 +207,8 @@ func (g *GenerationManager) RecoverInterruptedJobs() {
 				}
 				jid := strField(j, "id")
 				if billing, ok := j["billing"].(map[string]any); ok && billing != nil {
-					if st == "queued" && strField(billing, "status") == "reserved" && g.authStore != nil {
+					bStatus := strField(billing, "status")
+					if st == "queued" && (bStatus == "reserved" || bStatus == "reserving") && g.authStore != nil {
 						uid := strField(billing, "userId")
 						amt := int64(intField(billing, "amount", 0))
 						if uid != "" && amt > 0 {
@@ -220,7 +221,7 @@ func (g *GenerationManager) RecoverInterruptedJobs() {
 						} else {
 							billing["status"] = "unknown"
 						}
-					} else if strField(billing, "status") == "reserved" {
+					} else if bStatus == "reserved" || bStatus == "reserving" {
 						billing["status"] = "unknown"
 					}
 					j["billing"] = billing

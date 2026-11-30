@@ -23,7 +23,6 @@ var (
 	procGetWindowThreadPID = user32Desktop.NewProc("GetWindowThreadProcessId")
 	procIsWindowVisible    = user32Desktop.NewProc("IsWindowVisible")
 	procGetWindowTextW     = user32Desktop.NewProc("GetWindowTextW")
-	procFindWindowW        = user32Desktop.NewProc("FindWindowW")
 	procShowWindow         = user32Desktop.NewProc("ShowWindow")
 	procSetForegroundWin   = user32Desktop.NewProc("SetForegroundWindow")
 )
@@ -52,9 +51,7 @@ func acquireSingleInstance(dataDir string) (release func(), alreadyRunning bool)
 	}
 	if callErr == errAlreadyExists {
 		_, _, _ = procCloseHandle.Call(handle)
-		if !focusWindowByPIDFile(pidPath) {
-			focusExistingWindow("Image Agent Studio")
-		}
+		focusWindowByPIDFile(pidPath)
 		return func() {}, true
 	}
 	if pidPath != "" {
@@ -119,13 +116,4 @@ func activateHWND(hwnd uintptr) {
 	const swRestore = 9
 	_, _, _ = procShowWindow.Call(hwnd, swRestore)
 	_, _, _ = procSetForegroundWin.Call(hwnd)
-}
-
-func focusExistingWindow(title string) {
-	titlePtr, err := syscall.UTF16PtrFromString(title)
-	if err != nil {
-		return
-	}
-	hwnd, _, _ := procFindWindowW.Call(0, uintptr(unsafe.Pointer(titlePtr)))
-	activateHWND(hwnd)
 }

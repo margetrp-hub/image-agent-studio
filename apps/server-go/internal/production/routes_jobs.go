@@ -66,43 +66,59 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 				}
 			}
 		}
-		nextJobs := append([]map[string]any{job}, jobs...)
-		if err := s.store.WriteJobs(auth.UserDir, nextJobs); err != nil {
-			return true, err
-		}
+		var (
+			hasPendingCharge bool
+			cost             int64
+			unit             int64
+			qty              int
+			op               string
+		)
 		if s.cfg.AuthMode == "standalone" && s.authStore != nil && auth.User != nil {
-			cost := rt.CostAmount
-			unit := rt.CostUnit
-			qty := rt.CostQuantity
-			op := rt.Operation
+			cost = rt.CostAmount
+			unit = rt.CostUnit
+			qty = rt.CostQuantity
+			op = rt.Operation
 			if rt.APIKeySource != "platform" {
 				c, u, q, _ := s.authStore.CalculateJobCost(strField(job, "mode"), strField(job, "route"), intField(job, "count", 1))
 				cost, unit, qty = c, u, q
 				op = strField(job, "mode")
 			}
 			if cost > 0 {
-				meta := map[string]any{
-					"jobId": jid, "mode": strField(job, "mode"), "route": strField(job, "route"),
-					"model": strField(job, "model"), "operation": op, "unit": unit, "quantity": qty,
-					"source": rt.APIKeySource, "platformProviderId": rt.PlatformProviderID,
-					"connectionFingerprint": rt.ConnectionFingerprint,
-				}
-				resv, err := s.authStore.ReserveCredits(auth.User.ID, cost, "generation:"+jid, meta, false)
-				if err != nil {
-					_ = s.store.WriteJobs(auth.UserDir, jobs)
-					return true, err
-				}
+				hasPendingCharge = true
 				job["billing"] = map[string]any{
 					"userId": auth.User.ID,
 					"amount": cost, "unit": unit, "quantity": qty, "source": rt.APIKeySource,
-					"status": "reserved", "chargeReference": "generation:" + jid,
-					"refundReference": "generation-refund:" + jid, "balanceAfter": resv.Balance,
+					"status": "reserving", "chargeReference": "generation:" + jid,
+					"refundReference": "generation-refund:" + jid,
 				}
-				if wErr := s.store.WriteJobs(auth.UserDir, nextJobs); wErr != nil {
-					_, _ = s.authStore.RefundCredits(auth.User.ID, cost, "generation-refund:"+jid, "generation:"+jid, nil)
-					_ = s.store.WriteJobs(auth.UserDir, jobs)
-					return true, wErr
-				}
+			}
+		}
+		nextJobs := append([]map[string]any{job}, jobs...)
+		if err := s.store.WriteJobs(auth.UserDir, nextJobs); err != nil {
+			return true, err
+		}
+		if hasPendingCharge {
+			meta := map[string]any{
+				"jobId": jid, "mode": strField(job, "mode"), "route": strField(job, "route"),
+				"model": strField(job, "model"), "operation": op, "unit": unit, "quantity": qty,
+				"source": rt.APIKeySource, "platformProviderId": rt.PlatformProviderID,
+				"connectionFingerprint": rt.ConnectionFingerprint,
+			}
+			resv, err := s.authStore.ReserveCredits(auth.User.ID, cost, "generation:"+jid, meta, false)
+			if err != nil {
+				_ = s.store.WriteJobs(auth.UserDir, jobs)
+				return true, err
+			}
+			job["billing"] = map[string]any{
+				"userId": auth.User.ID,
+				"amount": cost, "unit": unit, "quantity": qty, "source": rt.APIKeySource,
+				"status": "reserved", "chargeReference": "generation:" + jid,
+				"refundReference": "generation-refund:" + jid, "balanceAfter": resv.Balance,
+			}
+			if wErr := s.store.WriteJobs(auth.UserDir, nextJobs); wErr != nil {
+				_, _ = s.authStore.RefundCredits(auth.User.ID, cost, "generation-refund:"+jid, "generation:"+jid, nil)
+				_ = s.store.WriteJobs(auth.UserDir, jobs)
+				return true, wErr
 			}
 		}
 		s.gen.emitStreamEvent(auth.UserKey, "job", job)

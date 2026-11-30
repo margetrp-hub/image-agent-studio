@@ -8,13 +8,10 @@ const expectedCssImports = [
   './styles/studio.polish-legacy.css',
   './styles/studio.canvas-workspace.css',
   './styles/studio.composer-workspace.css',
-  './styles/studio.reference-overrides.css',
-  './styles/studio.left-rail.css',
   './styles/studio.composer-shell.css',
   './styles/studio.queue-progress.css',
   './styles/studio.composer-layout.css',
   './styles/studio.reference-panel.css',
-  './styles/studio.context-side-panel.css',
   './styles/studio.composer-conversation.css',
   './styles/studio.interactions.css',
   './styles/studio.final-state.css',
@@ -23,7 +20,6 @@ const expectedCssImports = [
   './styles/studio.composer-codex.css',
   './styles/studio.workstation-shell.css',
   './styles/studio.composer-state-polish.css',
-  './styles/studio.canvas-composer-refinement.css',
   './styles/studio.apple-refinement.css',
   './styles/studio.single-flow.css',
   './styles/studio.typography.css'
@@ -78,16 +74,8 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.composer-workspace.css': {
-    lines: 3385,
-    important: 670
-  },
-  'src/styles/studio.reference-overrides.css': {
-    lines: 145,
-    important: 36
-  },
-  'src/styles/studio.left-rail.css': {
-    lines: 99,
-    important: 54
+    lines: 3625,
+    important: 760
   },
   'src/styles/studio.composer-shell.css': {
     lines: 1525,
@@ -102,12 +90,8 @@ const cssBudgets = {
     important: 115
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1272,
-    important: 583
-  },
-  'src/styles/studio.context-side-panel.css': {
-    lines: 185,
-    important: 105
+    lines: 1450,
+    important: 690
   },
   'src/styles/studio.composer-conversation.css': {
     lines: 1975,
@@ -173,13 +157,9 @@ const cssBudgets = {
     lines: 8,
     important: 0
   },
-  'src/styles/studio.canvas-composer-refinement.css': {
-    lines: 170,
-    important: 60
-  },
   'src/styles/studio.apple-refinement.css': {
-    lines: 565,
-    important: 350
+    lines: 775,
+    important: 425
   },
   'src/styles/studio.workflow-board.css': {
     lines: 528,
@@ -192,13 +172,13 @@ const cssBudgets = {
   'src/styles/studio.canvas-workspace-core.css': { lines: 1140, important: 0 },
   'src/styles/studio.canvas-workspace-creator.css': { lines: 418, important: 4 },
   'src/styles/studio.canvas-workspace-shell.css': { lines: 590, important: 24 },
-  'src/styles/studio.composer-state-core.css': { lines: 295, important: 166 },
+  'src/styles/studio.composer-state-core.css': { lines: 324, important: 201 },
   'src/styles/studio.composer-state-responsive.css': { lines: 120, important: 52 },
   'src/styles/studio.composer-final-tooling-locks.css': { lines: 85, important: 55 },
   'src/styles/studio.aceternity-polish.css': { lines: 155, important: 15 },
   'src/styles/studio.queue-interaction.css': { lines: 70, important: 20 },
-  'src/styles/studio.single-flow.css': { lines: 1012, important: 18 },
-  'src/styles/studio.first-run.css': { lines: 475, important: 56 },
+  'src/styles/studio.single-flow.css': { lines: 1025, important: 18 },
+  'src/styles/studio.first-run.css': { lines: 485, important: 56 },
   'src/styles/studio.provider-library.css': { lines: 575, important: 83 }
 };
 const selectorOwnership = [

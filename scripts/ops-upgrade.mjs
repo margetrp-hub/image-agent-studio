@@ -11,7 +11,7 @@ if (useQuickstart && !process.env.STUDIO_ENV_FILE && quickstartEnv) {
   process.env.STUDIO_ENV_FILE = quickstartEnv;
 }
 
-const opsEnv = { ...loadOpsEnv() };
+const opsEnv = { ...loadOpsEnv(process.cwd(), { quickstartOnly: useQuickstart }) };
 
 function run(command, args, options = {}) {
   console.log(`$ ${[command, ...args].join(' ')}`);
