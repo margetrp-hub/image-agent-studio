@@ -77,7 +77,8 @@ const child = spawn(process.execPath, ['scripts/image-sub2api-studio-history-ser
     STUDIO_AUTH_MODE: 'local',
     STUDIO_DATA_DIR: dataDir,
     STUDIO_ALLOWED_ORIGINS: 'http://127.0.0.1',
-    STUDIO_JOB_CONCURRENCY: '1'
+    STUDIO_JOB_CONCURRENCY: '1',
+    STUDIO_ALLOW_PRIVATE_PROVIDER_URLS: 'true'
   },
   stdio: ['ignore', 'pipe', 'pipe']
 });
