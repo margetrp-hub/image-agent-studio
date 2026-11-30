@@ -143,7 +143,7 @@ async function runCanvasPerformanceScenario({ baseUrl, protectedAssets = false }
     if (!protectedAssets) await page.screenshot({ path: `${screenshotDir}/canvas-fit-all.png`, fullPage: true });
     if (!protectedAssets) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.getByRole('button', { name: '收起参考图', exact: true }).click();
+      await page.getByRole('button', { name: '收起创作上下文', exact: true }).click();
       await page.getByRole('button', { name: '显示全部图片', exact: true }).click();
       const mobileTools = await page.locator('.canvasViewToolbar').boundingBox();
       const mobileLayout = await page.evaluate(() => ({

@@ -9,6 +9,7 @@ COPY index.html studio.html login.html admin.html vite.config.js ./
 COPY packages ./packages
 COPY public ./public
 COPY src ./src
+COPY scripts/lib ./scripts/lib
 ARG VITE_BASE_PATH=/
 ARG STUDIO_BASE_PATH=/
 ARG VITE_AI_GATEWAY_BASE_URL=
