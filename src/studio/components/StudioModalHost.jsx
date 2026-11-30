@@ -168,11 +168,47 @@ export function StudioAppModals({
         <StudioErrorBoundary scope="modal" t={t}>
           <React.Suspense fallback={null}>
             <SettingsPanel
-              open={settingsOpen}
-              onClose={() => setSettingsOpen(false)}
-              platformCatalog={platformCatalog}
+              dialogState={{
+                open: settingsOpen,
+                onClose: () => setSettingsOpen(false),
+                onOpenOnboarding: settingsProps.onOpenOnboarding
+              }}
+              gatewayAuthState={{
+                isAuthenticated: settingsProps.isAuthenticated,
+                onLogin: settingsProps.onLogin,
+                apiKey: settingsProps.apiKey,
+                keys: settingsProps.keys,
+                onSelectKey: settingsProps.onSelectKey,
+                providerSettings: settingsProps.providerSettings,
+                onProviderChange: settingsProps.onProviderChange,
+                platformCatalog,
+                onSelectPlatformProvider: settingsProps.onSelectPlatformProvider,
+                providerConnections: settingsProps.providerConnections,
+                providerConnectionsEnabled: settingsProps.providerConnectionsEnabled,
+                onBindProvider: settingsProps.onBindProvider,
+                onDeleteProviderConnection: settingsProps.onDeleteProviderConnection,
+                onTestProviderConnection: settingsProps.onTestProviderConnection
+              }}
+              profileLibraryState={{
+                providerProfiles: settingsProps.providerProfiles,
+                activeProviderProfileId: settingsProps.activeProviderProfileId,
+                onSelectProvider: settingsProps.onSelectProvider,
+                onSaveProvider: settingsProps.onSaveProvider,
+                onDeleteProvider: settingsProps.onDeleteProvider
+              }}
+              assistantState={{
+                assistantProviderProfileId: settingsProps.assistantProviderProfileId,
+                assistantModel: settingsProps.assistantModel,
+                onAssistantConfigChange: settingsProps.onAssistantConfigChange
+              }}
+              connectionSyncState={{
+                modelOptions: settingsProps.modelOptions,
+                modelsStatus: settingsProps.modelsStatus,
+                modelSyncError: settingsProps.modelSyncError,
+                onSyncModels: settingsProps.onSyncModels,
+                onTestActiveConnection: settingsProps.onTestActiveConnection
+              }}
               t={t}
-              {...settingsProps}
             />
           </React.Suspense>
         </StudioErrorBoundary>

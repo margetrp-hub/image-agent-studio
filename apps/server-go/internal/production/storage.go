@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/netguard"
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/sqliteauth"
 )
 
@@ -349,6 +350,9 @@ func (u *UserStore) StoreSharedResultURL(userDir, shareID, value string) (string
 		}
 	}
 	if strings.HasPrefix(val, "http://") || strings.HasPrefix(val, "https://") {
+		if err := netguard.ValidateOutboundURL(val, false, true); err != nil {
+			return "", errAPI(http.StatusBadRequest, "INVALID_SHARED_IMAGE_URL", "Shared external image URLs must use a safe public HTTP(S) target.")
+		}
 		return val, nil
 	}
 	return "", nil

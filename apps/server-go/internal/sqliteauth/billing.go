@@ -52,9 +52,28 @@ func (s *Store) GetCreditSummary(userID string) (CreditSummary, error) {
 	if err != nil {
 		return CreditSummary{}, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.getCreditSummaryLocked(id)
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var balance, earned, spent, updatedAt int64
+	err = s.db.QueryRow(`SELECT balance, lifetime_earned, lifetime_spent, updated_at FROM credit_accounts WHERE user_id = ?`, id).
+		Scan(&balance, &earned, &spent, &updatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return CreditSummary{
+			Balance:        0,
+			LifetimeEarned: 0,
+			LifetimeSpent:  0,
+			UpdatedAt:      toISO(s.now()),
+		}, nil
+	}
+	if err != nil {
+		return CreditSummary{}, err
+	}
+	return CreditSummary{
+		Balance:        balance,
+		LifetimeEarned: earned,
+		LifetimeSpent:  spent,
+		UpdatedAt:      toISO(updatedAt),
+	}, nil
 }
 
 func (s *Store) getCreditSummaryLocked(userID string) (CreditSummary, error) {
@@ -114,11 +133,8 @@ func (s *Store) ListCreditTransactions(userID string, limit int) ([]CreditTransa
 	if limit > 200 {
 		limit = 200
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if err := s.ensureAccountLocked(id); err != nil {
-		return nil, err
-	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	rows, err := s.db.Query(`
 		SELECT id, delta, balance_after, kind, reference_id, metadata_json, created_at
 		FROM credit_transactions

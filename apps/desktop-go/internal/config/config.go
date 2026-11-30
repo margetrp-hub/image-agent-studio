@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -82,17 +84,36 @@ func defaultDataDir() string {
 }
 
 func WebViewUserDataDir() string {
+	return WebViewUserDataDirFor("")
+}
+
+func WebViewUserDataDirFor(dataDir string) string {
+	var base string
 	if IsPortableMode() {
-		return filepath.Join(executableDir(), "data", "webview2")
+		base = filepath.Join(executableDir(), "data", "webview2")
+	} else if localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); localApp != "" {
+		base = filepath.Join(localApp, "ImageAgentStudio", "webview2")
+	} else if cfgBase, err := os.UserConfigDir(); err == nil && strings.TrimSpace(cfgBase) != "" {
+		base = filepath.Join(cfgBase, "ImageAgentStudio", "webview2")
+	} else {
+		base = filepath.Join(".", ".image-agent-studio-webview2")
 	}
-	if localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); localApp != "" {
-		return filepath.Join(localApp, "ImageAgentStudio", "webview2")
+
+	cleaned := strings.TrimSpace(dataDir)
+	if cleaned == "" {
+		return base
 	}
-	base, err := os.UserConfigDir()
-	if err != nil || strings.TrimSpace(base) == "" {
-		return filepath.Join(".", ".image-agent-studio-webview2")
+	absCustom, err1 := filepath.Abs(cleaned)
+	absDefault, err2 := filepath.Abs(defaultDataDir())
+	if err1 == nil && err2 == nil && strings.EqualFold(filepath.Clean(absCustom), filepath.Clean(absDefault)) {
+		return base
 	}
-	return filepath.Join(base, "ImageAgentStudio", "webview2")
+	norm := strings.ToLower(filepath.Clean(absCustom))
+	if absCustom == "" {
+		norm = strings.ToLower(filepath.Clean(cleaned))
+	}
+	sum := sha256.Sum256([]byte(norm))
+	return base + "-" + hex.EncodeToString(sum[:6])
 }
 
 func Load() DesktopConfig {

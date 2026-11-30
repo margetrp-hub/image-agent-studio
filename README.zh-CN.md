@@ -25,7 +25,7 @@
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
 | **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；开放局域网/公网访问请设 `STUDIO_BIND_HOST=0.0.0.0` 并配置对应 `STUDIO_ALLOWED_ORIGINS`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest`（或 `docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d`）→ `http://localhost:8080/studio/` _（默认绑定 `127.0.0.1`；纯 `docker run` 开放局域网/公网请将 `-p 127.0.0.1:8080:8080` 改为 `-p 8080:8080` 并设 `-e STUDIO_ALLOWED_ORIGINS=...`，Compose 用户则配置 `STUDIO_BIND_HOST=0.0.0.0`）_ | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL`；本地试用设 `STUDIO_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
 
@@ -37,13 +37,15 @@
 | **`gateway`**（标准 Compose 默认） | 已有 Sub2API / NewAPI 团队站 | 账号与额度归属上游网关；手动 API Key 仅存 `sessionStorage` | 网关凭据 + Studio 工作区 |
 | **`standalone`**（独立多用户站点） | 团队/商业积分与平台模型分发 | PBKDF2-SHA256 独立账号、AES-256-GCM 渠道密钥与积分/CDK 账本 | 纯 Go SQLite WAL（`auth.sqlite`） |
 
-**独立多用户积分站（`standalone`）3 行快速启动**（单容器含账号与积分台账）：
+**独立多用户积分站（`standalone`）快速启动**（幂等配置，单容器含账号与积分台账）：
 
 ```bash
-cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart
-printf "\nSTUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_KEY=%s\n" "$(openssl rand -hex 32)" >> deploy/quickstart/.env.quickstart
+cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart && sed -i.bak '/^STUDIO_AUTH_MODE=/d;/^STUDIO_CREDITS_ENABLED=/d;/^STUDIO_MASTER_KEY=/d' deploy/quickstart/.env.quickstart && rm -f deploy/quickstart/.env.quickstart.bak
+printf "STUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_KEY=%s\n" "$(openssl rand -hex 32)" >> deploy/quickstart/.env.quickstart
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
+
+启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`）。
 
 ---
 
@@ -105,7 +107,9 @@ Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关
 - **跨平台 Go 原生桌面端**：在保留单文件绿包与 SQLite WAL 可移植性的基础上，逐步拓展 macOS / Linux 桌面封装。
 - **可分享的工作流与风格配方**：支持工作流分镜连线与常用风格配方一键导入导出。
 
-## 验证与社区协作
+---
+
+## 文档、验证与社区协作
 
 完整文档请查看 **[文档总目录](./docs/README.md)**（含 [部署指南](./docs/DEPLOY.zh-CN.md) 与 [运维手册](./docs/OPERATIONS.zh-CN.md)）。常用回归校验命令：
 

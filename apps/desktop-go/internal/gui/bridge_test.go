@@ -16,6 +16,16 @@ func TestValidateRemoteURLRejectsUserinfoAndInvalidSchemes(t *testing.T) {
 	if _, err := validateRemoteURL("javascript:alert(1)"); err == nil {
 		t.Fatalf("expected javascript scheme to be rejected")
 	}
+	if _, err := validateRemoteURL("http://public.studio.example.com/studio/"); err == nil {
+		t.Fatalf("expected non-loopback plain http remote URL to require https by default")
+	}
+	if gotLoopback, err := validateRemoteURL("http://127.0.0.1:8080/studio/"); err != nil || gotLoopback != "http://127.0.0.1:8080/studio/" {
+		t.Fatalf("expected loopback http remote URL to remain allowed, got %q err=%v", gotLoopback, err)
+	}
+	t.Setenv("STUDIO_ALLOW_INSECURE_REMOTE_HTTP", "true")
+	if gotOverride, err := validateRemoteURL("http://public.studio.example.com/studio/"); err != nil || gotOverride != "http://public.studio.example.com/studio/" {
+		t.Fatalf("expected explicit STUDIO_ALLOW_INSECURE_REMOTE_HTTP=true override to succeed, got %q err=%v", gotOverride, err)
+	}
 	got, err := validateRemoteURL("https://studio.example.com/studio/")
 	if err != nil || got != "https://studio.example.com/studio/" {
 		t.Fatalf("expected valid https URL, got %q err=%v", got, err)

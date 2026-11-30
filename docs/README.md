@@ -25,6 +25,7 @@ Welcome to **Image Agent Studio** (`v1.0.34+`). Pick your path below:
 
 - [Providers Overview (`PROVIDERS.md`)](./PROVIDERS.md)
 - [Adapters Index (`adapters/README.md`)](./adapters/README.md)
+- [Compatibility Profiles (`adapters/compatibility-profiles.md`)](./adapters/compatibility-profiles.md)
 - [OpenAI-Compatible (`adapters/openai-compatible.md`)](./adapters/openai-compatible.md)
 - [Google Gemini Native (`adapters/gemini.md`)](./adapters/gemini.md)
 - [xAI Grok (`adapters/xai-compatible.md`)](./adapters/xai-compatible.md)

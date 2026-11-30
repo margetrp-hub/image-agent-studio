@@ -1,8 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fetchStudioEndpoint, loadOpsEnv } from './ops-env.mjs';
+import { fetchStudioEndpoint, loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
 
-loadOpsEnv();
+const { quickstartOnly } = parseOpsCliArgs();
+loadOpsEnv(process.cwd(), { quickstartOnly });
 const token = process.env.STUDIO_BACKUP_TOKEN || process.env.STUDIO_API_TOKEN || process.env.STUDIO_AUTH_TOKEN || '';
 const outputDir = path.resolve(process.env.STUDIO_BACKUP_DIR || 'backups');
 

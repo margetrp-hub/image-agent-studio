@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+import { buildDeskPanelProps } from './useDeskPanelProps.js';
+
+function createFixture() {
+  const noop = () => {};
+  const state = {
+    mode: 'image', setMode: noop, prompt: 'test', setPrompt: noop, model: 'gpt-image-2', setModel: noop,
+    aspect: '1:1', setAspect: noop, customSize: 'auto', setCustomSize: noop, quality: 'medium', setQuality: noop,
+    resolutionTier: '1k', setResolutionTier: noop, outputFormat: 'png', setOutputFormat: noop,
+    moderation: 'auto', setModeration: noop, setCount: noop, videoModel: '', setVideoModel: noop,
+    videoAspect: '16:9', setVideoAspect: noop, videoDuration: 5, setVideoDuration: noop, videoFps: 24,
+    setVideoFps: noop, videoMotion: 'medium', setVideoMotion: noop, videoStyle: 'natural', setVideoStyle: noop,
+    videoQuality: 'standard', setVideoQuality: noop, negativePrompt: '', setNegativePrompt: noop,
+    videoReferenceFiles: [], videoReferencePreviews: [], status: 'idle', setStatus: noop,
+    message: '', setMessage: noop, results: [], videoResults: [], videoTask: null,
+    setPreviewImage: noop, setPreviewVideo: noop, progress: { stage: 'idle', percent: 0 },
+    timing: {}, composerNow: Date.now(), promptSuggestion: null, assistantMessages: [],
+    activeRecipeId: '', caseResolving: false, referenceItems: [], setReferenceItems: noop,
+    referencePreviews: [], referenceDropActive: false, setReferenceDropActive: noop,
+    videoDropActive: false, setVideoDropActive: noop, maskExportUrl: '', setMaskExportUrl: noop,
+    layoutSections: { bottomComposer: true, references: false }, toggleLayoutSection: noop, updateLayoutSections: noop,
+    workspaceFlowMode: 'canvas', singleAdvancedOpen: false, setSingleAdvancedOpen: noop,
+    generationConfirmTask: null, detectedPngMeta: null, setDetectedPngMeta: noop,
+    consistencyAnchors: {}, setConsistencyAnchors: noop, composerThreadRef: { current: null }, maskEditorRef: { current: null },
+    canvasView: { x: 0, y: 0, zoom: 1 }, canvasNodes: [], canvasLinkPreview: null,
+    selectedCanvasNodeId: '', setSelectedCanvasNodeId: noop, canvasLinkDraft: null,
+    childNodeIds: new Set(), parentNodeIds: new Set(), linkedNodeIds: new Set(),
+    selectedCanvasNode: null, canvasEditorNodeId: '', canvasEditorPrompt: '', setCanvasEditorPrompt: noop,
+    canvasEditorMode: 'image', usesPlatformProvider: false, currentImageProvider: { id: 'openai-compatible' },
+    imageAspectOptions: [], customSizeOptions: [], imageQualityOptions: [],
+    imageResolutionTierOptions: [], imageOutputFormatOptions: [], imageCountRange: { min: 1, max: 4 },
+    imageModelOptions: [], videoModelOptions: [], activeModelInfo: null, activeVideoModelInfo: null,
+    hasVideoModels: false, availableDeskModes: ['image'], size: '1024x1024', countValue: 1,
+    videoSize: '1280x720', currentDownloadMeta: {}, visiblePromptPresets: [],
+    modelsStatus: 'idle', usageSummary: null, commandPaletteOpen: false
+  };
+  const derived = {
+    referenceFiles: [], deskModeLabel: (v) => v, qualityLabel: (v) => v, aspectLabel: (v) => v.label,
+    customSizeLabel: (v) => v.label, videoMotionLabel: (v) => v.label, videoStyleLabel: (v) => v.label,
+    moderationLabel: (v) => v, resolutionTierLabel: (v) => v.label, imageCountSuffix: '张',
+    canvasPerformanceMode: false, visibleCanvasNodeIds: new Set(), renderedCanvasEdges: [],
+    resolveCanvasEdgeLineageClass: () => '', handleShareResult: noop, primaryVideoResult: '',
+    hasPrimaryResult: false, workPreviewImage: '', workPreviewFallback: '', previewAlt: 'alt',
+    isGenerating: false, generationActionDisabled: false, generationActionClass: '',
+    generationActionLabel: 'Generate', generationActionIcon: null, compactGenerationActionIcon: null,
+    openRegenerateDialog: noop, openBottomParamShelf: noop, closeGenerationConfirm: noop,
+    confirmGenerationAction: noop, adjustGenerationParams: noop, handleGenerateAction: noop,
+    compareBeforeUrl: '', openCompareForResult: noop, handleExtendResultToCanvas: noop,
+    maskSourcePreview: '', maskSourceFile: null, selectedLibraryReferenceThumb: '',
+    selectedLibraryReferenceFull: '', selectedLibraryReferenceFallback: '',
+    selectedLibraryReferenceTitle: '', referenceSideCount: 0, referenceSideLimit: 4,
+    composerRouteLabel: '/v1/images/generations', composerGenerationVisible: false,
+    composerThreadHasContent: false, activeGenerationQueueItems: [],
+    confirmTaskModelInfo: null, confirmTaskOutputLabel: '', confirmTaskCountLabel: '',
+    confirmTaskReferenceLabel: '', confirmTaskQueueLabel: '', confirmTaskRouteLabel: '',
+    confirmTaskPrimaryLabel: 'Generate', sidePromptText: '', sidePromptSource: '',
+    copySidePrompt: noop, composerPromptPlaceholder: '', handleComposerReferenceDragEnter: noop,
+    handleComposerReferenceDragOver: noop, handleComposerReferenceDragLeave: noop,
+    handleComposerReferenceDrop: noop, handleComposerPromptPaste: noop,
+    handleComposerPromptFocus: noop, handleComposerPromptKeyDown: noop,
+    handleSinglePromptKeyDown: noop, isVideoSingleMode: false,
+    openWorkflowComposerForNode: noop, categoryLabel: () => ''
+  };
+  return buildDeskPanelProps({
+    state,
+    props: {
+      activeWorkspace: 'image', selectedCase: null, apiKey: '', providerSettings: {},
+      providerProfiles: [], activeProviderProfileId: '', onSelectProvider: noop,
+      onOpenSettings: noop, onOpenWorkspace: noop, skipSingleConfirm: false,
+      setSkipSingleConfirm: noop, t: (_k, fallback) => fallback || _k
+    },
+    actions: {
+      switchWorkflowMode: noop, composerFolded: false, toggleComposerFold: noop,
+      foldComposerPanel: noop, openComposerPanel: noop, enqueueGeneration: noop,
+      stopGeneration: noop, optimizeCurrentPrompt: noop, optimizingPrompt: false,
+      sendAssistantMessage: noop, replaceSuggestion: noop, useSuggestionForGenerate: noop,
+      handleReversePromptFromReference: noop, reversingPrompt: false, applyCreativeRecipe: noop,
+      applyPromptPreset: noop, applyWorkflowAnchorsToPrompt: noop, prepareWorkflowImageBatch: noop,
+      enqueueWorkflowVideoBatch: noop, appendReferenceImages: noop, applyDetectedPngMeta: noop,
+      appendVideoReferenceImage: noop, referencePasteFiles: noop, videoReferencePasteFiles: noop,
+      removeReferenceImage: noop, clearReferenceImages: noop, handleMaskExportReady: noop,
+      moveReferenceImage: noop, updateReferenceRole: noop, removeVideoReferenceImage: noop,
+      copyCanvasNodePrompt: noop, setCanvasNodeAsReference: noop, previewCanvasNode: noop,
+      deleteCanvasNode: noop, openCanvasEditor: noop, closeCanvasEditor: noop,
+      generateFromCanvasEditor: noop, rerollCanvasNode: noop, generateMaskFromPanel: noop,
+      changeCanvasEditorMode: noop, setCanvasZoom: noop, resetCanvasView: noop,
+      startCanvasNodeResize: noop, startCanvasNodeDrag: noop, startCanvasLink: noop,
+      finishCanvasLink: noop, handleCanvasNodeMediaClick: noop,
+      clearCompletedQueueTasks: noop, frameCanvasNodes: noop
+    },
+    derived
+  });
+}
+
+test('buildDeskPanelProps enforces strictly domain-grouped props on all 5 core panels without flat leakage', () => {
+  const bundle = createFixture();
+  assert.deepEqual(Object.keys(bundle.canvasPlaneProps).sort(), ['editorState', 'generationState', 'graphState', 'nodeActions', 'previewState', 'viewportState']);
+  assert.deepEqual(Object.keys(bundle.rightContextProps).sort(), ['promptState', 'providerState', 'referenceState', 'resultState', 'uiState']);
+  assert.deepEqual(Object.keys(bundle.parameterDrawerProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'uiState']);
+  assert.deepEqual(Object.keys(bundle.composerSectionProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'resultState', 'uiState']);
+  assert.deepEqual(Object.keys(bundle.singleWorkspaceProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'resultState', 't']);
+});
+
+test('CanvasPlane and SingleGenerationWorkspace render real React DOM markup from grouped props without runtime errors', async () => {
+  const server = await createServer({
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+    appType: 'custom'
+  });
+  try {
+    const { CanvasPlane } = await server.ssrLoadModule('/src/studio/components/CanvasPlane.jsx');
+    const { SingleGenerationWorkspace } = await server.ssrLoadModule('/src/studio/components/SingleGenerationWorkspace.jsx');
+    const bundle = createFixture();
+    const t = (_k, fallback) => fallback || _k;
+
+    const canvasHtml = renderToStaticMarkup(
+      React.createElement(CanvasPlane, { ...bundle.canvasPlaneProps, t })
+    );
+    assert(canvasHtml.includes('canvasViewToolbar'), 'CanvasPlane missing canvasViewToolbar');
+    assert(canvasHtml.includes('canvasPlane'), 'CanvasPlane missing canvasPlane');
+
+    const singleHtml = renderToStaticMarkup(
+      React.createElement(SingleGenerationWorkspace, bundle.singleWorkspaceProps)
+    );
+    assert(singleHtml.includes('singleGenerationWorkspace'), 'SingleGenerationWorkspace missing root class');
+    assert(singleHtml.includes('singleAdvancedToggle'), 'SingleGenerationWorkspace missing advanced toggle');
+  } finally {
+    await server.close();
+  }
+});

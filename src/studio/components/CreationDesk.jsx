@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Command, KeyRound, Menu } from 'lucide-react';
 import { SingleGenerationWorkspace } from './SingleGenerationWorkspace.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
@@ -247,13 +247,18 @@ export function CreationDesk(props) {
     t
   });
 
+  const runRestoredQueueRef = useRef(generationEngine.runGenerationQueue);
+  runRestoredQueueRef.current = generationEngine.runGenerationQueue;
+  const focusNodesStateRef = useRef({ canvasNodes, selectedCanvasNodeId, focusCanvasOnNodes });
+  focusNodesStateRef.current = { canvasNodes, selectedCanvasNodeId, focusCanvasOnNodes };
+
   useEffect(() => {
     if (restoredQueueStartedRef.current || !isReady) return;
     if (!hasRestorableLocalQueueTask(generationQueueRef.current)) return;
     restoredQueueStartedRef.current = true;
     setMessage(t('statusMessages.localQueueRestored', '已恢复刷新前的本地排队任务，正在继续执行。'));
-    generationEngine.runGenerationQueue();
-  }, [isReady]);
+    runRestoredQueueRef.current();
+  }, [isReady, generationQueueRef, setMessage, t]);
 
   useEffect(() => {
     const thread = composerThreadRef.current;
@@ -264,12 +269,14 @@ export function CreationDesk(props) {
     return () => window.cancelAnimationFrame(frame);
   }, [
     assistantMessages, promptSuggestion?.finalPrompt, promptSuggestion?.raw,
-    status, progress.stage, generationQueue.length, layoutSections.bottomComposer, message
+    status, progress.stage, generationQueue.length, layoutSections.bottomComposer, message,
+    composerThreadRef
   ]);
 
   useEffect(() => {
-    if (!focusSignal || !canvasNodes.length) return;
-    focusCanvasOnNodes(canvasNodes, selectedCanvasNodeId);
+    const current = focusNodesStateRef.current;
+    if (!focusSignal || !current.canvasNodes.length) return;
+    current.focusCanvasOnNodes(current.canvasNodes, current.selectedCanvasNodeId);
   }, [focusSignal]);
 
   useEffect(() => () => {
@@ -279,7 +286,36 @@ export function CreationDesk(props) {
       context.controller?.abort();
     }
     generationContextsRef.current.clear();
-  }, []);
+  }, [generationRef, generationContextsRef]);
+
+  const openGenerationConfirm = (overrides = {}) => {
+    const task = generationEngine.buildGenerationTask(overrides);
+    if (!generationEngine.validateGenerationTask(task)) return;
+    state.setGenerationConfirmTask(task);
+    state.setGenerationConfirmOpen(true);
+  };
+
+  const templateCaseSync = useDeskTemplateAndCaseSync({
+    activeWorkspace, selectedCase, appendTemplateRequest, onAppendTemplateConsumed,
+    firstRunRequest, onFirstRunRequestConsumed, onResolveCase, draftRef, mode, setMode,
+    prompt, setPrompt, model, setModel, aspect, setAspect, customSize, setCustomSize,
+    setQuality, setResolutionTier, setOutputFormat, setModeration, setCount, videoModel,
+    setVideoModel, setVideoAspect, setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle,
+    setVideoQuality, setNegativePrompt, setSelectedCanvasNodeId, selectedCanvasNodeId,
+    workspaceFlowMode, providerSettings, apiKey, isAuthenticated, modelOptions,
+    usesPlatformProvider, imageModelOptions, syncedVideoModelOptions, videoModelOptions,
+    currentImageProvider, consistencyAnchors, setActiveRecipeId, setCaseResolving,
+    setPromptSuggestion, setPreviewImage, setVideoResults, setVideoTask, setStatus, setMessage,
+    updateLayoutSections, buildGenerationTask: generationEngine.buildGenerationTask,
+    enqueueGenerationTask: generationEngine.enqueueGenerationTask,
+    enqueueIndependentImageBatch: generationEngine.enqueueIndependentImageBatch,
+    openGenerationConfirm,
+    closeCanvasEditor: canvasNodeActions.closeCanvasEditor,
+    pendingCanvasGenerate, setPendingCanvasGenerate,
+    pendingCanvasReroll, setPendingCanvasReroll,
+    pendingSuggestionGenerate, setPendingSuggestionGenerate,
+    onRequireLogin, language, t
+  });
 
   const viewModels = useDeskViewModels({
     state: {
@@ -304,34 +340,8 @@ export function CreationDesk(props) {
       ...deskReferences,
       ...canvasNodeActions,
       ...canvasInteraction,
-      applyCreativeRecipe: (...args) => templateCaseSync.applyCreativeRecipe(...args),
-      applyPromptPreset: (...args) => templateCaseSync.applyPromptPreset(...args),
-      applyWorkflowAnchorsToPrompt: (...args) => templateCaseSync.applyWorkflowAnchorsToPrompt(...args),
-      prepareWorkflowImageBatch: (...args) => templateCaseSync.prepareWorkflowImageBatch(...args),
-      enqueueWorkflowVideoBatch: (...args) => templateCaseSync.enqueueWorkflowVideoBatch(...args)
+      ...templateCaseSync
     }
-  });
-
-  const templateCaseSync = useDeskTemplateAndCaseSync({
-    activeWorkspace, selectedCase, appendTemplateRequest, onAppendTemplateConsumed,
-    firstRunRequest, onFirstRunRequestConsumed, onResolveCase, draftRef, mode, setMode,
-    prompt, setPrompt, model, setModel, aspect, setAspect, customSize, setCustomSize,
-    setQuality, setResolutionTier, setOutputFormat, setModeration, setCount, videoModel,
-    setVideoModel, setVideoAspect, setVideoDuration, setVideoFps, setVideoMotion, setVideoStyle,
-    setVideoQuality, setNegativePrompt, setSelectedCanvasNodeId, selectedCanvasNodeId,
-    workspaceFlowMode, providerSettings, apiKey, isAuthenticated, modelOptions,
-    usesPlatformProvider, imageModelOptions, syncedVideoModelOptions, videoModelOptions,
-    currentImageProvider, consistencyAnchors, setActiveRecipeId, setCaseResolving,
-    setPromptSuggestion, setPreviewImage, setVideoResults, setVideoTask, setStatus, setMessage,
-    updateLayoutSections, buildGenerationTask: generationEngine.buildGenerationTask,
-    enqueueGenerationTask: generationEngine.enqueueGenerationTask,
-    enqueueIndependentImageBatch: generationEngine.enqueueIndependentImageBatch,
-    openGenerationConfirm: viewModels.openGenerationConfirm,
-    closeCanvasEditor: canvasNodeActions.closeCanvasEditor,
-    pendingCanvasGenerate, setPendingCanvasGenerate,
-    pendingCanvasReroll, setPendingCanvasReroll,
-    pendingSuggestionGenerate, setPendingSuggestionGenerate,
-    onRequireLogin, language, t
   });
 
   const deskClassName = `creationDesk ${
@@ -438,7 +448,7 @@ export function CreationDesk(props) {
         setPreviewVideo={setPreviewVideo}
         outputFormat={outputFormat}
         currentDownloadMeta={state.currentDownloadMeta}
-        handleShareResult={viewModels.rightContextProps?.promptState?.copySidePrompt ? viewModels.canvasPlaneProps.handleShareResult : undefined}
+        handleShareResult={viewModels.handleShareResult}
         t={t}
         regenerateProps={viewModels.regenerateProps}
         generationConfirmProps={viewModels.generationConfirmProps}

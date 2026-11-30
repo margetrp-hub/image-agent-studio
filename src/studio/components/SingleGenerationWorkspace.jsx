@@ -89,16 +89,15 @@ export function SingleGenerationWorkspace({
               />
             </label>
             {!String(prompt || '').trim() && !isVideoSingleMode ? (
-              <div className="singleStarterBar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '11.5px', color: 'var(--studio-muted)' }}>
+              <div className="singleStarterBar">
+                <span className="singleStarterLabel">
                   {t('single.tryStarter', '试试示例：')}
                 </span>
                 {STARTER_PROMPT_PRESETS.slice(0, 3).map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className="singleHeadGhostBtn"
-                    style={{ minHeight: '26px', padding: '0 9px', fontSize: '12px' }}
+                    className="singleHeadGhostBtn singleStarterPresetBtn"
                     onClick={() => setPrompt(t(item.promptKey, item.fallbackPrompt))}
                   >
                     {t(item.titleKey, item.fallbackTitle)}
@@ -109,7 +108,7 @@ export function SingleGenerationWorkspace({
             <div className="singleReferenceBlock">
               <div className="singleBlockTitle">
                 <span>{t('references.title', '参考图')}</span>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <div className="singleRefTitleActions">
                   {singleReferenceCount > 0 ? (
                     <button
                       type="button"
@@ -126,9 +125,9 @@ export function SingleGenerationWorkspace({
                 </div>
               </div>
               {detectedPngMeta ? (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '8px 10px', marginBottom: 8, border: '1px solid var(--studio-border)', borderRadius: 10, background: 'var(--studio-surface-soft)', fontSize: 12 }}>
+                <div className="singlePngMetaBanner">
                   <span>{t('references.pngMetaTitle', '检测到 PNG 内嵌创作参数')}{detectedPngMeta.prompt ? ` · ${compact(detectedPngMeta.prompt, 44)}` : ''}</span>
-                  <div style={{ display: 'inline-flex', gap: 6 }}>
+                  <div className="singlePngMetaActions">
                     <button type="button" className="singleHeadGhostBtn" onClick={applyDetectedPngMeta}>{t('references.pngMetaApply', '一键套用参数')}</button>
                     <button type="button" className="singleHeadGhostBtn" onClick={() => setDetectedPngMeta(null)}>{t('references.pngMetaDismiss', '忽略')}</button>
                   </div>

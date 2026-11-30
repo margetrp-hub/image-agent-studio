@@ -407,6 +407,12 @@ func atomicWriteFile(filePath string, data []byte) error {
 	var lastErr error
 	for attempt := 0; attempt < 5; attempt++ {
 		if err := os.Rename(tmp, filePath); err == nil {
+			if runtime.GOOS != "windows" {
+				if dirHandle, dErr := os.Open(dir); dErr == nil {
+					_ = dirHandle.Sync()
+					_ = dirHandle.Close()
+				}
+			}
 			return nil
 		} else {
 			lastErr = err

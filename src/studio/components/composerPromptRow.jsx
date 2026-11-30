@@ -1,5 +1,5 @@
 import React from 'react';
-import { LoaderCircle, SendHorizontal } from 'lucide-react';
+import { LoaderCircle, WandSparkles } from 'lucide-react';
 import { PROMPT_MAX_LENGTH, promptLengthError } from '../util/promptLimits.js';
 
 export function ComposerPromptRow({
@@ -55,7 +55,7 @@ export function ComposerPromptRow({
           aria-label={t('composer.send', '优化提示词，会调用对话模型并使用当前 Key 额度，不会直接生成图片')}
           title={t('composer.send', '优化提示词，会调用对话模型并使用当前 Key 额度，不会直接生成图片')}
         >
-          {optimizingPrompt ? <LoaderCircle className="spin" size={16} /> : <SendHorizontal size={16} />}
+          {optimizingPrompt ? <LoaderCircle className="spin" size={16} /> : <WandSparkles size={16} />}
           <span>{t('composer.optimize', '优化')}</span>
         </button>
         <button

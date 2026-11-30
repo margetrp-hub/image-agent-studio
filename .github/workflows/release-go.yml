@@ -77,7 +77,7 @@ jobs:
       - name: Upload verified Windows desktop archive
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: windows-desktop-go-${{ github.sha }}
+          name: windows-desktop-go-package
           path: |
             release/desktop-go/image-agent-studio-desktop-go-*.zip
             release/desktop-go/image-agent-studio-desktop-go-*.zip.sha256
@@ -121,7 +121,7 @@ jobs:
       - name: Download verified Windows desktop package
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: windows-desktop-go-${{ github.sha }}
+          name: windows-desktop-go-package
           path: release/desktop-go
       - name: Build Linux amd64/arm64 Go server packages
         run: node scripts/package-desktop-go.mjs --skip-windows
@@ -229,6 +229,11 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: ${{ steps.meta.outputs.build_args }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.resolve-ref.outputs.target_tag }}
+            org.opencontainers.image.revision=${{ needs.resolve-ref.outputs.checkout_ref }}
+            org.opencontainers.image.licenses=MIT
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -239,4 +244,5 @@ jobs:
     permissions:
       contents: write
     with:
-      release_tag: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
+      release_tag: ${{ needs.resolve-ref.outputs.target_tag }}
+      checkout_ref: ${{ needs.resolve-ref.outputs.checkout_ref }}

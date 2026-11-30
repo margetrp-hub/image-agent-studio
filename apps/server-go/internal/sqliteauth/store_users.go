@@ -280,7 +280,7 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 	if err != nil {
 		return VerifySessionResult{}, err
 	}
-	s.mu.Lock()
+	s.mu.RLock()
 	var sessionID, userID string
 	var sessionCreatedAt, sessionExpiresAt int64
 	var active int
@@ -290,25 +290,25 @@ func (s *Store) VerifySession(token string) (VerifySessionResult, error) {
 		JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = ?
 	`, tokenHash).Scan(&sessionID, &sessionCreatedAt, &sessionExpiresAt, &userID, &active)
+	s.mu.RUnlock()
 	if errors.Is(err, sql.ErrNoRows) {
-		s.mu.Unlock()
 		return VerifySessionResult{}, newAuthError("INVALID_SESSION", "The session is invalid.", http.StatusUnauthorized)
 	}
 	if err != nil {
-		s.mu.Unlock()
 		return VerifySessionResult{}, err
 	}
 	if sessionExpiresAt <= s.now() {
+		s.mu.Lock()
 		_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
 		s.mu.Unlock()
 		return VerifySessionResult{}, newAuthError("SESSION_EXPIRED", "The session has expired.", http.StatusUnauthorized)
 	}
 	if active == 0 {
+		s.mu.Lock()
 		_, _ = s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
 		s.mu.Unlock()
 		return VerifySessionResult{}, newAuthError("ACCOUNT_DISABLED", "This account is disabled.", http.StatusForbidden)
 	}
-	s.mu.Unlock()
 
 	user, err := s.GetUserWithBilling(userID)
 	if err != nil {

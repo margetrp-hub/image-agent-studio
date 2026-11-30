@@ -4,7 +4,6 @@
   display: grid;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
 }
 
 .canvasQueueHead {
@@ -114,157 +113,157 @@
 }
 
 .canvasQueueDock {
-  max-height: min(250px, calc(100% - 110px)) !important;
-  padding: 8px !important;
-  gap: 6px !important;
+  max-height: min(250px, calc(100% - 110px));
+  padding: 8px;
+  gap: 6px;
   pointer-events: auto;
 }
 
 .canvasQueueHead strong {
-  font-size: 11.5px !important;
+  font-size: 11.5px;
 }
 
 .canvasQueueHead span {
-  font-size: 10.5px !important;
+  font-size: 10.5px;
 }
 
 .canvasQueueItem {
-  min-height: 34px !important;
-  padding: 6px !important;
-  grid-template-columns: auto auto minmax(0, 1fr) repeat(2, 23px) !important;
-  gap: 6px !important;
-  border-radius: 11px !important;
+  min-height: 34px;
+  padding: 6px;
+  grid-template-columns: auto auto minmax(0, 1fr) repeat(2, 23px);
+  gap: 6px;
+  border-radius: 11px;
 }
 
 .canvasQueueItem b,
 .canvasQueueItem p {
-  font-size: 10.5px !important;
+  font-size: 10.5px;
 }
 
 .canvasQueueItem span {
-  padding: 3px 6px !important;
-  font-size: 9.5px !important;
+  padding: 3px 6px;
+  font-size: 9.5px;
 }
 
 .canvasQueueItem button {
-  width: 23px !important;
-  min-width: 23px !important;
-  height: 23px !important;
-  min-height: 23px !important;
+  width: 23px;
+  min-width: 23px;
+  height: 23px;
+  min-height: 23px;
 }
 
 .studioLayout .creationDesk .canvasQueueDock {
-  width: min(330px, calc(100vw - var(--rail-width, 58px) - 36px)) !important;
-  padding: 10px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent) !important;
-  border-radius: 18px !important;
+  width: min(330px, calc(100vw - var(--rail-width, 58px) - 36px));
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent);
+  border-radius: 18px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-surface-strong) 94%, transparent), color-mix(in srgb, var(--studio-surface-soft) 88%, transparent)) !important;
+    linear-gradient(180deg, color-mix(in srgb, var(--studio-surface-strong) 94%, transparent), color-mix(in srgb, var(--studio-surface-soft) 88%, transparent));
   box-shadow:
     0 18px 44px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(1.08) !important;
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent);
+  backdrop-filter: blur(14px) saturate(1.08);
 }
 
 .studioLayout .creationDesk .canvasQueueHead {
-  height: 22px !important;
-  display: grid !important;
-  align-items: center !important;
-  gap: 8px !important;
+  height: 22px;
+  display: grid;
+  align-items: center;
+  gap: 8px;
 }
 
 .studioLayout .creationDesk .canvasQueueHead strong {
-  color: var(--studio-text-strong) !important;
-  font-size: 12px !important;
-  font-weight: 920 !important;
+  color: var(--studio-text-strong);
+  font-size: 12px;
+  font-weight: 920;
 }
 
 .studioLayout .creationDesk .canvasQueueHead span {
-  min-width: 0 !important;
-  color: var(--studio-muted) !important;
-  font-size: 11px !important;
-  font-weight: 820 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  text-align: right !important;
+  min-width: 0;
+  color: var(--studio-muted);
+  font-size: 11px;
+  font-weight: 820;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .studioLayout .creationDesk .canvasQueueList {
-  margin-top: 8px !important;
-  display: grid !important;
-  gap: 6px !important;
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
 }
 
 .studioLayout .creationDesk .canvasQueueItem {
-  min-height: 36px !important;
-  padding: 5px 7px !important;
-  display: grid !important;
-  align-items: center !important;
-  gap: 6px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 52%, transparent) !important;
-  border-radius: 13px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 82%, transparent) !important;
-  box-shadow: none !important;
+  min-height: 36px;
+  padding: 5px 7px;
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 52%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--studio-surface-strong) 82%, transparent);
+  box-shadow: none;
 }
 
 .studioLayout .creationDesk .canvasQueueItem.running {
-  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) !important;
+  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border));
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--studio-primary) 12%, transparent), transparent 36%),
-    color-mix(in srgb, var(--studio-surface-strong) 88%, transparent) !important;
+    color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
 }
 
 .studioLayout .creationDesk .canvasQueueItem b {
-  width: 24px !important;
-  height: 24px !important;
-  display: grid !important;
-  place-items: center !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-soft)) !important;
-  color: var(--studio-primary) !important;
-  font-size: 11px !important;
-  font-weight: 950 !important;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface-soft));
+  color: var(--studio-primary);
+  font-size: 11px;
+  font-weight: 950;
 }
 
 .studioLayout .creationDesk .canvasQueueItem span {
-  max-width: 58px !important;
-  color: var(--studio-text-strong) !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  max-width: 58px;
+  color: var(--studio-text-strong);
+  font-size: 11px;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .studioLayout .creationDesk .canvasQueueItem p {
-  min-width: 0 !important;
-  margin: 0 !important;
-  color: var(--studio-text) !important;
-  font-size: 11px !important;
-  font-weight: 760 !important;
-  line-height: 1.25 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  min-width: 0;
+  margin: 0;
+  color: var(--studio-text);
+  font-size: 11px;
+  font-weight: 760;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .studioLayout .creationDesk .canvasQueueItem button {
-  width: 24px !important;
-  min-width: 24px !important;
-  height: 24px !important;
-  padding: 0 !important;
-  display: grid !important;
-  place-items: center !important;
-  border-radius: 999px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent) !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent) !important;
-  color: var(--studio-muted) !important;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 58%, transparent);
+  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
+  color: var(--studio-muted);
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 160ms ease,
     color 160ms ease,
-    background-color 160ms ease !important;
+    background-color 160ms ease;
 }
 
 .studioLayout .creationDesk .canvasQueueItem button:hover {
@@ -275,14 +274,13 @@
 }
 
 .canvasQueueDock {
-  top: 18px !important;
-  left: 18px !important;
-  z-index: 28 !important;
-  width: min(320px, calc(100% - 36px)) !important;
-  border-radius: 18px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 94%, transparent) !important;
-  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12) !important;
-  backdrop-filter: blur(14px) !important;
+  top: 18px;
+  left: 18px;
+  z-index: 28;
+  width: min(320px, calc(100% - 36px));
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(14px);
 }
 
 .canvasQueueDock button:not(:disabled) {
@@ -311,65 +309,65 @@
 .studioLayout .creationDesk .canvasQueueItem.unknown,
 .studioLayout .creationDesk .canvasQueueItem.canceled,
 .studioLayout .creationDesk .canvasQueueItem.done {
-  grid-template-columns: 24px auto minmax(0, 1fr) repeat(2, 24px) !important;
+  grid-template-columns: 24px auto minmax(0, 1fr) repeat(2, 24px);
 }
 
 .studioLayout .creationDesk .canvasQueueItem button {
-  grid-column: auto !important;
+  grid-column: auto;
 }
 
 .composerLiveMeta {
-  min-width: 0 !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 5px 7px !important;
-  align-items: center !important;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  align-items: center;
 }
 
 .composerLiveMeta span {
-  max-width: 100% !important;
-  min-height: 20px !important;
-  padding: 2px 7px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 52%, transparent) !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-surface-strong) 82%, transparent) !important;
-  color: var(--studio-muted) !important;
-  font-size: 10.5px !important;
-  font-weight: 850 !important;
-  line-height: 1.2 !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  max-width: 100%;
+  min-height: 20px;
+  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 52%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--studio-surface-strong) 82%, transparent);
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  font-weight: 850;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .composerLiveErrorText {
-  margin: 2px 0 0 !important;
-  padding: 6px 8px !important;
-  overflow: hidden !important;
-  border: 1px solid color-mix(in srgb, #f59e0b 34%, var(--studio-border)) !important;
-  border-radius: 10px !important;
-  background: color-mix(in srgb, #fff7ed 78%, var(--studio-surface-strong)) !important;
-  color: color-mix(in srgb, #92400e 84%, var(--studio-text-strong)) !important;
-  font-size: 11px !important;
-  font-weight: 760 !important;
-  line-height: 1.35 !important;
-  overflow-wrap: anywhere !important;
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #f59e0b 34%, var(--studio-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, #fff7ed 78%, var(--studio-surface-strong));
+  color: color-mix(in srgb, #92400e 84%, var(--studio-text-strong));
+  font-size: 11px;
+  font-weight: 760;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.error,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.needsReview {
-  height: 104px !important;
-  min-height: 104px !important;
-  max-height: 104px !important;
-  align-items: stretch !important;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  align-items: stretch;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.error .composerLiveMain,
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.needsReview .composerLiveMain {
-  align-content: start !important;
-  gap: 5px !important;
+  align-content: start;
+  gap: 5px;
 }
 
 @media (max-width: 760px) {

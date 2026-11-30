@@ -543,7 +543,10 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 		}
 		nowISO := time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
 		id := "share-" + newUUIDStr()
-		img, _ := s.store.StoreSharedResultURL(auth.UserDir, id, strField(body, "image"))
+		img, imgErr := s.store.StoreSharedResultURL(auth.UserDir, id, strField(body, "image"))
+		if imgErr != nil {
+			return true, imgErr
+		}
 		if vis != "public" {
 			vis = "private"
 		}

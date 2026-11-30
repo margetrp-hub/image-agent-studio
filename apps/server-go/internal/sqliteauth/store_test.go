@@ -315,3 +315,52 @@ func TestFailureLimiterEvictsLeastRecentlyActiveKey(t *testing.T) {
 		t.Fatalf("expected attacker to remain locked at 3 failures instead of being evicted by LRU, got %+v", res)
 	}
 }
+
+func TestVerifySessionAndCreditReadsStayReadOnlyConcurrent(t *testing.T) {
+	store, err := Open(StoreOptions{
+		DatabasePath:          filepath.Join(t.TempDir(), "auth.sqlite"),
+		PasswordIterations:    100_000,
+		MinimumPasswordLength: 8,
+		BillingDefaults:       BillingSettings{CreditsEnabled: true},
+	})
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer store.Close()
+
+	created, err := store.CreateUser("reader@example.com", "reader", "strong-reader-pass-123", "user")
+	if err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	sess, err := store.Login("reader", "strong-reader-pass-123", "ip:reader")
+	if err != nil {
+		t.Fatalf("Login failed: %v", err)
+	}
+
+	const readers = 16
+	errs := make(chan error, readers)
+	for i := 0; i < readers; i++ {
+		go func() {
+			verified, vErr := store.VerifySession(sess.Token)
+			if vErr != nil {
+				errs <- vErr
+				return
+			}
+			if verified.User.ID != created.ID || verified.User.Credits == nil {
+				errs <- fmt.Errorf("unexpected verified session user %+v", verified.User)
+				return
+			}
+			txs, txErr := store.ListCreditTransactions(created.ID, 10)
+			if txErr != nil || len(txs) != 0 {
+				errs <- fmt.Errorf("unexpected ListCreditTransactions len=%d err=%v", len(txs), txErr)
+				return
+			}
+			errs <- nil
+		}()
+	}
+	for i := 0; i < readers; i++ {
+		if err := <-errs; err != nil {
+			t.Fatalf("concurrent read verification failed: %v", err)
+		}
+	}
+}

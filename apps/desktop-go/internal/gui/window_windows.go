@@ -85,7 +85,7 @@ func Run(cfg config.DesktopConfig, ensureLocal func() (string, string, error), s
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		Debug:     false,
 		AutoFocus: true,
-		DataPath:  config.WebViewUserDataDir(),
+		DataPath:  config.WebViewUserDataDirFor(cfg.DataDir),
 		WindowOptions: webview2.WindowOptions{
 			Title:  "Image Agent Studio",
 			Width:  uint(cfg.WindowWidth),

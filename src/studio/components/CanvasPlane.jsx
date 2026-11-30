@@ -7,58 +7,39 @@ import { CANVAS_PLANE_HEIGHT, CANVAS_PLANE_WIDTH } from '../util/canvasConstants
 import { canvasLinkPreviewGeometry } from '../util/canvasGeometry.js';
 
 export function CanvasPlane({
-  canvasView,
-  canvasNodes,
-  selectedCanvasNode,
-  setCanvasZoom,
-  resetCanvasView,
-  frameCanvasNodes,
-  renderedCanvasEdges,
-  canvasLinkPreview,
-  selectedCanvasNodeId,
-  canvasLinkDraft,
-  canvasPerformanceMode,
-  resolveCanvasEdgeLineageClass,
-  outputFormat,
-  currentDownloadMeta,
-  visibleCanvasNodeIds,
-  childNodeIds,
-  parentNodeIds,
-  linkedNodeIds,
-  canvasEditorNodeId,
-  canvasEditorPrompt,
-  canvasEditorMode,
-  status,
-  generationActionClass,
-  generationActionDisabled,
-  generationActionLabel,
-  startCanvasNodeDrag,
-  startCanvasNodeResize,
-  finishCanvasLink,
-  startCanvasLink,
-  handleCanvasNodeMediaClick,
-  openCanvasEditor,
-  closeCanvasEditor,
-  setCanvasEditorPrompt,
-  changeCanvasEditorMode,
-  previewCanvasNode,
-  handleShareResult,
-  setCanvasNodeAsReference,
-  copyCanvasNodePrompt,
-  deleteCanvasNode,
-  generateFromCanvasEditor,
-  rerollCanvasNode,
-  imageAspectOptions,
-  primaryVideoResult,
-  mode,
-  openBottomParamShelf,
-  workPreviewImage,
-  workPreviewFallback,
-  previewAlt,
-  hasPrimaryResult,
-  selectedCase,
+  viewportState,
+  graphState,
+  editorState,
+  generationState,
+  previewState,
+  nodeActions,
   t
 }) {
+  const {
+    canvasView, canvasPerformanceMode, visibleCanvasNodeIds, imageAspectOptions,
+    setCanvasZoom, resetCanvasView, frameCanvasNodes
+  } = viewportState;
+  const {
+    canvasNodes, selectedCanvasNode, selectedCanvasNodeId, renderedCanvasEdges,
+    canvasLinkPreview, canvasLinkDraft, resolveCanvasEdgeLineageClass,
+    childNodeIds, parentNodeIds, linkedNodeIds
+  } = graphState;
+  const {
+    canvasEditorNodeId, canvasEditorPrompt, canvasEditorMode, setCanvasEditorPrompt,
+    openCanvasEditor, closeCanvasEditor, changeCanvasEditorMode, generateFromCanvasEditor
+  } = editorState;
+  const {
+    mode, status, outputFormat, currentDownloadMeta,
+    generationActionClass, generationActionDisabled, generationActionLabel, openBottomParamShelf
+  } = generationState;
+  const {
+    primaryVideoResult, workPreviewImage, workPreviewFallback, previewAlt, hasPrimaryResult, selectedCase
+  } = previewState;
+  const {
+    startCanvasNodeDrag, startCanvasNodeResize, finishCanvasLink, startCanvasLink,
+    handleCanvasNodeMediaClick, previewCanvasNode, handleShareResult,
+    setCanvasNodeAsReference, copyCanvasNodePrompt, deleteCanvasNode, rerollCanvasNode
+  } = nodeActions;
   return (
     <>
       <CanvasViewToolbar

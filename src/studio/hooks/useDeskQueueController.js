@@ -1,3 +1,4 @@
+import { useMemo, useRef } from 'react';
 import { loadSession } from '../../aiGatewayClient.js';
 import { buildQueuedImageTaskFingerprint } from '../generation/executor.js';
 import { buildCanvasContinuationPlan } from '../generation/promptComposition.js';
@@ -458,5 +459,22 @@ export function createDeskQueueController({
 }
 
 export function useDeskGenerationEngineQueue(params) {
-  return createDeskQueueController(params);
+  const controllerRef = useRef(null);
+  controllerRef.current = createDeskQueueController(params);
+
+  return useMemo(() => ({
+    buildGenerationTask: (...args) => controllerRef.current.buildGenerationTask(...args),
+    markGenerationTask: (...args) => controllerRef.current.markGenerationTask(...args),
+    cancelGenerationTask: (...args) => controllerRef.current.cancelGenerationTask(...args),
+    retryGenerationTask: (...args) => controllerRef.current.retryGenerationTask(...args),
+    acknowledgeGenerationTask: (...args) => controllerRef.current.acknowledgeGenerationTask(...args),
+    validateGenerationTask: (...args) => controllerRef.current.validateGenerationTask(...args),
+    handleConcurrencyChange: (...args) => controllerRef.current.handleConcurrencyChange(...args),
+    clearCompletedQueueTasks: (...args) => controllerRef.current.clearCompletedQueueTasks(...args),
+    enqueueGenerationTask: (...args) => controllerRef.current.enqueueGenerationTask(...args),
+    enqueueGeneration: (...args) => controllerRef.current.enqueueGeneration(...args),
+    enqueueIndependentImageBatch: (...args) => controllerRef.current.enqueueIndependentImageBatch(...args),
+    runGenerationQueue: (...args) => controllerRef.current.runGenerationQueue(...args),
+    stopGeneration: (...args) => controllerRef.current.stopGeneration(...args)
+  }), []);
 }

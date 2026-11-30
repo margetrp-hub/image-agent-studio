@@ -68,111 +68,111 @@
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerSessionIdentity {
   grid-template-columns: 22px minmax(0, 1fr) !important;
-  gap: 7px !important;
+  gap: 7px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerSessionIcon {
-  width: 22px !important;
-  min-width: 22px !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  border-radius: 8px !important;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 8px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle {
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: baseline !important;
-  gap: 6px !important;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle strong,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle span,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle em {
-  overflow: hidden !important;
-  line-height: 1 !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  overflow: hidden;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle strong {
-  flex: 0 0 auto !important;
-  font-size: 12px !important;
+  flex: 0 0 auto;
+  font-size: 12px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPanelTitle span {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  font-size: 10.5px !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10.5px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerIconPill {
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  border-radius: 10px !important;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 10px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerPromptRow,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.noThread .composerPromptRow,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded.hasThread .composerPromptRow {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
-  grid-template-columns: minmax(0, 1fr) 84px !important;
-  gap: 8px !important;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 8px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput textarea {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .bottomComposerInput textarea {
-  padding: 10px 14px !important;
-  border-radius: 14px !important;
+  padding: 10px 14px;
+  border-radius: 14px;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerActionGroup {
-  width: 84px !important;
-  min-width: 84px !important;
-  max-width: 84px !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px !important;
-  grid-template-columns: 38px 38px !important;
-  grid-template-rows: 38px !important;
-  grid-auto-rows: 38px !important;
-  gap: 8px !important;
-  align-items: center !important;
-  overflow: hidden !important;
+  width: 84px;
+  min-width: 84px;
+  max-width: 84px;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  grid-template-columns: 38px 38px;
+  grid-template-rows: 38px;
+  grid-auto-rows: 38px;
+  gap: 8px;
+  align-items: center;
+  overflow: hidden;
 }
 
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerAssistantAction,
 .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.isFolded .composerGenerateAction {
-  width: 38px !important;
-  min-width: 38px !important;
-  max-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
-  border-radius: 13px !important;
+  width: 38px;
+  min-width: 38px;
+  max-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  border-radius: 13px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput textarea {
-  border-color: color-mix(in srgb, var(--studio-border) 64%, transparent) !important;
+  border-color: color-mix(in srgb, var(--studio-border) 64%, transparent);
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 86%, transparent), color-mix(in srgb, var(--studio-surface-soft) 78%, transparent)) !important;
+    linear-gradient(180deg, color-mix(in srgb, #fff 86%, transparent), color-mix(in srgb, var(--studio-surface-soft) 78%, transparent));
   box-shadow:
     0 10px 28px rgba(15, 23, 42, 0.055),
-    0 1px 0 color-mix(in srgb, #fff 80%, transparent) inset !important;
+    0 1px 0 color-mix(in srgb, #fff 80%, transparent) inset;
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
-    background-color 160ms ease !important;
+    background-color 160ms ease;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .bottomComposerInput textarea:focus {
@@ -185,17 +185,17 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerGenerateAction,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerAssistantAction {
-  border: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent) !important;
-  border-radius: 15px !important;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 62%, transparent);
+  border-radius: 15px;
   box-shadow:
     0 9px 22px rgba(15, 23, 42, 0.08),
-    0 1px 0 color-mix(in srgb, #fff 66%, transparent) inset !important;
+    0 1px 0 color-mix(in srgb, #fff 66%, transparent) inset;
   transition:
     transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 150ms ease,
     border-color 150ms ease,
     background-color 150ms ease,
-    color 150ms ease !important;
+    color 150ms ease;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerGenerateAction:not(:disabled) {
@@ -227,8 +227,8 @@
 
 .composerLiveStatus,
 .canvasProgressPanel {
-  position: relative !important;
-  overflow: hidden !important;
+  position: relative;
+  overflow: hidden;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerLiveStatus.error),
@@ -240,77 +240,77 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.error,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.needsReview {
-  height: 108px !important;
-  min-height: 108px !important;
-  max-height: 108px !important;
-  padding: 11px 12px !important;
+  height: 108px;
+  min-height: 108px;
+  max-height: 108px;
+  padding: 11px 12px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.error .composerLiveErrorText,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerLiveStatus.needsReview .composerLiveErrorText {
-  max-height: 46px !important;
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 2 !important;
+  max-height: 46px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .composerLiveStatus::before,
 .canvasProgressPanel::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: 0 !important;
-  pointer-events: none !important;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
     linear-gradient(110deg, transparent 0 36%, color-mix(in srgb, var(--studio-primary) 13%, transparent) 48%, transparent 62%),
-    radial-gradient(120px 58px at 12% 0%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 72%) !important;
-  opacity: 0 !important;
-  transform: translateX(-26%) !important;
+    radial-gradient(120px 58px at 12% 0%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 72%);
+  opacity: 0;
+  transform: translateX(-26%);
 }
 
 .composerLiveStatus.isRunning::before,
 .canvasProgressPanel:has(.generationProgress:not(.failed))::before {
-  opacity: 1 !important;
-  animation: imageforgeExposeSweep 2.4s ease-in-out infinite !important;
+  opacity: 1;
+  animation: imageforgeExposeSweep 2.4s ease-in-out infinite;
 }
 
 .generationProgress .progressTrack {
-  height: 6px !important;
-  overflow: hidden !important;
-  border-radius: 999px !important;
-  background: color-mix(in srgb, var(--studio-text-strong) 7%, var(--studio-surface-soft)) !important;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--studio-text-strong) 7%, var(--studio-surface-soft));
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .generationProgress .progressTrack i {
-  border-radius: inherit !important;
+  border-radius: inherit;
   background:
-    linear-gradient(90deg, var(--studio-primary), color-mix(in srgb, #ffd166 38%, var(--studio-primary))) !important;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--studio-primary) 34%, transparent) !important;
-  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    linear-gradient(90deg, var(--studio-primary), color-mix(in srgb, #ffd166 38%, var(--studio-primary)));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--studio-primary) 34%, transparent);
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .canvasQueueDock {
-  border-color: color-mix(in srgb, var(--studio-border) 66%, transparent) !important;
+  border-color: color-mix(in srgb, var(--studio-border) 66%, transparent);
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 90%, transparent), color-mix(in srgb, var(--studio-surface-strong) 90%, transparent)) !important;
+    linear-gradient(180deg, color-mix(in srgb, #fff 90%, transparent), color-mix(in srgb, var(--studio-surface-strong) 90%, transparent));
   box-shadow:
     0 18px 48px rgba(15, 23, 42, 0.12),
-    0 1px 0 color-mix(in srgb, #fff 76%, transparent) inset !important;
+    0 1px 0 color-mix(in srgb, #fff 76%, transparent) inset;
 }
 
 .canvasQueueItem.running b {
-  animation: imageforgePulse 1.3s ease-in-out infinite !important;
+  animation: imageforgePulse 1.3s ease-in-out infinite;
 }
 
 .graphNode.resultNode:not(.virtualized) {
-  animation: imageforgeDevelopFrame 520ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: imageforgeDevelopFrame 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .graphNode.resultNode .canvasNodeMedia img,
 .graphNode.resultNode .canvasNodeMedia video {
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 220ms ease !important;
+    filter 220ms ease;
 }
 
 .graphNode.resultNode:hover .canvasNodeMedia img,
@@ -360,13 +360,13 @@
   100% {
     box-shadow:
       0 0 0 0 color-mix(in srgb, var(--studio-primary) 20%, transparent),
-      0 1px 0 color-mix(in srgb, #fff 60%, transparent) inset !important;
+      0 1px 0 color-mix(in srgb, #fff 60%, transparent) inset;
   }
 
   50% {
     box-shadow:
       0 0 0 6px color-mix(in srgb, var(--studio-primary) 0%, transparent),
-      0 1px 0 color-mix(in srgb, #fff 60%, transparent) inset !important;
+      0 1px 0 color-mix(in srgb, #fff 60%, transparent) inset;
   }
 }
 
@@ -378,13 +378,13 @@
   .generationProgress .progressTrack i,
   .graphNode.resultNode .canvasNodeMedia img,
   .graphNode.resultNode .canvasNodeMedia video {
-    transition: none !important;
+    transition: none;
   }
 
   .composerLiveStatus.isRunning::before,
   .canvasProgressPanel:has(.generationProgress:not(.failed))::before,
   .canvasQueueItem.running b,
   .graphNode.resultNode:not(.virtualized) {
-    animation: none !important;
+    animation: none;
   }
 }

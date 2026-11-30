@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math/bits"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -243,24 +244,75 @@ func (g *GenerationManager) persistVideoResult(ctx context.Context, auth AuthCon
 	return []string{stored}, []string{taskID}, nil, nil
 }
 
+func readEBMLVINT(buf []byte, pos int, keepMarker bool) (uint64, int, bool) {
+	if pos >= len(buf) || buf[pos] == 0 {
+		return 0, 0, false
+	}
+	width := bits.LeadingZeros8(buf[pos]) + 1
+	if width <= 0 || width > 8 || pos+width > len(buf) {
+		return 0, 0, false
+	}
+	first := buf[pos]
+	if !keepMarker {
+		first &= byte(0xFF >> width)
+	}
+	val := uint64(first)
+	for i := 1; i < width; i++ {
+		val = (val << 8) | uint64(buf[pos+i])
+	}
+	return val, width, true
+}
+
+func parseEBMLDocType(buf []byte) (string, bool) {
+	if len(buf) < 6 || !bytes.Equal(buf[:4], []byte{0x1A, 0x45, 0xDF, 0xA3}) {
+		return "", false
+	}
+	hdrSize, hdrLenBytes, ok := readEBMLVINT(buf, 4, false)
+	if !ok {
+		return "", false
+	}
+	pos := 4 + hdrLenBytes
+	headerEnd := len(buf)
+	if hdrSize > 0 && hdrSize < uint64(len(buf)-pos) {
+		headerEnd = pos + int(hdrSize)
+	}
+	if headerEnd > len(buf) {
+		headerEnd = len(buf)
+	}
+	for pos < headerEnd {
+		elemID, idBytes, ok := readEBMLVINT(buf, pos, true)
+		if !ok || idBytes > 4 {
+			break
+		}
+		sizePos := pos + idBytes
+		elemSize, sizeBytes, ok := readEBMLVINT(buf, sizePos, false)
+		if !ok {
+			break
+		}
+		dataStart := sizePos + sizeBytes
+		if dataStart > headerEnd || elemSize > uint64(headerEnd-dataStart) {
+			break
+		}
+		if elemID == 0x4282 {
+			docType := strings.ToLower(strings.TrimRight(string(buf[dataStart:dataStart+int(elemSize)]), "\x00"))
+			return docType, docType != ""
+		}
+		pos = dataStart + int(elemSize)
+	}
+	return "", false
+}
+
 func detectSupportedVideoMIME(buf []byte) (string, bool) {
 	if len(buf) >= 12 && string(buf[4:8]) == "ftyp" {
+		majorBrand := strings.ToLower(string(buf[8:12]))
+		switch majorBrand {
+		case "heic", "heix", "hevc", "hevx", "mif1", "msf1", "avif", "avis", "tiff", "jp2 ":
+			return "", false
+		}
 		return "video/mp4", true
 	}
-	if len(buf) >= 4 && bytes.Equal(buf[:4], []byte{0x1A, 0x45, 0xDF, 0xA3}) {
-		limit := min(len(buf), 128)
-		for i := 4; i+2 < limit; i++ {
-			if buf[i] == 0x42 && buf[i+1] == 0x82 {
-				vLen := int(buf[i+2] & 0x7F)
-				if vLen > 0 && i+3+vLen <= len(buf) {
-					docType := strings.ToLower(strings.TrimRight(string(buf[i+3:i+3+vLen]), "\x00"))
-					if docType == "webm" {
-						return "video/webm", true
-					}
-					return "", false
-				}
-			}
-		}
+	if docType, ok := parseEBMLDocType(buf); ok && docType == "webm" {
+		return "video/webm", true
 	}
 	return "", false
 }

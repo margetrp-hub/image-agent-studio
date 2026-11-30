@@ -6,17 +6,33 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/config"
 )
 
+func isLoopbackHostname(host string) bool {
+	h := strings.ToLower(strings.Trim(strings.TrimSpace(host), "[]"))
+	if h == "localhost" || strings.HasSuffix(h, ".localhost") {
+		return true
+	}
+	if ip := net.ParseIP(h); ip != nil {
+		return ip.IsLoopback()
+	}
+	return false
+}
+
 func validateRemoteURL(raw string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return "", fmt.Errorf("请输入有效的 http(s) 服务器地址（不允许携带用户名或密码）")
+	}
+	if u.Scheme == "http" && !isLoopbackHostname(u.Hostname()) && strings.ToLower(strings.TrimSpace(os.Getenv("STUDIO_ALLOW_INSECURE_REMOTE_HTTP"))) != "true" {
+		return "", fmt.Errorf("非本机回环的远程工作台地址请使用 https://（调试明文 HTTP 需显式设置 STUDIO_ALLOW_INSECURE_REMOTE_HTTP=true）")
 	}
 	return u.String(), nil
 }

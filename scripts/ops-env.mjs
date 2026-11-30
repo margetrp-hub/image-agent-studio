@@ -19,6 +19,12 @@ export function parseEnvFile(body) {
   return result;
 }
 
+export function parseOpsCliArgs(argv = process.argv.slice(2)) {
+  const quickstartOnly = argv.includes('--quickstart');
+  const positionalArgs = argv.filter((arg) => arg !== '--quickstart');
+  return { quickstartOnly, positionalArgs };
+}
+
 export function loadOpsEnv(cwd = process.cwd(), options = {}) {
   const { quickstartOnly = false } = options || {};
   const quickstartRel = path.join('deploy', 'quickstart', '.env.quickstart');

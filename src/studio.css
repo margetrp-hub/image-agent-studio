@@ -1,9 +1,14 @@
+@layer tokens, base, components, utilities;
+
+@layer tokens {
 :root {
   line-height: 1.5;
   color: #17211b;
   background: #f3f0e8;
 }
+}
 
+@layer base {
 * {
   box-sizing: border-box;
 }
@@ -1916,4 +1921,5 @@ select:disabled {
   .templateRail {
     max-height: 520px;
   }
+}
 }

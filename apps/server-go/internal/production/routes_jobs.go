@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -116,8 +117,12 @@ func (s *Server) handleGenerationJobsRoute(w http.ResponseWriter, r *http.Reques
 				"refundReference": "generation-refund:" + jid, "balanceAfter": resv.Balance,
 			}
 			if wErr := s.store.WriteJobs(auth.UserDir, nextJobs); wErr != nil {
-				_, _ = s.authStore.RefundCredits(auth.User.ID, cost, "generation-refund:"+jid, "generation:"+jid, nil)
-				_ = s.store.WriteJobs(auth.UserDir, jobs)
+				_, refErr := s.authStore.RefundCredits(auth.User.ID, cost, "generation-refund:"+jid, "generation:"+jid, nil)
+				if refErr == nil {
+					_ = s.store.WriteJobs(auth.UserDir, jobs)
+				} else {
+					slog.Error("compensating refund failed after WriteJobs failure; retaining reserving job record for recovery reconciliation", "jobId", jid, "userId", auth.User.ID, "writeErr", wErr, "refundErr", refErr)
+				}
 				return true, wErr
 			}
 		}

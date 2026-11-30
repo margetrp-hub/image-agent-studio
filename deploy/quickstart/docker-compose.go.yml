@@ -1,5 +1,7 @@
 # 单容器开箱极简版（内置 Go 服务端 + 内嵌 SQLite WAL + 已构建前端，无 Nginx / Node / 复杂配置）
-# 用法：docker compose -f deploy/quickstart/docker-compose.go.yml up -d
+# 用法：docker compose -f deploy/quickstart/docker-compose.go.yml up --build -d
+# 注意：Compose env_file 仅注入容器内部，若在 .env.quickstart 修改了宿主机端口/绑定地址（STUDIO_PORT / STUDIO_BIND_HOST），
+#       请显式加 --env-file：docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d
 # 访问：http://localhost:8080/studio/
 
 services:
@@ -8,10 +10,7 @@ services:
       context: ../..
       target: studio-go-allinone
       args:
-        STUDIO_BASE_PATH: /studio/
         VITE_STUDIO_STANDALONE: ${VITE_STUDIO_STANDALONE:-false}
-        VITE_STUDIO_GATEWAY_PROXY: ${VITE_STUDIO_GATEWAY_PROXY:-true}
-        VITE_BUILD_ADMIN_HTML: ${VITE_BUILD_ADMIN_HTML:-true}
     image: image-agent-studio-allinone:local
     env_file:
       - path: .env.quickstart

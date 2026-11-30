@@ -2,12 +2,13 @@
 
 These profiles describe how common gateway families should be attached without changing the workstation core.
 
-## Sub2API
+## Sub2API (`sub2api-compatible` / `gateway-account`)
 
-- Preferred provider id: `gateway-account` when using the account/key service.
+- Preferred provider id: `sub2api-compatible` (single API key against a Sub2API `/v1` deployment) or `gateway-account` (logged-in account/key service).
 - Manual fallback: `openai-compatible` when a single key and public `/v1` endpoint are provided.
-- Compatibility surface: existing deployment paths, storage keys, and systemd names may keep `image-sub2api-studio` until data is intentionally migrated.
-- Do not add new Sub2API branches to `studio.jsx`; add account behavior in the gateway client or service layer.
+- Required routes: `/v1/models`, `/v1/images/generations`, `/v1/images/edits`, plus `/v1/chat/completions` when prompt optimization is used.
+- Behavior note: keeps manual API keys in `sessionStorage` or server-side encrypted envelopes while delegating billing and quotas to Sub2API.
+- Compatibility surface: existing deployment paths, storage keys, and systemd names may keep `image-sub2api-studio` until data is intentionally migrated; do not add new Sub2API branches to `studio.jsx`.
 
 ## NewAPI
 
@@ -39,12 +40,6 @@ These profiles describe how common gateway families should be attached without c
 - Do not assume `/v1/responses` can generate images; keep it as explicit compatibility mode.
 - Common breakage: account group does not enable image generation, upstream origin restrictions, or streaming-only responses without image payloads.
 - If the gateway requires account binding, websocket binding, or nonstandard headers, isolate that in adapter/client code.
-
-## Sub2API Compatible Key Profile
-
-- Preferred provider id: `sub2api-compatible` (single API key against a Sub2API `/v1` deployment) or `gateway-account` (logged-in account service).
-- Required routes: `/v1/models`, `/v1/images/generations`, `/v1/images/edits`, plus `/v1/chat/completions` when prompt optimization is used.
-- Behavior note: keeps manual API keys in session storage or server-side encrypted envelopes while delegating billing and quotas to Sub2API.
 
 ## Nano Banana / Multimodal Chat Image Gateways
 

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { loadOpsEnv } from './ops-env.mjs';
+import { loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
 
 const trackedKeys = ['STUDIO_ENV_FILE', 'STUDIO_PORT', 'STUDIO_GATEWAY_TYPE', 'STUDIO_AUTH_MODE', 'AI_GATEWAY_BASE_URL'];
 
@@ -68,5 +68,20 @@ test('loadOpsEnv prioritizes explicit STUDIO_ENV_FILE even when quickstartOnly i
     const loaded = loadOpsEnv(dir, { quickstartOnly: true });
     assert.equal(loaded.STUDIO_PORT, '7777');
     assert.equal(loaded.STUDIO_AUTH_MODE, 'gateway');
+  });
+});
+
+test('parseOpsCliArgs separates --quickstart flag from positional backup path', () => {
+  assert.deepEqual(parseOpsCliArgs(['--quickstart', 'backups/snap.json']), {
+    quickstartOnly: true,
+    positionalArgs: ['backups/snap.json']
+  });
+  assert.deepEqual(parseOpsCliArgs(['backups/snap.json', '--quickstart']), {
+    quickstartOnly: true,
+    positionalArgs: ['backups/snap.json']
+  });
+  assert.deepEqual(parseOpsCliArgs(['backups/snap.json']), {
+    quickstartOnly: false,
+    positionalArgs: ['backups/snap.json']
   });
 });

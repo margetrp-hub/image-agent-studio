@@ -151,7 +151,8 @@ func (g *GenerationManager) Close() {
 				if strField(j, "id") == item.jobID && isActiveJobStatus(strField(j, "status")) {
 					if billing, ok := j["billing"].(map[string]any); ok && billing != nil && g.authStore != nil && item.auth.User != nil {
 						amt := int64(intField(billing, "amount", 0))
-						if amt > 0 && strField(billing, "status") == "reserved" {
+						bStatus := strField(billing, "status")
+						if amt > 0 && (bStatus == "reserved" || bStatus == "reserving") {
 							if sum, rErr := g.authStore.RefundCredits(item.auth.User.ID, amt, "generation-refund:"+item.jobID, "generation:"+item.jobID, map[string]any{"jobId": item.jobID, "reason": "shutdown_before_dispatch"}); rErr == nil {
 								billing["status"] = "refunded"
 								billing["balanceAfter"] = sum.Balance

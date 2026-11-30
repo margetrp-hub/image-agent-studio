@@ -3,7 +3,7 @@ FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-base
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 
 COPY index.html studio.html login.html admin.html vite.config.js ./
 COPY packages ./packages

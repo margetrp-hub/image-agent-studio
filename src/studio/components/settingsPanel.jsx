@@ -107,38 +107,30 @@ function profileEndpoint(profile, t) {
 }
 
 export function SettingsPanel({
-  open,
-  onClose,
-  apiKey,
-  keys,
-  onSelectKey,
-  providerSettings,
-  onProviderChange,
-  platformCatalog,
-  onSelectPlatformProvider,
-  providerProfiles = [],
-  activeProviderProfileId,
-  assistantProviderProfileId = '',
-  assistantModel = '',
-  onAssistantConfigChange,
-  onSelectProvider,
-  onSaveProvider,
-  onDeleteProvider,
-  providerConnections = [],
-  providerConnectionsEnabled = false,
-  onBindProvider,
-  onDeleteProviderConnection,
-  onTestProviderConnection,
-  modelOptions = { image: [], responses: [], video: [] },
-  modelsStatus = 'idle',
-  modelSyncError = null,
-  onSyncModels,
-  onTestActiveConnection,
-  onOpenOnboarding,
-  isAuthenticated,
-  onLogin,
+  dialogState,
+  gatewayAuthState,
+  profileLibraryState,
+  assistantState,
+  connectionSyncState,
   t
 }) {
+  const { open, onClose, onOpenOnboarding } = dialogState;
+  const {
+    isAuthenticated, onLogin, apiKey, keys, onSelectKey, providerSettings, onProviderChange,
+    platformCatalog, onSelectPlatformProvider, providerConnections = [],
+    providerConnectionsEnabled = false, onBindProvider, onDeleteProviderConnection,
+    onTestProviderConnection
+  } = gatewayAuthState;
+  const {
+    providerProfiles = [], activeProviderProfileId, onSelectProvider, onSaveProvider, onDeleteProvider
+  } = profileLibraryState;
+  const {
+    assistantProviderProfileId = '', assistantModel = '', onAssistantConfigChange
+  } = assistantState;
+  const {
+    modelOptions = { image: [], responses: [], video: [] },
+    modelsStatus = 'idle', modelSyncError = null, onSyncModels, onTestActiveConnection
+  } = connectionSyncState;
   const [selectedProfileId, setSelectedProfileId] = useState('');
   const [draft, setDraft] = useState(providerSettings);
   const [draftName, setDraftName] = useState('');

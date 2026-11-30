@@ -37,17 +37,7 @@ const lazyCssImports = [
   './styles/studio.workflow-board.css',
   './styles/studio.first-run.css'
 ];
-const expandedSubCssImports = [
-  './styles/studio.canvas-workspace-core.css',
-  './styles/studio.canvas-workspace-creator.css',
-  './styles/studio.canvas-workspace-shell.css',
-  './styles/studio.composer-state-core.css',
-  './styles/studio.composer-state-responsive.css',
-  './styles/studio.composer-final-tooling-locks.css',
-  './styles/studio.aceternity-polish.css',
-  './styles/studio.queue-interaction.css'
-];
-const cssFiles = [...expectedCssImports, ...expandedSubCssImports, ...lazyCssImports, './styles/studio.canvas-view-toolbar.css', './styles/studio.canvas-composer-mobile.css'].map((importPath) => (
+const cssFiles = [...expectedCssImports, ...lazyCssImports, './styles/studio.canvas-view-toolbar.css', './styles/studio.canvas-composer-mobile.css'].map((importPath) => (
   importPath === './studio.css'
     ? 'src/studio.css'
     : `src/${importPath.slice(2)}`
@@ -62,51 +52,51 @@ const cssBudgets = {
     important: 0
   },
   'src/studio.css': {
-    lines: 1930,
+    lines: 1935,
     important: 0
   },
   'src/styles/studio.polish-legacy.css': {
-    lines: 2325,
-    important: 425
+    lines: 1955,
+    important: 54
   },
   'src/styles/studio.canvas-workspace.css': {
-    lines: 8,
-    important: 0
+    lines: 2115,
+    important: 6
   },
   'src/styles/studio.composer-workspace.css': {
-    lines: 3625,
-    important: 760
+    lines: 3400,
+    important: 130
   },
   'src/styles/studio.composer-shell.css': {
-    lines: 1525,
-    important: 740
+    lines: 1325,
+    important: 317
   },
   'src/styles/studio.queue-progress.css': {
-    lines: 425,
-    important: 165
+    lines: 422,
+    important: 29
   },
   'src/styles/studio.composer-layout.css': {
-    lines: 245,
-    important: 115
+    lines: 230,
+    important: 57
   },
   'src/styles/studio.reference-panel.css': {
-    lines: 1450,
-    important: 690
+    lines: 1345,
+    important: 209
   },
   'src/styles/studio.composer-conversation.css': {
-    lines: 1975,
-    important: 910
+    lines: 1965,
+    important: 371
   },
   'src/styles/studio.provider-settings.css': {
     lines: 430,
     important: 69
   },
   'src/styles/studio.interactions.css': {
-    lines: 295,
-    important: 58
+    lines: 300,
+    important: 51
   },
   'src/styles/studio.gallery-cards.css': {
-    lines: 348,
+    lines: 350,
     important: 95
   },
   'src/styles/studio.gallery-filters.css': {
@@ -127,7 +117,7 @@ const cssBudgets = {
   },
   'src/styles/studio.final-state.css': {
     lines: 472,
-    important: 156
+    important: 62
   },
   'src/styles/studio.regenerate-dialog.css': {
     lines: 175,
@@ -138,48 +128,49 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.composer-final.css': {
-    lines: 3245,
-    important: 1356
+    lines: 3225,
+    important: 712
   },
   'src/styles/studio.imageforge-polish.css': {
-    lines: 391,
-    important: 142
+    lines: 396,
+    important: 45
   },
   'src/styles/studio.composer-codex.css': {
-    lines: 1910,
-    important: 980
+    lines: 1905,
+    important: 734
   },
   'src/styles/studio.workstation-shell.css': {
-    lines: 968,
-    important: 527
+    lines: 950,
+    important: 257
   },
   'src/styles/studio.composer-state-polish.css': {
-    lines: 8,
-    important: 0
+    lines: 740,
+    important: 252
   },
   'src/styles/studio.apple-refinement.css': {
-    lines: 775,
-    important: 425
+    lines: 748,
+    important: 268
   },
   'src/styles/studio.workflow-board.css': {
-    lines: 528,
+    lines: 530,
     important: 7
   },
   'src/styles/studio.typography.css': {
-    lines: 40,
+    lines: 42,
     important: 0
   },
-  'src/styles/studio.canvas-workspace-core.css': { lines: 1140, important: 0 },
-  'src/styles/studio.canvas-workspace-creator.css': { lines: 418, important: 4 },
-  'src/styles/studio.canvas-workspace-shell.css': { lines: 590, important: 24 },
-  'src/styles/studio.composer-state-core.css': { lines: 324, important: 201 },
-  'src/styles/studio.composer-state-responsive.css': { lines: 120, important: 52 },
-  'src/styles/studio.composer-final-tooling-locks.css': { lines: 85, important: 55 },
-  'src/styles/studio.aceternity-polish.css': { lines: 155, important: 15 },
-  'src/styles/studio.queue-interaction.css': { lines: 70, important: 20 },
-  'src/styles/studio.single-flow.css': { lines: 1025, important: 18 },
-  'src/styles/studio.first-run.css': { lines: 485, important: 56 },
-  'src/styles/studio.provider-library.css': { lines: 575, important: 83 }
+  'src/styles/studio.single-flow.css': {
+    lines: 1030,
+    important: 4
+  },
+  'src/styles/studio.first-run.css': {
+    lines: 486,
+    important: 56
+  },
+  'src/styles/studio.provider-library.css': {
+    lines: 575,
+    important: 83
+  }
 };
 const selectorOwnership = [
   {
@@ -219,6 +210,10 @@ const workflowStoryboardBody = readText('src/studio/components/workflowStoryboar
 const cssImports = Array.from(entryBody.matchAll(/import\s+['"](.+?\.css)['"];?/g)).map((match) => match[1]);
 const baseImportIndex = cssImports.indexOf('./studio.css');
 const failures = [];
+
+if (!readText('src/studio.css').includes('@layer tokens, base')) {
+  failures.push('src/studio.css must declare @layer tokens, base.');
+}
 
 if (baseImportIndex === -1) {
   failures.push('src/studio.jsx must import ./studio.css.');

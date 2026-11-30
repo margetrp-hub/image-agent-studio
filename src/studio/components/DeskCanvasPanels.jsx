@@ -17,7 +17,15 @@ export function DeskCanvasStage({ workflowCanvasActive, canvasPlaneProps, storyb
   if (workflowCanvasActive) {
     return (
       <StudioErrorBoundary scope="panel" t={t}>
-        <CanvasPlane {...canvasPlaneProps} t={t} />
+        <CanvasPlane
+          viewportState={canvasPlaneProps.viewportState}
+          graphState={canvasPlaneProps.graphState}
+          editorState={canvasPlaneProps.editorState}
+          generationState={canvasPlaneProps.generationState}
+          previewState={canvasPlaneProps.previewState}
+          nodeActions={canvasPlaneProps.nodeActions}
+          t={t}
+        />
       </StudioErrorBoundary>
     );
   }

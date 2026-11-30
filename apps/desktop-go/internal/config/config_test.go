@@ -108,4 +108,15 @@ func TestIsPortableModeAndPaths(t *testing.T) {
 	if got := defaultDataDir(); got != filepath.Join(dataExeDir, "data") {
 		t.Fatalf("unexpected portable defaultDataDir: %q", got)
 	}
+
+	// Custom --data-dir paths must resolve to distinct isolated WebView2 user-data directories.
+	wvDefault := WebViewUserDataDirFor(defaultDataDir())
+	wvA := WebViewUserDataDirFor(filepath.Join(t.TempDir(), "profile-a"))
+	wvB := WebViewUserDataDirFor(filepath.Join(t.TempDir(), "profile-b"))
+	if wvDefault != WebViewUserDataDir() {
+		t.Fatalf("expected defaultDataDir to match default WebViewUserDataDir: %q vs %q", wvDefault, WebViewUserDataDir())
+	}
+	if wvA == wvDefault || wvB == wvDefault || wvA == wvB {
+		t.Fatalf("expected isolated WebViewUserDataDir per custom dataDir, got default=%q a=%q b=%q", wvDefault, wvA, wvB)
+	}
 }

@@ -2,8 +2,10 @@
 
 Image Agent Studio is a provider-neutral creation workstation. The Go production server (`apps/server-go`, with Node compatibility runtime where configured) resolves upstream invocation protocols server-side under `netguard` SSRF protection. `src/studio/providers/registry.js` defines all **9 UI provider IDs** (`official-openai`, `openai-compatible`, `xai-compatible`, `gemini-compatible`, `newapi-compatible`, `sub2api-compatible`, `nano-banana-compatible`, `video-compatible`, and `gateway-account`), while server adapters enforce authoritative transport routing.
 
-> **Quick Reference — 7 Onboarding Presets vs 9 Registered Provider IDs**:
-> The onboarding wizard displays **7 one-click preset buttons** (`src/studio/providers/presets.js`: Official OpenAI -> `official-openai`, Google Gemini -> `gemini-compatible`, xAI Grok -> `xai-compatible`, OpenRouter -> `openai-compatible` with OpenRouter base URL, NewAPI / Aggregator -> `newapi-compatible`, Sub2API -> `sub2api-compatible`, and Custom OpenAI -> `openai-compatible`). Meanwhile `src/studio/providers/registry.js` registers **9 provider IDs** in total, additionally supporting dedicated `nano-banana-compatible` (multimodal chat-image models), `video-compatible` (task-style video polling), and `gateway-account` (logged-in gateway account mode).
+> **Quick Reference — 7 Onboarding Presets vs 9 Registered Provider IDs vs 6 Server Types**:
+> - **7 Onboarding Presets** (`src/studio/providers/presets.js`): Official OpenAI (`official-openai`), Google Gemini (`gemini-compatible`), xAI Grok (`xai-compatible`), OpenRouter (`openai-compatible`), NewAPI / Aggregator (`newapi-compatible`), Sub2API (`sub2api-compatible`), and Custom OpenAI (`openai-compatible`).
+> - **9 UI Registered IDs** (`src/studio/providers/registry.js`): additionally registers `nano-banana-compatible` (multimodal chat-image models), `video-compatible` (task-style video polling), and `gateway-account` (logged-in gateway account mode).
+> - **6 Server Protocol Types**: Go `NormalizeProviderType` (`apps/server-go/internal/production/config.go`) and Node `PROVIDER_TYPES` (`scripts/studio-service/providerProfiles.js`) normalize `official-openai`, `nano-banana-compatible`, and `gateway-account` to `openai-compatible` on the backend alongside model-based route dispatch.
 
 Adapter-level notes live under [`docs/adapters/`](./adapters/README.md):
 
@@ -12,6 +14,7 @@ Adapter-level notes live under [`docs/adapters/`](./adapters/README.md):
 - [xAI / Grok-compatible adapter](./adapters/xai-compatible.md)
 - [NewAPI-compatible adapter](./adapters/newapi.md)
 - [Sub2API-compatible adapter](./adapters/sub2api.md)
+- [Compatibility Profiles — Nano Banana & Task-Style Video](./adapters/compatibility-profiles.md#nano-banana--multimodal-chat-image-gateways)
 
 ## Current Runtime Contract
 

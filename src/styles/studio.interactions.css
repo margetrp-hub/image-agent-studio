@@ -10,7 +10,7 @@ main [role="button"],
 .sideUploadDrop,
 .referencePreviewButton,
 .resultPreviewButton {
-  cursor: pointer !important;
+  cursor: pointer;
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 160ms ease,
@@ -18,7 +18,7 @@ main [role="button"],
     background-color 160ms ease,
     color 160ms ease,
     opacity 160ms ease,
-    filter 160ms ease !important;
+    filter 160ms ease;
 }
 
 main button:disabled,
@@ -205,10 +205,10 @@ main [role="button"]:active,
 .videoQualitySegment button.active,
 .paramRail button.active,
 .paramDrawer button.active {
-  border-color: color-mix(in srgb, var(--studio-primary) 28%, transparent) !important;
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-strong)) !important;
-  color: var(--studio-primary) !important;
-  box-shadow: none !important;
+  border-color: color-mix(in srgb, var(--studio-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-strong));
+  color: var(--studio-primary);
+  box-shadow: none;
 }
 
 .sideProjectOpen:not(:disabled),
@@ -273,7 +273,7 @@ main [role="button"]:active,
 .paramGenerateAction,
 .paramDrawerGenerate,
 .maskGenerateButton {
-  position: relative !important;
+  position: relative;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,7 +288,7 @@ main [role="button"]:active,
   .sideUploadDrop,
   .referencePreviewButton,
   .resultPreviewButton {
-    transition-duration: 0.01ms !important;
-    transform: none !important;
+    transition-duration: 0.01ms;
+    transform: none;
   }
 }

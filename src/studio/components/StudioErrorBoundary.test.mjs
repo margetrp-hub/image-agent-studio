@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const server = await createServer({
@@ -14,27 +16,45 @@ test.after(async () => {
   await server.close();
 });
 
-function collectText(node) {
-  if (node == null || typeof node === 'boolean') return '';
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(collectText).join(' ');
-  if (node.props) return collectText(node.props.children);
-  return '';
-}
+test('StudioErrorBoundary renders healthy children tree unchanged', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(
+      StudioErrorBoundary,
+      { scope: 'panel' },
+      React.createElement('span', { 'data-testid': 'healthy-child' }, 'ok-child')
+    )
+  );
+  assert.equal(html, '<span data-testid="healthy-child">ok-child</span>');
+});
 
-test('StudioErrorBoundary captures errors and redacts leaked secrets across all scopes', () => {
+test('StudioErrorBoundary captures errors and redacts leaked secrets across all scopes in real React markup', () => {
   const err = new Error('Crash with Bearer tok123456 and sk-secret98765432 and ?key=hidden_q');
   const nextState = StudioErrorBoundary.getDerivedStateFromError(err);
   assert.equal(nextState.error, err);
 
+  class TriggeredErrorBoundary extends StudioErrorBoundary {
+    constructor(props) {
+      super(props);
+      this.state = StudioErrorBoundary.getDerivedStateFromError(props.simulatedError);
+    }
+  }
+
   for (const scope of ['root', 'panel', 'modal']) {
-    const boundary = new StudioErrorBoundary({ scope, children: null });
-    boundary.state = nextState;
-    const text = collectText(boundary.render());
-    assert(!text.includes('tok123456'), `${scope}: bearer token leaked`);
-    assert(!text.includes('sk-secret98765432'), `${scope}: sk token leaked`);
-    assert(!text.includes('hidden_q'), `${scope}: query key leaked`);
-    assert(text.includes('[REDACTED]'), `${scope}: redaction placeholder missing`);
+    const html = renderToStaticMarkup(
+      React.createElement(TriggeredErrorBoundary, {
+        scope,
+        simulatedError: err,
+        onClearCache: scope === 'root' ? () => {} : undefined
+      })
+    );
+    assert(html.includes('role="alert"'), `${scope}: missing alert role in rendered HTML`);
+    assert(!html.includes('tok123456'), `${scope}: bearer token leaked`);
+    assert(!html.includes('sk-secret98765432'), `${scope}: sk token leaked`);
+    assert(!html.includes('hidden_q'), `${scope}: query key leaked`);
+    assert(html.includes('[REDACTED]'), `${scope}: redaction placeholder missing`);
+    if (scope === 'root') {
+      assert(html.includes('保留密钥并重置会话缓存') || html.includes('Reset session cache'), 'root: missing reset cache action');
+    }
   }
 });
 

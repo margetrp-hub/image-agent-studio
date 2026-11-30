@@ -1,9 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fetchStudioEndpoint, loadOpsEnv } from './ops-env.mjs';
+import { fetchStudioEndpoint, loadOpsEnv, parseOpsCliArgs } from './ops-env.mjs';
 
-loadOpsEnv();
-const backupPath = process.argv[2] ? path.resolve(process.argv[2]) : '';
+const { quickstartOnly, positionalArgs } = parseOpsCliArgs();
+loadOpsEnv(process.cwd(), { quickstartOnly });
+const backupPath = positionalArgs[0] ? path.resolve(positionalArgs[0]) : '';
 const token = process.env.STUDIO_BACKUP_TOKEN || process.env.STUDIO_API_TOKEN || process.env.STUDIO_AUTH_TOKEN || '';
 
 if (!backupPath) {

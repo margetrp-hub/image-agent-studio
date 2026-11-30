@@ -69,12 +69,14 @@ func (s *Server) authenticate(r *http.Request) (AuthContext, error) {
 		return AuthContext{User: &u, Session: &sess, UserKey: uk, UserDir: udir}, nil
 	}
 	if s.cfg.AuthMode == "local" {
+		workspaceIdent := "local:default-workspace"
 		if expected := s.cfg.LocalWorkspaceToken; expected != "" {
 			if subtle.ConstantTimeCompare([]byte(token), []byte(expected)) != 1 {
 				return AuthContext{}, errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
 			}
+			workspaceIdent = "local:" + expected
 		}
-		key := sha256Hex("local:" + token)
+		key := sha256Hex(workspaceIdent)
 		return AuthContext{
 			GwUser:  map[string]any{"id": "local-workspace", "username": "Local Workspace"},
 			UserKey: key,

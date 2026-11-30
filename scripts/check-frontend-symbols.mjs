@@ -35,7 +35,160 @@ function collectPatternBindings(node, set) {
   else if (node.type === 'ObjectPattern') node.properties.forEach((p) => collectPatternBindings(p.type === 'RestElement' ? p.argument : p.value, set));
 }
 
-function checkFile(relPath) {
+function extractDirectObjectParamProps(fnNode) {
+  if (!fnNode || !Array.isArray(fnNode.params) || !fnNode.params.length) return null;
+  let first = fnNode.params[0];
+  if (first.type === 'AssignmentPattern') first = first.left;
+  if (!first || first.type !== 'ObjectPattern') return null;
+  const keys = new Set();
+  for (const prop of first.properties) {
+    if (prop.type === 'RestElement') return null;
+    if (prop.computed) return null;
+    if (prop.key?.type === 'Identifier') keys.add(prop.key.name);
+    else if (prop.key?.type === 'StringLiteral') keys.add(prop.key.value);
+    else return null;
+  }
+  return keys;
+}
+
+function unwrapComponentFunction(node) {
+  if (!node) return null;
+  if (node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression') {
+    return node;
+  }
+  if (node.type === 'CallExpression' && node.arguments?.length) {
+    const calleeName = node.callee.type === 'Identifier'
+      ? node.callee.name
+      : (node.callee.type === 'MemberExpression' && node.callee.property?.type === 'Identifier' ? node.callee.property.name : '');
+    if (calleeName === 'memo') {
+      return unwrapComponentFunction(node.arguments[0]);
+    }
+  }
+  return null;
+}
+
+function resolveRelativeTarget(fromRelPath, specifier) {
+  if (!specifier || !specifier.startsWith('.')) return null;
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromRelPath), specifier));
+  for (const candidate of [base, `${base}.js`, `${base}.jsx`, `${base}/index.js`, `${base}/index.jsx`]) {
+    if (fs.existsSync(path.resolve(candidate)) && fs.statSync(path.resolve(candidate)).isFile()) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function collectComponentContracts(relPath, ast, exportedComponentProps) {
+  const localComponentProps = new Map();
+  const importTargets = new Map();
+
+  for (const stmt of ast.program.body) {
+    if (stmt.type === 'ImportDeclaration') {
+      const targetRelPath = resolveRelativeTarget(relPath, stmt.source?.value);
+      if (!targetRelPath) continue;
+      for (const sp of stmt.specifiers) {
+        if (sp.type === 'ImportDefaultSpecifier') {
+          importTargets.set(sp.local.name, { targetRelPath, importedName: 'default' });
+        } else if (sp.type === 'ImportSpecifier' && sp.imported?.type === 'Identifier') {
+          importTargets.set(sp.local.name, { targetRelPath, importedName: sp.imported.name });
+        }
+      }
+    } else if (stmt.type === 'FunctionDeclaration' && stmt.id && /^[A-Z]/.test(stmt.id.name)) {
+      const props = extractDirectObjectParamProps(stmt);
+      if (props) localComponentProps.set(stmt.id.name, props);
+    } else if (stmt.type === 'VariableDeclaration') {
+      for (const decl of stmt.declarations) {
+        if (decl.id?.type === 'Identifier' && /^[A-Z]/.test(decl.id.name)) {
+          const props = extractDirectObjectParamProps(unwrapComponentFunction(decl.init));
+          if (props) localComponentProps.set(decl.id.name, props);
+        }
+      }
+    }
+  }
+
+  for (const stmt of ast.program.body) {
+    if (stmt.type === 'ExportNamedDeclaration') {
+      if (stmt.declaration?.type === 'FunctionDeclaration' && stmt.declaration.id && /^[A-Z]/.test(stmt.declaration.id.name)) {
+        const props = extractDirectObjectParamProps(stmt.declaration);
+        if (props) exportedComponentProps.set(`${relPath}#${stmt.declaration.id.name}`, props);
+      } else if (stmt.declaration?.type === 'VariableDeclaration') {
+        for (const decl of stmt.declaration.declarations) {
+          if (decl.id?.type === 'Identifier' && /^[A-Z]/.test(decl.id.name)) {
+            const props = extractDirectObjectParamProps(unwrapComponentFunction(decl.init));
+            if (props) exportedComponentProps.set(`${relPath}#${decl.id.name}`, props);
+          }
+        }
+      } else if (!stmt.source) {
+        for (const sp of stmt.specifiers) {
+          if (sp.local?.type === 'Identifier' && sp.exported?.type === 'Identifier' && localComponentProps.has(sp.local.name)) {
+            exportedComponentProps.set(`${relPath}#${sp.exported.name}`, localComponentProps.get(sp.local.name));
+          }
+        }
+      }
+    } else if (stmt.type === 'ExportDefaultDeclaration') {
+      if (stmt.declaration?.type === 'Identifier' && localComponentProps.has(stmt.declaration.name)) {
+        exportedComponentProps.set(`${relPath}#default`, localComponentProps.get(stmt.declaration.name));
+      } else {
+        const props = extractDirectObjectParamProps(unwrapComponentFunction(stmt.declaration));
+        if (props) exportedComponentProps.set(`${relPath}#default`, props);
+      }
+    }
+  }
+
+  return { localComponentProps, importTargets };
+}
+
+function checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps) {
+  const issues = [];
+  const { localComponentProps, importTargets } = contractMeta;
+  const builtinReactProps = new Set(['key', 'ref', 'children']);
+
+  function walkJsx(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walkJsx); return; }
+    if (node.type === 'JSXOpeningElement') {
+      if (node.name.type === 'JSXIdentifier' && /^[A-Z]/.test(node.name.name)) {
+        const compName = node.name.name;
+        const hasSpread = node.attributes.some((attr) => attr.type === 'JSXSpreadAttribute');
+        if (!hasSpread) {
+          let allowedProps = null;
+          if (importTargets.has(compName)) {
+            const imp = importTargets.get(compName);
+            allowedProps = exportedComponentProps.get(`${imp.targetRelPath}#${imp.importedName}`) || null;
+          } else if (localComponentProps.has(compName)) {
+            allowedProps = localComponentProps.get(compName);
+          }
+          if (allowedProps) {
+            for (const attr of node.attributes) {
+              if (attr.type === 'JSXAttribute' && attr.name?.type === 'JSXIdentifier') {
+                const propName = attr.name.name;
+                if (builtinReactProps.has(propName) || propName.startsWith('data-') || propName.startsWith('aria-')) {
+                  continue;
+                }
+                if (!allowedProps.has(propName)) {
+                  const line = attr.loc?.start.line || node.loc?.start.line || 0;
+                  issues.push(`${relPath}:${line} unknown prop "${propName}" passed to <${compName}>`);
+                }
+              }
+            }
+          }
+        }
+      }
+      node.attributes.forEach(walkJsx);
+      return;
+    }
+    for (const k of Object.keys(node)) {
+      if (!['type', 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments'].includes(k)) {
+        walkJsx(node[k]);
+      }
+    }
+  }
+
+  walkJsx(ast.program);
+  return issues;
+}
+
+const checkFile = (relPath) => {
   const code = fs.readFileSync(path.resolve(relPath), 'utf8');
   const ast = parse(code, { sourceType: 'module', plugins: ['jsx'] });
   const scopes = [new Set(globals)];
@@ -193,8 +346,8 @@ function checkFile(relPath) {
     if (name === 'React') continue;
     if (!usedNames.has(name)) issues.push(`${relPath}:${line} unused import "${name}"`);
   }
-  return issues;
-}
+  return { ast, issues };
+};
 
 function collectTargets(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -209,11 +362,24 @@ function collectTargets(dir, out = []) {
 }
 
 const targets = collectTargets('src').sort();
+const exportedComponentProps = new Map();
+const parsedFiles = [];
+const allIssues = [];
 
-const allIssues = targets.flatMap(checkFile);
+for (const relPath of targets) {
+  const { ast, issues } = checkFile(relPath);
+  allIssues.push(...issues);
+  const contractMeta = collectComponentContracts(relPath, ast, exportedComponentProps);
+  parsedFiles.push({ relPath, ast, contractMeta });
+}
+
+for (const { relPath, ast, contractMeta } of parsedFiles) {
+  allIssues.push(...checkJsxPropsPass(relPath, ast, contractMeta, exportedComponentProps));
+}
+
 if (allIssues.length) {
   console.error(`Frontend symbol check failed:\n${allIssues.map((x) => `- ${x}`).join('\n')}`);
   process.exit(1);
 }
 
-console.log(`Frontend AST symbol & unused-import check passed (${targets.length} files, 0 issues).`);
+console.log(`Frontend AST symbol, unused-import & JSX props check passed (${targets.length} files, ${exportedComponentProps.size} component prop contracts, 0 issues).`);

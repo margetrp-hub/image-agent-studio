@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 Instances of abusive, harassing, or otherwise unacceptable behavior should be reported **privately** so reporters are never forced to disclose sensitive context in a public thread:
 
-- **Private Repository Reporting**: Contact the maintainer privately via the repository owner profile (`@margetrp-hub` on GitHub) or file a confidential report via [GitHub Private Security/Maintainer Channels](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) with `[Code of Conduct]` in the subject.
+- **Private Repository Reporting**: Contact the maintainer privately via the repository owner profile (`@margetrp-hub` on GitHub, including any listed maintainer contact email) or file a confidential non-code report via [GitHub Private Maintainer Channels](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) with `[Code of Conduct]` in the subject (distinct from vulnerability advisories).
 - Only if the matter is non-sensitive and appropriate for public discussion should you use GitHub Issues.
 
 All complaints will be reviewed and investigated promptly, confidentially, and fairly by project maintainers, with an initial acknowledgment within **48 hours**.

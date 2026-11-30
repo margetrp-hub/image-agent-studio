@@ -1067,3 +1067,62 @@ func TestRecoverInterruptedJobsReconcilesHalfCommittedReservation(t *testing.T) 
 		t.Fatalf("expected exact restored balance 50 (15 refunded, 0 phantom refund), got %+v", summary)
 	}
 }
+
+func TestDetectSupportedVideoMIMETLVAndMP4BrandGuards(t *testing.T) {
+	// Valid WebM whose preceding EBMLVersion/Padding sub-element contains raw 0x42 0x82 bytes inside payload
+	validWebM := []byte{
+		0x1A, 0x45, 0xDF, 0xA3, // EBML Header ID
+		0x90,                   // EBML Header size = 16 bytes
+		0x42, 0xF2, 0x84,       // Void / sub-element ID (2B) + size 4
+		0x42, 0x82, 0x03, 0x6D, // Payload coincidentally containing 0x42 0x82!
+		0x42, 0x82, 0x84,       // Real DocType ID (0x42 0x82) + VINT size 4
+		'w', 'e', 'b', 'm',     // "webm"
+	}
+	if mime, ok := detectSupportedVideoMIME(validWebM); !ok || mime != "video/webm" {
+		t.Fatalf("expected valid WebM with 0x4282 payload noise to succeed via TLV traversal, got (%q, %v)", mime, ok)
+	}
+
+	// HEIC image masquerading via ftyp box must be rejected
+	heicBytes := append([]byte{0x00, 0x00, 0x00, 0x18}, []byte("ftypheic00000000")...)
+	if mime, ok := detectSupportedVideoMIME(heicBytes); ok {
+		t.Fatalf("expected ftypheic image container to be rejected, got (%q, %v)", mime, ok)
+	}
+}
+
+func TestStoreSharedResultURLBlocksPrivateSSRFTargets(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	store := NewUserStore(cfg)
+	userDir := filepath.Join(cfg.DataDir, "users", "share-ssrf-test")
+	if _, err := store.StoreSharedResultURL(userDir, "share-11111111-1111-4111-8111-111111111111", "http://127.0.0.1:8080/internal.png"); err == nil {
+		t.Fatalf("expected StoreSharedResultURL to reject loopback URL")
+	}
+	if _, err := store.StoreSharedResultURL(userDir, "share-11111111-1111-4111-8111-111111111111", "http://169.254.169.254/latest/meta-data/"); err == nil {
+		t.Fatalf("expected StoreSharedResultURL to reject cloud metadata URL")
+	}
+	if got, err := store.StoreSharedResultURL(userDir, "share-11111111-1111-4111-8111-111111111111", "https://cdn.example.com/public.png"); err != nil || got != "https://cdn.example.com/public.png" {
+		t.Fatalf("expected public HTTPS URL to remain allowed, got (%q, %v)", got, err)
+	}
+}
+
+func TestLocalLoopbackModeBindsSingleCanonicalWorkspaceDir(t *testing.T) {
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.Host = "127.0.0.1"
+	cfg.LocalWorkspaceToken = ""
+	srv := NewServer(cfg)
+	t.Cleanup(func() { _ = srv.Close() })
+
+	req1, _ := http.NewRequest(http.MethodGet, "http://127.0.0.1/studio-api/history", nil)
+	req1.Header.Set("Authorization", "Bearer arbitrary-token-alpha")
+	req2, _ := http.NewRequest(http.MethodGet, "http://127.0.0.1/studio-api/history", nil)
+	req2.Header.Set("Authorization", "Bearer arbitrary-token-beta")
+
+	a1, err1 := srv.authenticate(req1)
+	a2, err2 := srv.authenticate(req2)
+	if err1 != nil || err2 != nil {
+		t.Fatalf("unexpected resolveAuth errors: %v / %v", err1, err2)
+	}
+	if a1.UserKey != a2.UserKey || a1.UserDir != a2.UserDir {
+		t.Fatalf("expected loopback local mode without token to map to one canonical workspace, got %q vs %q", a1.UserDir, a2.UserDir)
+	}
+}

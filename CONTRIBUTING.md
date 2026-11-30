@@ -29,7 +29,7 @@ If Go is not installed on your machine, `npm run dev:local` automatically falls 
 | `apps/server-go/` | Pure-Go (`CGO_ENABLED=0`) production HTTP/SSE server (`internal/production`), SQLite WAL store (`internal/sqliteauth`), SSRF guard (`internal/netguard`), and `studioengine` |
 | `apps/desktop-go/` | Pure-Go Edge WebView2 (`go-webview2`) Windows desktop launcher embedding `dist/` via `//go:embed` |
 | `packages/` | Shared contracts (`packages/contracts`) and semantic theme tokens (`packages/theme`) |
-| `deploy/` & `scripts/` | Docker/Nginx/systemd templates, release packaging (`package-desktop-go.mjs`, `npm run package:lite`), and verification suites |
+| `deploy/` & [`scripts/`](./scripts/README.md) | Docker/Nginx/systemd templates, release packaging (`package-desktop-go.mjs`, `npm run package:lite`), and 5 verification/ops categories |
 | `docs/` | Bilingual user & operator guides (`QUICKSTART*`, `DOCKER*`, `DEPLOY*`, `OPERATIONS*`, `WINDOWS-DESKTOP*`, `CSS-ARCHITECTURE.md`, `adapters/`) |
 
 ## Running Checks & Tests

@@ -42,7 +42,7 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 
 ## Reporting a Vulnerability & SLA
 
-Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) instead of opening public issues. Do not include live API keys, bearer tokens, or private deployment logs in public reports.
+Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) instead of opening public issues. For enterprise compliance inquiries or fallback maintainer contact when advisories are inaccessible, use the maintainer contact details listed on the repository owner profile (`@margetrp-hub`). Do not include live API keys, bearer tokens, or private deployment logs in public reports.
 
 - **Initial acknowledgment**: within **48 hours**.
 - **Triage & remediation plan**: within **7 calendar days**, including severity assessment and target fix release window.
