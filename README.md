@@ -6,7 +6,7 @@
 [![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
 [![Release](https://img.shields.io/github/v/release/margetrp-hub/image-agent-studio)](https://github.com/margetrp-hub/image-agent-studio/releases)
 
-**[English](./README.md)** · **[简体中文](./README.zh-CN.md)** · **[Quick Start](./docs/QUICKSTART.md)** · **[Documentation Index](./docs/README.md)**
+**[English](./README.md)** · **[简体中文](./README.zh-CN.md)** · **[Live Demo](https://studio.yhoo.lol/studio/)** · **[Quick Start](./docs/QUICKSTART.md)** · **[Documentation Index](./docs/README.md)**
 
 Self-hosted AI image & video creation workstation — unifying prompt writing, reference-guided generation, Mask inpainting, infinite visual canvas branching, task queues, and durable local asset storage in one workspace, powered by a **pure-Go server (`apps/server-go` + SQLite WAL)** and **zero-Electron Edge WebView2 desktop app (`apps/desktop-go`)**.
 
