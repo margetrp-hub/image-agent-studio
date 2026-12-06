@@ -3,6 +3,7 @@ import { ComposerPromptRow } from './composerPromptRow.jsx';
 import { ComposerParamShelf } from './composerParamShelf.jsx';
 import { ComposerThread } from './composerThread.jsx';
 import { ComposerLiveStatus } from './generationStatus.jsx';
+import { AutoTuneControlBar, AutoTuneCritiqueCard } from './AutoTunePanel.jsx';
 import { ResultGrid, VideoResultGrid } from './resultDisplay.jsx';
 import { clampCountForProvider } from '../providers/index.js';
 import { GENERATION_STALL_NOTICE_MS } from '../util/generationJobs.js';
@@ -48,12 +49,12 @@ export function CanvasComposerSection({
   const {
     isGenerating, progress, status, message, timing, stopGeneration, openRegenerateDialog,
     composerNow, caseResolving, generationActionClass, generationActionDisabled,
-    compactGenerationActionIcon, generationActionLabel, handleGenerateAction
+    compactGenerationActionIcon, generationActionLabel, handleGenerateAction, autoTune
   } = generationState;
   const {
     hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
     setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
-    handleExtendResultToCanvas
+    handleExtendResultToCanvas, onCritiqueResult
   } = resultState;
   return (
     <>
@@ -73,12 +74,20 @@ export function CanvasComposerSection({
             compareAvailable={Boolean(compareBeforeUrl)}
             onCompare={openCompareForResult}
             onExtendToCanvas={handleExtendResultToCanvas}
+            onCritique={onCritiqueResult}
+            critiquing={Boolean(autoTune?.isCritiquing ?? autoTune?.critiquing)}
             onPreview={(url, index) => setPreviewImage({ url, index })}
             onShare={handleShareResult}
             t={t}
           />
         )}
       </section>
+      {layoutSections.bottomComposer && !composerFolded && mode !== 'video' && autoTune ? (
+        <div className="canvasAutoTuneDock" onPointerDown={(event) => event.stopPropagation()}>
+          <AutoTuneControlBar compact autoTune={autoTune} t={t} />
+          <AutoTuneCritiqueCard autoTune={autoTune} t={t} />
+        </div>
+      ) : null}
       <BottomComposerPanel
         composerFolded={composerFolded}
         composerRouteLabel={workspaceFlowMode === 'single' ? composerRouteLabel : ''}

@@ -419,7 +419,14 @@ export function createDeskQueueController({
       generationQueueActiveCountRef.current += 1;
       const runExecutor = runTaskExecutorRef.current;
       Promise.resolve()
-        .then(() => runExecutor({ fromQueue: true, queueTaskId: nextTask.id, task: nextTask, maskFile: nextTask.maskFile || null }))
+        .then(() => runExecutor({
+          fromQueue: true,
+          queueTaskId: nextTask.id,
+          task: nextTask,
+          maskFile: nextTask.maskFile || null,
+          fromAutoTune: Boolean(nextTask.fromAutoTune),
+          preservePrompt: Boolean(nextTask.preservePrompt)
+        }))
         .then((succeeded) => {
           const currentTask = generationQueueRef.current.find((item) => item.id === nextTask.id);
           if (currentTask?.status === 'running') {

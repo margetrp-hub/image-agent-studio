@@ -49,7 +49,8 @@ function createFixture() {
     imageModelOptions: [], videoModelOptions: [], activeModelInfo: null, activeVideoModelInfo: null,
     hasVideoModels: false, availableDeskModes: ['image'], size: '1024x1024', countValue: 1,
     videoSize: '1280x720', currentDownloadMeta: {}, visiblePromptPresets: [],
-    modelsStatus: 'idle', usageSummary: null, commandPaletteOpen: false
+    modelsStatus: 'idle', usageSummary: null, commandPaletteOpen: false,
+    autoTune: { mode: 'off', critiqueResult: noop }
   };
   const derived = {
     referenceFiles: [], deskModeLabel: (v) => v, qualityLabel: (v) => v, aspectLabel: (v) => v.label,
@@ -75,7 +76,7 @@ function createFixture() {
     handleComposerReferenceDragOver: noop, handleComposerReferenceDragLeave: noop,
     handleComposerReferenceDrop: noop, handleComposerPromptPaste: noop,
     handleComposerPromptFocus: noop, handleComposerPromptKeyDown: noop,
-    handleSinglePromptKeyDown: noop, isVideoSingleMode: false,
+    handleSinglePromptKeyDown: noop, isVideoSingleMode: false, critiqueCanvasNode: noop,
     openWorkflowComposerForNode: noop, categoryLabel: () => ''
   };
   return buildDeskPanelProps({
@@ -209,6 +210,12 @@ test('buildDeskPanelProps enforces strictly domain-grouped props on all 5 core p
   assert.deepEqual(Object.keys(bundle.parameterDrawerProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'uiState']);
   assert.deepEqual(Object.keys(bundle.composerSectionProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'resultState', 'uiState']);
   assert.deepEqual(Object.keys(bundle.singleWorkspaceProps).sort(), ['generationState', 'paramState', 'promptState', 'providerState', 'referenceState', 'resultState', 't']);
+  assert.ok(bundle.singleWorkspaceProps.generationState.autoTune);
+  assert.equal(typeof bundle.singleWorkspaceProps.resultState.onCritiqueResult, 'function');
+  assert.ok(bundle.composerSectionProps.generationState.autoTune);
+  assert.equal(typeof bundle.composerSectionProps.resultState.onCritiqueResult, 'function');
+  assert.equal(typeof bundle.canvasPlaneProps.nodeActions.onCritiqueNode, 'function');
+  assert.equal(typeof bundle.storyboardProps.onCritiqueNode, 'function');
 });
 
 test('CanvasPlane, SingleGenerationWorkspace, LeftRail, and CanvasNodeCard render real React DOM markup from grouped props without runtime errors', async () => {

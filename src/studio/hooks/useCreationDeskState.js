@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   clampCountForProvider,
   getImageProvider,
@@ -233,29 +233,34 @@ export function useCreationDeskState({
     recoveredJobIdsRef
   } = useGenerationQueue(restoredSession);
 
-  const updateLayoutSections = (patch) => {
+  const updateLayoutSections = useCallback((patch) => {
+    if (!patch || typeof patch !== 'object') return;
     setLayoutSections((current) => {
+      const entries = Object.entries(patch);
+      if (entries.length && entries.every(([key, value]) => Object.is(current?.[key], value))) {
+        return current;
+      }
       const next = { ...current, ...patch };
       saveWorkbenchLayout(next);
       return next;
     });
-  };
-  const showComposerForGeneration = () => updateLayoutSections({
+  }, []);
+  const showComposerForGeneration = useCallback(() => updateLayoutSections({
     bottomComposer: true,
     composerFolded: false,
     composerParameters: false
-  });
+  }), [updateLayoutSections]);
 
   const workspaceFlowMode = layoutSections.flowMode === 'single' ? 'single' : 'canvas';
   const workflowView = layoutSections.workflowView === 'canvas' ? 'canvas' : 'board';
   const workflowCanvasActive = workspaceFlowMode === 'canvas' && workflowView === 'canvas';
 
   useEffect(() => {
-    if (status !== 'loading' && timing?.status !== 'running') return undefined;
+    if (status !== 'loading') return undefined;
     setComposerNow(Date.now());
     const timer = window.setInterval(() => setComposerNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [status, timing?.status, timing?.startedAt]);
+  }, [status, timing?.startedAt]);
 
   useEffect(() => {
     const nextUrls = collectStateBlobUrls({

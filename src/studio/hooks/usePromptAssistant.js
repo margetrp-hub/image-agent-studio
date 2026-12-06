@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { resolveProviderRequest } from '../generation/modelSync.js';
 import { saveDraft } from '../storage/draftStorage.js';
 import { parseAssistantReply, parseOptimizedPrompt } from '../util/assistantReply.js';
@@ -42,6 +42,26 @@ export function usePromptAssistant({
 }) {
   const [optimizingPrompt, setOptimizingPrompt] = useState(false);
   const [reversingPrompt, setReversingPrompt] = useState(false);
+  const successResetTimerRef = useRef(null);
+
+  const clearSuccessResetTimer = () => {
+    if (successResetTimerRef.current) {
+      window.clearTimeout(successResetTimerRef.current);
+      successResetTimerRef.current = null;
+    }
+  };
+
+  const scheduleSuccessIdleReset = () => {
+    clearSuccessResetTimer();
+    successResetTimerRef.current = window.setTimeout(() => {
+      successResetTimerRef.current = null;
+      setStatus((current) => (current === 'success' ? 'idle' : current));
+    }, 1200);
+  };
+
+  useEffect(() => () => {
+    clearSuccessResetTimer();
+  }, []);
 
   async function optimizeCurrentPrompt() {
     const currentPrompt = composedGenerationPrompt().trim();
@@ -72,7 +92,9 @@ export function usePromptAssistant({
     }
     const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
     if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手。'));
+      setStatus('error');
+      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手，请前往「设置 → 助手配置（独立）」配置助手供应商。'));
+      onOpenSettings();
       return;
     }
     if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
@@ -81,6 +103,7 @@ export function usePromptAssistant({
       onOpenSettings();
       return;
     }
+    clearSuccessResetTimer();
     setOptimizingPrompt(true);
     setStatus('loading');
     setMessage(t('statusMessages.optimizingPrompt', '正在优化提示词'));
@@ -104,7 +127,7 @@ export function usePromptAssistant({
       setPromptSuggestion(parseOptimizedPrompt(result.prompt));
       setStatus('success');
       setMessage(t('statusMessages.suggestionReady', '已生成优化建议，可合并或替换。'));
-      window.setTimeout(() => setStatus('idle'), 1200);
+      scheduleSuccessIdleReset();
     } catch (error) {
       setStatus('error');
       setMessage(error?.message || t('statusMessages.optimizeFailed', '优化失败'));
@@ -139,6 +162,12 @@ export function usePromptAssistant({
       return;
     }
     const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
+    if (promptAssistantSettings.apiKeySource === 'platform') {
+      setStatus('error');
+      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手，请前往「设置 → 助手配置（独立）」配置助手供应商。'));
+      onOpenSettings();
+      return;
+    }
     if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
       setStatus('error');
       setMessage(providerSetupMessage(promptAssistantSettings, providerRequest, t));
@@ -159,6 +188,7 @@ export function usePromptAssistant({
     };
     const nextMessages = [...assistantMessages, userMessage];
     setAssistantMessages([...nextMessages, pendingMessage]);
+    clearSuccessResetTimer();
     setOptimizingPrompt(true);
     setStatus('loading');
     setMessage(t('statusMessages.assistantCalling', '正在调用对话模型'));
@@ -202,7 +232,7 @@ export function usePromptAssistant({
       setMessage(parsed?.finalPrompt
         ? t('statusMessages.assistantReady', '已整理为可生成提示词。')
         : t('statusMessages.assistantReplied', '助手已回复。'));
-      window.setTimeout(() => setStatus('idle'), 1200);
+      scheduleSuccessIdleReset();
     } catch (error) {
       setAssistantMessages((current) => current.map((item) => item.id === pendingMessage.id ? {
         ...item,
@@ -250,7 +280,9 @@ export function usePromptAssistant({
     }
     const providerRequest = resolveProviderRequest(promptAssistantSettings, apiKey);
     if (promptAssistantSettings.apiKeySource === 'platform') {
-      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手。'));
+      setStatus('error');
+      setMessage(t('statusMessages.assistantPlatformUnsupported', '平台供应商暂不支持提示词助手，请前往「设置 → 助手配置（独立）」配置助手供应商。'));
+      onOpenSettings();
       return;
     }
     if (!providerRequest.apiKey || !providerRequest.gatewayBaseUrl) {
@@ -259,6 +291,7 @@ export function usePromptAssistant({
       onOpenSettings();
       return;
     }
+    clearSuccessResetTimer();
     setReversingPrompt(true);
     setStatus('loading');
     setMessage(t('composer.reversePromptRunning', '正在分析参考图并反推提示词...'));

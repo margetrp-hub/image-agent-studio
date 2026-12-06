@@ -1,5 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Clock, Redo2, X } from 'lucide-react';
+
+function useActiveElapsedNow(active, externalNow) {
+  const [localNow, setLocalNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    setLocalNow(Date.now());
+    const timer = window.setInterval(() => {
+      setLocalNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  if (Number.isFinite(externalNow) && externalNow > 0) {
+    return Math.max(externalNow, localNow);
+  }
+  return localNow;
+}
 
 function formatDuration(ms) {
   if (!Number.isFinite(Number(ms)) || Number(ms) < 0) return '--';
@@ -94,9 +110,11 @@ export function ProgressBar({ progress, active, t = (key, fallback) => fallback 
 }
 
 export function GenerationTimingPanel({ timing, t = (key, fallback) => fallback || key }) {
+  const isRunning = Boolean(timing?.startedAt && !timing?.completedAt && timing?.status === 'running');
+  const localNow = useActiveElapsedNow(isRunning);
   if (!timing) return null;
   const firstMs = timing.firstByteAt ? timing.firstByteAt - timing.startedAt : null;
-  const totalMs = (timing.completedAt || Date.now()) - timing.startedAt;
+  const totalMs = (timing.completedAt || localNow) - timing.startedAt;
   const gatewayMs = timing.gatewayAt && timing.responseAt ? timing.responseAt - timing.gatewayAt : null;
   const saveMs = timing.savingAt && timing.savedAt ? timing.savedAt - timing.savingAt : null;
   const title = timing.status === 'running'
@@ -160,10 +178,12 @@ export function ComposerLiveStatus({
   t = (key, fallback) => fallback || key
 }) {
   const [errorOpen, setErrorOpen] = useState(false);
-  const percent = Math.max(0, Math.min(100, Number(progress?.percent || 0)));
-  const elapsedMs = timing?.startedAt ? Math.max(0, (timing.completedAt || now || Date.now()) - timing.startedAt) : null;
-  const stageKey = progress?.stage || 'idle';
   const activeWaiting = status === 'loading' || isGenerating;
+  const clockActive = Boolean(timing?.startedAt && !timing?.completedAt && activeWaiting);
+  const effectiveNow = useActiveElapsedNow(clockActive, now);
+  const percent = Math.max(0, Math.min(100, Number(progress?.percent || 0)));
+  const elapsedMs = timing?.startedAt ? Math.max(0, (timing.completedAt || effectiveNow) - timing.startedAt) : null;
+  const stageKey = progress?.stage || 'idle';
   const slowWaiting = status === 'loading' && elapsedMs !== null && elapsedMs >= stallNoticeMs;
   const verySlowWaiting = status === 'loading' && elapsedMs !== null && elapsedMs >= stallNoticeMs * 3;
   const displayPercent = status === 'loading' && stageKey === 'request' && elapsedMs !== null

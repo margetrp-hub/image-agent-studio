@@ -16,6 +16,7 @@ import { usePromptAssistant } from '../hooks/usePromptAssistant.js';
 import { useCanvasNodeActions } from '../hooks/useCanvasNodeActions.js';
 import { useCanvasInteraction } from '../hooks/useCanvasInteraction.js';
 import { useDeskGenerationEngine } from '../hooks/useDeskGenerationEngine.js';
+import { useAutoTuneSession } from '../hooks/useAutoTuneSession.js';
 import { useDeskSnapshotHelpers } from '../hooks/useDeskSnapshotHelpers.js';
 import { useDeskTemplateAndCaseSync } from '../hooks/useDeskTemplateAndCaseSync.js';
 import { useCreationDeskState } from '../hooks/useCreationDeskState.js';
@@ -89,7 +90,7 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
     generationContextsRef, restoredQueueStartedRef, recoveredJobIdsRef,
     isReady, usesPlatformProvider, promptAssistantSettings, promptAssistantClient,
     currentImageProvider, currentGenerationPlan, currentEditPlan,
-    imageAspectOptions, imageModelOptions, syncedVideoModelOptions, videoModelOptions,
+    imageAspectOptions, imageQualityOptions, imageModelOptions, syncedVideoModelOptions, videoModelOptions,
     hasSyncedVideoModels, consistencyAnchors
   } = state;
 
@@ -236,6 +237,32 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
     draftParameters, videoDraftParameters, referenceItems, videoReferenceFiles, t
   });
 
+  const enqueueGenerationRef = useRef(null);
+  const autoTune = useAutoTuneSession({
+    sessionId,
+    workspaceFlowMode,
+    canvasNodesRef,
+    mode,
+    prompt,
+    aspect,
+    size: state.size,
+    quality,
+    resolutionTier,
+    imageQualityOptions,
+    promptAssistantClient,
+    promptAssistantSettings,
+    apiKey,
+    isAuthenticated,
+    setPrompt,
+    setQuality,
+    setStatus,
+    setMessage,
+    onRequireLogin,
+    onOpenSettings,
+    enqueueGeneration: (overrides) => enqueueGenerationRef.current?.(overrides),
+    t
+  });
+
   const generationEngine = useDeskGenerationEngine({
     state: {
       sessionId, workspaceFlowMode, mode, prompt, model, aspect, customSize, size: state.size,
@@ -243,7 +270,7 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
       videoDuration, videoFps, videoMotion, videoStyle, videoQuality, negativePrompt,
       referenceItems, referenceFiles: referenceItems.map((item) => item.file), videoReferenceFiles,
       selectedCase, selectedCanvasNode, selectedCanvasNodeId, layoutSections, status, progress,
-      caseResolving
+      caseResolving, autoRunActive: autoTune.enabled
     },
     providerRuntime: {
       providerSettings, apiKey, client, modelOptions, modelsStatus: unpackedProps.modelsStatus,
@@ -260,10 +287,13 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
       selectedCanvasReferenceFiles: canvasNodeActions.selectedCanvasReferenceFiles,
       composedGenerationPrompt, draftParameters, videoDraftParameters, showComposerForGeneration,
       setResults, setVideoResults, setResultBatchMeta, setVideoTask, setPrompt, setStatus,
-      setProgress, setTiming, setMessage, onRequireLogin, onOpenSettings, onProfileRefresh, onHistoryAdd
+      setProgress, setTiming, setMessage, onRequireLogin, onOpenSettings, onProfileRefresh, onHistoryAdd,
+      onImageRoundComplete: autoTune.onImageRoundComplete,
+      onImageRoundFailed: autoTune.onImageRoundFailed
     },
     t
   });
+  enqueueGenerationRef.current = generationEngine.enqueueGeneration;
 
   const runRestoredQueueRef = useRef(generationEngine.runGenerationQueue);
   runRestoredQueueRef.current = generationEngine.runGenerationQueue;
@@ -347,6 +377,7 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
   const viewModels = useDeskViewModels({
     state: {
       ...state,
+      autoTune,
       toggleLayoutSection,
       canvasPerformanceMode: state.canvasPerformanceMode
     },

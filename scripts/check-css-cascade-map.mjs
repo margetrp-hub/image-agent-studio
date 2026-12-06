@@ -200,6 +200,14 @@ const cssBudgets = {
   'src/styles/studio.provider-settings-sync.css': {
     lines: 120,
     important: 14
+  },
+  'src/styles/studio.auto-tune.css': {
+    lines: 300,
+    important: 0
+  },
+  'src/styles/studio.motion-polish.css': {
+    lines: 280,
+    important: 0
   }
 };
 const selectorOwnership = [
@@ -371,6 +379,7 @@ for (const layerName of ['tokens', 'base', 'components', 'utilities']) {
 const componentLayeredCssFiles = [
   'src/ui/primitives.css',
   'src/styles/studio.account-billing.css',
+  'src/styles/studio.auto-tune.css',
   'src/styles/studio.canvas-view-toolbar.css',
   'src/styles/studio.command-palette.css',
   'src/styles/studio.compare-overlay.css',
@@ -382,6 +391,7 @@ const componentLayeredCssFiles = [
   'src/styles/studio.generation-confirm-dialog.css',
   'src/styles/studio.inspiration-share.css',
   'src/styles/studio.modal.css',
+  'src/styles/studio.motion-polish.css',
   'src/styles/studio.prompt-lightbox.css',
   'src/styles/studio.provider-connections.css',
   'src/styles/studio.provider-library.css',

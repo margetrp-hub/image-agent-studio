@@ -21,8 +21,21 @@ function cleanGalleryMetaText(value) {
   return text && !isLikelyGarbledText(text) ? text : '';
 }
 
-export function caseCardMeta(item) {
-  return cleanGalleryMetaText(item?.sourceLabel) || cleanGalleryMetaText(item?.sourceName);
+export function caseCardMeta(item, t = null) {
+  const raw = cleanGalleryMetaText(item?.sourceLabel) || cleanGalleryMetaText(item?.sourceName);
+  if (!raw) return '';
+  const normalized = raw.toLowerCase();
+  if (
+    normalized === 'community template'
+    || normalized === 'cc by 4.0 community prompts'
+    || raw === '开源精选 · CC BY 4.0'
+  ) {
+    return typeof t === 'function' ? t('gallery.openSourceCurated', '开源精选 · CC BY 4.0') : '开源精选 · CC BY 4.0';
+  }
+  if (raw === '开源视频模板 · CC BY 4.0' || normalized === 'open source video template · cc by 4.0') {
+    return typeof t === 'function' ? t('gallery.openSourceVideo', '开源视频模板 · CC BY 4.0') : '开源视频模板 · CC BY 4.0';
+  }
+  return raw;
 }
 
 export function templateThumbnail(item) {

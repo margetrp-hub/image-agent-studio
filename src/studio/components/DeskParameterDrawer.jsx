@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { LoaderCircle, SlidersHorizontal, Upload, Video, WandSparkles, X } from 'lucide-react';
 import { CreativeRecipeBar } from './promptTools.jsx';
 import { GenerationTimingPanel, ProgressBar } from './generationStatus.jsx';
@@ -9,7 +10,7 @@ import { MODERATION, normalizeCount, normalizeSize } from '../util/imageOptions.
 import { VIDEO_ASPECT_OPTIONS, VIDEO_DURATIONS, VIDEO_FPS_OPTIONS, VIDEO_MOTIONS, VIDEO_QUALITY, VIDEO_STYLES } from '../util/videoOptions.js';
 import { caseCardMeta, riskLabel } from '../util/templates.js';
 
-export function DeskParameterDrawer({
+export const DeskParameterDrawer = memo(function DeskParameterDrawer({
   uiState,
   promptState,
   referenceState,
@@ -336,4 +337,4 @@ export function DeskParameterDrawer({
       ) : null}
     </div>
   );
-}
+});

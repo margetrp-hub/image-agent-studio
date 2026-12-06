@@ -19,7 +19,7 @@ const MaskEditor = React.lazy(() => import('./maskEditor.jsx').then((module) => 
   default: module.MaskEditor
 })));
 
-export function RightContextPanel({
+export const RightContextPanel = React.memo(function RightContextPanel({
   uiState,
   referenceState,
   promptState,
@@ -330,4 +330,4 @@ export function RightContextPanel({
       )}
     </aside>
   );
-}
+});

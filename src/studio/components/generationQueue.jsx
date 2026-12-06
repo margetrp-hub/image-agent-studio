@@ -48,8 +48,10 @@ function queueHeadline(items, t, concurrency = 0) {
 function loadDockLayout() {
   try {
     const stored = JSON.parse(localStorage.getItem(QUEUE_DOCK_STORAGE_KEY) || 'null');
-    const x = Number(stored?.x);
-    const y = Number(stored?.y);
+    const hasX = stored?.x !== null && stored?.x !== undefined && stored?.x !== '';
+    const hasY = stored?.y !== null && stored?.y !== undefined && stored?.y !== '';
+    const x = hasX ? Number(stored.x) : NaN;
+    const y = hasY ? Number(stored.y) : NaN;
     return {
       collapsed: stored?.collapsed === true,
       position: Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null
@@ -63,7 +65,7 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-export function GenerationQueueDock({
+export const GenerationQueueDock = React.memo(function GenerationQueueDock({
   items,
   t,
   formatError,
@@ -304,4 +306,4 @@ export function GenerationQueueDock({
     </StudioModal>
     </>
   );
-}
+});

@@ -8,7 +8,8 @@ import {
   Play,
   Search,
   Sparkles,
-  Video
+  Video,
+  WandSparkles
 } from 'lucide-react';
 
 import { buildWorkflowScenes, workflowStats } from '../workflow/storyboard.js';
@@ -35,7 +36,8 @@ export function WorkflowStoryboard({
   onBatchVideo,
   consistencyAnchors,
   onConsistencyAnchorsChange,
-  onApplyAnchorsToPrompt
+  onApplyAnchorsToPrompt,
+  onCritiqueNode
 }) {
   const [localAnchors, setLocalAnchors] = useState(() => {
     try {
@@ -236,6 +238,11 @@ export function WorkflowStoryboard({
                         <button type="button" onClick={() => onPreview(node)} title={t('canvas.preview', '预览')}>
                           <Search size={13} />
                         </button>
+                        {!isVideo && onCritiqueNode ? (
+                          <button type="button" onClick={() => onCritiqueNode(node)} aria-label={`${t('autoTune.critiqueAction', 'AI 审片调优')} #${node.canvasIndex || index + 1}`} title={t('autoTune.critiqueAction', 'AI 审片调优')}>
+                            <WandSparkles size={13} />
+                          </button>
+                        ) : null}
                         <button type="button" onClick={() => onContinue(node)}>
                           <Sparkles size={13} />
                           {t('workflow.continue', '继续')}

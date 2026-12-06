@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.37] - 2026-12-06
+
+### Added
+- **Continuous Work & AI Multimodal Critique Auto-Tune Loop**: Added `POST /studio-api/prompt/critique` across `apps/server-go` and Node compat service (with `/studio-api/agent/context` `endpoints.critiquePrompt`, automatic plain-text retry fallback with `visionUsed: false` when upstream chat endpoints reject image inputs, and richer ratio/quality context in `POST /studio-api/prompt/optimize`), alongside `useAutoTuneSession`, `AutoTunePanel`, and `src/styles/studio.auto-tune.css` (`@layer components`, zero `!important`) for single-view and multi-round continuous auto-tuning with lineage `parentId` canvas chaining, persisted preferences (`image-agent-studio:auto-tune-prefs:v1`), and per-node/per-shot one-click critique.
+- **Illustrated Open-Source Image, Community & Video Libraries**: Generated 44 original visuals converted into 88 WebP assets (`public/image-library/{cases,inspirations,videos}` and `thumbs/`), expanded `public/cases.json` to 12 featured official templates and 14 illustrated `videoInspirations` (synced across Go, Node, and client runtimes), curated 18 illustrated community inspirations across all 9 categories in `public/inspirations.json`, and updated `VideoInspirationCard`, `media.jsx`, `check-public-data.mjs`, and `package-release.mjs`.
+
+### Changed
+- **Motion, Transition & Render Isolation Polish**: Added `src/styles/studio.motion-polish.css` inside `@layer workbench` (zero `!important`, `0fr -> 1fr` `.singleAdvancedCollapse` with `inert`, `@starting-style` dialogs/queue transitions, async image fade-in, touch action visibility, and `prefers-reduced-motion`), stabilized `updateLayoutSections` via `useCallback`, isolated live queue timers to `loading` state / `generationStatus.jsx`, and wrapped six heavy panels in `React.memo`.
+- **Localized Open-Source Attribution**: Replaced `"Community template"` placeholders with localized CC BY 4.0 labels (`"开源精选 · CC BY 4.0"` / `"开源视频模板 · CC BY 4.0"`) with bilingual mapping in `src/studio/util/templates.js` and `src/studio/components/galleryWorkspace.jsx`.
+
+### Fixed
+- **Assistant Channel, Billing Decoupling & Prompt Integrity**: Honored `STUDIO_PROVIDER_CHAT_MODEL` in non-manual modes, added missing `rt.ProviderType` in Go `routes_proxy.go` `postJSON` (`X-Goog-Api-Key`), added `gpt-5.5` -> `gpt-4o-mini` 400/404 fallback, decoupled Auto-Tune `platformBlocked` checks onto `promptAssistantSettings?.apiKeySource === 'platform'`, fixed `loadDockLayout` `{ x: null, y: null }` zero-coercion, preserved standalone auto-tune prompt suffixes in `generationConfirmDialog.jsx`, skipped `fetch()` on `blob:`/`data:` URLs during critique compression, and reused loaded DOM/authorized `persistedUrl` assets cleanly.
+
 ## [1.0.36] - 2026-11-30
 
 ### Fixed
@@ -274,7 +287,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...HEAD
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...HEAD
+[1.0.37]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...v1.0.37
 [1.0.36]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...v1.0.36
 [1.0.35]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...v1.0.35
 [1.0.34]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.33...v1.0.34

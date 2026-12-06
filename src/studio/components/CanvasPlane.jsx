@@ -38,7 +38,8 @@ export function CanvasPlane({
   const {
     startCanvasNodeDrag, startCanvasNodeResize, finishCanvasLink, startCanvasLink,
     handleCanvasNodeMediaClick, previewCanvasNode, handleShareResult,
-    setCanvasNodeAsReference, copyCanvasNodePrompt, deleteCanvasNode, rerollCanvasNode
+    setCanvasNodeAsReference, copyCanvasNodePrompt, deleteCanvasNode, rerollCanvasNode,
+    onCritiqueNode
   } = nodeActions;
   return (
     <>
@@ -121,7 +122,8 @@ export function CanvasPlane({
               onCopyPrompt: copyCanvasNodePrompt,
               onDelete: deleteCanvasNode,
               onGenerateFromEditor: generateFromCanvasEditor,
-              onReroll: rerollCanvasNode
+              onReroll: rerollCanvasNode,
+              onCritique: onCritiqueNode
             }}
             t={t}
           />

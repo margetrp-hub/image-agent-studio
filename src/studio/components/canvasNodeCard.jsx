@@ -5,7 +5,7 @@
 // canvasGeometry.js, asset/download helpers from the shared util modules.
 
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
-import { Copy, Download, ImageIcon, Ratio, Redo2, Search, Share2, Shuffle, Sparkles, SquarePen, Trash2, X } from 'lucide-react';
+import { Copy, Download, ImageIcon, Ratio, Redo2, Search, Share2, Shuffle, Sparkles, SquarePen, Trash2, WandSparkles, X } from 'lucide-react';
 
 import { ProtectedStudioImage } from './media.jsx';
 import { displayResultUrl } from '../util/assets.js';
@@ -55,7 +55,8 @@ function workflowRowsForNode(node, instruction, mode, t) {
 const CARD_ACTIONS = [
   'onStartNodeDrag', 'onStartNodeResize', 'onFinishCanvasLink', 'onStartCanvasLink',
   'onMediaClick', 'onOpenEditor', 'onCloseEditor', 'onEditorPromptChange', 'onEditorModeChange',
-  'onPreview', 'onShare', 'onSetAsReference', 'onCopyPrompt', 'onDelete', 'onGenerateFromEditor', 'onReroll'
+  'onPreview', 'onShare', 'onSetAsReference', 'onCopyPrompt', 'onDelete', 'onGenerateFromEditor',
+  'onReroll', 'onCritique'
 ];
 const EMPTY_OPTIONS = [];
 
@@ -143,6 +144,7 @@ export function CanvasNodeCard({
     imageAspectOptions={editing ? imageAspectOptions || EMPTY_OPTIONS : EMPTY_OPTIONS}
     onShare={cardActions?.onShare ? actions.onShare : undefined}
     onReroll={cardActions?.onReroll ? actions.onReroll : undefined}
+    onCritique={cardActions?.onCritique ? actions.onCritique : undefined}
     t={t}
   />;
 }
@@ -183,6 +185,7 @@ const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
   onDelete,
   onGenerateFromEditor,
   onReroll,
+  onCritique,
   imageAspectOptions = []
 }) {
   const nodeIndex = Math.max(0, (node.canvasIndex || 1) - 1);
@@ -274,6 +277,11 @@ const MemoizedCanvasNodeCard = memo(function CanvasNodeContent({
         {node.kind !== 'video' ? (
           <button type="button" onClick={() => onSetAsReference(node)} aria-label={`${t('canvas.setReference', '设为参考')} #${node.canvasIndex || ''}`} title={t('canvas.setReference', '设为参考')}>
             <ImageIcon size={13} />
+          </button>
+        ) : null}
+        {node.kind !== 'video' && onCritique ? (
+          <button type="button" onClick={() => onCritique(node)} aria-label={`${t('autoTune.critiqueAction', 'AI 审片调优')} #${node.canvasIndex || ''}`} title={t('autoTune.critiqueAction', 'AI 审片调优')}>
+            <WandSparkles size={13} />
           </button>
         ) : null}
         <button type="button" onClick={() => onCopyPrompt(node)} disabled={!node.prompt} aria-label={`${t('canvas.copyPrompt', '复制提示词')} #${node.canvasIndex || ''}`} title={t('canvas.copyPrompt', '复制提示词')}>

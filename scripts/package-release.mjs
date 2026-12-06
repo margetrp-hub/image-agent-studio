@@ -20,6 +20,7 @@ const include = [
   'inspirations.json',
   'inspiration-sources.json',
   'style-library.json',
+  'image-library',
   'studio-assets'
 ];
 const serviceInclude = [

@@ -226,14 +226,14 @@
 .inspirationWorkspace .promptCaseMain { flex: 1; }
 .inspirationWorkspace .casePromptExcerpt { margin: 0; display: -webkit-box; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .inspirationWorkspace .promptCardFooter {
-  margin-top: auto; padding: 8px 12px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: auto; padding: 8px 12px 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 6px;
   border-top: 1px solid color-mix(in srgb, var(--studio-border) 55%, transparent);
 }
 .inspirationWorkspace .communityPromptStats {
-  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 3px; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0;
 }
 .inspirationWorkspace .promptCardFooter .caseTileActions {
-  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 5px; flex: 0 0 auto; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; flex: 0 1 auto; max-width: 100%; margin: 0 0 0 auto; padding: 0;
 }
 .inspirationWorkspace .communityPromptStats button {
   width: auto; min-width: 26px; height: 28px; min-height: 28px; padding: 0 5px;
@@ -243,14 +243,13 @@
 .inspirationWorkspace .caseTileActions .promptUseButton { width: auto; height: 28px; min-height: 28px; padding: 0 10px; white-space: nowrap; }
 .inspirationWorkspace .promptCardFooter .favoriteMiniButton { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; }
 
-.inspirationWorkspace .inspirationCanvasGrid .videoInspirationTile {
-  min-width: 0;
-  min-height: 144px;
-  padding: 14px;
-  grid-template-columns: 28px minmax(0, 1fr);
-  border-radius: var(--studio-radius-card, 11px);
-  box-shadow: none;
-}
+.inspirationWorkspace .inspirationCanvasGrid .videoInspirationTile { min-width: 0; min-height: 144px; padding: 14px; grid-template-columns: 28px minmax(0, 1fr); border-radius: var(--studio-radius-card, 11px); box-shadow: none; }
+.inspirationWorkspace .inspirationCanvasGrid .videoInspirationTile.hasCover { padding: 0 0 12px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: left; }
+.inspirationWorkspace .videoInspirationMedia { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--studio-stage-bg, var(--studio-surface-soft)); }
+.inspirationWorkspace .videoInspirationMedia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.inspirationWorkspace .videoInspirationBadge { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: rgba(15, 23, 42, 0.72); color: #fff; }
+.inspirationWorkspace .videoInspirationBody { display: grid; gap: 4px; padding: 0 12px; text-align: left; }
+.inspirationWorkspace .videoInspirationBody em { font-size: 11px; font-style: normal; color: var(--studio-muted); }
 .inspirationWorkspace .videoInspirationTile strong,
 .inspirationWorkspace .videoInspirationTile p { overflow-wrap: anywhere; }
 .inspirationWorkspace .galleryLoadMore {

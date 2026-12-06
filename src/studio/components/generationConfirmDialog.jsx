@@ -44,8 +44,11 @@ export function GenerationConfirmDialog({
   const visibleProviderLabel = STUDIO_STANDALONE
     ? t('composer.confirmStandaloneService', '服务端托管')
     : providerLabel;
+  const queueText = String(queueLabel || '');
+  const queueSuffixIndex = queueText.indexOf(' · ');
+  const queueSuffix = queueSuffixIndex >= 0 ? queueText.slice(queueSuffixIndex) : '';
   const visibleQueueLabel = STUDIO_STANDALONE
-    ? t('composer.confirmStandaloneSave', '完成后进入历史图库')
+    ? `${t('composer.confirmStandaloneSave', '完成后进入历史图库')}${queueSuffix}`
     : queueLabel;
   const rows = [
     [t('composer.confirmMode', '模式'), modeLabel],

@@ -3,6 +3,7 @@ import {
   History,
   KeyRound,
   LayoutList,
+  Repeat,
   ScanSearch,
   SlidersHorizontal,
   Sparkles,
@@ -30,6 +31,7 @@ export function buildDeskPaletteCommands({
   setSkipSingleConfirm,
   activeGenerationQueueItems,
   clearCompletedQueueTasks,
+  autoTune,
   t
 }) {
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
@@ -117,6 +119,24 @@ export function buildDeskPaletteCommands({
       icon: Trash2,
       disabled: !activeGenerationQueueItems.some((item) => item.status !== 'queued' && item.status !== 'running'),
       run: () => clearCompletedQueueTasks()
+    },
+    {
+      id: 'cmd-critique-result',
+      label: t('commandPalette.actionCritiqueResult', 'AI 审片调优最新结果'),
+      hint: t('commandPalette.hintCritiqueResult', '对最新生成图评分并给出优化提示词'),
+      group: t('commandPalette.groupActions', '操作'),
+      icon: Sparkles,
+      disabled: !results?.length || Boolean(autoTune?.isCritiquing) || Boolean(autoTune?.platformBlocked),
+      run: () => autoTune?.critiqueResult?.(results[results.length - 1], results.length - 1)
+    },
+    {
+      id: 'cmd-toggle-continuous',
+      label: t('commandPalette.actionToggleContinuous', '切换连续工作模式'),
+      hint: t('commandPalette.hintToggleContinuous', '单次生成与连续多轮生成之间快速切换'),
+      group: t('commandPalette.groupSettings', '设置'),
+      icon: Repeat,
+      disabled: Boolean(autoTune?.videoBlocked),
+      run: () => autoTune?.setMode?.(autoTune?.mode === 'continuous' ? 'off' : 'continuous')
     }
   ];
 }

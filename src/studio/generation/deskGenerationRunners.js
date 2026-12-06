@@ -76,6 +76,7 @@ export async function runDeskVideoGeneration({
   setPrompt,
   onHistoryAdd,
   onProfileRefresh,
+  autoRunActive = false,
   t
 }) {
   if (!hasSyncedVideoModels || !activeVideoModel) {
@@ -227,7 +228,7 @@ export async function runDeskVideoGeneration({
   const completedAt = Date.now();
   setTiming((current) => current ? { ...current, status: 'completed', firstByteAt: current.firstByteAt || timingState.firstByteAt || completedAt, completedAt } : current);
   clearDraft();
-  if (!options.fromQueue) setPrompt('');
+  if (!options.fromQueue && !options.preservePrompt && !options.task?.preservePrompt && !autoRunActive) setPrompt('');
   setStatus('success');
   setMessage(t('statusMessages.videoDone', '视频生成完成。'));
   onHistoryAdd({
@@ -328,6 +329,8 @@ export async function runDeskImageGeneration({
   setPrompt,
   onHistoryAdd,
   onProfileRefresh,
+  autoRunActive = false,
+  onImageRoundComplete,
   t
 }) {
   const canvasReferenceFiles = willUseCanvasReference ? await selectedCanvasReferenceFiles(activeSelectedNode) : [];
@@ -512,7 +515,7 @@ export async function runDeskImageGeneration({
   const completedAt = Date.now();
   setTiming((current) => current ? { ...current, status: 'completed', firstByteAt: current.firstByteAt || timingState.firstByteAt || completedAt, completedAt } : current);
   clearDraft();
-  if (!options.fromQueue) setPrompt('');
+  if (!options.fromQueue && !options.preservePrompt && !task?.preservePrompt && !autoRunActive) setPrompt('');
   setStatus('success');
   setMessage(urls.length
     ? t('statusMessages.imageDone', '生成完成。')
@@ -553,5 +556,19 @@ export async function runDeskImageGeneration({
     } : null
   });
   if (usesGatewayAccount(providerSettings) || usesPlatformProvider) onProfileRefresh();
+  try {
+    onImageRoundComplete?.({
+      urls,
+      persistedUrls: persistedResultUrls,
+      basePrompt,
+      effectivePrompt,
+      generationMeta,
+      roundMode: activeMode,
+      fromAutoTune: Boolean(options.fromAutoTune || task?.fromAutoTune),
+      task
+    });
+  } catch {
+    // Keep image completion resilient
+  }
   return true;
 }

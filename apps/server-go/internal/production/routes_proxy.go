@@ -401,15 +401,31 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 		pType := s.gatewayRuntimeType(firstNonEmpty(strField(body, "providerType"), strField(body, "providerId")))
 		rt = jobRuntime{
 			APIKey:         strField(body, "apiKey"),
+			APIKeySource:   strField(body, "apiKeySource"),
 			GatewayBaseURL: s.resolveGatewayBase(strField(body, "gatewayBaseUrl"), pType),
+			ProviderType:   pType,
 		}
 		if rt.APIKey == "" {
 			return errAPI(http.StatusBadRequest, "GENERATION_JOB_API_KEY_REQUIRED", "")
 		}
 	}
-	chatModel := firstNonEmpty(strField(body, "model"), s.cfg.ProviderChatModel, "gpt-4o-mini")
+	reqModel := strField(body, "model")
+	apiKeySource := firstNonEmpty(rt.APIKeySource, strField(body, "apiKeySource"))
+	var chatModel string
+	if apiKeySource == "manual" {
+		chatModel = firstNonEmpty(reqModel, s.cfg.ProviderChatModel, "gpt-4o-mini")
+	} else {
+		chatModel = firstNonEmpty(s.cfg.ProviderChatModel, reqModel, "gpt-4o-mini")
+	}
 
+	temperature := 0.7
 	var messages []map[string]any
+	var textOnlyCritiqueMessages []map[string]any
+	var critiqueMode bool
+	var critiqueVision bool
+	var critiquePrompt string
+	var critiqueTargetScore int
+
 	switch parts[2] {
 	case "optimize":
 		prompt := multilineLimit(body["prompt"], PromptMaxLength)
@@ -417,13 +433,25 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 			return errAPI(http.StatusBadRequest, "PROMPT_REQUIRED", "")
 		}
 		inst := limitText(strField(body, "instruction"), 4000)
-		userMsg := "Original prompt:\n" + prompt
-		if inst != "" {
-			userMsg = inst + "\n\n" + userMsg
+		lang := strings.ToLower(strField(body, "language"))
+		paramCtx := buildPromptParamContext(body)
+		sysPrompt := "You are an image prompt editor. Return only the improved image generation prompt, with no preamble or quotation marks."
+		if strings.HasPrefix(lang, "zh") {
+			sysPrompt = "你是资深图像生成提示词优化师。请结合用户的原始意图、补充指令与目标出图参数，输出一条结构清晰、可直接用于图像生成的高质量简体中文提示词（可保留必要的英文光学/画质专有名词）。仅返回优化后的提示词正文，不要添加前缀解释、引号或 Markdown 代码块。"
+		} else if strings.HasPrefix(lang, "en") {
+			sysPrompt = "You are a senior image prompt editor. Incorporate the user's intent, instructions, and target image parameters into a structured, high-detail English image generation prompt. Return ONLY the improved prompt, with no preamble, quotation marks, or markdown fences."
 		}
+		var msgParts []string
+		if inst != "" {
+			msgParts = append(msgParts, inst)
+		}
+		if paramCtx != "" {
+			msgParts = append(msgParts, paramCtx)
+		}
+		msgParts = append(msgParts, "Original prompt:\n"+prompt)
 		messages = []map[string]any{
-			{"role": "system", "content": "You are an image prompt editor. Return only the improved image generation prompt, with no preamble or quotation marks."},
-			{"role": "user", "content": userMsg},
+			{"role": "system", "content": sysPrompt},
+			{"role": "user", "content": strings.Join(msgParts, "\n\n")},
 		}
 	case "assistant":
 		if arr, ok := body["messages"].([]any); ok {
@@ -461,6 +489,37 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 				map[string]any{"type": "image_url", "image_url": map[string]any{"url": rawImg}},
 			}},
 		}
+	case "critique":
+		prompt := multilineLimit(body["prompt"], PromptMaxLength)
+		if prompt == "" {
+			return errAPI(http.StatusBadRequest, "PROMPT_REQUIRED", "")
+		}
+		rawImg := firstNonEmpty(strField(body, "imageDataUrl"), strField(body, "imageUrl"))
+		if rawImg != "" && !isValidReverseImageInput(rawImg, s.cfg.MaxImageBytes, s.cfg.AllowPrivateProviderURLs) {
+			return errAPI(http.StatusBadRequest, "INVALID_IMAGE_URL", "")
+		}
+		genPrompt := multilineLimit(body["generationPrompt"], PromptMaxLength)
+		reqs := multilineLimit(body["requirements"], 2000)
+		targetScore := intField(body, "targetScore", 85)
+		if targetScore < 60 {
+			targetScore = 60
+		} else if targetScore > 98 {
+			targetScore = 98
+		}
+		round := max(1, intField(body, "round", 1))
+		maxRounds := max(round, intField(body, "maxRounds", 3))
+		lang := strings.ToLower(strField(body, "language"))
+		paramCtx := buildPromptParamContext(body)
+
+		critiqueMode = true
+		critiqueVision = rawImg != ""
+		critiquePrompt = firstNonEmpty(genPrompt, prompt)
+		critiqueTargetScore = targetScore
+		temperature = 0.3
+
+		messages, textOnlyCritiqueMessages = buildCritiqueMessages(
+			prompt, genPrompt, reqs, paramCtx, lang, targetScore, round, maxRounds, rawImg,
+		)
 	default:
 		return errAPI(http.StatusNotFound, "NOT_FOUND", "")
 	}
@@ -468,9 +527,11 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 	if err := netguard.ValidateOutboundURL(rt.GatewayBaseURL, s.cfg.AllowPrivateProviderURLs, false); err != nil {
 		return errAPI(http.StatusBadRequest, "INVALID_PROVIDER_URL", "")
 	}
-	payload, _, err := s.gen.postJSON(r.Context(), rt.GatewayBaseURL+"/chat/completions", rt.APIKey, map[string]any{
-		"model": chatModel, "messages": messages, "temperature": 0.7, "stream": false,
-	}, "studio-prompt-"+newUUIDStr(), "")
+	payload, usedModel, err := s.postPromptChatCompletion(r.Context(), rt, chatModel, messages, temperature)
+	if err != nil && critiqueMode && critiqueVision && isVisionUnsupportedError(err) {
+		critiqueVision = false
+		payload, usedModel, err = s.postPromptChatCompletion(r.Context(), rt, usedModel, textOnlyCritiqueMessages, temperature)
+	}
 	if err != nil {
 		return err
 	}
@@ -478,8 +539,41 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 	if textOut == "" {
 		return errAPI(http.StatusBadGateway, "STUDIO_PROVIDER_EMPTY_RESPONSE", "")
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "prompt": textOut, "text": textOut, "model": chatModel})
+	if critiqueMode {
+		res := normalizeCritiqueResult(textOut, critiquePrompt, critiqueTargetScore)
+		res["ok"] = true
+		res["visionUsed"] = critiqueVision
+		res["model"] = usedModel
+		res["text"] = textOut
+		writeJSON(w, http.StatusOK, res)
+		return nil
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "prompt": textOut, "text": textOut, "model": usedModel})
 	return nil
+}
+
+func isPromptModelFallbackError(err error) bool {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) {
+		return false
+	}
+	return apiErr.Status == http.StatusBadRequest || apiErr.Status == http.StatusNotFound
+}
+
+func (s *Server) postPromptChatCompletion(ctx context.Context, rt jobRuntime, chatModel string, messages []map[string]any, temperature float64) (map[string]any, string, error) {
+	send := func(m string) (map[string]any, error) {
+		p, _, err := s.gen.postJSON(ctx, rt.GatewayBaseURL+"/chat/completions", rt.APIKey, map[string]any{
+			"model": m, "messages": messages, "temperature": temperature, "stream": false,
+		}, "studio-prompt-"+newUUIDStr(), rt.ProviderType)
+		return p, err
+	}
+	payload, err := send(chatModel)
+	if err != nil && s.cfg.ProviderChatModel == "" && chatModel == "gpt-5.5" && isPromptModelFallbackError(err) {
+		fallbackModel := "gpt-4o-mini"
+		payload, err = send(fallbackModel)
+		return payload, fallbackModel, err
+	}
+	return payload, chatModel, err
 }
 
 func (s *Server) fetchGatewayModels(ctx context.Context, apiKey, base, providerType string) (any, error) {
@@ -581,5 +675,202 @@ func extractChatCompletionText(payload map[string]any) string {
 		return strings.TrimSpace(sb.String())
 	default:
 		return ""
+	}
+}
+
+func buildPromptParamContext(body map[string]any) string {
+	var items []string
+	for _, spec := range []struct {
+		key   string
+		label string
+	}{
+		{"aspectRatio", "aspectRatio"},
+		{"size", "size"},
+		{"quality", "quality"},
+		{"resolutionTier", "resolutionTier"},
+	} {
+		if val := limitText(strField(body, spec.key), 100); val != "" {
+			items = append(items, spec.label+"="+val)
+		}
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	return "Image parameters: " + strings.Join(items, ", ")
+}
+
+func buildCritiqueMessages(prompt, genPrompt, reqs, paramCtx, lang string, targetScore, round, maxRounds int, rawImg string) ([]map[string]any, []map[string]any) {
+	isEn := strings.HasPrefix(lang, "en")
+	sysPrompt := "你是严谨的 AI 视觉审片与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。" +
+		"你必须且仅输出一个纯 JSON 对象，禁止输出任何 Markdown 围栏、解释或额外文本。JSON 结构必须为：" +
+		`{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}` +
+		"其中 score 为 0-100 整数；仅当画面/提示词无明显缺陷且 score >= targetScore 时 passed 才为 true；verdict、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图，针对 issues 进行精准修复与强化，输出可直接用于下一轮生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。"
+	if isEn {
+		sysPrompt = "You are a strict AI visual critic and image-generation prompt tuner. Evaluate the generated image (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. " +
+			"Output ONLY a single valid raw JSON object with no markdown fences or extra text. Schema: " +
+			`{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}` +
+			". score must be an integer 0-100; passed is true ONLY when there are no notable defects and score >= targetScore; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed."
+	}
+
+	var parts []string
+	parts = append(parts, fmt.Sprintf("Evaluation context: round=%d/%d, targetScore=%d", round, maxRounds, targetScore))
+	parts = append(parts, "Original intent prompt:\n"+prompt)
+	if genPrompt != "" && genPrompt != prompt {
+		parts = append(parts, "Current generation prompt:\n"+genPrompt)
+	}
+	if reqs != "" {
+		parts = append(parts, "Acceptance requirements:\n"+reqs)
+	}
+	if paramCtx != "" {
+		parts = append(parts, paramCtx)
+	}
+	userText := strings.Join(parts, "\n\n")
+
+	textOnly := []map[string]any{
+		{"role": "system", "content": sysPrompt},
+		{"role": "user", "content": userText},
+	}
+	if rawImg == "" {
+		return textOnly, textOnly
+	}
+	multimodal := []map[string]any{
+		{"role": "system", "content": sysPrompt},
+		{"role": "user", "content": []any{
+			map[string]any{"type": "text", "text": userText},
+			map[string]any{"type": "image_url", "image_url": map[string]any{"url": rawImg}},
+		}},
+	}
+	return multimodal, textOnly
+}
+
+func isVisionUnsupportedError(err error) bool {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) {
+		return false
+	}
+	return apiErr.Status == http.StatusBadRequest ||
+		apiErr.Status == http.StatusUnsupportedMediaType ||
+		apiErr.Status == http.StatusUnprocessableEntity
+}
+
+func extractFirstJSONObject(raw string) (map[string]any, bool) {
+	cleaned := strings.TrimSpace(raw)
+	if strings.HasPrefix(cleaned, "```") {
+		if nl := strings.IndexByte(cleaned, '\n'); nl != -1 {
+			cleaned = cleaned[nl+1:]
+		}
+		if end := strings.LastIndex(cleaned, "```"); end != -1 {
+			cleaned = cleaned[:end]
+		}
+		cleaned = strings.TrimSpace(cleaned)
+	}
+	start := strings.IndexByte(cleaned, '{')
+	if start == -1 {
+		return nil, false
+	}
+	depth := 0
+	inString := false
+	escaped := false
+	for i := start; i < len(cleaned); i++ {
+		ch := cleaned[i]
+		if inString {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' {
+				escaped = true
+				continue
+			}
+			if ch == '"' {
+				inString = false
+			}
+			continue
+		}
+		if ch == '"' {
+			inString = true
+			continue
+		}
+		if ch == '{' {
+			depth++
+		} else if ch == '}' {
+			depth--
+			if depth == 0 {
+				var parsed map[string]any
+				if err := json.Unmarshal([]byte(cleaned[start:i+1]), &parsed); err == nil && parsed != nil {
+					return parsed, true
+				}
+				return nil, false
+			}
+		}
+	}
+	return nil, false
+}
+
+func normalizeCritiqueResult(textOut, fallbackPrompt string, targetScore int) map[string]any {
+	obj, ok := extractFirstJSONObject(textOut)
+	if !ok {
+		return map[string]any{
+			"passed":      false,
+			"score":       75,
+			"verdict":     limitText(textOut, 240),
+			"issues":      []string{},
+			"strengths":   []string{},
+			"tunedPrompt": textOut,
+			"prompt":      textOut,
+			"paramPatch":  map[string]any{},
+		}
+	}
+
+	rawPassed, _ := obj["passed"].(bool)
+	score := -1
+	switch v := obj["score"].(type) {
+	case float64:
+		score = int(v + 0.5)
+	case int:
+		score = v
+	case int64:
+		score = int(v)
+	}
+	if score < 0 {
+		if rawPassed {
+			score = targetScore
+		} else {
+			score = 75
+		}
+	}
+	if score > 100 {
+		score = 100
+	}
+	passed := rawPassed && score >= targetScore
+
+	verdict := limitText(strField(obj, "verdict"), 1000)
+	if verdict == "" {
+		if passed {
+			verdict = "Passed"
+		} else {
+			verdict = "Needs refinement"
+		}
+	}
+	issues := limitStringSlice(obj["issues"], 20, 400)
+	strengths := limitStringSlice(obj["strengths"], 20, 400)
+	tunedPrompt := firstNonEmpty(multilineLimit(obj["tunedPrompt"], PromptMaxLength), fallbackPrompt)
+
+	paramPatch := map[string]any{}
+	if pm, ok := obj["paramPatch"].(map[string]any); ok {
+		if q := limitText(strField(pm, "quality"), 60); q != "" {
+			paramPatch["quality"] = q
+		}
+	}
+
+	return map[string]any{
+		"passed":      passed,
+		"score":       score,
+		"verdict":     verdict,
+		"issues":      issues,
+		"strengths":   strengths,
+		"tunedPrompt": tunedPrompt,
+		"prompt":      tunedPrompt,
+		"paramPatch":  paramPatch,
 	}
 }

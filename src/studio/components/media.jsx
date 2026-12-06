@@ -10,6 +10,23 @@ function isPublicLibraryAsset(value) {
   return String(value || '').startsWith('/studio-api/library-assets/');
 }
 
+function buildMediaCandidates(src, fallbackSrc) {
+  const out = [];
+  const pushUnique = (value) => {
+    const normalized = String(value || '').trim();
+    if (normalized && !out.includes(normalized)) out.push(normalized);
+  };
+  for (const raw of [src, fallbackSrc]) {
+    const value = String(raw || '').trim();
+    if (!value) continue;
+    pushUnique(value);
+    if (isPublicLibraryAsset(value)) {
+      pushUnique(`image-library/${value.slice('/studio-api/library-assets/'.length)}`);
+    }
+  }
+  return out;
+}
+
 function ProtectedStudioMedia({ src, fallbackSrc = '', alt = '', fallback = null, rootMargin = '420px', mediaType = 'image' }) {
   const holderRef = useRef(null);
   const [shouldResolve, setShouldResolve] = useState(() => {
@@ -24,9 +41,7 @@ function ProtectedStudioMedia({ src, fallbackSrc = '', alt = '', fallback = null
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const candidates = [src, fallbackSrc]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
+    const candidates = buildMediaCandidates(src, fallbackSrc);
     if (!candidates.some((value) => isProtectedStudioAsset(value) && !isPublicLibraryAsset(value))) {
       setShouldResolve(true);
       return undefined;
@@ -54,9 +69,7 @@ function ProtectedStudioMedia({ src, fallbackSrc = '', alt = '', fallback = null
     let active = true;
     const controller = new AbortController();
     const objectUrls = [];
-    const candidates = [src, fallbackSrc]
-      .map((value) => String(value || '').trim())
-      .filter((value, index, list) => value && list.indexOf(value) === index);
+    const candidates = buildMediaCandidates(src, fallbackSrc);
 
     async function resolveCandidate(value) {
       if (isPublicLibraryAsset(value)) return displayResultUrl(value);
@@ -133,9 +146,7 @@ function ProtectedStudioMedia({ src, fallbackSrc = '', alt = '', fallback = null
         decoding="async"
         draggable={false}
         onError={(event) => {
-          const candidates = [src, fallbackSrc]
-            .map((value) => String(value || '').trim())
-            .filter((value, index, list) => value && list.indexOf(value) === index);
+          const candidates = buildMediaCandidates(src, fallbackSrc);
           const next = candidates[candidateIndex + 1];
           if (next && (!isProtectedStudioAsset(next) || isPublicLibraryAsset(next))) {
             setCandidateIndex((value) => value + 1);

@@ -10,6 +10,7 @@ import {
   X
 } from 'lucide-react';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
+import '../../styles/studio.motion-polish.css';
 import { clampCountForProvider, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { providerLabel } from '../util/providerSettings.js';
 import { compact } from '../util/formatters.js';
@@ -17,6 +18,7 @@ import { MODERATION, normalizeCount, normalizeSize } from '../util/imageOptions.
 import { OUTPUT_FORMAT_LABELS } from '../util/resultFiles.js';
 import { VIDEO_ASPECT_OPTIONS, VIDEO_DURATIONS, VIDEO_FPS_OPTIONS, VIDEO_MOTIONS, VIDEO_QUALITY, VIDEO_STYLES } from '../util/videoOptions.js';
 import { GenerationTimingPanel, ProgressBar } from './generationStatus.jsx';
+import { AutoTuneControlBar, AutoTuneCritiqueCard } from './AutoTunePanel.jsx';
 import { LazyImage } from './media.jsx';
 import { ResultGrid, VideoResultGrid } from './resultDisplay.jsx';
 
@@ -60,12 +62,12 @@ export function SingleGenerationWorkspace({
   const {
     handleGenerateAction, generationActionClass, generationActionDisabled,
     generationActionIcon, generationActionLabel, isGenerating, message, timing,
-    progress, status, stopGeneration
+    progress, status, stopGeneration, autoTune
   } = generationState;
   const {
     hasPrimaryResult, singleResultCount, videoResults, currentDownloadMeta,
     setPreviewVideo, setPreviewImage, handleShareResult, results, compareBeforeUrl,
-    openCompareForResult, handleExtendResultToCanvas
+    openCompareForResult, handleExtendResultToCanvas, onCritiqueResult
   } = resultState;
   const showStatusPanel = Boolean(
     isGenerating
@@ -379,23 +381,32 @@ export function SingleGenerationWorkspace({
                   <em>{`${OUTPUT_FORMAT_LABELS[outputFormat] || outputFormat} · ${moderationLabel(moderation)}`}</em>
                   <ChevronDown size={14} className={singleAdvancedOpen ? 'isRotated' : ''} />
                 </button>
-                {singleAdvancedOpen ? (
-                  <div className="singleAdvancedGrid">
-                    <label className="singleField">
-                      <span>{t('params.format', '格式')}</span>
-                      <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
-                        {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
-                      </select>
-                    </label>
-                    <label className="singleField">
-                      <span>{t('params.moderation', '审核')}</span>
-                      <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
-                        {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
-                      </select>
-                    </label>
+                <div
+                  className={`singleAdvancedCollapse ${singleAdvancedOpen ? 'isOpen' : ''}`}
+                  inert={!singleAdvancedOpen}
+                  aria-hidden={!singleAdvancedOpen}
+                >
+                  <div className="singleAdvancedCollapseInner">
+                    <div className="singleAdvancedGrid">
+                      <label className="singleField">
+                        <span>{t('params.format', '格式')}</span>
+                        <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
+                          {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
+                        </select>
+                      </label>
+                      <label className="singleField">
+                        <span>{t('params.moderation', '审核')}</span>
+                        <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
+                          {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
+                        </select>
+                      </label>
+                    </div>
                   </div>
-                ) : null}
+                </div>
               </div>
+            ) : null}
+            {!isVideoSingleMode ? (
+              <AutoTuneControlBar autoTune={autoTune} t={t} />
             ) : null}
             <div className="singleActionBar">
               <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
@@ -455,12 +466,17 @@ export function SingleGenerationWorkspace({
                 compareAvailable={Boolean(compareBeforeUrl)}
                 onCompare={openCompareForResult}
                 onExtendToCanvas={handleExtendResultToCanvas}
+                onCritique={!isVideoSingleMode ? onCritiqueResult : undefined}
+                critiquing={Boolean(autoTune?.isCritiquing ?? autoTune?.critiquing)}
                 onPreview={(url, index) => setPreviewImage({ url, index })}
                 onShare={handleShareResult}
                 t={t}
               />
             )}
           </section>
+          {!isVideoSingleMode ? (
+            <AutoTuneCritiqueCard autoTune={autoTune} t={t} />
+          ) : null}
         </div>
       </div>
     </div>

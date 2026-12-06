@@ -81,7 +81,7 @@ export function buildDeskPanelProps({
     imageQualityOptions, imageResolutionTierOptions, imageOutputFormatOptions, imageCountRange,
     imageModelOptions, videoModelOptions, activeModelInfo, activeVideoModelInfo,
     hasVideoModels, availableDeskModes, size, countValue, videoSize, currentDownloadMeta,
-    visiblePromptPresets, modelsStatus, usageSummary, commandPaletteOpen
+    visiblePromptPresets, modelsStatus, usageSummary, commandPaletteOpen, autoTune
   } = state;
   const {
     referenceFiles, deskModeLabel, qualityLabel, aspectLabel, customSizeLabel,
@@ -100,7 +100,7 @@ export function buildDeskPanelProps({
     sidePromptText, sidePromptSource, copySidePrompt, composerPromptPlaceholder,
     handleComposerReferenceDragEnter, handleComposerReferenceDragOver, handleComposerReferenceDragLeave,
     handleComposerReferenceDrop, handleComposerPromptPaste, handleComposerPromptFocus,
-    handleComposerPromptKeyDown, handleSinglePromptKeyDown, isVideoSingleMode, openWorkflowComposerForNode,
+    handleComposerPromptKeyDown, handleSinglePromptKeyDown, isVideoSingleMode, critiqueCanvasNode, openWorkflowComposerForNode,
     categoryLabel
   } = derived;
 
@@ -109,7 +109,7 @@ export function buildDeskPanelProps({
     reversingPrompt, referenceFiles, selectedCanvasNode, handleReversePromptFromReference,
     compareBeforeUrl, results, openCompareForResult, workspaceFlowMode, switchWorkflowMode,
     onOpenWorkspace, onOpenSettings, skipSingleConfirm, setSkipSingleConfirm,
-    activeGenerationQueueItems, clearCompletedQueueTasks, t
+    activeGenerationQueueItems, clearCompletedQueueTasks, autoTune, t
   });
 
   const canvasPlaneProps = {
@@ -139,7 +139,8 @@ export function buildDeskPanelProps({
     nodeActions: {
       startCanvasNodeDrag, startCanvasNodeResize, finishCanvasLink, startCanvasLink,
       handleCanvasNodeMediaClick, previewCanvasNode, handleShareResult,
-      setCanvasNodeAsReference, copyCanvasNodePrompt, deleteCanvasNode, rerollCanvasNode
+      setCanvasNodeAsReference, copyCanvasNodePrompt, deleteCanvasNode, rerollCanvasNode,
+      onCritiqueNode: critiqueCanvasNode
     }
   };
 
@@ -156,6 +157,7 @@ export function buildDeskPanelProps({
     onPrepareVideo: (node) => openWorkflowComposerForNode(node, 'video'),
     onStartImageBatch: prepareWorkflowImageBatch,
     onBatchVideo: enqueueWorkflowVideoBatch,
+    onCritiqueNode: critiqueCanvasNode,
     consistencyAnchors,
     onConsistencyAnchorsChange: setConsistencyAnchors,
     onApplyAnchorsToPrompt: applyWorkflowAnchorsToPrompt
@@ -242,12 +244,12 @@ export function buildDeskPanelProps({
     generationState: {
       isGenerating, progress, status, message, timing, stopGeneration, openRegenerateDialog,
       composerNow, caseResolving, generationActionClass, generationActionDisabled,
-      compactGenerationActionIcon, generationActionLabel, handleGenerateAction
+      compactGenerationActionIcon, generationActionLabel, handleGenerateAction, autoTune
     },
     resultState: {
       hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
       setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
-      handleExtendResultToCanvas
+      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult
     }
   };
 
@@ -289,14 +291,14 @@ export function buildDeskPanelProps({
     generationState: {
       handleGenerateAction, generationActionClass, generationActionDisabled,
       generationActionIcon, generationActionLabel, isGenerating, message, timing,
-      progress, status, stopGeneration
+      progress, status, stopGeneration, autoTune
     },
     resultState: {
       hasPrimaryResult,
       singleResultCount: isVideoSingleMode ? videoResults.length : results.length,
       videoResults, currentDownloadMeta, setPreviewVideo, setPreviewImage,
       handleShareResult, results, compareBeforeUrl, openCompareForResult,
-      handleExtendResultToCanvas
+      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult
     }
   };
 

@@ -1628,3 +1628,354 @@ func TestReadJSONBodyEnforcesAndResetsReadDeadline(t *testing.T) {
 		t.Fatalf("expected deferred SetReadDeadline reset to zero time, got %v", rw.deadlines[1])
 	}
 }
+
+func TestPromptCritiqueMultimodalAndVisionFallback(t *testing.T) {
+	// 1. Reject private/SSRF image URLs, empty prompt, and platform source.
+	cfgStrict := newHardeningTestConfig(t)
+	cfgStrict.AuthMode = "local"
+	cfgStrict.AllowPrivateProviderURLs = false
+	srvStrict := NewServer(cfgStrict)
+	defer srvStrict.Close()
+
+	rrSSRF := doReq(t, srvStrict, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":         "a neon cyberpunk street",
+		"imageUrl":       "http://127.0.0.1:8080/internal.png",
+		"apiKey":         "sk-test-1234567890",
+		"gatewayBaseUrl": "https://api.openai.com/v1",
+	})
+	if rrSSRF.Code != http.StatusBadRequest || !strings.Contains(rrSSRF.Body.String(), "INVALID_IMAGE_URL") {
+		t.Fatalf("expected 400 INVALID_IMAGE_URL for private imageUrl, got %d %s", rrSSRF.Code, rrSSRF.Body.String())
+	}
+
+	rrNoPrompt := doReq(t, srvStrict, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":         "   ",
+		"apiKey":         "sk-test-1234567890",
+		"gatewayBaseUrl": "https://api.openai.com/v1",
+	})
+	if rrNoPrompt.Code != http.StatusBadRequest || !strings.Contains(rrNoPrompt.Body.String(), "PROMPT_REQUIRED") {
+		t.Fatalf("expected 400 PROMPT_REQUIRED, got %d %s", rrNoPrompt.Code, rrNoPrompt.Body.String())
+	}
+
+	rrPlatform := doReq(t, srvStrict, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":       "a neon cyberpunk street",
+		"apiKeySource": "platform",
+	})
+	if rrPlatform.Code != http.StatusBadRequest || !strings.Contains(rrPlatform.Body.String(), "PLATFORM_PROMPT_NOT_SUPPORTED") {
+		t.Fatalf("expected 400 PLATFORM_PROMPT_NOT_SUPPORTED, got %d %s", rrPlatform.Code, rrPlatform.Body.String())
+	}
+
+	// Verify /studio-api/agent/context advertises critiquePrompt.
+	rrCtx := doReq(t, srvStrict, http.MethodGet, "/studio-api/agent/context", "local-1", nil)
+	if rrCtx.Code != http.StatusOK {
+		t.Fatalf("expected 200 for /studio-api/agent/context, got %d", rrCtx.Code)
+	}
+	ctxMap := decodeMap(t, rrCtx)
+	endpoints, _ := ctxMap["endpoints"].(map[string]any)
+	if strField(endpoints, "critiquePrompt") != "/studio-api/prompt/critique" {
+		t.Fatalf("expected endpoints.critiquePrompt=/studio-api/prompt/critique, got %+v", endpoints)
+	}
+
+	// 2. Mock upstream gateway for multimodal JSON parsing & 400 vision fallback.
+	var mu sync.Mutex
+	var mode string
+	var callCount int
+	var sawVision bool
+	var sawTextFallback bool
+
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/chat/completions" {
+			http.NotFound(w, r)
+			return
+		}
+		var payload map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+		if temp, _ := payload["temperature"].(float64); temp != 0.3 {
+			http.Error(w, fmt.Sprintf("expected temperature 0.3, got %v", payload["temperature"]), http.StatusBadRequest)
+			return
+		}
+		msgs, _ := payload["messages"].([]any)
+		hasImage := false
+		if len(msgs) >= 2 {
+			if um, ok := msgs[1].(map[string]any); ok {
+				if parts, ok := um["content"].([]any); ok {
+					for _, p := range parts {
+						if pm, ok := p.(map[string]any); ok && strField(pm, "type") == "image_url" {
+							hasImage = true
+						}
+					}
+				}
+			}
+		}
+
+		mu.Lock()
+		callCount++
+		curMode := mode
+		if hasImage {
+			sawVision = true
+		} else {
+			sawTextFallback = true
+		}
+		mu.Unlock()
+
+		w.Header().Set("Content-Type", "application/json")
+		if curMode == "vision-fallback" && hasImage {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":{"message":"image_url is not supported by this text-only model"}}`))
+			return
+		}
+		if curMode == "non-json" {
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"improved plain prompt without json"}}]}`))
+			return
+		}
+		if curMode == "vision-fallback" {
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"{\"passed\":false,\"score\":78,\"verdict\":\"Need stronger rim lighting\",\"issues\":[\"Missing rim light\"],\"strengths\":[\"Good composition\"],\"tunedPrompt\":\"text fallback tuned prompt\",\"paramPatch\":{}}"}}]}`))
+			return
+		}
+		_, _ = w.Write([]byte("{\"choices\":[{\"message\":{\"content\":\"```json\\n{\\\"passed\\\":true,\\\"score\\\":92,\\\"verdict\\\":\\\"画面精致\\\",\\\"issues\\\":[],\\\"strengths\\\":[\\\"构图稳定\\\"],\\\"tunedPrompt\\\":\\\"refined multimodal prompt\\\",\\\"paramPatch\\\":{\\\"quality\\\":\\\"high\\\"}}\\n```\"}}]}"))
+	}))
+	defer upstream.Close()
+
+	cfg := newHardeningTestConfig(t)
+	cfg.AuthMode = "local"
+	cfg.AllowPrivateProviderURLs = true
+	srv := NewServer(cfg)
+	defer srv.Close()
+
+	// Valid 1x1 PNG data URL.
+	png1x1 := []byte{
+		0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+		0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+		0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+		0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+		0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
+		0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+		0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+		0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+		0x42, 0x60, 0x82,
+	}
+	validDataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(png1x1)
+
+	// 2a. Multimodal success with fenced JSON parsing.
+	mu.Lock()
+	mode = "multimodal-ok"
+	callCount = 0
+	sawVision = false
+	sawTextFallback = false
+	mu.Unlock()
+
+	rrMM := doReq(t, srv, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":           "cyberpunk alley",
+		"generationPrompt": "cyberpunk alley, rain",
+		"requirements":     "sharp reflections",
+		"targetScore":      85,
+		"round":            1,
+		"maxRounds":        3,
+		"language":         "zh",
+		"imageDataUrl":     validDataURL,
+		"apiKey":           "sk-test-1234567890",
+		"gatewayBaseUrl":   upstream.URL + "/v1",
+	})
+	if rrMM.Code != http.StatusOK {
+		t.Fatalf("expected 200 for multimodal critique, got %d: %s", rrMM.Code, rrMM.Body.String())
+	}
+	resMM := decodeMap(t, rrMM)
+	if resMM["ok"] != true || resMM["passed"] != true || resMM["visionUsed"] != true {
+		t.Fatalf("unexpected multimodal critique flags: %+v", resMM)
+	}
+	if intField(resMM, "score", 0) != 92 || strField(resMM, "tunedPrompt") != "refined multimodal prompt" || strField(resMM, "prompt") != "refined multimodal prompt" {
+		t.Fatalf("unexpected multimodal critique fields: %+v", resMM)
+	}
+	patch, _ := resMM["paramPatch"].(map[string]any)
+	if strField(patch, "quality") != "high" {
+		t.Fatalf("expected paramPatch.quality=high, got %+v", resMM["paramPatch"])
+	}
+
+	// 2b. Upstream returns HTTP 400 on vision input -> automatic text-only retry with visionUsed=false.
+	mu.Lock()
+	mode = "vision-fallback"
+	callCount = 0
+	sawVision = false
+	sawTextFallback = false
+	mu.Unlock()
+
+	rrFB := doReq(t, srv, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":         "cyberpunk alley",
+		"targetScore":    85,
+		"language":       "en",
+		"imageDataUrl":   validDataURL,
+		"apiKey":         "sk-test-1234567890",
+		"gatewayBaseUrl": upstream.URL + "/v1",
+	})
+	if rrFB.Code != http.StatusOK {
+		t.Fatalf("expected 200 after vision fallback, got %d: %s", rrFB.Code, rrFB.Body.String())
+	}
+	resFB := decodeMap(t, rrFB)
+	if resFB["ok"] != true || resFB["passed"] != false || resFB["visionUsed"] != false {
+		t.Fatalf("expected visionUsed=false and passed=false on fallback, got %+v", resFB)
+	}
+	if intField(resFB, "score", 0) != 78 || strField(resFB, "tunedPrompt") != "text fallback tuned prompt" {
+		t.Fatalf("unexpected fallback fields: %+v", resFB)
+	}
+	mu.Lock()
+	fbCalls, fbVision, fbText := callCount, sawVision, sawTextFallback
+	mu.Unlock()
+	if fbCalls != 2 || !fbVision || !fbText {
+		t.Fatalf("expected 2 upstream calls (vision then text-only), got calls=%d vision=%v text=%v", fbCalls, fbVision, fbText)
+	}
+
+	// 2c. Non-JSON upstream response falls back safely to score=75, passed=false.
+	mu.Lock()
+	mode = "non-json"
+	mu.Unlock()
+	rrRaw := doReq(t, srv, http.MethodPost, "/studio-api/prompt/critique", "local-1", map[string]any{
+		"prompt":         "cyberpunk alley",
+		"apiKey":         "sk-test-1234567890",
+		"gatewayBaseUrl": upstream.URL + "/v1",
+	})
+	if rrRaw.Code != http.StatusOK {
+		t.Fatalf("expected 200 on non-json fallback, got %d: %s", rrRaw.Code, rrRaw.Body.String())
+	}
+	resRaw := decodeMap(t, rrRaw)
+	if resRaw["passed"] != false || intField(resRaw, "score", 0) != 75 || resRaw["visionUsed"] != false || strField(resRaw, "tunedPrompt") != "improved plain prompt without json" {
+		t.Fatalf("unexpected non-json fallback result: %+v", resRaw)
+	}
+}
+
+func TestPromptChatModelPriorityFallbackAndVideoInspirations(t *testing.T) {
+	var mu sync.Mutex
+	var requestedModels []string
+	var sawGoogHeader string
+
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/chat/completions" && r.URL.Path != "/chat/completions" {
+			http.NotFound(w, r)
+			return
+		}
+		var payload map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+		model := strField(payload, "model")
+		mu.Lock()
+		requestedModels = append(requestedModels, model)
+		if g := r.Header.Get("X-Goog-Api-Key"); g != "" {
+			sawGoogHeader = g
+		}
+		mu.Unlock()
+
+		w.Header().Set("Content-Type", "application/json")
+		if model == "gpt-5.5" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":{"message":"model gpt-5.5 not found"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(fmt.Sprintf(`{"choices":[{"message":{"content":"optimized by %s"}}]}`, model)))
+	}))
+	defer upstream.Close()
+
+	// 1. Non-manual mode: STUDIO_PROVIDER_CHAT_MODEL takes precedence over request's default gpt-5.5.
+	cfgEnv := newHardeningTestConfig(t)
+	cfgEnv.AuthMode = "standalone"
+	cfgEnv.AllowPrivateProviderURLs = true
+	cfgEnv.ProviderBaseURL = upstream.URL + "/v1"
+	cfgEnv.ProviderAPIKey = "sk-server-managed-123"
+	cfgEnv.ProviderChatModel = "custom-chat-pro"
+	srvEnv := NewServer(cfgEnv)
+	defer srvEnv.Close()
+
+	reg := doReq(t, srvEnv, http.MethodPost, "/studio-api/auth/register", "", map[string]any{
+		"email":    "priority@example.com",
+		"username": "priorityuser",
+		"password": "Password123!",
+	})
+	if reg.Code != http.StatusCreated {
+		t.Fatalf("register expected 201, got %d: %s", reg.Code, reg.Body.String())
+	}
+	token, _ := decodeMap(t, reg)["token"].(string)
+
+	rrPrio := doReq(t, srvEnv, http.MethodPost, "/studio-api/prompt/optimize", token, map[string]any{
+		"prompt": "a sunlit ceramic teacup",
+		"model":  "gpt-5.5",
+	})
+	if rrPrio.Code != http.StatusOK {
+		t.Fatalf("expected 200 in non-manual priority test, got %d: %s", rrPrio.Code, rrPrio.Body.String())
+	}
+	resPrio := decodeMap(t, rrPrio)
+	if strField(resPrio, "model") != "custom-chat-pro" || strField(resPrio, "prompt") != "optimized by custom-chat-pro" {
+		t.Fatalf("expected custom-chat-pro precedence, got %+v", resPrio)
+	}
+
+	// 2. Fallback from gpt-5.5 (404) -> gpt-4o-mini when ProviderChatModel is empty + gemini-compatible X-Goog-Api-Key header.
+	cfgFB := newHardeningTestConfig(t)
+	cfgFB.AuthMode = "local"
+	cfgFB.AllowPrivateProviderURLs = true
+	cfgFB.ProviderChatModel = ""
+	srvFB := NewServer(cfgFB)
+	defer srvFB.Close()
+
+	mu.Lock()
+	requestedModels = nil
+	sawGoogHeader = ""
+	mu.Unlock()
+
+	rrFB := doReq(t, srvFB, http.MethodPost, "/studio-api/prompt/optimize", "local-1", map[string]any{
+		"prompt":         "a sunlit ceramic teacup",
+		"model":          "gpt-5.5",
+		"apiKeySource":   "manual",
+		"providerType":   "gemini-compatible",
+		"apiKey":         "goog-secret-key-999",
+		"gatewayBaseUrl": upstream.URL + "/v1",
+	})
+	if rrFB.Code != http.StatusOK {
+		t.Fatalf("expected 200 after gpt-5.5 fallback, got %d: %s", rrFB.Code, rrFB.Body.String())
+	}
+	resFB := decodeMap(t, rrFB)
+	if strField(resFB, "model") != "gpt-4o-mini" || strField(resFB, "prompt") != "optimized by gpt-4o-mini" {
+		t.Fatalf("expected fallback to gpt-4o-mini, got %+v", resFB)
+	}
+	mu.Lock()
+	gotModels := append([]string(nil), requestedModels...)
+	gotHeader := sawGoogHeader
+	mu.Unlock()
+	if len(gotModels) != 2 || gotModels[0] != "gpt-5.5" || gotModels[1] != "gpt-4o-mini" {
+		t.Fatalf("expected [gpt-5.5 gpt-4o-mini], got %v", gotModels)
+	}
+	if gotHeader != "goog-secret-key-999" {
+		t.Fatalf("expected X-Goog-Api-Key header on gemini-compatible request, got %q", gotHeader)
+	}
+
+	// 3. /studio-api/library returns 14 videoInspirations with image, thumbnail, and sourceLabel.
+	rrLib := doReq(t, srvFB, http.MethodGet, "/studio-api/library", "local-1", nil)
+	if rrLib.Code != http.StatusOK {
+		t.Fatalf("expected 200 from /studio-api/library, got %d: %s", rrLib.Code, rrLib.Body.String())
+	}
+	libMap := decodeMap(t, rrLib)
+	vis, _ := libMap["videoInspirations"].([]any)
+	if len(vis) != 14 {
+		t.Fatalf("expected 14 videoInspirations, got %d", len(vis))
+	}
+	seenIDs := map[string]bool{}
+	for _, raw := range vis {
+		item, _ := raw.(map[string]any)
+		id := strField(item, "id")
+		seenIDs[id] = true
+		if !strings.HasPrefix(strField(item, "image"), "/studio-api/library-assets/videos/") {
+			t.Fatalf("video inspiration %q missing image path: %+v", id, item)
+		}
+		if !strings.HasPrefix(strField(item, "thumbnail"), "/studio-api/library-assets/thumbs/videos/") {
+			t.Fatalf("video inspiration %q missing thumbnail path: %+v", id, item)
+		}
+		if strField(item, "sourceLabel") == "" {
+			t.Fatalf("video inspiration %q missing sourceLabel: %+v", id, item)
+		}
+	}
+	for _, expectedID := range []string{"video-fpv-canyon", "video-cyber-rain-street", "video-ink-fluid-art", "video-macro-watchwork"} {
+		if !seenIDs[expectedID] {
+			t.Fatalf("missing newly added video inspiration %q", expectedID)
+		}
+	}
+}

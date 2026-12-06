@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, SlidersHorizontal, Video } from 'lucide-react';
 
-export function ComposerParamShelf({
+export const ComposerParamShelf = React.memo(function ComposerParamShelf({
   activeWorkspace,
   aspect,
   aspectLabel,
@@ -190,4 +190,4 @@ export function ComposerParamShelf({
       )}
     </div>
   );
-}
+});

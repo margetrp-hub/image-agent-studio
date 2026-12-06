@@ -193,6 +193,9 @@ const VIDEO_INSPIRATIONS = [
     title: '产品发布短片',
     intent: '商业广告',
     summary: '棚拍质感，镜头推近，突出材质和卖点。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-product-launch.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-product-launch.webp',
     prompt: '生成一段 5 秒产品发布短片：产品保持真实结构和材质，镜头从中景缓慢推近到细节特写，背景干净，灯光有高级棚拍质感，画面稳定，不出现字幕、水印或变形。',
     videoAspect: '16:9',
     videoDuration: 5,
@@ -208,6 +211,9 @@ const VIDEO_INSPIRATIONS = [
     title: '社媒开场钩子',
     intent: '短视频封面',
     summary: '第一秒有动作，竖屏抓人，适合社媒投放。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-social-hook.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-social-hook.webp',
     prompt: '生成一段适合社媒开场的 5 秒竖屏视频：主体在第一秒有清晰动作，镜头轻微前推，色彩干净，节奏明确，画面有封面感，不出现字幕或平台水印。',
     videoAspect: '9:16',
     videoDuration: 5,
@@ -223,6 +229,9 @@ const VIDEO_INSPIRATIONS = [
     title: '建筑空间漫游',
     intent: '空间展示',
     summary: '沿空间轴线前进，展示材质、光线和尺度。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-architecture-walkthrough.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-architecture-walkthrough.webp',
     prompt: '生成一段建筑空间漫游视频：镜头沿空间轴线缓慢前进，保持垂直线稳定，展示墙面材质、自然光线和空间尺度，真实摄影风格，运动顺滑。',
     videoAspect: '16:9',
     videoDuration: 10,
@@ -238,6 +247,9 @@ const VIDEO_INSPIRATIONS = [
     title: '电影感人物镜头',
     intent: '人物氛围',
     summary: '浅景深、逆光、轻微横移，突出情绪。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-cinematic-portrait.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-cinematic-portrait.webp',
     prompt: '生成一段电影感人物视频：主体表情自然，浅景深，柔和逆光，镜头缓慢横移，背景有真实空间层次，动作克制，画面稳定，有胶片质感。',
     videoAspect: '16:9',
     videoDuration: 5,
@@ -253,6 +265,9 @@ const VIDEO_INSPIRATIONS = [
     title: '界面操作演示',
     intent: '产品功能',
     summary: '干净界面，模拟点击和状态切换。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-ui-flow.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-ui-flow.webp',
     prompt: '生成一段产品界面操作演示视频：界面清晰，镜头固定，按钮和面板状态自然切换，动效克制，像真实软件录屏的高级演示，不出现多余文字或水印。',
     videoAspect: '16:9',
     videoDuration: 5,
@@ -268,6 +283,9 @@ const VIDEO_INSPIRATIONS = [
     title: '美食细节特写',
     intent: '餐饮内容',
     summary: '微距、热气、材质流动，适合菜单宣传。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-food-closeup.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-food-closeup.webp',
     prompt: '生成一段美食微距特写视频：镜头缓慢推近，能看到食物表面质感、热气和轻微流动，光线温暖自然，背景简洁，画面真实诱人。',
     videoAspect: '9:16',
     videoDuration: 5,
@@ -283,6 +301,9 @@ const VIDEO_INSPIRATIONS = [
     title: '服饰环绕展示',
     intent: '电商种草',
     summary: '人物或单品环绕，展示轮廓和材质。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-fashion-turntable.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-fashion-turntable.webp',
     prompt: '生成一段服饰环绕展示视频：主体保持稳定，镜头轻微环绕，展示衣料质感、廓形和细节，光线干净，动作自然，适合电商和种草短片。',
     videoAspect: '9:16',
     videoDuration: 5,
@@ -298,6 +319,9 @@ const VIDEO_INSPIRATIONS = [
     title: '角色动画循环',
     intent: 'IP角色',
     summary: '轻动作循环，适合品牌角色和表情包。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-animation-mascot.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-animation-mascot.webp',
     prompt: '生成一段角色动画循环视频：角色保持一致，做一个轻微挥手或点头动作，动作可循环，背景简洁，表情友好，画面干净，不出现字幕或水印。',
     videoAspect: '1:1',
     videoDuration: 5,
@@ -313,6 +337,9 @@ const VIDEO_INSPIRATIONS = [
     title: '活动主视觉动态化',
     intent: '营销物料',
     summary: '把主视觉做成轻动态，适合投屏和社媒。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-event-kv-motion.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-event-kv-motion.webp',
     prompt: '生成一段活动主视觉动态视频：保留主视觉主体，背景元素轻微漂移，光影有层次，镜头缓慢拉远，适合大屏和社媒投放，不出现额外文字或水印。',
     videoAspect: '16:9',
     videoDuration: 5,
@@ -328,6 +355,9 @@ const VIDEO_INSPIRATIONS = [
     title: '场景建立镜头',
     intent: '故事开场',
     summary: '从环境到主体，建立氛围和叙事空间。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-scene-establishing.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-scene-establishing.webp',
     prompt: '生成一段故事开场的场景建立镜头：镜头从环境缓慢移动到主体，空间层次清楚，光线自然，有电影感，动作克制，适合作为短片第一镜。',
     videoAspect: '16:9',
     videoDuration: 10,
@@ -336,6 +366,78 @@ const VIDEO_INSPIRATIONS = [
     videoStyle: 'cinematic',
     videoQuality: 'high',
     negativePrompt: '镜头抖动、主体消失、空间变形、字幕、水印'
+  },
+  {
+    id: 'video-fpv-canyon',
+    kind: 'video-inspiration',
+    title: 'FPV 峡谷穿梭',
+    intent: '航拍奇观',
+    summary: '第一视角高速掠过岩壁与瀑布，空间纵深强烈。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-fpv-canyon.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-fpv-canyon.webp',
+    prompt: '生成一段 5 秒 FPV 峡谷穿梭航拍视频：第一视角无人机贴近陡峭岩壁与飞瀑高速掠过，空间纵深强烈，阳光穿过水雾形成丁达尔光束，运动流畅稳定，真实航拍摄影质感，不出现字幕或水印。',
+    videoAspect: '16:9',
+    videoDuration: 5,
+    videoFps: 24,
+    videoMotion: 'push_in',
+    videoStyle: 'cinematic',
+    videoQuality: 'high',
+    negativePrompt: '画面卡顿、几何扭曲、撞墙穿模、字幕、水印'
+  },
+  {
+    id: 'video-cyber-rain-street',
+    kind: 'video-inspiration',
+    title: '霓虹雨夜街景',
+    intent: '氛围叙事',
+    summary: '湿润地面倒映霓虹灯牌，镜头平稳前推。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-cyber-rain-street.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-cyber-rain-street.webp',
+    prompt: '生成一段 5 秒霓虹雨夜街景视频：细雨夜色中的城市巷道，湿润柏油路面清晰倒映霓虹光影，镜头平稳前推，景深层次分明，雨丝与薄雾自然流动，电影感调色，不出现乱码招牌、字幕或水印。',
+    videoAspect: '16:9',
+    videoDuration: 5,
+    videoFps: 24,
+    videoMotion: 'push_in',
+    videoStyle: 'cinematic',
+    videoQuality: 'high',
+    negativePrompt: '乱码文字、闪烁噪点、人物畸变、字幕、水印'
+  },
+  {
+    id: 'video-ink-fluid-art',
+    kind: 'video-inspiration',
+    title: '水墨流金演化',
+    intent: '国风视觉',
+    summary: '宣纸上墨韵与金粉自然晕染流动，适合片头包装。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-ink-fluid-art.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-ink-fluid-art.webp',
+    prompt: '生成一段 5 秒国风意境水墨流金视频：生宣纸肌理上浓淡墨韵与细腻金粉随水流自然晕染、舒展旋转，镜头轻微环绕推近，留白克制高级，东方美学片头质感，不出现文字或水印。',
+    videoAspect: '16:9',
+    videoDuration: 5,
+    videoFps: 24,
+    videoMotion: 'orbit',
+    videoStyle: 'animation',
+    videoQuality: 'high',
+    negativePrompt: '生硬贴图、色块闪烁、多余汉字、现代元素、水印'
+  },
+  {
+    id: 'video-macro-watchwork',
+    kind: 'video-inspiration',
+    title: '精密机芯微距',
+    intent: '奢品微距',
+    summary: '微距浅景深展现齿轮擒纵机械律动与金属光泽。',
+    sourceLabel: '开源视频模板 · CC BY 4.0',
+    image: '/studio-api/library-assets/videos/video-macro-watchwork.webp',
+    thumbnail: '/studio-api/library-assets/thumbs/videos/video-macro-watchwork.webp',
+    prompt: '生成一段 5 秒精密机械表机芯微距视频：极浅景深特写展现游丝、齿轮组与擒纵机构的规律运转，拉丝精钢与倒角黄铜折射细腻冷暖高光，镜头缓缓推近，奢品商业摄影质感，不出现文字或水印。',
+    videoAspect: '1:1',
+    videoDuration: 5,
+    videoFps: 30,
+    videoMotion: 'push_in',
+    videoStyle: 'product_ad',
+    videoQuality: 'high',
+    negativePrompt: '齿轮穿模、金属融化、抖动模糊、文字、水印'
   }
 ];
 
@@ -1341,6 +1443,9 @@ function sanitizeVideoInspirationSummary(item) {
     title: text(item.title, 160),
     intent: text(item.intent, 120),
     summary: text(item.summary, 180),
+    sourceLabel: text(item.sourceLabel, 80),
+    image: protectedLibraryAssetUrl(item.image),
+    thumbnail: protectedLibraryAssetUrl(item.thumbnail),
     videoAspect: text(item.videoAspect, 20),
     videoDuration: Number(item.videoDuration) || 5,
     videoFps: Number(item.videoFps) || 24,
@@ -1858,28 +1963,210 @@ function chatCompletionText(payload) {
   return '';
 }
 
-async function providerChatCompletion({ model, messages, signal, request = {}, userId = '' }) {
+async function providerChatCompletion({ model, messages, signal, request = {}, userId = '', temperature = 0.7 }) {
   if (request.apiKeySource === 'platform') throw new PlatformProviderError('PLATFORM_PROMPT_NOT_SUPPORTED');
   const runtime = AUTH_MODE === 'standalone'
     ? standaloneProviderRuntime(request, userId)
-    : { apiKey: text(request.apiKey, 4000), gatewayBaseUrl: gatewayRuntimeBase(request.gatewayBaseUrl) };
+    : {
+      apiKey: text(request.apiKey, 4000),
+      gatewayBaseUrl: gatewayRuntimeBase(request.gatewayBaseUrl),
+      apiKeySource: text(request.apiKeySource, 40),
+      profile: gatewayRuntimeProfile(request.providerType || request.providerId)
+    };
   if (!runtime.apiKey) throw Object.assign(new Error('GENERATION_JOB_API_KEY_REQUIRED'), { status: 400 });
-  const selectedModel = text(request.apiKeySource === 'manual'
-    ? model || 'gpt-4o-mini'
+  const isManual = request.apiKeySource === 'manual' || runtime.apiKeySource === 'manual';
+  const selectedModel = text(isManual
+    ? model || PROVIDER_CHAT_MODEL || 'gpt-4o-mini'
     : PROVIDER_CHAT_MODEL || model || 'gpt-4o-mini', 160);
-  const payload = await postJsonToGateway(`${runtime.gatewayBaseUrl}/chat/completions`, runtime.apiKey, {
-    model: selectedModel,
-    messages,
-    temperature: 0.7,
-    stream: false
-  }, `studio-prompt-${randomUUID()}`, signal);
+  const providerType = runtime.profile?.type || '';
+  let activeModel = selectedModel;
+  let payload;
+  try {
+    payload = await postJsonToGateway(`${runtime.gatewayBaseUrl}/chat/completions`, runtime.apiKey, {
+      model: activeModel,
+      messages,
+      temperature,
+      stream: false
+    }, `studio-prompt-${randomUUID()}`, signal, providerType);
+  } catch (error) {
+    if (!PROVIDER_CHAT_MODEL && activeModel === 'gpt-5.5' && (error?.status === 400 || error?.status === 404)) {
+      activeModel = 'gpt-4o-mini';
+      payload = await postJsonToGateway(`${runtime.gatewayBaseUrl}/chat/completions`, runtime.apiKey, {
+        model: activeModel,
+        messages,
+        temperature,
+        stream: false
+      }, `studio-prompt-${randomUUID()}`, signal, providerType);
+    } else {
+      throw error;
+    }
+  }
   const content = chatCompletionText(payload);
   if (!content) {
     const error = new Error('STUDIO_PROVIDER_EMPTY_RESPONSE');
     error.status = 502;
     throw error;
   }
-  return { model: selectedModel, text: content };
+  return { model: activeModel, text: content };
+}
+
+function buildPromptParamContext(body = {}) {
+  const entries = [
+    ['aspectRatio', text(body.aspectRatio, 100)],
+    ['size', text(body.size, 100)],
+    ['quality', text(body.quality, 100)],
+    ['resolutionTier', text(body.resolutionTier, 100)]
+  ].filter(([, val]) => Boolean(val));
+  if (!entries.length) return '';
+  return `Image parameters: ${entries.map(([k, v]) => `${k}=${v}`).join(', ')}`;
+}
+
+function isValidCritiqueImageInput(rawImage) {
+  const trimmed = String(rawImage || '').trim();
+  if (!trimmed || trimmed.length > 14_000_000) return false;
+  if (trimmed.startsWith('data:')) {
+    const match = trimmed.match(/^data:image\/(?:png|jpeg|webp|gif);base64,([a-z0-9+/=\s]+)$/i);
+    if (!match) return false;
+    const buf = Buffer.from(match[1].replace(/\s+/g, ''), 'base64');
+    return buf.length > 0 && buf.length <= 14 * 1024 * 1024;
+  }
+  if (!/^https?:\/\/[^\s]+$/i.test(trimmed)) return false;
+  try {
+    validatePlatformUrl(trimmed, ALLOW_PRIVATE_PROVIDER_URLS, { asset: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function buildCritiqueMessages({ prompt, generationPrompt, requirements, paramCtx, language, targetScore, round, maxRounds, rawImage }) {
+  const isEn = String(language || '').trim().toLowerCase().startsWith('en');
+  const systemPrompt = isEn
+    ? 'You are a strict AI visual critic and image-generation prompt tuner. Evaluate the generated image (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. Output ONLY a single valid raw JSON object with no markdown fences or extra text. Schema: {"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}. score must be an integer 0-100; passed is true ONLY when there are no notable defects and score >= targetScore; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed.'
+    : '你是严谨的 AI 视觉审片与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。你必须且仅输出一个纯 JSON 对象，禁止输出任何 Markdown 围栏、解释或额外文本。JSON 结构必须为：{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}其中 score 为 0-100 整数；仅当画面/提示词无明显缺陷且 score >= targetScore 时 passed 才为 true；verdict、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图，针对 issues 进行精准修复与强化，输出可直接用于下一轮生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。';
+
+  const parts = [
+    `Evaluation context: round=${round}/${maxRounds}, targetScore=${targetScore}`,
+    `Original intent prompt:\n${prompt}`
+  ];
+  if (generationPrompt && generationPrompt !== prompt) {
+    parts.push(`Current generation prompt:\n${generationPrompt}`);
+  }
+  if (requirements) {
+    parts.push(`Acceptance requirements:\n${requirements}`);
+  }
+  if (paramCtx) {
+    parts.push(paramCtx);
+  }
+  const userText = parts.join('\n\n');
+  const textOnly = [
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: userText }
+  ];
+  if (!rawImage) {
+    return { multimodal: textOnly, textOnly };
+  }
+  const multimodal = [
+    { role: 'system', content: systemPrompt },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: userText },
+        { type: 'image_url', image_url: { url: rawImage } }
+      ]
+    }
+  ];
+  return { multimodal, textOnly };
+}
+
+function extractFirstJsonObject(raw) {
+  let cleaned = String(raw || '').trim();
+  if (cleaned.startsWith('```')) {
+    const nl = cleaned.indexOf('\n');
+    if (nl !== -1) cleaned = cleaned.slice(nl + 1);
+    const end = cleaned.lastIndexOf('```');
+    if (end !== -1) cleaned = cleaned.slice(0, end);
+    cleaned = cleaned.trim();
+  }
+  const start = cleaned.indexOf('{');
+  if (start === -1) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          const parsed = JSON.parse(cleaned.slice(start, i + 1));
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        } catch {
+          return null;
+        }
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function normalizeCritiqueResult(textOut, fallbackPrompt, targetScore) {
+  const obj = extractFirstJsonObject(textOut);
+  if (!obj) {
+    return {
+      passed: false,
+      score: 75,
+      verdict: text(textOut, 240),
+      issues: [],
+      strengths: [],
+      tunedPrompt: textOut,
+      prompt: textOut,
+      paramPatch: {}
+    };
+  }
+  const rawPassed = obj.passed === true;
+  const numScore = Number(obj.score);
+  const score = Number.isFinite(numScore)
+    ? Math.min(100, Math.max(0, Math.round(numScore)))
+    : (rawPassed ? targetScore : 75);
+  const passed = rawPassed && score >= targetScore;
+  const verdict = text(obj.verdict, 1000) || (passed ? 'Passed' : 'Needs refinement');
+  const sanitizeList = (arr) => (Array.isArray(arr) ? arr.map((item) => text(item, 400)).filter(Boolean).slice(0, 20) : []);
+  const tunedPrompt = promptText(obj.tunedPrompt) || fallbackPrompt;
+  const paramPatch = {};
+  if (obj.paramPatch && typeof obj.paramPatch === 'object' && !Array.isArray(obj.paramPatch)) {
+    const quality = text(obj.paramPatch.quality, 60);
+    if (quality) paramPatch.quality = quality;
+  }
+  return {
+    passed,
+    score,
+    verdict,
+    issues: sanitizeList(obj.issues),
+    strengths: sanitizeList(obj.strengths),
+    tunedPrompt,
+    prompt: tunedPrompt,
+    paramPatch
+  };
 }
 
 function sanitizeChatMessages(messages) {
@@ -1895,27 +2182,98 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
     return sendJson(res, 404, { ok: false, error: 'NOT_FOUND' });
   }
   const body = await readJsonBody(req);
+  if (body.apiKeySource === 'platform') {
+    return sendJson(res, 400, { ok: false, error: 'PLATFORM_PROMPT_NOT_SUPPORTED' });
+  }
   if (parts[2] === 'optimize') {
     const prompt = promptText(body.prompt);
     if (!prompt) return sendJson(res, 400, { ok: false, error: 'PROMPT_REQUIRED' });
     const instruction = text(body.instruction, 4_000);
+    const lang = text(body.language, 24).toLowerCase();
+    const paramCtx = buildPromptParamContext(body);
+    let systemPrompt = 'You are an image prompt editor. Return only the improved image generation prompt, with no preamble or quotation marks.';
+    if (lang.startsWith('zh')) {
+      systemPrompt = '你是资深图像生成提示词优化师。请结合用户的原始意图、补充指令与目标出图参数，输出一条结构清晰、可直接用于图像生成的高质量简体中文提示词（可保留必要的英文光学/画质专有名词）。仅返回优化后的提示词正文，不要添加前缀解释、引号或 Markdown 代码块。';
+    } else if (lang.startsWith('en')) {
+      systemPrompt = 'You are a senior image prompt editor. Incorporate the user\'s intent, instructions, and target image parameters into a structured, high-detail English image generation prompt. Return ONLY the improved prompt, with no preamble, quotation marks, or markdown fences.';
+    }
+    const userContent = [instruction, paramCtx, `Original prompt:\n${prompt}`].filter(Boolean).join('\n\n');
     const result = await providerChatCompletion({
       model: body.model,
       request: body,
       messages: [
-        {
-          role: 'system',
-          content: 'You are an image prompt editor. Return only the improved image generation prompt, with no preamble or quotation marks.'
-        },
-        {
-          role: 'user',
-          content: `${instruction ? `${instruction}\n\n` : ''}Original prompt:\n${prompt}`
-        }
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent }
       ],
       signal: req.signal,
       userId
     });
     return sendJson(res, 200, { ok: true, prompt: result.text, text: result.text, model: result.model });
+  }
+  if (parts[2] === 'critique') {
+    const prompt = promptText(body.prompt);
+    if (!prompt) return sendJson(res, 400, { ok: false, error: 'PROMPT_REQUIRED' });
+    const rawImage = String(body.imageDataUrl || body.imageUrl || '').trim();
+    if (rawImage && !isValidCritiqueImageInput(rawImage)) {
+      return sendJson(res, 400, { ok: false, error: 'INVALID_IMAGE_URL' });
+    }
+    const generationPrompt = promptText(body.generationPrompt);
+    const requirements = multilineText(body.requirements, 2_000);
+    const rawTargetScore = Number(body.targetScore);
+    const targetScore = Number.isFinite(rawTargetScore) ? Math.min(98, Math.max(60, Math.round(rawTargetScore))) : 85;
+    const rawRound = Number(body.round);
+    const round = Number.isFinite(rawRound) ? Math.max(1, Math.round(rawRound)) : 1;
+    const rawMaxRounds = Number(body.maxRounds);
+    const maxRounds = Number.isFinite(rawMaxRounds) ? Math.max(round, Math.round(rawMaxRounds)) : Math.max(round, 3);
+    const language = text(body.language, 24) || 'zh';
+    const paramCtx = buildPromptParamContext(body);
+    const { multimodal, textOnly } = buildCritiqueMessages({
+      prompt,
+      generationPrompt,
+      requirements,
+      paramCtx,
+      language,
+      targetScore,
+      round,
+      maxRounds,
+      rawImage
+    });
+
+    let visionUsed = Boolean(rawImage);
+    let result;
+    try {
+      result = await providerChatCompletion({
+        model: body.model,
+        request: body,
+        messages: multimodal,
+        temperature: 0.3,
+        signal: req.signal,
+        userId
+      });
+    } catch (error) {
+      if (visionUsed && [400, 415, 422].includes(error?.status)) {
+        visionUsed = false;
+        result = await providerChatCompletion({
+          model: body.model,
+          request: body,
+          messages: textOnly,
+          temperature: 0.3,
+          signal: req.signal,
+          userId
+        });
+      } else {
+        throw error;
+      }
+    }
+
+    const normalized = normalizeCritiqueResult(result.text, generationPrompt || prompt, targetScore);
+    return sendJson(res, 200, {
+      ok: true,
+      ...normalized,
+      text: result.text,
+      visionUsed,
+      model: result.model
+    });
   }
   if (parts[2] === 'assistant') {
     const messages = sanitizeChatMessages(body.messages);
@@ -3560,6 +3918,7 @@ async function handler(req, res) {
           generationJobs: '/studio-api/generation-jobs',
           generationJobsStream: '/studio-api/generation-jobs/stream',
           reversePrompt: '/studio-api/prompt/reverse',
+          critiquePrompt: '/studio-api/prompt/critique',
           library: '/studio-api/library'
         }
       });

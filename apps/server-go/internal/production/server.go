@@ -416,6 +416,7 @@ func (s *Server) handleAgentContext(w http.ResponseWriter, r *http.Request, auth
 			"generationJobs":       "/studio-api/generation-jobs",
 			"generationJobsStream": "/studio-api/generation-jobs/stream",
 			"reversePrompt":        "/studio-api/prompt/reverse",
+			"critiquePrompt":       "/studio-api/prompt/critique",
 			"library":              "/studio-api/library",
 		},
 	})

@@ -75,6 +75,14 @@ export function useDeskTemplateAndCaseSync({
   const [pendingFirstRunRequest, setPendingFirstRunRequest] = useState(null);
 
   const syncActionsRef = useRef({});
+  const templateStatusTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (templateStatusTimerRef.current) {
+      window.clearTimeout(templateStatusTimerRef.current);
+      templateStatusTimerRef.current = null;
+    }
+  }, []);
   syncActionsRef.current = {
     onAppendTemplateConsumed, onFirstRunRequestConsumed, onResolveCase,
     buildGenerationTask, enqueueGenerationTask, enqueueIndependentImageBatch,
@@ -268,7 +276,13 @@ export function useDeskTemplateAndCaseSync({
     act.updateLayoutSections({ bottomComposer: true, composerFolded: false });
     act.setStatus('success');
     act.setMessage(act.t('statusMessages.templateLoaded', '已载入独立提示词，可继续编辑。'));
-    window.setTimeout(() => syncActionsRef.current.setStatus?.('idle'), 1200);
+    if (templateStatusTimerRef.current) {
+      window.clearTimeout(templateStatusTimerRef.current);
+    }
+    templateStatusTimerRef.current = window.setTimeout(() => {
+      templateStatusTimerRef.current = null;
+      syncActionsRef.current.setStatus?.((current) => (current === 'success' ? 'idle' : current));
+    }, 1200);
     act.onAppendTemplateConsumed?.(appendTemplateRequest.id);
   }, [appendTemplateRequest]);
 

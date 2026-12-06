@@ -49,7 +49,7 @@ export function useDeskViewModels({
     setCanvasNodeAsReference, previewCanvasNode, deleteCanvasNode, openCanvasEditor, closeCanvasEditor,
     generateFromCanvasEditor, rerollCanvasNode, generateMaskFromPanel, changeCanvasEditorMode,
     setCanvasZoom, resetCanvasView, startCanvasNodeResize, startCanvasNodeDrag, startCanvasLink,
-    finishCanvasLink, handleCanvasNodeMediaClick
+    finishCanvasLink, handleCanvasNodeMediaClick, clearCompletedQueueTasks, frameCanvasNodes
   } = actions;
 
   const {
@@ -79,7 +79,7 @@ export function useDeskViewModels({
     customSizeOptions, imageQualityOptions, imageResolutionTierOptions, imageOutputFormatOptions,
     imageCountRange, imageModelOptions, videoModelOptions, activeModelInfo, activeVideoModelInfo,
     hasVideoModels, availableDeskModes, size, countValue, videoSize, currentDownloadMeta,
-    visiblePromptPresets, maxConcurrency
+    visiblePromptPresets, maxConcurrency, autoTune
   } = state;
 
   const referenceFiles = referenceItems.map((item) => item.file);
@@ -353,11 +353,17 @@ export function useDeskViewModels({
   const confirmTaskReferenceLabel = generationConfirmTask
     ? `${confirmTaskReferenceCount}/${confirmTaskReferenceLimit}${generationConfirmTask.mode === 'mask' && generationConfirmTask.maskFile ? ' · Mask' : ''}`
     : '';
-  const confirmTaskQueueLabel = activeQueuedGenerationCount && availableGenerationSlots > 0
+  const baseConfirmQueueLabel = activeQueuedGenerationCount && availableGenerationSlots > 0
     ? t('composer.confirmQueueParallel', '确认后并行执行，还可使用 {count} 个并发位', { count: availableGenerationSlots })
     : activeQueuedGenerationCount
       ? t('composer.confirmQueueBehind', '当前并发已满，确认后进入等待队列')
       : t('composer.confirmQueueNow', '确认后立即开始');
+  const confirmAutoTuneSuffix = autoTune?.enabled && generationConfirmTask?.mode !== 'video'
+    ? autoTune.mode === 'auto-tune'
+      ? ` · ${t('autoTune.confirmAutoTuneSuffix', 'AI 达标调优最多 {max} 轮', { max: autoTune.maxRounds })}`
+      : ` · ${t('autoTune.confirmContinuousSuffix', '连续工作共 {max} 轮', { max: autoTune.maxRounds })}`
+    : '';
+  const confirmTaskQueueLabel = `${baseConfirmQueueLabel}${confirmAutoTuneSuffix}`;
   const confirmTaskPrimaryLabel = needsReviewBeforeRetry
     ? t('composer.confirmRegenerate', '确认重新生成')
     : status === 'error'
@@ -382,7 +388,7 @@ export function useDeskViewModels({
     await navigator.clipboard.writeText(sidePromptText);
     setStatus('success');
     setMessage(t('statusMessages.promptCopied', '提示词已复制。'));
-    window.setTimeout(() => setStatus('idle'), 1200);
+    window.setTimeout(() => setStatus((current) => (current === 'success' ? 'idle' : current)), 1200);
   };
   const composerPromptPlaceholder = selectedCanvasNode
     ? t('composer.placeholderCanvas', '写下要怎样延续这张图：换背景、加产品、调整风格... Enter 直接生成')
@@ -434,6 +440,22 @@ export function useDeskViewModels({
     }
   };
   const isVideoSingleMode = mode === 'video';
+  const critiqueCanvasNode = (node) => {
+    const primaryUrl = node?.url || node?.persistedUrl || node?.fallbackUrl || '';
+    if (!primaryUrl || node?.kind === 'video') return;
+    const fallbackUrls = [node?.persistedUrl, node?.fallbackUrl, node?.url]
+      .filter((item, index, list) => Boolean(item) && item !== primaryUrl && list.indexOf(item) === index);
+    openComposerPanel();
+    autoTune?.critiqueResult?.(primaryUrl, 0, {
+      fallbackUrls,
+      prompt: node.prompt || '',
+      generationPrompt: node.downloadMeta?.generationPrompt || node.prompt || '',
+      aspectRatio: node.downloadMeta?.aspectRatio || aspect,
+      size: node.downloadMeta?.size || size,
+      quality: node.downloadMeta?.quality || quality,
+      resolutionTier: node.downloadMeta?.resolutionTier || resolutionTier
+    });
+  };
   const openWorkflowComposerForNode = (node, nextMode = node?.kind === 'video' ? 'video' : 'image') => {
     if (!node) return;
     setSelectedCanvasNodeId(node.id);
@@ -475,16 +497,48 @@ export function useDeskViewModels({
 
   const panelProps = buildDeskPanelProps({
     state: {
-      ...state,
-      modelsStatus,
-      usageSummary
+      mode, setMode, prompt, setPrompt, model, setModel, aspect, setAspect,
+      customSize, setCustomSize, quality, setQuality, resolutionTier, setResolutionTier,
+      outputFormat, setOutputFormat, moderation, setModeration, setCount,
+      videoModel, setVideoModel, videoAspect, setVideoAspect, videoDuration, setVideoDuration,
+      videoFps, setVideoFps, videoMotion, setVideoMotion, videoStyle, setVideoStyle,
+      videoQuality, setVideoQuality, negativePrompt, setNegativePrompt,
+      videoReferenceFiles, videoReferencePreviews, status, setStatus, message, setMessage,
+      results, videoResults, videoTask, setPreviewImage, setPreviewVideo,
+      progress, timing, composerNow, promptSuggestion, assistantMessages, activeRecipeId, caseResolving,
+      referenceItems, setReferenceItems, referencePreviews, referenceDropActive, setReferenceDropActive,
+      videoDropActive, setVideoDropActive, maskExportUrl, setMaskExportUrl,
+      layoutSections, toggleLayoutSection, updateLayoutSections, workspaceFlowMode,
+      singleAdvancedOpen, setSingleAdvancedOpen, generationConfirmTask, detectedPngMeta, setDetectedPngMeta,
+      consistencyAnchors, setConsistencyAnchors, composerThreadRef, maskEditorRef,
+      canvasView, canvasNodes, canvasLinkPreview, selectedCanvasNodeId, setSelectedCanvasNodeId,
+      canvasLinkDraft, childNodeIds, parentNodeIds, linkedNodeIds, selectedCanvasNode,
+      canvasEditorNodeId, canvasEditorPrompt, setCanvasEditorPrompt, canvasEditorMode,
+      usesPlatformProvider, currentImageProvider, imageAspectOptions, customSizeOptions,
+      imageQualityOptions, imageResolutionTierOptions, imageOutputFormatOptions, imageCountRange,
+      imageModelOptions, videoModelOptions, activeModelInfo, activeVideoModelInfo,
+      hasVideoModels, availableDeskModes, size, countValue, videoSize, currentDownloadMeta,
+      visiblePromptPresets, modelsStatus, usageSummary, commandPaletteOpen, autoTune
     },
     props: {
-      ...props,
-      skipSingleConfirm,
-      setSkipSingleConfirm
+      activeWorkspace, selectedCase, apiKey, providerSettings, providerProfiles,
+      activeProviderProfileId, onSelectProvider, onOpenSettings, onOpenWorkspace,
+      skipSingleConfirm, setSkipSingleConfirm, t
     },
-    actions,
+    actions: {
+      switchWorkflowMode, composerFolded, toggleComposerFold, foldComposerPanel,
+      openComposerPanel, enqueueGeneration, stopGeneration, optimizeCurrentPrompt,
+      optimizingPrompt, sendAssistantMessage, replaceSuggestion, useSuggestionForGenerate,
+      handleReversePromptFromReference, reversingPrompt, applyCreativeRecipe, applyPromptPreset,
+      applyWorkflowAnchorsToPrompt, prepareWorkflowImageBatch, enqueueWorkflowVideoBatch,
+      appendReferenceImages, applyDetectedPngMeta, appendVideoReferenceImage, referencePasteFiles,
+      videoReferencePasteFiles, removeReferenceImage, clearReferenceImages, handleMaskExportReady,
+      moveReferenceImage, updateReferenceRole, removeVideoReferenceImage, copyCanvasNodePrompt,
+      setCanvasNodeAsReference, previewCanvasNode, deleteCanvasNode, openCanvasEditor, closeCanvasEditor,
+      generateFromCanvasEditor, rerollCanvasNode, generateMaskFromPanel, changeCanvasEditorMode,
+      setCanvasZoom, resetCanvasView, startCanvasNodeResize, startCanvasNodeDrag, startCanvasLink,
+      finishCanvasLink, handleCanvasNodeMediaClick, clearCompletedQueueTasks, frameCanvasNodes
+    },
     derived: {
       referenceFiles,
       deskModeLabel,
@@ -553,6 +607,7 @@ export function useDeskViewModels({
       handleComposerPromptKeyDown,
       handleSinglePromptKeyDown,
       isVideoSingleMode,
+      critiqueCanvasNode,
       openWorkflowComposerForNode,
       categoryLabel
     }

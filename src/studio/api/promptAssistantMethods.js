@@ -4,6 +4,7 @@ import {
   readChatCompletionStream,
   readJsonResponse
 } from './gatewayHelpers.js';
+import { parseCritiqueResponse } from '../util/autoTune.js';
 
 function resolvePromptRequestTarget(providerSettings, apiKey, gatewayBaseUrl, clientGatewayBaseUrl, gatewayProxy) {
   if (gatewayProxy) {
@@ -301,6 +302,134 @@ export function createPromptAssistantMethods({
       const text = extractChatCompletionText(await readJsonResponse(response));
       if (!text) throw new Error('PROMPT_REVERSE_RETURNED_EMPTY');
       return { prompt: text, text, model: reverseModel };
+    },
+
+    async critiqueGeneratedImage({
+      apiKey,
+      imageDataUrl = '',
+      imageUrl = '',
+      prompt = '',
+      requirements = '',
+      targetScore = 85,
+      round = 1,
+      maxRounds = 3,
+      aspectRatio = '',
+      size = '',
+      quality = '',
+      resolutionTier = '',
+      language = '',
+      gatewayBaseUrl,
+      model,
+      signal
+    } = {}) {
+      if (this.providerSettings.apiKeySource === 'platform') throw new Error('PLATFORM_PROMPT_UNSUPPORTED');
+      const resolvedImage = String(imageDataUrl || imageUrl || '').trim();
+      if (!resolvedImage) throw new Error('IMAGE_REQUIRED');
+      const isEn = isEnglishLocale(language);
+
+      if (standalone || gatewayProxy) {
+        const providerRequest = resolvePromptRequestTarget(this.providerSettings, apiKey, gatewayBaseUrl, this.gatewayBaseUrl, gatewayProxy);
+        const result = await this.request('/prompt/critique', {
+          method: 'POST',
+          signal,
+          body: JSON.stringify({
+            imageDataUrl: imageDataUrl || '',
+            imageUrl: imageUrl || '',
+            prompt,
+            requirements,
+            targetScore,
+            round,
+            maxRounds,
+            aspectRatio,
+            size,
+            quality,
+            resolutionTier,
+            language: isEn ? 'en' : 'zh',
+            model,
+            ...providerRequest
+          })
+        });
+        const normalized = result?.critique || (result?.score !== undefined || result?.tunedPrompt || result?.text ? result : (result?.data || result));
+        const hasPayload = normalized && (
+          normalized.score !== undefined
+          || normalized.tunedPrompt
+          || normalized.summary
+          || normalized.text
+          || normalized.raw
+        );
+        if (!hasPayload) throw new Error('PROMPT_CRITIQUE_RETURNED_EMPTY');
+        const parsed = parseCritiqueResponse(normalized, { targetScore });
+        return {
+          ...parsed,
+          model: normalized?.model || parsed.model || model || ''
+        };
+      }
+
+      const resolvedGatewayBaseUrl = normalizeGatewayBaseUrl(gatewayBaseUrl || this.gatewayBaseUrl);
+      const critiqueModel = normalizeResponsesModel(model || envPromptOptimizerModel || this.providerSettings.responsesModel || envResponsesModel);
+      const systemPrompt = isEn
+        ? [
+          'You are a strict AI image quality reviewer and prompt engineer.',
+          `Evaluate the generated image against the prompt and acceptance criteria (target score: ${targetScore}/100, round ${round}/${maxRounds}).`,
+          'Return valid JSON ONLY without Markdown fences.',
+          'Required JSON keys: score (integer 0-100), passed (boolean, true when score >= targetScore and criteria met), summary (concise verdict), issues (array of short strings), suggestions (array of short strings), tunedPrompt (complete improved prompt ready for next generation), paramPatch (object with optional quality: "low" | "medium" | "high").'
+        ].join(' ')
+        : [
+          '你是严格的 AI 图像审片官与提示词调优工程师。',
+          `请对照原始提示词与验收要求评估当前生成图（达标分数 ${targetScore}/100，第 ${round}/${maxRounds} 轮）。`,
+          '只输出合法 JSON，不要输出 Markdown 代码块。',
+          'JSON 必须包含字段：score（0-100 整数）、passed（布尔值，达到要求且 >= targetScore 时为 true）、summary（简短总评）、issues（问题数组）、suggestions（改进建议数组）、tunedPrompt（可直接用于下一轮生图的完整优化提示词）、paramPatch（对象，仅可按需包含 quality: "low" | "medium" | "high"）。'
+        ].join('');
+
+      const infoLines = [
+        `${isEn ? 'Original prompt' : '原始提示词'}:\n${String(prompt || '').trim()}`,
+        requirements ? `${isEn ? 'Acceptance criteria' : '验收要求'}:\n${String(requirements).trim()}` : '',
+        aspectRatio || size || quality || resolutionTier
+          ? `${isEn ? 'Parameters' : '当前参数'}: ${[aspectRatio, size, quality, resolutionTier].filter(Boolean).join(', ')}`
+          : ''
+      ].filter(Boolean).join('\n\n');
+
+      const requestCritiqueCompletion = async (userContent) => fetch(`${resolvedGatewayBaseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: critiqueModel,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userContent }
+          ],
+          temperature: 0.3,
+          max_tokens: 900,
+          stream: false
+        }),
+        ...(signal ? { signal } : {})
+      });
+
+      let response = await requestCritiqueCompletion([
+        { type: 'text', text: infoLines || (isEn ? 'Evaluate this generated image.' : '请评估这张生成图并给出优化提示词。') },
+        { type: 'image_url', image_url: { url: resolvedImage } }
+      ]);
+
+      if (!response.ok && [400, 415, 422].includes(response.status)) {
+        const textOnlyFallback = [
+          infoLines,
+          isEn
+            ? 'Note: Multimodal image attachment was rejected by upstream; evaluate prompt weaknesses and provide a stronger tunedPrompt.'
+            : '注意：上游当前不支持图片附件输入，请仅依据上述提示词、参数与验收要求诊断潜在问题并给出更稳健的 tunedPrompt。'
+        ].filter(Boolean).join('\n\n');
+        response = await requestCritiqueCompletion(textOnlyFallback);
+      }
+
+      const text = extractChatCompletionText(await readJsonResponse(response));
+      if (!text) throw new Error('PROMPT_CRITIQUE_RETURNED_EMPTY');
+      const parsed = parseCritiqueResponse(text, { targetScore });
+      return {
+        ...parsed,
+        model: critiqueModel
+      };
     }
   };
 }

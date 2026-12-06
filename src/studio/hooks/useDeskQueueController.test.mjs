@@ -125,3 +125,31 @@ test('createDeskQueueController blocks automatic retry for restored remote serve
   h.controller.clearCompletedQueueTasks();
   assert.equal(h.generationQueueRef.current.length, 0);
 });
+
+test('createDeskQueueController preserves fromAutoTune, preservePrompt, autoTuneRound, and overrides.quality into executor options', async () => {
+  const executorCalls = [];
+  const h = createHarness({
+    state: { quality: 'medium' },
+    executor: async (opts) => {
+      executorCalls.push(opts);
+      return true;
+    }
+  });
+  const ok = h.controller.enqueueGeneration({
+    prompt: 'tuned cinematic portrait',
+    rawPrompt: 'tuned cinematic portrait',
+    quality: 'high',
+    fromAutoTune: true,
+    preservePrompt: true,
+    autoTuneRound: 2
+  });
+  assert.equal(ok, true);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(executorCalls.length, 1);
+  assert.equal(executorCalls[0].fromAutoTune, true);
+  assert.equal(executorCalls[0].preservePrompt, true);
+  assert.equal(executorCalls[0].task.quality, 'high');
+  assert.equal(executorCalls[0].task.fromAutoTune, true);
+  assert.equal(executorCalls[0].task.preservePrompt, true);
+  assert.equal(executorCalls[0].task.autoTuneRound, 2);
+});

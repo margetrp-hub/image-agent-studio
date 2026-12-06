@@ -127,7 +127,7 @@ function isDuplicatePreview(title, promptPreview) {
 function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onAppend, onReact, t = (key, fallback) => fallback || key }) {
   const image = templateThumbnail(item);
   const fallback = imageFallback(item);
-  const meta = caseCardMeta(item);
+  const meta = caseCardMeta(item, t);
   const risks = Array.isArray(item.riskTags) ? item.riskTags.slice(0, 3) : [];
   const promptPreview = item.promptPreview || item.prompt || item.summary || '';
   const duplicatePrompt = isDuplicatePreview(item.title, promptPreview);
@@ -213,7 +213,7 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
 }
 
 function PromptCaseCard({ item, selected, onSelect, onPreview, favorite, onToggleFavorite, onAppend, onReact, t = (key, fallback) => fallback || key }) {
-  const meta = caseCardMeta(item);
+  const meta = caseCardMeta(item, t);
   const promptPreview = item.promptPreview || item.summary || item.prompt || '';
   return (
     <div className={`caseTile promptOnly ${selected ? 'selected' : ''}`}>
@@ -281,22 +281,44 @@ function PromptCaseCard({ item, selected, onSelect, onPreview, favorite, onToggl
   );
 }
 
-function VideoInspirationCard({ item, selected, onSelect }) {
+function VideoInspirationCard({ item, selected, onSelect, t = (key, fallback) => fallback || key }) {
+  const cover = templateThumbnail(item) || imageFallback(item);
+  const hasCover = Boolean(cover && !item?.imageUnavailable);
   const meta = [
     item.intent,
     VIDEO_ASPECT_OPTIONS.find((option) => option.value === item.videoAspect)?.label,
     item.videoDuration ? `${item.videoDuration}s` : '',
     VIDEO_MOTIONS.find((option) => option.value === item.videoMotion)?.label
   ].filter(Boolean);
+  const sourceBadge = caseCardMeta(item, t);
   return (
-    <button className={`videoInspirationTile ${selected ? 'selected' : ''}`} type="button" onClick={() => onSelect(item)}>
-      <div className="videoInspirationIcon">
-        <Video size={18} />
-      </div>
-      <div>
+    <button
+      className={`videoInspirationTile ${hasCover ? 'hasCover' : ''} ${selected ? 'selected' : ''}`}
+      type="button"
+      onClick={() => onSelect(item)}
+    >
+      {hasCover ? (
+        <div className="videoInspirationMedia">
+          <GalleryThumbnail
+            key={cover}
+            src={cover}
+            fallbackSrc={imageFallback(item) && imageFallback(item) !== cover ? imageFallback(item) : ''}
+            alt={item.imageAlt || item.title}
+          />
+          <span className="videoInspirationBadge" aria-hidden="true">
+            <Video size={13} />
+          </span>
+        </div>
+      ) : (
+        <div className="videoInspirationIcon">
+          <Video size={18} />
+        </div>
+      )}
+      <div className="videoInspirationBody">
         <span>{meta.join(' · ')}</span>
         <strong>{item.title}</strong>
         <p>{item.summary}</p>
+        {sourceBadge ? <em>{sourceBadge}</em> : null}
       </div>
     </button>
   );
@@ -1019,7 +1041,7 @@ export function GalleryWorkspacePanel({
           visibleVideoInspirations.length ? (
             <>
               {visibleVideoItems.map((item) => (
-            <VideoInspirationCard item={item} selected={selected?.id === item.id} onSelect={selectLibraryItem} key={item.id} />
+            <VideoInspirationCard item={item} selected={selected?.id === item.id} onSelect={selectLibraryItem} t={t} key={item.id} />
               ))}
               {videoLocalHasMore ? (
                 <button type="button" className="loadMoreButton galleryLoadMore" onClick={() => setVisibleLimit((value) => value + TEMPLATE_PAGE_SIZE)}>

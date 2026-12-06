@@ -57,7 +57,8 @@ export function useDeskGenerationEngine({
     layoutSections,
     status,
     progress,
-    caseResolving
+    caseResolving,
+    autoRunActive = false
   } = state;
 
   const {
@@ -111,7 +112,9 @@ export function useDeskGenerationEngine({
     onRequireLogin,
     onOpenSettings,
     onProfileRefresh,
-    onHistoryAdd
+    onHistoryAdd,
+    onImageRoundComplete,
+    onImageRoundFailed
   } = callbacks;
 
   const runTaskExecutorRef = useRef(null);
@@ -269,6 +272,7 @@ export function useDeskGenerationEngine({
     if (caseResolving) {
       setStatus('error');
       setMessage(t('statusMessages.templateLoading', '模板提示词正在读取，请稍后。'));
+      if (options.fromAutoTune) onImageRoundFailed?.({ reason: 'template_loading' });
       return false;
     }
     if (!options.fromQueue && status === 'loading' && !generationRef.current.controller) {
@@ -346,6 +350,7 @@ export function useDeskGenerationEngine({
       setStatus('error');
       setMessage(providerSetupMessage(providerSettings, providerRequest, t));
       onOpenSettings();
+      if (options.fromAutoTune) onImageRoundFailed?.({ reason: 'connection_not_ready' });
       return false;
     }
     if (!options.fromQueue) {
@@ -430,7 +435,7 @@ export function useDeskGenerationEngine({
         client, generationMeta, sessionId, lineageParentId, basePrompt, generationRef, selectedCanvasReferenceFiles,
         syncRemoteGenerationJob, waitForServerJob, markGenerationTask: queueController.markGenerationTask,
         appendCanvasNodes, setResults, setProgress, setTiming, setStatus, setMessage, setPrompt,
-        onHistoryAdd, onProfileRefresh, t
+        onHistoryAdd, onProfileRefresh, autoRunActive, t
       };
       if (activeMode === 'video') {
         return await runDeskVideoGeneration({
@@ -445,7 +450,7 @@ export function useDeskGenerationEngine({
         activeMode, activeModel, willUseCanvasReference, activeReferenceFiles, activeReferenceItems, maskFile,
         normalizedActiveSize, normalizedActiveQuality, normalizedActiveResolutionTier, normalizedActiveOutputFormat,
         normalizedActiveModeration, activeCount, aspect, customSize, task, isAuthenticated, canClientGenerationFallback,
-        setResultBatchMeta, publishImageResults
+        setResultBatchMeta, publishImageResults, onImageRoundComplete
       });
     } catch (error) {
       if (!isCurrentRequest() && !timeoutReached) return false;
@@ -457,6 +462,7 @@ export function useDeskGenerationEngine({
         : error;
       setProgress((current) => ({ ...current, stage: timeoutReached || timingState.firstByteAt ? 'pending_review' : 'failed', percent: current.percent || 0 }));
       setMessage(generationErrorMessage(displayError, t));
+      onImageRoundFailed?.({ reason: displayError?.code === 'GENERATION_STOPPED' ? 'stopped' : 'error', error: displayError });
       return false;
     } finally {
       const wasForeground = generationRef.current.taskKey === requestKey;

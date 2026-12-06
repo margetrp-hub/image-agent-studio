@@ -89,6 +89,38 @@ export function checkPublicData(options = {}) {
     }
   }
 
+  function requireLibraryMedia(file, item, pathLabel) {
+    const archiveFile = dataPath(file);
+    if (String(item?.sourceLabel || '').trim() === 'Community template') {
+      failures.push(`${archiveFile}: ${pathLabel}.sourceLabel must not use legacy "Community template".`);
+    }
+    if (item?.imageUnavailable === true) {
+      failures.push(`${archiveFile}: ${pathLabel}.imageUnavailable must not be true in curated library data.`);
+    }
+    for (const key of ['image', 'thumbnail']) {
+      const value = String(item?.[key] || '').trim();
+      if (!value) {
+        failures.push(`${archiveFile}: ${pathLabel}.${key} is required.`);
+        continue;
+      }
+      if (value.startsWith('/studio-api/library-assets/')) {
+        const rel = value.slice('/studio-api/library-assets/'.length);
+        const assetFile = dataPath(`public/image-library/${rel}`);
+        const absolute = path.join(baseDir, assetFile);
+        try {
+          const stat = fs.statSync(absolute);
+          if (!stat.isFile() || stat.size <= 0) {
+            failures.push(`${archiveFile}: ${pathLabel}.${key} points to empty or non-file asset ${assetFile}.`);
+          }
+        } catch {
+          failures.push(`${archiveFile}: ${pathLabel}.${key} points to missing asset ${assetFile}.`);
+        }
+      } else if (!/^https?:\/\//i.test(value) && !value.startsWith('/studio-api/')) {
+        failures.push(`${archiveFile}: ${pathLabel}.${key} must be a valid /studio-api/library-assets/ or remote URL.`);
+      }
+    }
+  }
+
   const casesData = readJson('public/cases.json');
   const inspirationsData = readJson('public/inspirations.json');
   const inspirationSourcesData = readJson('public/inspiration-sources.json');
@@ -112,6 +144,7 @@ export function checkPublicData(options = {}) {
     const categories = requireArray('public/cases.json', casesData, 'categories');
     const styles = requireArray('public/cases.json', casesData, 'styles');
     const scenes = requireArray('public/cases.json', casesData, 'scenes');
+    const videoInspirations = requireArray('public/cases.json', casesData, 'videoInspirations');
 
     if (cases.length > 50) {
       failures.push(`${dataPath('public/cases.json')}: starter cases should remain lightweight; move large private libraries behind /studio-api/library.`);
@@ -124,7 +157,18 @@ export function checkPublicData(options = {}) {
       if (!categories.includes(item.category)) failures.push(`${dataPath('public/cases.json')}: ${label}.category must exist in categories.`);
       for (const style of item.styles || []) if (!styles.includes(style)) failures.push(`${dataPath('public/cases.json')}: ${label}.styles contains unknown style ${style}.`);
       for (const scene of item.scenes || []) if (!scenes.includes(scene)) failures.push(`${dataPath('public/cases.json')}: ${label}.scenes contains unknown scene ${scene}.`);
-      requireNoBundledImage('public/cases.json', item, label);
+      requireLibraryMedia('public/cases.json', item, label);
+    });
+
+    if (!videoInspirations.length) {
+      failures.push(`${dataPath('public/cases.json')}: videoInspirations must contain curated video templates.`);
+    }
+    videoInspirations.forEach((item, index) => {
+      const label = `videoInspirations[${index}]`;
+      if (!item.id) failures.push(`${dataPath('public/cases.json')}: ${label}.id is required.`);
+      if (!item.title) failures.push(`${dataPath('public/cases.json')}: ${label}.title is required.`);
+      if (!item.prompt) failures.push(`${dataPath('public/cases.json')}: ${label}.prompt is required.`);
+      requireLibraryMedia('public/cases.json', item, label);
     });
   }
 
@@ -137,7 +181,7 @@ export function checkPublicData(options = {}) {
     if (cases.length > 100) {
       failures.push(`${dataPath('public/inspirations.json')}: starter inspiration data should remain lightweight; use protected library data for large collections.`);
     }
-    cases.forEach((item, index) => requireNoBundledImage('public/inspirations.json', item, `cases[${index}]`));
+    cases.forEach((item, index) => requireLibraryMedia('public/inspirations.json', item, `cases[${index}]`));
   }
 
   if (inspirationSourcesData) {

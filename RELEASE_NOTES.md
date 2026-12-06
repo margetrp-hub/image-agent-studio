@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.37
+
+### Highlights
+
+- **Continuous Work & AI Auto-Tune Critique Loop**: Added `POST /studio-api/prompt/critique` (with multimodal vision scoring, automatic text-only fallback on HTTP 400/415/422, and enhanced ratio/quality context in `/studio-api/prompt/optimize`), `useAutoTuneSession`, `AutoTunePanel`, multi-round lineage chaining on the canvas, and single-click critique across results, canvas cards, and storyboard shots.
+- **Illustrated Open-Source Image, Community & Video Libraries**: Bundled 44 original AI-generated visuals (88 WebP main/thumbnail assets under `public/image-library/`) across 12 curated official templates, 18 community inspirations spanning all 9 categories, and 14 illustrated video inspirations synced across Go, Node, and static runtimes, replacing untranslated `"Community template"` footers with localized CC BY 4.0 attribution.
+- **UI Motion, Render Isolation & Reliability Fixes**: Added `studio.motion-polish.css` inside `@layer workbench` (`0fr -> 1fr` collapse with `inert`, `@starting-style` modal/queue entry, reduced-motion support), stabilized `updateLayoutSections` and heavy-panel `React.memo` boundaries, fixed `.canvasQueueDock` `{ x: null, y: null }` reload jump to `(0, 0)`, decoupled assistant billing isolation (`promptAssistantSettings?.apiKeySource`), and fixed Go `gemini-compatible` header forwarding plus `STUDIO_PROVIDER_CHAT_MODEL` / `gpt-4o-mini` fallback.
+
 ## 1.0.36
 
 ### Highlights

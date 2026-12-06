@@ -58,6 +58,7 @@ export function buildGenerationTask(params, overrides = {}) {
     ? overrides.prompt
     : (fallbackPrompt || '');
   const taskMode = overrides.mode || mode;
+  const taskQuality = overrides.quality || quality;
   const taskReferenceItems = Array.isArray(overrides.referenceItems)
     ? overrides.referenceItems
     : referenceItems;
@@ -80,7 +81,7 @@ export function buildGenerationTask(params, overrides = {}) {
     aspectRatio: aspect,
     customSize,
     size,
-    quality,
+    quality: taskQuality,
     resolutionTier,
     outputFormat,
     moderation,
@@ -105,6 +106,9 @@ export function buildGenerationTask(params, overrides = {}) {
     selectedCanvasNodeId: overrides.selectedCanvasNodeId ?? selectedCanvasNodeId,
     selectedCanvasNodeSnapshot: taskSelectedCanvasNode,
     referencesOpen: overrides.referencesOpen ?? layoutSectionsReferences,
+    fromAutoTune: Boolean(overrides.fromAutoTune),
+    preservePrompt: Boolean(overrides.preservePrompt),
+    autoTuneRound: Number(overrides.autoTuneRound || 0),
     fingerprint: generationTaskFingerprint({
       sessionId,
       mode: taskMode,
@@ -116,7 +120,7 @@ export function buildGenerationTask(params, overrides = {}) {
       model: taskMode === 'video' ? videoModel : model,
       prompt: basePrompt,
       size: taskMode === 'video' ? videoAspect : size,
-      quality: taskMode === 'video' ? videoQuality : quality,
+      quality: taskMode === 'video' ? videoQuality : taskQuality,
       resolutionTier,
       outputFormat,
       moderation,
