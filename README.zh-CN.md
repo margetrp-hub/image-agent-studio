@@ -6,7 +6,7 @@
 [![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
 [![Release](https://img.shields.io/github/v/release/margetrp-hub/image-agent-studio)](https://github.com/margetrp-hub/image-agent-studio/releases)
 
-**[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[在线演示](https://studio.yhoo.lol/studio/)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
+**[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[在线演示](https://studio.yhoo.lol)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
 
 开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.34` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
 
