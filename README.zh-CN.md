@@ -10,6 +10,8 @@
 
 开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.34` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
 
+> **原生多协议模型支持**：开箱内置 **xAI Grok**（`https://api.x.ai/v1`、`grok-imagine-image`、`xai-compatible` 异步视频轮询）、**OpenAI**（`gpt-image-2`、`/v1/images/edits`、`/v1/responses`）、**Google Gemini**（原生 `/v1beta` 生图分发）、**OpenRouter**、**NewAPI** 与 **Sub2API** 一键预设与服务端适配。
+
 ![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
 
 <details>
@@ -114,6 +116,12 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 - **URL 智能纠偏**：不小心粘贴了 `/v1/images/generations` 全路径、漏掉 `https://` 或多余尾斜杠，失焦或测试时自动整理。
 - **连通测试 & 密钥核对**：内置「测试连接」并针对 401 密钥错误 / 404 路径问题 / 跨域给出清晰中文诊断；密钥支持小眼睛切换核对，也可先点「先跳过，随便看看」。
 - **会话级密钥隔离**：手动填写真实 API Key 仅存当前标签页 `sessionStorage`，不会写入 `localStorage`、会话快照、历史记录或备份包。
+
+### xAI Grok 原生集成细节
+
+- **一键服务商预设**：[`src/studio/providers/presets.js`](./src/studio/providers/presets.js) 内置 `xai` 预设（默认 `https://api.x.ai/v1` 与 `grok-imagine-image` 文生图/编辑模型）。
+- **纯 Go 生图与异步视频执行器**：[`apps/server-go/internal/executor/executor.go`](./apps/server-go/internal/executor/executor.go) 与 [`apps/server-go/internal/executor/video.go`](./apps/server-go/internal/executor/video.go) 实现 `AdapterXAIImages` 和 `AdapterXAIVideos`，支持异步视频任务轮询、`X-Client-Request-ID` 请求追踪透传及瞬态错误有界重试。
+- **契约与单元测试**：由 `npm run check:xai`（[`scripts/check-xai-provider-contract.mjs`](./scripts/check-xai-provider-contract.mjs)）及 [`apps/server-go/internal/executor/video_test.go`](./apps/server-go/internal/executor/video_test.go) 持续校验。
 
 ![首次启动一键预设引导](docs/screenshots/onboarding-quickstart-zh.png)
 

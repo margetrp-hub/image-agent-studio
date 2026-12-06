@@ -10,6 +10,8 @@
 
 Self-hosted AI image & video creation workstation — unifying prompt writing, reference-guided generation, Mask inpainting, infinite visual canvas branching, task queues, and durable local asset storage in one workspace, powered by a **pure-Go server (`apps/server-go` + SQLite WAL)** and **zero-Electron Edge WebView2 desktop app (`apps/desktop-go`)**.
 
+> **Native Multi-Provider Support**: Built-in adapters and one-click presets for **xAI Grok** (`https://api.x.ai/v1`, `grok-imagine-image`, async `xai-compatible` video polling), **OpenAI** (`gpt-image-2`, `/v1/images/edits`, `/v1/responses`), **Google Gemini** (native `/v1beta` image dispatch), **OpenRouter**, **NewAPI**, and **Sub2API**.
+
 ![Image Agent Studio Workspace (EN)](docs/screenshots/workstation-en.png)
 
 <details>
@@ -114,6 +116,12 @@ Open the studio and finish setup in under a minute using the built-in onboarding
 - **Smart URL Normalization**: Accidentally pasting a full path like `https://api.openai.com/v1/images/generations` or omitting `https://` is normalized automatically.
 - **Instant Connection Test & Key Reveal**: Verify connectivity, latency, and discovered model count before saving; inspect your pasted key with a toggle or click **Skip for now** to explore first.
 - **Session-Only Secret Safety**: Manually entered provider API keys stay in `sessionStorage` for the current browser tab only and are stripped recursively from `localStorage`, session snapshots, records, and backups.
+
+### xAI Grok Native Integration
+
+- **One-Click Onboarding Preset**: [`src/studio/providers/presets.js`](./src/studio/providers/presets.js) provides the `xai` preset (`https://api.x.ai/v1`, `grok-imagine-image` for image generation & editing).
+- **Pure-Go Image & Async Video Executor**: [`apps/server-go/internal/executor/executor.go`](./apps/server-go/internal/executor/executor.go) and [`apps/server-go/internal/executor/video.go`](./apps/server-go/internal/executor/video.go) implement `AdapterXAIImages` and `AdapterXAIVideos` with asynchronous polling, `X-Client-Request-ID` forwarding, and bounded retries for transient upstream responses.
+- **Contract & Unit Verification**: Verified by `npm run check:xai` ([`scripts/check-xai-provider-contract.mjs`](./scripts/check-xai-provider-contract.mjs)) and [`apps/server-go/internal/executor/video_test.go`](./apps/server-go/internal/executor/video_test.go).
 
 ![Onboarding quickstart dialog](docs/screenshots/onboarding-quickstart-en.png)
 

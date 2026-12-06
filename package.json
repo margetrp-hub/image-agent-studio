@@ -157,7 +157,10 @@
     "text-to-image",
     "inpainting",
     "desktop-app",
-    "self-hosted-ai"
+    "self-hosted-ai",
+    "xai",
+    "grok",
+    "grok-imagine"
   ],
   "engines": {
     "node": ">=22.12.0"
