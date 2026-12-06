@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.38] - 2026-12-06
+
+### Fixed
+- **Widescreen Single-Generation Control Column Height Fit**: Compacted the Quick Generate (`SingleGenerationWorkspace`) control column for `900px` widescreen viewports by rendering `AutoTuneControlBar` in compact full-width 3-segment mode, removing collapsed `.singleAdvancedParams` grid gap leakage, and tightening vertical control spacing (`@media (min-width: 1041px) and (max-height: 940px)`) so desktop single-generation controls fit without internal scrollbars.
+
 ## [1.0.37] - 2026-12-06
 
 ### Added
@@ -287,7 +292,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...HEAD
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...HEAD
+[1.0.38]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...v1.0.38
 [1.0.37]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...v1.0.37
 [1.0.36]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...v1.0.36
 [1.0.35]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.34...v1.0.35

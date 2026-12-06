@@ -424,6 +424,9 @@ body:has(.singleGenerationWorkspace),
 
 .singleAdvancedParams {
   display: grid;
+  gap: 0;
+}
+.singleAdvancedParams.isOpen {
   gap: 8px;
 }
 

@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 1.0.38
+
+### Highlights
+
+- **Widescreen Quick Generate Fit**: Compacted the desktop single-generation control column (`AutoTuneControlBar` compact 3-segment bar, collapsed `.singleAdvancedParams` zero-gap fix, and `900px`-viewport spacing polish) so controls fit cleanly without an internal scrollbar across standard and widescreen viewports.
+
 ## 1.0.37
 
 ### Highlights

@@ -406,7 +406,7 @@ export function SingleGenerationWorkspace({
               </div>
             ) : null}
             {!isVideoSingleMode ? (
-              <AutoTuneControlBar autoTune={autoTune} t={t} />
+              <AutoTuneControlBar compact autoTune={autoTune} t={t} />
             ) : null}
             <div className="singleActionBar">
               <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>

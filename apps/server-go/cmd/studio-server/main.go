@@ -26,7 +26,7 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/server-go/internal/store"
 )
 
-var version = "1.0.37"
+var version = "1.0.38"
 
 const studioAuthor = "ohlao"
 

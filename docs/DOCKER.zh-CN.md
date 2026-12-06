@@ -87,7 +87,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=1.0.37
+STUDIO_VERSION=1.0.38
 ```
 
 ### 反向代理子路径、Trusted Proxies 与访问宿主机网关
