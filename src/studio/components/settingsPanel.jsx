@@ -103,6 +103,17 @@ function blankProviderSettings(providerId = DEFAULT_MANUAL_IMAGE_PROVIDER_ID) {
   };
 }
 
+function fallbackProviderName({ activePreset, providerLabel, gatewayUrl }) {
+  if (activePreset?.defaultName) return activePreset.defaultName;
+  try {
+    const host = new URL(String(gatewayUrl || '').trim()).hostname.replace(/^www\./, '');
+    if (host) return host;
+  } catch {
+    // Fall back to provider label when URL is omitted or malformed.
+  }
+  return String(providerLabel || '').trim() || 'Provider';
+}
+
 function profileEndpoint(profile, t) {
   return profile.manualGatewayBaseUrl || profile.providerId || t('settings.endpointNotSet', '未配置地址');
 }
@@ -144,6 +155,7 @@ export function SettingsPanel({
   const [bindingPassword, setBindingPassword] = useState('');
   const [bindingBusy, setBindingBusy] = useState(false);
   const [bindingFeedback, setBindingFeedback] = useState('');
+  const [activePresetId, setActivePresetId] = useState('');
   const [connectionTestState, setConnectionTestState] = useState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
 
   const activeId = activeProviderProfileId || providerSettings.providerProfileId || providerProfiles[0]?.id || '';
@@ -211,6 +223,7 @@ export function SettingsPanel({
     setBindingPassword('');
     setBindingBusy(false);
     setBindingFeedback('');
+    setActivePresetId('');
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
   }, [open]);
 
@@ -255,6 +268,8 @@ export function SettingsPanel({
   const handleProviderTypeChange = (providerId) => {
     const nextProvider = providerChoices.find((provider) => provider.id === providerId) || providerChoices[0];
     setBindingProviderType(providerAccountBindingTypes(nextProvider)[0] || DEFAULT_PROVIDER_CONNECTION_TYPE);
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     updateDraft({
       providerProfileId: '',
       providerId: nextProvider.id,
@@ -269,6 +284,8 @@ export function SettingsPanel({
     const nextProvider = providerChoices.find((provider) => provider.id === preset.providerId) || providerChoices[0];
     if (!nextProvider) return;
     setBindingProviderType(providerAccountBindingTypes(nextProvider)[0] || DEFAULT_PROVIDER_CONNECTION_TYPE);
+    setActivePresetId(preset.id);
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     const defaults = providerModelDefaults(nextProvider);
     updateDraft({
       providerProfileId: '',
@@ -279,10 +296,6 @@ export function SettingsPanel({
       imageGenerationModel: preset.imageGenerationModel || defaults.imageGenerationModel,
       imageEditModel: preset.imageEditModel || defaults.imageEditModel
     });
-    const knownNames = new Set(QUICK_PROVIDER_PRESETS.map((item) => item.defaultName));
-    if (!String(draftName || '').trim() || knownNames.has(String(draftName || '').trim())) {
-      setDraftName(preset.defaultName);
-    }
   };
 
   const selectProfileForEditing = (profile) => {
@@ -290,6 +303,8 @@ export function SettingsPanel({
     setDraft(providerSettingsFromProfile(profile));
     setDraftName(profile.name);
     setFeedback('');
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setEditing(true);
   };
 
@@ -299,6 +314,8 @@ export function SettingsPanel({
     setDraftName('');
     setFeedback('');
     setBindingFeedback('');
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setEditing(true);
   };
 
@@ -363,11 +380,6 @@ export function SettingsPanel({
   };
 
   const handleSave = () => {
-    const name = String(draftName || '').trim();
-    if (!name) {
-      setFeedback(t('settings.providerNameRequired', '请先填写供应商名称。'));
-      return;
-    }
     const normalizedGatewayUrl = draft.apiKeySource === 'manual'
       ? normalizeProviderEndpoint(draft.manualGatewayBaseUrl, draft.providerId).url
       : draft.manualGatewayBaseUrl;
@@ -379,6 +391,13 @@ export function SettingsPanel({
       setFeedback(t('settings.providerConnectionRequired', '请先绑定供应商账号。'));
       return;
     }
+    const activePreset = QUICK_PROVIDER_PRESETS.find((item) => item.id === activePresetId) || null;
+    const providerLabel = t(`providers.${draft.providerId}`, currentProvider?.label || draft.providerId);
+    const name = String(draftName || '').trim() || fallbackProviderName({
+      activePreset,
+      providerLabel,
+      gatewayUrl: normalizedGatewayUrl
+    });
     const nextDraft = { ...draft, manualGatewayBaseUrl: normalizedGatewayUrl };
     if (normalizedGatewayUrl !== draft.manualGatewayBaseUrl) {
       setDraft(nextDraft);
@@ -391,6 +410,8 @@ export function SettingsPanel({
       activate: true
     });
     setFeedback(t('settings.providerSaved', '供应商已保存并启用。'));
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setEditing(false);
   };
 
@@ -399,6 +420,8 @@ export function SettingsPanel({
     setSelectedProfileId('');
     setDraft(blankProviderSettings());
     setDraftName('');
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setFeedback(t('settings.providerActivated', '已切换到该供应商。'));
     setEditing(false);
   };
@@ -413,6 +436,8 @@ export function SettingsPanel({
     setSelectedProfileId('');
     setDraft(blankProviderSettings());
     setDraftName('');
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setEditing(false);
   };
 
@@ -421,6 +446,8 @@ export function SettingsPanel({
     setDraft(blankProviderSettings());
     setDraftName('');
     setFeedback('');
+    setActivePresetId('');
+    setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     setEditing(false);
   };
 
@@ -555,7 +582,7 @@ export function SettingsPanel({
                 <button
                   key={preset.id}
                   type="button"
-                  className={`providerQuickPresetBtn ${currentProvider?.id === preset.providerId ? 'isActive' : ''}`}
+                  className={`providerQuickPresetBtn ${activePresetId === preset.id ? 'isActive' : ''}`}
                   onClick={() => applyQuickPreset(preset)}
                 >
                   {t(preset.labelKey, preset.fallbackLabel)}
@@ -564,28 +591,6 @@ export function SettingsPanel({
             </div>
           </div>
         ) : null}
-        <div className="settingsGroup providerSettingsGroup">
-          <label className="settingsSelectField">
-            <small>{t('settings.providerFamily', '接口类型')}</small>
-            <select
-              className="providerTypeSelect"
-              value={currentProvider?.id || draft.providerId}
-              onChange={(event) => handleProviderTypeChange(event.target.value)}
-            >
-              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
-            </select>
-          </label>
-          <p className="settingsHint providerTypeHint">
-            {t(`settings.providerSetupHint.${currentProvider?.id || 'default'}`, t('settings.providerSetupHint.default', '填写接口地址和密钥后同步模型。'))}
-          </p>
-        </div>
-
-        <div className="manualFields providerIdentityFields">
-          <label className="providerNameField">
-            <span>{t('settings.providerName', '供应商名称')}</span>
-            <input value={draftName} onChange={(event) => { setDraftName(event.target.value); setEditing(true); }} placeholder={t('settings.providerNamePlaceholder', '例如：Fast 图片接口')} />
-          </label>
-        </div>
 
         {supportsAccountBinding ? (
           <div className="providerAuthMode">
@@ -673,7 +678,7 @@ export function SettingsPanel({
             {isAuthenticated && !keys.length ? <div className="settingsEmpty">{t('settings.noKey', '暂无可用 Key')}</div> : null}
           </div>
         ) : (
-          <div className="manualFields">
+          <div className="manualFields providerCredentialFields">
             <label>
               <span>{t('settings.gateway', '接口地址')}</span>
               <input
@@ -694,42 +699,52 @@ export function SettingsPanel({
           </div>
         )}
 
+        <div className="manualFields providerIdentityRow">
+          <label className="providerNameField">
+            <span>{t('settings.providerNameOptional', '名称（选填）')}</span>
+            <input value={draftName} onChange={(event) => { setDraftName(event.target.value); setEditing(true); }} placeholder={t('settings.providerNamePlaceholder', '留空自动命名')} />
+          </label>
+          <label className="settingsSelectField">
+            <small>{t('settings.providerFamily', '接口类型')}</small>
+            <select
+              className="providerTypeSelect"
+              value={currentProvider?.id || draft.providerId}
+              onChange={(event) => handleProviderTypeChange(event.target.value)}
+            >
+              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
+            </select>
+          </label>
+        </div>
+
         <div className="manualFields">
-          {(!STUDIO_STANDALONE || draft.apiKeySource !== 'gateway') && generationModelSlots.size ? <div className="settingsCallConfig">
-            <div className="settingsCallConfigHead">
-              <strong>{t('settings.modelCallSettings', '模型')}</strong>
-            </div>
-            <div className="settingsCallGrid">
-              {generationModelSlots.has('imageGenerationModel') ? <label className="providerImageGenerationModelField">
-                <span>{t('settings.imageGenerationModel', '生图模型')}</span>
-                <ModelSettingControl value={draft.imageGenerationModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageGenerationModel: value })} placeholder="gpt-image-2 / nano-banana" t={t} />
-              </label> : null}
-            </div>
-            {(generationModelSlots.has('imageEditModel') || generationModelSlots.has('videoModel') || generationModelSlots.has('imageGenerationModel')) ? (
-              <details className="settingsAdvancedModels">
-                <summary>{t('settings.advancedModels', '进阶模型设置（编辑 / 视频 / 预览帧）')}</summary>
-                <div className="settingsCallGrid settingsAdvancedCallGrid">
-                  {generationModelSlots.has('imageEditModel') ? <label className="providerImageEditModelField">
-                    <span>{t('settings.imageEditModel', '编辑 / Mask 模型')}</span>
-                    <ModelSettingControl value={draft.imageEditModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageEditModel: value })} placeholder={draft.imageGenerationModel || 'gpt-image-2'} t={t} />
-                  </label> : null}
-                  {generationModelSlots.has('videoModel') ? <label className="providerVideoModelField">
-                    <span>{t('settings.videoModel', '视频模型')}</span>
-                    <ModelSettingControl value={draft.videoModel} options={selectedModels.video} onChange={(value) => updateDraft({ videoModel: value })} placeholder="veo3 / grok-imagine-video / runway" t={t} />
-                  </label> : null}
-                  {generationModelSlots.has('videoModel') ? <label className="providerVideoGatewayField">
-                    <span>{t('settings.videoGateway', '视频接口 URL')}</span>
-                    <input value={draft.videoGatewayBaseUrl || ''} onChange={(event) => updateDraft({ videoGatewayBaseUrl: event.target.value })} placeholder={draft.manualGatewayBaseUrl || getConfiguredBaseUrls().gatewayBaseUrl} />
-                  </label> : null}
-                  {generationModelSlots.has('imageGenerationModel') ? <label className="providerPreviewFramesField">
-                    <span>{t('settings.previewFrames', '预览帧')}</span>
-                    <input type="number" min="0" max="3" value={draft.partialImages} onChange={(event) => updateDraft({ partialImages: event.target.value })} />
-                  </label> : null}
-                </div>
-              </details>
-            ) : null}
-          </div> : null}
-          {providerDescriptor.modelSync?.supported ? <div className={`settingsModelSync ${modelsStatus}`}>
+          {(!STUDIO_STANDALONE || draft.apiKeySource !== 'gateway') && generationModelSlots.size ? (
+            <details className="settingsCallConfig settingsAdvancedModels">
+              <summary>{t('settings.advancedModelsCompact', '高级模型覆盖（默认自动 · 可选填）')}</summary>
+              <div className="settingsCallGrid settingsAdvancedCallGrid">
+                {generationModelSlots.has('imageGenerationModel') ? <label className="providerImageGenerationModelField">
+                  <span>{t('settings.imageGenerationModel', '生图模型')}</span>
+                  <ModelSettingControl value={draft.imageGenerationModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageGenerationModel: value })} placeholder="gpt-image-2 / nano-banana" t={t} />
+                </label> : null}
+                {generationModelSlots.has('imageEditModel') ? <label className="providerImageEditModelField">
+                  <span>{t('settings.imageEditModel', '编辑 / Mask 模型')}</span>
+                  <ModelSettingControl value={draft.imageEditModel} options={selectedModels.image} onChange={(value) => updateDraft({ imageEditModel: value })} placeholder={draft.imageGenerationModel || 'gpt-image-2'} t={t} />
+                </label> : null}
+                {generationModelSlots.has('videoModel') ? <label className="providerVideoModelField">
+                  <span>{t('settings.videoModel', '视频模型')}</span>
+                  <ModelSettingControl value={draft.videoModel} options={selectedModels.video} onChange={(value) => updateDraft({ videoModel: value })} placeholder="veo3 / grok-imagine-video / runway" t={t} />
+                </label> : null}
+                {generationModelSlots.has('videoModel') ? <label className="providerVideoGatewayField">
+                  <span>{t('settings.videoGateway', '视频接口 URL')}</span>
+                  <input value={draft.videoGatewayBaseUrl || ''} onChange={(event) => updateDraft({ videoGatewayBaseUrl: event.target.value })} placeholder={draft.manualGatewayBaseUrl || getConfiguredBaseUrls().gatewayBaseUrl} />
+                </label> : null}
+                {generationModelSlots.has('imageGenerationModel') ? <label className="providerPreviewFramesField">
+                  <span>{t('settings.previewFrames', '预览帧')}</span>
+                  <input type="number" min="0" max="3" value={draft.partialImages} onChange={(event) => updateDraft({ partialImages: event.target.value })} />
+                </label> : null}
+              </div>
+            </details>
+          ) : null}
+          {Boolean(selectedProfile) && providerDescriptor.modelSync?.supported ? <div className={`settingsModelSync ${modelsStatus}`}>
             <div className="settingsModelSyncText">
               <span>{modelSyncLabel}</span>
               <em>{modelSyncMeta}</em>
@@ -788,7 +803,6 @@ export function SettingsPanel({
         </div>
 
         <div className="settingsActions">
-          {!STUDIO_STANDALONE ? <button type="button" className="secondaryAction" onClick={() => updateDraft({ manualApiKey: '', manualGatewayBaseUrl: '', apiKeySource: gatewayAccountDisabled ? 'manual' : 'gateway', providerId: gatewayAccountDisabled ? DEFAULT_MANUAL_IMAGE_PROVIDER_ID : DEFAULT_IMAGE_PROVIDER_ID })}>{t('settings.clear', '清除')}</button> : null}
           <button type="button" className="secondaryAction" onClick={handleCancelEditing}>{t('settings.cancel', '取消')}</button>
           <button type="button" className="primaryAction" onClick={handleSave}><Save size={14} />{t('settings.saveProvider', '保存供应商')}</button>
         </div>

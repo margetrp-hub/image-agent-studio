@@ -99,31 +99,18 @@
   font-weight: 600;
 }
 
-.providerSettingsGroup {
-  display: grid !important;
-  gap: 10px !important;
+.providerIdentityRow {
+  align-items: end;
 }
 
-.providerSettingsGroup > span {
-  display: none !important;
+.providerIdentityRow .providerNameField {
+  grid-column: auto;
 }
 
-.settingsDialog .settingsGroup:first-of-type > span,
-.settingsDialog .providerSettingsGroup > span {
-  font-size: 0 !important;
-}
-
-.settingsDialog .settingsGroup:first-of-type > span::after,
-.settingsDialog .providerSettingsGroup > span::after {
-  content: "接口类型";
-  color: var(--studio-muted);
+.providerIdentityRow .settingsSelectField > small {
+  color: var(--studio-muted) !important;
   font-size: 12px;
-  font-weight: 900;
-}
-
-html[lang="en"] .settingsDialog .settingsGroup:first-of-type > span::after,
-html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
-  content: "Provider type";
+  font-weight: 600;
 }
 
 .settingsDialog .manualFields {
@@ -250,16 +237,16 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 
 .settingsSelectField select {
   width: 100% !important;
-  min-height: 42px !important;
-  padding: 0 38px 0 13px !important;
+  min-height: 38px !important;
+  padding: 0 36px 0 12px !important;
   border: 1px solid color-mix(in srgb, var(--studio-primary) 18%, var(--studio-border)) !important;
-  border-radius: var(--studio-radius-control, 13px) !important;
+  border-radius: var(--studio-radius-control, 12px) !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, #fff 88%, transparent), color-mix(in srgb, var(--studio-surface-soft) 88%, transparent)),
     var(--studio-surface) !important;
   color: var(--studio-text-strong) !important;
   font: inherit !important;
-  font-weight: 750 !important;
+  font-weight: 700 !important;
   outline: none !important;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
 }
@@ -272,8 +259,8 @@ html[lang="en"] .settingsDialog .providerSettingsGroup > span::after {
 .settingsCallConfig {
   grid-column: 1 / -1 !important;
   display: grid !important;
-  gap: 9px !important;
-  padding: 11px !important;
+  gap: 8px !important;
+  padding: 8px 11px !important;
   border: 1px solid var(--studio-border) !important;
   border-radius: var(--studio-radius-control, 9px) !important;
   background: var(--studio-surface-soft) !important;
