@@ -48,6 +48,13 @@ test('createAuthStorage handles authHeadersFromSession, workspace tokens, and st
     const standaloneAuth = createAuthStorage({ standalone: true, baseUrl: '/studio/' });
     assert.equal(standaloneAuth.studioWorkspaceToken(), '');
     assert.deepEqual(standaloneAuth.studioAuthHeaders(null), {});
+    assert.equal(standaloneAuth.hasStudioGuestId(), false);
+    const guestHeadersA = standaloneAuth.studioGuestHeaders(null);
+    const guestHeadersB = standaloneAuth.studioGuestHeaders(null);
+    assert.match(guestHeadersA['X-Studio-Guest-Id'] || '', /^guest-[A-Za-z0-9_-]{12,64}$/);
+    assert.equal(guestHeadersA['X-Studio-Guest-Id'], guestHeadersB['X-Studio-Guest-Id']);
+    assert.equal(standaloneAuth.hasStudioGuestId(), true);
+    assert.deepEqual(standaloneAuth.studioGuestHeaders({ accessToken: 'signed-in-token' }), {});
     const adminLogin = new URL(standaloneAuth.getLoginUrl({ redirect: './admin.html' }));
     assert.equal(adminLogin.searchParams.get('redirect'), '/studio/admin.html');
 

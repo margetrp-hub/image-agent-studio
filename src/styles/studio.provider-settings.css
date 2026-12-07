@@ -411,4 +411,38 @@
 .settingsDialog :is(label, .settingsGroup > span) { font-weight: 600; }
 .settingsModelSyncActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .settingsConnectionTestOk { color: var(--studio-primary); font-size: 11.5px; font-weight: 600; }
+.settingsGuestBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: var(--studio-radius-control, 9px);
+  border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-primary) 8%, var(--studio-surface-strong));
+}
+.settingsGuestBannerCopy { display: grid; gap: 3px; min-width: 0; }
+.settingsGuestBannerCopy strong { font-size: 12.5px; font-weight: 650; color: var(--studio-text); }
+.settingsGuestBannerCopy span { font-size: 11.5px; line-height: 1.45; color: var(--studio-muted); }
+.settingsGuestLoginButton {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--studio-radius-control, 9px);
+  background: var(--studio-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.settingsGuestLoginButton:hover { opacity: 0.92; }
+@media (max-width: 560px) {
+  .settingsGuestBanner { flex-direction: column; align-items: stretch; }
+  .settingsGuestLoginButton { justify-content: center; }
+}
 }

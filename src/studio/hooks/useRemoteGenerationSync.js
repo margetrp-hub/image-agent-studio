@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { loadSession } from '../../aiGatewayClient.js';
+import { hasStudioGuestId, loadSession, STUDIO_STANDALONE } from '../../aiGatewayClient.js';
 import { waitForServerJob as waitForServerJobPure } from '../generation/taskBuilder.js';
 import { formatUserPrompt } from '../generation/promptComposition.js';
 import { createHistoryClient } from '../runtime/clients.js';
@@ -128,9 +128,11 @@ export function useRemoteGenerationSync({
 
   useEffect(() => {
     if (!remoteSessionReady || !sessionId) return;
+    const currentSession = loadSession();
+    if (STUDIO_STANDALONE && !currentSession?.accessToken && !hasStudioGuestId()) return;
     let cancelled = false;
     let syncController = null;
-    const historyClient = createHistoryClient({ session: loadSession() });
+    const historyClient = createHistoryClient({ session: currentSession });
     historyClient.listGenerationJobs({ sessionId, limit: 12 })
       .then(async (jobs) => {
         if (cancelled) return;
@@ -200,7 +202,9 @@ export function useRemoteGenerationSync({
 
   useEffect(() => {
     if (!remoteSessionReady || !sessionId) return undefined;
-    const historyClient = createHistoryClient({ session: loadSession() });
+    const currentSession = loadSession();
+    if (STUDIO_STANDALONE && !currentSession?.accessToken && !hasStudioGuestId()) return undefined;
+    const historyClient = createHistoryClient({ session: currentSession });
     const stream = historyClient.subscribeGenerationJobs({
       sessionId,
       onSnapshot: (payload) => {
@@ -213,7 +217,7 @@ export function useRemoteGenerationSync({
       onError: () => {}
     });
     return () => stream.close();
-  }, [remoteSessionReady, sessionId]);
+  }, [remoteSessionReady, persistenceKey, sessionId]);
 
   return {
     syncRemoteGenerationJob,

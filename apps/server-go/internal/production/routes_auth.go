@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -104,6 +105,83 @@ func (s *Server) authenticate(r *http.Request) (AuthContext, error) {
 		UserKey: key,
 		UserDir: filepath.Join(s.cfg.DataDir, "users", key),
 	}, nil
+}
+
+func isGuestBYOKAllowedRoute(method string, parts []string) bool {
+	if len(parts) < 2 || parts[0] != "studio-api" {
+		return false
+	}
+	switch parts[1] {
+	case "model-sync":
+		return method == http.MethodPost && len(parts) == 2
+	case "prompt":
+		return method == http.MethodPost && len(parts) == 3
+	case "generation-jobs":
+		if len(parts) == 2 {
+			return method == http.MethodGet || method == http.MethodPost
+		}
+		if len(parts) == 3 {
+			if parts[2] == "stream" {
+				return method == http.MethodGet
+			}
+			return method == http.MethodGet || method == http.MethodDelete
+		}
+		return false
+	case "history":
+		return method == http.MethodGet && len(parts) == 5 && parts[3] == "assets"
+	default:
+		return false
+	}
+}
+
+func (s *Server) authenticateGuestBYOK(r *http.Request, parts []string) (AuthContext, bool) {
+	if s.cfg.AuthMode != "standalone" {
+		return AuthContext{}, false
+	}
+	if strings.TrimSpace(r.Header.Get("Authorization")) != "" {
+		return AuthContext{}, false
+	}
+	if !isGuestBYOKAllowedRoute(r.Method, parts) {
+		return AuthContext{}, false
+	}
+	guestID := strings.TrimSpace(r.Header.Get("X-Studio-Guest-Id"))
+	if !guestIDPattern.MatchString(guestID) {
+		return AuthContext{}, false
+	}
+	hash := sha256Hex("guest:" + guestID)
+	return AuthContext{
+		UserKey: "guest:" + hash,
+		UserDir: filepath.Join(s.cfg.DataDir, "guest-sessions", hash),
+		IsGuest: true,
+	}, true
+}
+
+func (s *Server) cleanupExpiredGuestSessions(maxAge time.Duration) {
+	if maxAge <= 0 {
+		return
+	}
+	root := filepath.Join(s.cfg.DataDir, "guest-sessions")
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return
+	}
+	cutoff := time.Now().Add(-maxAge)
+	for _, entry := range entries {
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		dir := filepath.Join(root, entry.Name())
+		latest := time.Time{}
+		if info, statErr := entry.Info(); statErr == nil {
+			latest = info.ModTime()
+		}
+		if info, statErr := os.Stat(filepath.Join(dir, "jobs.json")); statErr == nil && info.ModTime().After(latest) {
+			latest = info.ModTime()
+		}
+		if !latest.IsZero() && latest.Before(cutoff) {
+			_ = os.RemoveAll(dir)
+		}
+	}
 }
 
 func fmtSprintID(v any) string {

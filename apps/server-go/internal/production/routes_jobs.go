@@ -227,7 +227,7 @@ func (s *Server) buildJobAndRuntime(body map[string]any, auth AuthContext) (map[
 			"mode":                 mode,
 			"route":                route,
 			"n":                    intField(reqMap, "n", intField(reqMap, "count", 1)),
-		}, auth.UserID())
+		}, auth)
 		if err != nil {
 			return nil, jobRuntime{}, err
 		}

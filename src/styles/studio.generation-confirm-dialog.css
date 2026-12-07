@@ -320,8 +320,8 @@
 .generationConfirmClose:hover { border-color: var(--studio-border-strong); }
 .generationConfirmPrimary:hover { background: var(--studio-cta-hover, var(--studio-primary-strong)); }
 .generationConfirmFootLeft { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.generationConfirmSkipToggle { display: inline-flex; align-items: center; gap: 6px; color: var(--studio-muted); font-size: 12px; cursor: pointer; user-select: none; }
-.generationConfirmSkipToggle input { accent-color: var(--studio-primary); cursor: pointer; }
+.generationConfirmSkipToggle { display: inline-flex; align-items: center; gap: 6px; color: var(--studio-muted); font-size: 12px; cursor: pointer; user-select: none; white-space: nowrap; flex: none; }
+.generationConfirmSkipToggle input { width: 15px; height: 15px; min-width: 15px; flex: none; margin: 0; accent-color: var(--studio-primary); cursor: pointer; }
 @media (max-width: 760px) {
   .generationConfirmBackdrop { padding: 10px; }
   .generationConfirmDialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }

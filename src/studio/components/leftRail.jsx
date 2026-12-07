@@ -6,6 +6,7 @@ import {
   Images,
   KeyRound,
   Languages,
+  LogIn,
   LogOut,
   MessageSquareText,
   Moon,
@@ -45,7 +46,7 @@ export function LeftRail({
   const { activeWorkspace, onWorkspaceChange, onNewSession } = workspaceState;
   const {
     accountLabel, accountDetail, accountCredits, isAdmin,
-    onOpenSettings, onOpenFirstRun, onOpenBilling, onOpenAdmin, onLogout
+    onOpenSettings, onOpenFirstRun, onOpenBilling, onOpenAdmin, onLogin, onLogout
   } = accountState;
   const {
     currentProject, historyItems, selectedHistoryId,
@@ -313,6 +314,7 @@ export function LeftRail({
           <button type="button" className="railThemeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('rail.light', '切换浅色') : t('rail.dark', '切换深色')}>
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
+          {onLogin ? <button type="button" className="railThemeButton" data-action="open-login" onClick={() => { onLogin(); onCloseMobile?.(); }} aria-label={t('topbar.login', '登录')} title={t('rail.loginHint', '登录 / 注册账号')}><LogIn size={16} /></button> : null}
           {onLogout ? <button type="button" className="railThemeButton" onClick={() => { onLogout(); onCloseMobile?.(); }} aria-label={t('topbar.logout', '退出')} title={t('topbar.logout', '退出')}><LogOut size={16} /></button> : null}
           {isAdmin ? (
             <button type="button" className="railThemeButton railAdminButton" onClick={() => { onOpenAdmin(); onCloseMobile?.(); }} aria-label={t('rail.admin', '管理控制台')} title={t('rail.admin', '管理控制台')}>

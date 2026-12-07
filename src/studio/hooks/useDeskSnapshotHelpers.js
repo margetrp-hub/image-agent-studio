@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { loadSession } from '../../aiGatewayClient';
+import { hasStudioGuestId, loadSession, STUDIO_STANDALONE } from '../../aiGatewayClient';
 import { createHistoryClient } from '../runtime/clients.js';
 import { deriveSessionStateFromSnapshot } from '../state/sessionApply.js';
 import { enqueueProtectedImageTask } from '../util/assets.js';
@@ -376,7 +376,8 @@ export function useDeskSnapshotHelpers({
       .map((node) => ({ node, assetUrl: protectedAssetUrl(node) }))
       .filter((item) => item.assetUrl)
       .slice(0, CANVAS_PROTECTED_ASSET_RESOLVE_LIMIT);
-    if (!protectedNodes.length || !isAuthenticated) return undefined;
+    const canResolveProtectedAssets = isAuthenticated || (STUDIO_STANDALONE && hasStudioGuestId());
+    if (!protectedNodes.length || !canResolveProtectedAssets) return undefined;
     let cancelled = false;
     const historyClient = createHistoryClient({ session: loadSession() });
     Promise.all(protectedNodes.map(async ({ node, assetUrl }) => ({

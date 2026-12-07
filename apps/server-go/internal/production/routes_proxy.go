@@ -133,6 +133,9 @@ func (s *Server) handleModelSyncRoute(w http.ResponseWriter, r *http.Request, au
 		return err
 	}
 	if s.cfg.AuthMode == "standalone" && strField(body, "apiKeySource") == "platform" {
+		if auth.IsGuest {
+			return errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
+		}
 		cat, err := s.authStore.PlatformCatalog(s.authStore.GetBillingSettings().CreditsEnabled)
 		if err != nil {
 			return err
@@ -148,7 +151,7 @@ func (s *Server) handleModelSyncRoute(w http.ResponseWriter, r *http.Request, au
 	}
 	var apiKey, base, pType string
 	if s.cfg.AuthMode == "standalone" {
-		rt, err := s.resolveStandaloneProvider(body, auth.UserID())
+		rt, err := s.resolveStandaloneProvider(body, auth)
 		if err != nil {
 			return err
 		}
@@ -268,8 +271,12 @@ func (s *Server) gatewayRequestMethod(ctx context.Context, method, ep, token, ba
 	return payload, nil
 }
 
-func (s *Server) resolveStandaloneProvider(reqMap map[string]any, userID string) (jobRuntime, error) {
+func (s *Server) resolveStandaloneProvider(reqMap map[string]any, auth AuthContext) (jobRuntime, error) {
 	src := strField(reqMap, "apiKeySource")
+	userID := auth.UserID()
+	if auth.IsGuest && src != "manual" {
+		return jobRuntime{}, errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
+	}
 	if src == "platform" && s.authStore != nil {
 		mode := firstNonEmpty(strField(reqMap, "mode"), "image")
 		route := strField(reqMap, "route")
@@ -393,7 +400,7 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 
 	var rt jobRuntime
 	if s.cfg.AuthMode == "standalone" {
-		rt, err = s.resolveStandaloneProvider(body, auth.UserID())
+		rt, err = s.resolveStandaloneProvider(body, auth)
 		if err != nil {
 			return err
 		}

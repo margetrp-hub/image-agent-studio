@@ -43,6 +43,7 @@ type Server struct {
 
 	authGate      capacityGate
 	secondaryGate capacityGate
+	guestGate     capacityGate
 
 	startupErr error
 }
@@ -107,6 +108,9 @@ func NewServer(cfg Config) *Server {
 
 	s.gen = NewGenerationManager(s.cfg, s.store, s.authStore)
 	s.gen.RecoverInterruptedJobs()
+	if cfg.AuthMode == "standalone" {
+		go s.cleanupExpiredGuestSessions(24 * time.Hour)
+	}
 	return s
 }
 
@@ -303,7 +307,17 @@ func (s *Server) routeAPI(w http.ResponseWriter, r *http.Request, parts []string
 
 	auth, err := s.authenticate(r)
 	if err != nil {
-		return err
+		if guestAuth, ok := s.authenticateGuestBYOK(r, parts); ok {
+			auth = guestAuth
+		} else {
+			return err
+		}
+	}
+	if auth.IsGuest && r.Method == http.MethodPost {
+		if gErr := s.guestGate.acquire(time.Minute, 120, 12); gErr != nil {
+			return errAPI(http.StatusTooManyRequests, "GUEST_RATE_LIMITED", "")
+		}
+		defer s.guestGate.release()
 	}
 
 	isStream := parts[1] == "generation-jobs" && len(parts) == 3 && parts[2] == "stream"
@@ -692,6 +706,9 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 }
 
 func (s *Server) handleHistoryRoutes(w http.ResponseWriter, r *http.Request, parts []string, auth AuthContext) (bool, error) {
+	if auth.IsGuest && !(parts[1] == "history" && len(parts) == 5 && parts[3] == "assets" && r.Method == http.MethodGet) {
+		return true, errAPI(http.StatusUnauthorized, "AUTH_REQUIRED", "")
+	}
 	if parts[1] == "history" && len(parts) == 2 && r.Method == http.MethodGet {
 		recs, err := s.store.ReadRecords(auth.UserDir)
 		if err != nil {

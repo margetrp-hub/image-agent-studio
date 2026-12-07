@@ -21,6 +21,7 @@ var (
 	recordIDPattern       = regexp.MustCompile(`^[A-Za-z0-9_-]{8,160}$`)
 	libraryIDPattern      = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,120}$`)
 	jobIDPattern          = regexp.MustCompile(`^[A-Za-z0-9_-]{8,100}$`)
+	guestIDPattern        = regexp.MustCompile(`^guest-[A-Za-z0-9_-]{12,64}$`)
 	shareIDPattern        = regexp.MustCompile(`^share-[a-f0-9-]{36}$`)
 	assetFilePattern      = regexp.MustCompile(`^[0-9]{1,3}\.(png|jpg|webp|mp4|webm)$`)
 	shareAssetFilePattern = regexp.MustCompile(`^0\.(png|jpg|webp|mp4|webm)$`)
@@ -40,6 +41,7 @@ type AuthContext struct {
 	Session *sqliteauth.SessionInfo
 	UserKey string
 	UserDir string
+	IsGuest bool
 }
 
 func (a AuthContext) UserID() string {

@@ -320,7 +320,9 @@ export function useDeskGenerationEngine({
         ...draftParameters(),
         ...videoDraftParameters()
       });
-      onRequireLogin();
+      onRequireLogin({
+        reason: t('auth.reasonProvider', '当前所选服务需要登录账号；你也可以改用自己的 API Key 免注册直接使用。')
+      });
       return false;
     }
     const providerRequest = resolveProviderRequest(providerSettings, apiKey);

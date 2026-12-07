@@ -41,7 +41,8 @@ const lazyCssImports = [
   './styles/studio.first-run.css',
   './styles/studio.auto-tune-config.css',
   './styles/studio.auto-tune-critique.css',
-  './styles/studio.toast.css'
+  './styles/studio.toast.css',
+  './styles/studio.auth-dialog.css'
 ];
 const cssBudgets = {
   'src/styles/studio.canvas-view-toolbar.css': {
@@ -89,7 +90,7 @@ const cssBudgets = {
     important: 116
   },
   'src/styles/studio.provider-settings.css': {
-    lines: 430,
+    lines: 470,
     important: 69
   },
   'src/styles/studio.interactions.css': {
@@ -222,6 +223,10 @@ const cssBudgets = {
   },
   'src/styles/studio.motion-polish.css': {
     lines: 340,
+    important: 0
+  },
+  'src/styles/studio.auth-dialog.css': {
+    lines: 360,
     important: 0
   }
 };
@@ -394,6 +399,7 @@ for (const layerName of ['tokens', 'base', 'components', 'utilities']) {
 const componentLayeredCssFiles = [
   'src/ui/primitives.css',
   'src/styles/studio.account-billing.css',
+  'src/styles/studio.auth-dialog.css',
   'src/styles/studio.auto-tune.css',
   'src/styles/studio.auto-tune-config.css',
   'src/styles/studio.auto-tune-critique.css',

@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.40
+
+### Highlights
+
+- **Guest-First Entry & On-Demand In-Workbench Auth Modal**: Standalone visitors now land directly in the creation workbench instead of being blocked on `login.html`. A lazy-loaded `StudioAuthDialog` opens only when signing in or triggering account-bound actions (platform credits, community publishing/reactions), preserving active prompt drafts cleanly and keeping first-screen entry CSS unchanged at `726.69 kB`.
+- **Use Your Own API Key Without Registering (Go & Node Parity)**: Added a strict per-session `X-Studio-Guest-Id` BYOK proxy channel across the Go server and Node compat service so guests using `apiKeySource: "manual"` (own Base URL + API key) can sync models, optimize/critique prompts, and generate images or videos without an account, backed by isolated `guest-sessions/` storage with 24h cleanup, rate limiting, and `guest_byok_test.go` regression tests.
+- **Workbench BYOK Ergonomics & UI Polish**: Added top-right/left-rail sign-in affordances, an in-settings guest BYOK banner, automatic assistant provider linkage for newly added BYOK providers, an inline Single-Generation prompt optimization suggestion bar, opaque light/dark modal input surfaces, and single-line confirmation checkbox alignment.
+
 ## 1.0.39
 
 ### Highlights

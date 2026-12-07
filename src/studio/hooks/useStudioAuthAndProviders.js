@@ -27,6 +27,7 @@ import {
   upsertProviderProfile
 } from '../util/providerLibrary.js';
 import { connectionReady } from '../util/studioHelpers.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 function loadProviderWorkspaceState() {
   const legacySettings = loadProviderSettings();
@@ -86,6 +87,10 @@ export function useStudioAuthAndProviders({
   const [keys, setKeys] = useState([]);
   const [firstRunOpen, setFirstRunOpen] = useState(false);
   const [firstRunRequest, setFirstRunRequest] = useState(null);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [authDialogMode, setAuthDialogMode] = useState('login');
+  const [authDialogReason, setAuthDialogReason] = useState('');
+  const authDialogOnSuccessRef = useRef(null);
   const [bootError, setBootError] = useState('');
   const [modelOptions, setModelOptions] = useState(() => initialProviderWorkspace.modelOptions);
   const [modelsStatus, setModelsStatus] = useState('idle');
@@ -124,7 +129,15 @@ export function useStudioAuthAndProviders({
   const assistantProviderSettings = useMemo(() => {
     const selected = providerLibrary.profiles.find((item) => item.id === assistantConfig.providerProfileId);
     if (!selected) return providerSettings;
-    return { ...providerSettingsFromProfile(selected), responsesModel: assistantConfig.model };
+    const resolved = { ...providerSettingsFromProfile(selected), responsesModel: assistantConfig.model };
+    const selectedManualIncomplete = resolved.apiKeySource === 'manual'
+      && (!String(resolved.manualGatewayBaseUrl || '').trim() || !String(resolved.manualApiKey || '').trim());
+    const activeManualReady = providerSettings.apiKeySource === 'manual'
+      && Boolean(String(providerSettings.manualGatewayBaseUrl || '').trim() && String(providerSettings.manualApiKey || '').trim());
+    if (selectedManualIncomplete && activeManualReady) {
+      return { ...providerSettings, responsesModel: assistantConfig.model || providerSettings.responsesModel };
+    }
+    return resolved;
   }, [providerLibrary, assistantConfig.providerProfileId, assistantConfig.model, providerSettings]);
   const assistantClient = useMemo(() => createGatewayClient({
     session,
@@ -235,9 +248,16 @@ export function useStudioAuthAndProviders({
 
   function handleSaveProvider({ id, name, settings, modelOptions: cachedModelOptions, activate = true } = {}) {
     const profileId = id || createProviderProfileId();
+    const currentAssistant = assistantConfigForLibrary(providerLibrary);
+    const currentAssistantProfile = providerLibrary.profiles.find((item) => item.id === currentAssistant.providerProfileId);
+    const shouldAdoptAssistant = activate
+      && settings?.apiKeySource === 'manual'
+      && Boolean(String(settings?.manualGatewayBaseUrl || '').trim())
+      && (!currentAssistantProfile || (currentAssistantProfile.apiKeySource === 'manual' && !String(currentAssistantProfile.manualGatewayBaseUrl || '').trim()));
     const nextLibrary = upsertProviderProfile({
       ...providerLibrary,
-      activeProfileId: activate ? profileId : providerLibrary.activeProfileId
+      activeProfileId: activate ? profileId : providerLibrary.activeProfileId,
+      ...(shouldAdoptAssistant ? { assistant: { ...currentAssistant, providerProfileId: profileId } } : {})
     }, {
       id: profileId,
       name,
@@ -386,10 +406,50 @@ export function useStudioAuthAndProviders({
     setProfile(nextProfile);
   }
 
-  async function handleRequireLogin() {
+  async function handleRequireLogin(options = {}) {
+    const normalized = options && typeof options === 'object' && !('nativeEvent' in options) && !('preventDefault' in options)
+      ? options
+      : {};
     const ready = await hydrateSession();
-    if (ready) return;
+    if (ready) {
+      normalized.onSuccess?.();
+      return true;
+    }
+    if (STUDIO_STANDALONE) {
+      setAuthDialogMode(normalized.mode === 'register' || normalized.mode === 'reset' ? normalized.mode : 'login');
+      setAuthDialogReason(String(normalized.reason || '').trim());
+      authDialogOnSuccessRef.current = typeof normalized.onSuccess === 'function' ? normalized.onSuccess : null;
+      setAuthDialogOpen(true);
+      return false;
+    }
     window.location.href = getLoginUrl();
+    return false;
+  }
+
+  function handleCloseAuthDialog() {
+    setAuthDialogOpen(false);
+    setAuthDialogReason('');
+    authDialogOnSuccessRef.current = null;
+  }
+
+  async function handleAuthDialogSuccess(nextSession) {
+    const resolved = nextSession?.accessToken ? nextSession : loadSession();
+    if (resolved?.accessToken) {
+      setSession(resolved);
+      setProfile(resolved.user || null);
+      setClient(createGatewayClient({ session: resolved, providerSettings }));
+    }
+    const callback = authDialogOnSuccessRef.current;
+    authDialogOnSuccessRef.current = null;
+    setAuthDialogOpen(false);
+    setAuthDialogReason('');
+    pushStudioToast({
+      title: t('toast.loginSuccess', '登录成功'),
+      description: resolved?.user?.username || resolved?.user?.email || '',
+      variant: 'success',
+      durationMs: 2600
+    });
+    callback?.();
   }
 
   async function handleLogout() {
@@ -403,6 +463,18 @@ export function useStudioAuthAndProviders({
     setProfile(null);
     setApiKey(null);
     setKeys([]);
+    setCreditsEnabled(false);
+    setProviderConnections([]);
+    if (STUDIO_STANDALONE && ['platform', 'linked'].includes(providerSettings.apiKeySource)) {
+      const manualProfile = providerLibrary.profiles.find((item) => item.apiKeySource === 'manual');
+      const fallbackSettings = saveProviderSettings(manualProfile
+        ? providerSettingsFromProfile(manualProfile)
+        : { ...providerSettings, apiKeySource: 'manual', platformProviderId: '', providerProfileId: '' });
+      setProviderSettings(fallbackSettings);
+      setClient(createGatewayClient({ session: null, providerSettings: fallbackSettings }));
+    } else {
+      setClient(createGatewayClient({ session: null, providerSettings }));
+    }
     onResetLibraryForLogout?.();
     setModelOptions({ image: [], responses: [], video: [] });
     setModelsStatus('idle');
@@ -444,7 +516,7 @@ export function useStudioAuthAndProviders({
   }, [embeddedAuthStatus, providerSettings]);
 
   useEffect(() => {
-    if ((STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && !session?.accessToken) {
+    if (STUDIO_GATEWAY_PROXY && !session?.accessToken) {
       if (embeddedAuthStatus === 'pending') return;
       window.location.replace(getLoginUrl());
     }
@@ -586,6 +658,12 @@ export function useStudioAuthAndProviders({
     firstRunOpen,
     firstRunRequest,
     setFirstRunRequest,
+    authDialogOpen,
+    authDialogMode,
+    authDialogReason,
+    embeddedAuthStatus,
+    handleCloseAuthDialog,
+    handleAuthDialogSuccess,
     bootError,
     setBootError,
     modelOptions,

@@ -1,0 +1,338 @@
+@layer workbench {
+  .studioAuthOverlay {
+    z-index: 1020;
+  }
+
+  .studioAuthDialog {
+    width: min(456px, calc(100vw - 32px));
+    padding: 22px 24px 20px;
+    display: grid;
+    gap: 14px;
+    background: var(--studio-surface-solid, #ffffff);
+  }
+
+  html[data-theme="dark"] .studioAuthDialog {
+    background: #181a1c;
+  }
+
+  .studioAuthHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .studioAuthBrand {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .studioAuthMark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--studio-primary, #146c5c);
+    color: #fff;
+  }
+
+  .studioAuthBrand h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--studio-text, #161614);
+  }
+
+  .studioAuthBrand p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--studio-muted, #62605b);
+  }
+
+  .studioAuthReason {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: var(--studio-radius-control, 9px);
+    border: 1px solid color-mix(in srgb, var(--studio-primary, #146c5c) 26%, var(--studio-border, #e2dfd7));
+    background: color-mix(in srgb, var(--studio-primary, #146c5c) 8%, var(--studio-surface-strong, #fff));
+    color: var(--studio-text, #161614);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .studioAuthReason svg {
+    flex: none;
+    color: var(--studio-primary, #146c5c);
+  }
+
+  .studioAuthTabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--studio-border, #e2dfd7);
+    background: var(--studio-surface-soft, #efeee9);
+  }
+
+  .studioAuthTabs button {
+    min-height: 34px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--studio-muted, #62605b);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .studioAuthTabs button:hover {
+    color: var(--studio-text, #161614);
+  }
+
+  .studioAuthTabs button.isActive {
+    background: var(--studio-surface-strong, #fff);
+    color: var(--studio-text, #161614);
+    box-shadow: 0 1px 3px rgba(18, 18, 16, 0.08);
+  }
+
+  .studioAuthModeHint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--studio-muted, #62605b);
+  }
+
+  .studioAuthReward {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--studio-primary, #146c5c) 24%, var(--studio-border, #e2dfd7));
+    background: color-mix(in srgb, var(--studio-primary, #146c5c) 9%, var(--studio-surface-strong, #fff));
+    color: var(--studio-primary, #146c5c);
+    font-size: 12px;
+  }
+
+  .studioAuthRewardDot {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    background: var(--studio-primary, #146c5c);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .studioAuthForm {
+    display: grid;
+    gap: 12px;
+  }
+
+  .studioAuthField {
+    display: grid;
+    gap: 6px;
+  }
+
+  .studioAuthField > span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--studio-text, #161614);
+  }
+
+  .studioAuthField input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--studio-border, #e2dfd7);
+    border-radius: var(--studio-radius-control, 9px);
+    background: var(--studio-input-solid, #ffffff);
+    color: var(--studio-text, #161614);
+    font-size: 13px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  html[data-theme="dark"] .studioAuthField input {
+    background: #111316;
+  }
+
+  .studioAuthField input:focus {
+    outline: none;
+    border-color: var(--studio-primary, #146c5c);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary, #146c5c) 16%, transparent);
+  }
+
+  .studioAuthPasswordWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .studioAuthPasswordWrap input {
+    padding-right: 40px;
+  }
+
+  .studioAuthPasswordToggle {
+    position: absolute;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--studio-muted, #62605b);
+    cursor: pointer;
+  }
+
+  .studioAuthPasswordToggle:hover {
+    color: var(--studio-text, #161614);
+    background: var(--studio-surface-soft, #efeee9);
+  }
+
+  .studioAuthFieldHint {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--studio-muted, #62605b);
+  }
+
+  .studioAuthAuxRow {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+
+  .studioAuthLinkButton {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--studio-primary, #146c5c);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .studioAuthLinkButton:hover {
+    text-decoration: underline;
+  }
+
+  .studioAuthStatus {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--studio-muted, #62605b);
+  }
+
+  .studioAuthStatus[data-state="error"] {
+    color: #c7352b;
+  }
+
+  .studioAuthStatus[data-state="success"] {
+    color: var(--studio-primary, #146c5c);
+  }
+
+  .studioAuthSubmit {
+    min-height: 42px;
+    width: 100%;
+    border: 0;
+    border-radius: var(--studio-radius-control, 9px);
+    background: var(--studio-primary, #146c5c);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: opacity 140ms ease, transform 90ms ease;
+  }
+
+  .studioAuthSubmit:hover:not(:disabled) {
+    opacity: 0.94;
+  }
+
+  .studioAuthSubmit:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .studioAuthSubmit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .studioAuthByokFooter {
+    margin-top: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--studio-border, #e2dfd7);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .studioAuthByokCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .studioAuthByokCopy strong {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--studio-text, #161614);
+  }
+
+  .studioAuthByokCopy span {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--studio-muted, #62605b);
+  }
+
+  .studioAuthByokButton {
+    flex: none;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: var(--studio-radius-control, 9px);
+    border: 1px solid var(--studio-border, #e2dfd7);
+    background: var(--studio-surface-soft, #efeee9);
+    color: var(--studio-text, #161614);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studioAuthByokButton:hover {
+    border-color: var(--studio-primary, #146c5c);
+    color: var(--studio-primary, #146c5c);
+  }
+
+  @media (max-width: 520px) {
+    .studioAuthDialog {
+      padding: 18px 16px 16px;
+    }
+
+    .studioAuthByokFooter {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .studioAuthByokButton {
+      justify-content: center;
+    }
+  }
+}

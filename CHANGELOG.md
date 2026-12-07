@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.40] - 2026-12-07
+
+### Added
+- **Guest-First Standalone Workbench & On-Demand Lazy Auth Modal**: Removed full-page login blocking on initial Standalone entry (`src/studio.jsx`, `useStudioAuthAndProviders.js`) so unauthenticated visitors enter the full creation workspace directly. Added lazy-loaded `StudioAuthDialog.jsx` + `src/styles/studio.auth-dialog.css` (registered in `check-css-cascade-map.mjs` with zero first-screen CSS growth) supporting sign in, registration, password reset, first-boot admin bootstrap, and an inline BYOK shortcut, triggering only on explicit login clicks or account-gated actions (platform credits, community publishing/reactions) while preserving active prompt drafts across login.
+- **Guest Bring-Your-Own-Key (BYOK) Secure Proxy Channel (Go & Node Symmetry)**: Added scoped anonymous BYOK proxy support across `apps/server-go/internal/production` (`routes_auth.go`, `routes_proxy.go`, `routes_jobs.go`, `routes_static.go`, `server.go`, `storage.go`) and `scripts/image-agent-studio-history-service.mjs` using per-session `X-Studio-Guest-Id` (`^guest-[A-Za-z0-9_-]{12,64}$`) injected by `authStorage.js`, `aiGatewayClient.js`, `historyClient.js`, and `assetCache.js`. Guests with `apiKeySource: "manual"` (own Base URL + API key) can sync models (`/model-sync`), optimize/reverse/critique prompts (`/prompt/*`), and run full image/edit/video jobs + asset reads without registering.
+- **Guest Isolation, Rate Limiting & Security Tests**: Isolated guest artifacts under `guest-sessions/<hash>` with 24h TTL cleanup (`cleanupExpiredGuestSessions`), enforced `guestGate` request/concurrency limits, blocked guest access to `/history` lists, `/session`, `/community-prompts`, `/auth/me`, and `platform`/`linked`/`legacy-env` server keys, and added `apps/server-go/internal/production/guest_byok_test.go` + `smoke-standalone-frontend.mjs` guest BYOK end-to-end coverage.
+
+### Changed
+- **Workbench Guest Entry & BYOK Onboarding**: Added a top-right workbench Login action (`CreationDesk.jsx`), left-rail guest indicator and sign-in trigger (`leftRail.jsx`), guest BYOK banner inside `settingsPanel.jsx`, automatic assistant provider linkage when saving the first manual BYOK provider (`useStudioAuthAndProviders.js`), and unauthenticated local-history/session fallbacks (`useStudioLibraryAndHistory.js`, `useRemoteGenerationSync.js`, `useDeskSnapshotHelpers.js`) eliminating spurious console `401` errors on boot.
+- **Single-Generation Prompt Suggestion Card**: Added inline prompt suggestion preview with Replace, Use & Generate, and Dismiss controls in `SingleGenerationWorkspace.jsx` wired via `useDeskPanelProps.js`, `useDeskViewModels.js`, and bilingual `i18n.js` keys.
+
+### Fixed
+- **Browser-Verified Dialog Opacity & Confirm Checkbox Alignment**: Solidified `StudioAuthDialog` card and input surfaces in light/dark themes to prevent background bleed-through, and constrained `.generationConfirmSkipToggle` in `studio.generation-confirm-dialog.css` so the skip-confirmation label stays aligned on a single horizontal row.
+
 ## [1.0.39] - 2026-12-07
 
 ### Added

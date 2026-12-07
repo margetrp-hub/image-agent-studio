@@ -490,6 +490,28 @@ export function SettingsPanel({
           <button type="button" className="iconButton" onClick={onClose} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </div>
 
+        {!editing && STUDIO_STANDALONE && !isAuthenticated ? (
+          <div className="settingsGuestBanner">
+            <div className="settingsGuestBannerCopy">
+              <strong>{t('settings.guestByokTitle', '访客模式 · 使用自己的 API Key 免注册')}</strong>
+              <span>{t('settings.guestByokHint', '填入自己的接口地址与密钥即可直接生图、编辑与同步模型；如需云端历史同步、平台积分或发布社区灵感，可随时登录。')}</span>
+            </div>
+            {onLogin ? (
+              <button
+                type="button"
+                className="settingsGuestLoginButton"
+                onClick={() => {
+                  onClose();
+                  onLogin();
+                }}
+              >
+                <KeyRound size={14} />
+                {t('settings.guestLoginAction', '登录 / 注册')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
         {!editing && STUDIO_STANDALONE && platformCatalog ? <PlatformProviderPicker {...platformCatalog} selectedId={providerSettings.apiKeySource === 'platform' ? providerSettings.platformProviderId : ''} onSelect={onSelectPlatformProvider} onRefresh={platformCatalog.refresh} t={t} /> : null}
         {!editing ? <section className="providerLibrary" aria-label={t('settings.libraryTitle', '供应商库')}>
           <div className="providerLibraryHead">

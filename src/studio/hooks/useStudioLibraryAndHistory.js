@@ -169,10 +169,18 @@ export function useStudioLibraryAndHistory({
 
   useEffect(() => {
     let active = true;
-    const historyClient = createHistoryClient({ session });
     const scope = historyScope();
     setHistoryStatus('loading');
     setHistoryNextOffset(null);
+    if (STUDIO_STANDALONE && !session?.accessToken) {
+      loadPersistedHistory(scope).then((localRecords) => {
+        if (!active) return;
+        setHistoryItems(localRecords);
+        setHistoryStatus(localRecords.length ? 'local' : 'idle');
+      });
+      return () => { active = false; };
+    }
+    const historyClient = createHistoryClient({ session });
     Promise.all([
       historyClient.listRecords({ limit: HISTORY_PAGE_SIZE }),
       loadPersistedHistory(scope)
@@ -412,7 +420,13 @@ export function useStudioLibraryAndHistory({
 
   async function handleOpenCommunityShare(draft) {
     if (!session?.accessToken) {
-      await handleRequireLogin();
+      await handleRequireLogin({
+        reason: t('auth.reasonCommunity', '登录后即可发布灵感至社区并同步云端记录。'),
+        onSuccess: () => {
+          setInspirationUploadDraft(draft || null);
+          setInspirationUploadOpen(true);
+        }
+      });
       return;
     }
     setInspirationUploadDraft(draft || null);
@@ -442,6 +456,12 @@ export function useStudioLibraryAndHistory({
         }
       }
       if (!String(item?.id || '').startsWith('share-')) return;
+      if (STUDIO_STANDALONE && !session?.accessToken) {
+        await handleRequireLogin({
+          reason: t('auth.reasonCommunityAction', '登录后即可对社区灵感互动或管理你的分享。')
+        });
+        return;
+      }
       const historyClient = createHistoryClient({ session });
       if (action === 'withdraw') {
         if (!window.confirm(t('gallery.withdrawConfirmation', '撤回这条公开分享？其他用户将无法继续查看，已下载或复制的内容无法收回。'))) return;
@@ -516,6 +536,10 @@ export function useStudioLibraryAndHistory({
       return nextItems;
     });
     const latestSession = loadSession() || session;
+    if (STUDIO_STANDALONE && !latestSession?.accessToken) {
+      setHistoryStatus('local');
+      return;
+    }
     const historyClient = createHistoryClient({ session: latestSession });
     historyClient.saveRecord(normalizedItem)
       .then((savedRecord) => historyClient.resolveRecordAssets(savedRecord))
@@ -534,6 +558,7 @@ export function useStudioLibraryAndHistory({
     setCurrentSessionSnapshot(snapshot);
     if (!remoteSessionReady) return;
     const latestSession = loadSession() || session;
+    if (STUDIO_STANDALONE && !latestSession?.accessToken) return;
     const payload = prepareCurrentSessionForServer(snapshot);
     if (!payload) return;
     const encoded = sessionSnapshotComparePayload(snapshot);
@@ -563,6 +588,10 @@ export function useStudioLibraryAndHistory({
       setSelectedHistory(null);
     }
     const latestSession = loadSession() || session;
+    if (STUDIO_STANDALONE && !latestSession?.accessToken) {
+      setHistoryStatus('local');
+      return;
+    }
     const historyClient = createHistoryClient({ session: latestSession });
     historyClient.deleteRecord(recordId).catch(() => setHistoryStatus('local'));
   }
@@ -574,6 +603,10 @@ export function useStudioLibraryAndHistory({
     setHistoryItems([]);
     setSelectedHistory(null);
     const latestSession = loadSession() || session;
+    if (STUDIO_STANDALONE && !latestSession?.accessToken) {
+      setHistoryStatus('idle');
+      return;
+    }
     const historyClient = createHistoryClient({ session: latestSession });
     historyClient.clearRecords().catch(() => setHistoryStatus('local'));
   }

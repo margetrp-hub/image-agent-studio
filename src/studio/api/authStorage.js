@@ -7,6 +7,7 @@ export const PROVIDER_SETTINGS_KEY = 'image-sub2api-studio:provider-settings:v1'
 export const LEGACY_PROVIDER_SETTINGS_KEY = 'ohlaoo-studio:provider-settings:v1';
 export const MANUAL_PROVIDER_SECRET_KEY = 'image-sub2api-studio:manual-provider-secret:v1';
 export const STUDIO_WORKSPACE_TOKEN_KEY = 'ai-image-workbench:workspace-token:v1';
+export const STUDIO_GUEST_ID_KEY = 'image-agent-studio:guest-id:v1';
 export const GATEWAY_SESSION_KEY = 'image-agent-studio:gateway-session:v1';
 
 const SUB2API_TOKEN_KEY = 'auth_token';
@@ -16,6 +17,9 @@ const SUB2API_EXPIRES_AT_KEY = 'token_expires_at';
 
 let cachedDesktopWorkspaceToken = '';
 let desktopTokenPromise = null;
+let fallbackGuestId = '';
+
+const GUEST_ID_PATTERN = /^guest-[A-Za-z0-9_-]{12,64}$/;
 
 export function trimTrailingSlash(value) {
   return String(value || '').replace(/\/+$/, '');
@@ -177,6 +181,42 @@ export function createAuthStorage({
     return { Authorization: `Bearer ${studioWorkspaceToken()}` };
   }
 
+  function hasStudioGuestId() {
+    if (!standalone) return false;
+    try {
+      const existing = String(sessionStorage.getItem(STUDIO_GUEST_ID_KEY) || '').trim();
+      return GUEST_ID_PATTERN.test(existing);
+    } catch {
+      return GUEST_ID_PATTERN.test(fallbackGuestId);
+    }
+  }
+
+  function getStudioGuestId() {
+    if (!standalone) return '';
+    try {
+      const existing = String(sessionStorage.getItem(STUDIO_GUEST_ID_KEY) || '').trim();
+      if (GUEST_ID_PATTERN.test(existing)) return existing;
+      const random = (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`)
+        .replace(/[^A-Za-z0-9_-]/g, '');
+      const next = `guest-${random}`.slice(0, 48);
+      sessionStorage.setItem(STUDIO_GUEST_ID_KEY, next);
+      fallbackGuestId = next;
+      return next;
+    } catch {
+      if (!GUEST_ID_PATTERN.test(fallbackGuestId)) {
+        const random = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.replace(/[^A-Za-z0-9_-]/g, '');
+        fallbackGuestId = `guest-${random}`.slice(0, 48);
+      }
+      return fallbackGuestId;
+    }
+  }
+
+  function studioGuestHeaders(session) {
+    if (!standalone || session?.accessToken) return {};
+    const guestId = getStudioGuestId();
+    return guestId ? { 'X-Studio-Guest-Id': guestId } : {};
+  }
+
   async function studioAuthHeadersAsync(session) {
     if (session?.accessToken) return authHeadersFromSession(session);
     if (standalone) return {};
@@ -326,6 +366,9 @@ export function createAuthStorage({
     saveWorkspaceToken,
     studioAuthHeaders,
     studioAuthHeadersAsync,
+    hasStudioGuestId,
+    getStudioGuestId,
+    studioGuestHeaders,
     loadSession,
     saveSession,
     clearSession,

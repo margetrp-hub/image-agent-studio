@@ -33,6 +33,9 @@ const FirstRunGuide = React.lazy(() => import('./firstRunGuide.jsx').then((modul
 const InspirationUploadDialog = React.lazy(() => import('./inspirationUploadDialog.jsx').then((module) => ({
   default: module.InspirationUploadDialog
 })));
+const StudioAuthDialog = React.lazy(() => import('./StudioAuthDialog.jsx').then((module) => ({
+  default: module.StudioAuthDialog
+})));
 
 export function StudioDeskOverlays({
   dialogState,
@@ -139,15 +142,21 @@ export function StudioDeskOverlays({
 
 export function StudioAppModals({
   onboardingState,
+  authDialogState,
   settingsState,
   billingState,
   communityState,
+  language,
   t
 }) {
   const {
     firstRunOpen, handleCloseFirstRun, handleFirstRunComplete,
     handleFirstRunTestConnection, platformCatalog, handleFirstRunPlatformSelection
   } = onboardingState;
+  const {
+    authDialogOpen, authDialogMode, authDialogReason,
+    handleCloseAuthDialog, handleAuthDialogSuccess, handleUseOwnKeyFromAuth
+  } = authDialogState || {};
   const { settingsOpen, setSettingsOpen, settingsProps } = settingsState;
   const { billingOpen, setBillingOpen, setProfile, client, profile, billingConfig } = billingState;
   const {
@@ -243,6 +252,22 @@ export function StudioAppModals({
               initialValue={inspirationUploadDraft}
               onClose={() => { setInspirationUploadOpen(false); setInspirationUploadDraft(null); }}
               onSubmit={handleCreateCommunityPrompt}
+              t={t}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
+      ) : null}
+      {authDialogOpen ? (
+        <StudioErrorBoundary scope="modal" t={t} onRetry={handleCloseAuthDialog}>
+          <React.Suspense fallback={null}>
+            <StudioAuthDialog
+              open={authDialogOpen}
+              initialMode={authDialogMode}
+              reason={authDialogReason}
+              onClose={handleCloseAuthDialog}
+              onSuccess={handleAuthDialogSuccess}
+              onUseOwnKey={handleUseOwnKeyFromAuth}
+              language={language}
               t={t}
             />
           </React.Suspense>

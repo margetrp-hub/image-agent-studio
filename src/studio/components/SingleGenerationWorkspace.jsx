@@ -33,7 +33,8 @@ export function SingleGenerationWorkspace({
 }) {
   const {
     prompt, setPrompt, handleComposerPromptPaste, handleSinglePromptKeyDown,
-    handleReversePromptFromReference, reversingPrompt, optimizeCurrentPrompt, optimizingPrompt
+    handleReversePromptFromReference, reversingPrompt, optimizeCurrentPrompt, optimizingPrompt,
+    promptSuggestion, replaceSuggestion, useSuggestionForGenerate, dismissSuggestion
   } = promptState;
   const {
     isVideoSingleMode, singleReferenceCount, singleReferenceLimit, selectedCanvasNode,
@@ -90,6 +91,16 @@ export function SingleGenerationWorkspace({
                 placeholder={isVideoSingleMode ? t('single.videoPromptPlaceholder', '描述你要生成的视频画面、镜头运动、节奏和风格...') : t('single.promptPlaceholder', '描述你想生成的图片，包含主体、场景、风格、光线和构图...')}
               />
             </label>
+            {promptSuggestion?.finalPrompt ? (
+              <div className="singlePngMetaBanner" role="region" aria-label={t('composer.suggestionTitle', '优化建议')}>
+                <span>{compact(promptSuggestion.finalPrompt, 160)}</span>
+                <div className="singlePngMetaActions">
+                  <button type="button" className="singleHeadGhostBtn" onClick={() => replaceSuggestion?.()}>{t('composer.replacePrompt', '替换提示词')}</button>
+                  <button type="button" className="singleHeadGhostBtn" onClick={() => useSuggestionForGenerate?.()}>{t('composer.useAndGenerate', '采用并生成')}</button>
+                  {dismissSuggestion ? <button type="button" className="singleHeadGhostBtn" onClick={dismissSuggestion}>{t('references.pngMetaDismiss', '忽略')}</button> : null}
+                </div>
+              </div>
+            ) : null}
             {!String(prompt || '').trim() && !isVideoSingleMode ? (
               <div className="singleStarterBar">
                 <span className="singleStarterLabel">

@@ -77,7 +77,13 @@ try {
     const url = new URL(request.url());
     const path = url.pathname;
     const postData = request.postData() || '';
-    requests.push({ path, method: request.method(), authorization: request.headers().authorization || '', postData });
+    requests.push({
+      path,
+      method: request.method(),
+      authorization: request.headers().authorization || '',
+      guestId: request.headers()['x-studio-guest-id'] || '',
+      postData
+    });
 
     const authorization = request.headers().authorization || '';
     const currentUser = authorization.includes('standalone-register-token') ? creatorUser : adminUser;
@@ -485,6 +491,74 @@ try {
   assert.ok(firstRunStorage.library.profiles?.length === 1, 'First-run provider was not saved to the provider library.');
   assert.ok(firstRunStorage.library.profiles.every((profile) => !Object.hasOwn(profile, 'responsesModel')), 'First-run provider persisted an assistant model.');
   assert.ok(firstRunStorage.library.assistant, 'Provider library is missing the independent assistant route.');
+
+  // Guest-first standalone entry + BYOK without registration + on-demand login modal preserving draft
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('studio-smoke:first-run', '1');
+    localStorage.setItem('image-sub2api-studio:first-run:v1', 'dismissed');
+    sessionStorage.clear();
+  });
+  const requestsBeforeGuestEntry = requests.length;
+  await page.goto(new URL('studio.html', baseUrl).toString(), { waitUntil: 'networkidle' });
+  await page.waitForSelector('.creationDesk', { timeout: 10000 });
+  assert.match(page.url(), /studio\.html/, 'Unauthenticated guest in standalone mode should enter studio directly instead of redirecting to login.html.');
+  assert.equal(await page.locator('.studioAuthDialog').count(), 0, 'Login dialog should not block initial entry.');
+  const guestBootRequests = requests.slice(requestsBeforeGuestEntry);
+  assert.equal(
+    guestBootRequests.some((item) => !item.authorization && (item.path.endsWith('/history') || item.path.endsWith('/session') || item.path.endsWith('/auth/me'))),
+    false,
+    'Guest boot should not trigger unauthenticated 401 requests to /history, /session, or /auth/me.'
+  );
+
+  // Open settings, verify guest BYOK banner, add user's own API key, and verify guest model sync
+  await page.locator('.railAccountCard[data-action="open-settings"]').click();
+  await page.waitForSelector('.settingsGuestBanner', { timeout: 10000 });
+  await page.locator('.providerLibraryNewButton').click();
+  await page.locator('.providerGatewayInput').fill('https://guest-byok.example/v1');
+  await page.locator('.providerCredentialFields input[type="password"]').fill('guest-own-api-key');
+  const requestsBeforeGuestSync = requests.length;
+  await page.locator('.settingsActions .primaryAction').click();
+  await page.waitForFunction(() => !document.querySelector('.providerGatewayInput'), null, { timeout: 10000 });
+  await page.locator('.settingsDialog .settingsTitle .iconButton').click();
+  await page.waitForFunction(() => !document.querySelector('.settingsDialog'));
+  await page.waitForTimeout(300);
+
+  const guestSyncRequest = requests.slice(requestsBeforeGuestSync).find((item) => item.path.endsWith('/model-sync') && item.method === 'POST');
+  assert.ok(guestSyncRequest, 'Guest with own API key should sync models without logging in.');
+  assert.equal(guestSyncRequest.authorization, '', 'Guest model sync should not require a bearer session.');
+  assert.match(guestSyncRequest.guestId, /^guest-[A-Za-z0-9_-]{12,64}$/, 'Guest model sync did not send a valid X-Studio-Guest-Id header.');
+
+  // Verify guest with own key can generate directly without registering
+  const promptArea = page.locator('.singlePromptBox textarea').first();
+  await promptArea.fill('访客免注册自带 Key 生图测试');
+  const requestsBeforeGuestGen = requests.length;
+  await page.locator('.singleGenerateButton').first().click();
+  await page.waitForSelector('.generationConfirmPrimary', { timeout: 10000 });
+  await page.locator('.generationConfirmPrimary').click();
+  await page.waitForFunction(() => document.querySelector('.singleStatusLine.success') || document.querySelector('.singleLatestResult.hasResult'), null, { timeout: 10000 });
+  const guestGenRequest = requests.slice(requestsBeforeGuestGen).find((item) => item.path.endsWith('/generation-jobs') && item.method === 'POST');
+  assert.ok(guestGenRequest, 'Guest with own key did not enqueue a generation job.');
+  assert.equal(guestGenRequest.authorization, '', 'Guest BYOK generation should not require a bearer token.');
+  assert.match(guestGenRequest.guestId, /^guest-[A-Za-z0-9_-]{12,64}$/, 'Guest BYOK generation missing X-Studio-Guest-Id.');
+  const guestGenPayload = JSON.parse(guestGenRequest.postData);
+  assert.equal(guestGenPayload.request?.apiKeySource, 'manual', 'Guest generation must stay in manual BYOK mode.');
+  assert.equal(guestGenPayload.apiKey, 'guest-own-api-key', 'Guest generation did not pass manual key.');
+  assert.equal(guestGenPayload.gatewayBaseUrl, 'https://guest-byok.example/v1', 'Guest generation did not pass manual URL.');
+
+  // Verify on-demand login modal opens when explicitly requested and preserves current prompt draft
+  const preservedPrompt = '弹窗登录后必须保留的草稿提示词';
+  await promptArea.fill(preservedPrompt);
+  await page.locator('[data-action="open-login"]').first().click();
+  await page.waitForSelector('.studioAuthDialog', { timeout: 10000 });
+  assert.equal(await page.locator('.studioAuthByokButton').isVisible(), true, 'Auth modal should show the BYOK no-signup shortcut.');
+  await page.locator('.studioAuthDialog input[autocomplete="username"]').fill('admin@example.test');
+  await page.locator('.studioAuthDialog input[autocomplete="current-password"]').fill('reset-password');
+  await page.locator('.studioAuthSubmit').click();
+  await page.waitForFunction(() => !document.querySelector('.studioAuthDialog'), null, { timeout: 10000 });
+  assert.equal(await promptArea.inputValue(), preservedPrompt, 'In-studio modal login should preserve the active prompt draft.');
+  const modalLoggedInSession = await page.evaluate(() => localStorage.getItem('image-agent-studio:session:v1') || '');
+  assert.match(modalLoggedInSession, /standalone-session-token/, 'In-studio modal login did not store the standalone session.');
 
   console.log('Standalone frontend smoke passed.');
 } finally {

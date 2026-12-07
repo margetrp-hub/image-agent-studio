@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { KeyRound, Menu } from 'lucide-react';
+import { KeyRound, LogIn, Menu } from 'lucide-react';
+import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
 import { SingleGenerationWorkspace } from './SingleGenerationWorkspace.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
 import { StudioDeskOverlays } from './StudioModalHost.jsx';
@@ -468,6 +469,12 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
               <KeyRound size={14} />
               <span>{t('settings.title', '设置')}</span>
             </button>
+            {STUDIO_STANDALONE && !isAuthenticated ? (
+              <button type="button" className="workbenchTopUtilityBtn" data-action="top-login" aria-label={t('topbar.login', '登录')} onClick={() => onRequireLogin()}>
+                <LogIn size={14} />
+                <span>{t('topbar.login', '登录')}</span>
+              </button>
+            ) : null}
           </div>
         </div>
         {workspaceFlowMode === 'canvas' ? (

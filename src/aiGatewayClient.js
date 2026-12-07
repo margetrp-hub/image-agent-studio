@@ -103,6 +103,9 @@ const {
   saveWorkspaceToken,
   studioAuthHeaders,
   studioAuthHeadersAsync,
+  hasStudioGuestId,
+  getStudioGuestId,
+  studioGuestHeaders,
   loadSession,
   saveSession,
   clearSession,
@@ -122,7 +125,8 @@ const {
 
 const { cachedStudioAssetBlob } = createStudioAssetFetcher({
   studioWorkspaceToken,
-  studioAuthHeadersAsync
+  studioAuthHeadersAsync,
+  studioGuestHeaders
 });
 
 export {
@@ -136,7 +140,10 @@ export {
   getImageUrls,
   saveWorkspaceToken,
   studioWorkspaceToken,
-  studioAuthHeaders
+  studioAuthHeaders,
+  hasStudioGuestId,
+  getStudioGuestId,
+  studioGuestHeaders
 };
 
 const {
@@ -388,7 +395,10 @@ export class AiGatewayClient {
     const resolvedAuthHeaders = skipAuth
       ? {}
       : isStudioBackendCall
-        ? await studioAuthHeadersAsync(this.session)
+        ? {
+          ...(STUDIO_STANDALONE && !this.session?.accessToken && path.startsWith('/prompt/') ? studioGuestHeaders(this.session) : {}),
+          ...(await studioAuthHeadersAsync(this.session))
+        }
         : this.authHeaders();
     const response = await fetch(`${requestBase}${path}`, {
       ...fetchOptions,
@@ -722,10 +732,14 @@ export class AiGatewayClient {
         providerType: this.providerSettings.providerId
       };
     const authHeaders = await studioAuthHeadersAsync(this.session);
+    const guestHeaders = STUDIO_STANDALONE && !this.session?.accessToken && this.providerSettings.apiKeySource === 'manual'
+      ? studioGuestHeaders(this.session)
+      : {};
     const response = await fetch(`${historyBaseUrl}/studio-api/model-sync`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...guestHeaders,
         ...authHeaders
       },
       body: JSON.stringify(body),
@@ -808,5 +822,6 @@ export const StudioHistoryClient = createStudioHistoryClientClass({
   getConfiguredBaseUrls,
   loadSession,
   studioAuthHeadersAsync,
+  studioGuestHeaders,
   cachedStudioAssetBlob
 });

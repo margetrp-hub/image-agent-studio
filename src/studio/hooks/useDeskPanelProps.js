@@ -68,7 +68,7 @@ export function buildDeskPanelProps({
     videoQuality, setVideoQuality, negativePrompt, setNegativePrompt,
     videoReferenceFiles, videoReferencePreviews, status, setStatus, message, setMessage,
     results, videoResults, videoTask, setPreviewImage, setPreviewVideo,
-    progress, timing, composerNow, promptSuggestion, assistantMessages, activeRecipeId, caseResolving,
+    progress, timing, composerNow, promptSuggestion, setPromptSuggestion, assistantMessages, activeRecipeId, caseResolving,
     referenceItems, setReferenceItems, referencePreviews, referenceDropActive, setReferenceDropActive,
     videoDropActive, setVideoDropActive, maskExportUrl, setMaskExportUrl,
     layoutSections, toggleLayoutSection, updateLayoutSections, workspaceFlowMode,
@@ -257,7 +257,9 @@ export function buildDeskPanelProps({
     t,
     promptState: {
       prompt, setPrompt, handleComposerPromptPaste, handleSinglePromptKeyDown,
-      handleReversePromptFromReference, reversingPrompt, optimizeCurrentPrompt, optimizingPrompt
+      handleReversePromptFromReference, reversingPrompt, optimizeCurrentPrompt, optimizingPrompt,
+      promptSuggestion, replaceSuggestion, useSuggestionForGenerate,
+      dismissSuggestion: setPromptSuggestion ? () => setPromptSuggestion(null) : undefined
     },
     referenceState: {
       isVideoSingleMode,

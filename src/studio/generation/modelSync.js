@@ -81,6 +81,9 @@ export function resolveProviderRequest(settings, apiKey) {
 }
 
 export async function syncGatewayModels({ session, providerSettings, apiKey, signal, t = null, GatewayClient = AiGatewayClient } = {}) {
+  if (STUDIO_STANDALONE && !session?.accessToken && providerSettings?.apiKeySource !== 'manual') {
+    return emptyModelSyncResult('idle');
+  }
   if (STUDIO_STANDALONE && providerSettings?.apiKeySource === 'platform') {
     const client = new GatewayClient({ session, providerSettings });
     const catalog = await client.listPlatformModels({ signal });

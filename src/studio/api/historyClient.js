@@ -5,6 +5,7 @@ export function createStudioHistoryClientClass({
   getConfiguredBaseUrls,
   loadSession,
   studioAuthHeadersAsync,
+  studioGuestHeaders = () => ({}),
   cachedStudioAssetBlob
 }) {
   return class StudioHistoryClient {
@@ -18,10 +19,14 @@ export function createStudioHistoryClientClass({
 
     async request(path, options = {}) {
       const authHeaders = await studioAuthHeadersAsync(this.session);
+      const guestHeaders = standalone && !this.session?.accessToken && path.startsWith('/generation-jobs')
+        ? studioGuestHeaders(this.session)
+        : {};
       const response = await fetch(`${this.baseUrl}/studio-api${path}`, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
+          ...guestHeaders,
           ...authHeaders,
           ...(options.headers || {})
         }
@@ -230,9 +235,13 @@ export function createStudioHistoryClientClass({
       (async () => {
         try {
           const authHeaders = await studioAuthHeadersAsync(this.session);
+          const guestHeaders = standalone && !this.session?.accessToken
+            ? studioGuestHeaders(this.session)
+            : {};
           const response = await fetch(url, {
             headers: {
               Accept: 'text/event-stream',
+              ...guestHeaders,
               ...authHeaders
             },
             signal: controller.signal

@@ -593,7 +593,7 @@ function sendCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', allowOrigin);
   }
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, New-Api-User, X-Client-Request-ID, X-Studio-Bootstrap-Token');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, New-Api-User, X-Client-Request-ID, X-Studio-Bootstrap-Token, X-Studio-Guest-Id');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   return allowed;
 }
@@ -933,8 +933,43 @@ function jobRefundReference(jobId) {
   return `generation-refund:${jobId}`;
 }
 
+const GUEST_ID_PATTERN = /^guest-[A-Za-z0-9_-]{12,64}$/;
+
+function isGuestBYOKAllowedRoute(method, parts) {
+  if (!Array.isArray(parts) || parts.length < 2 || parts[0] !== 'studio-api') return false;
+  if (parts[1] === 'model-sync') return method === 'POST' && parts.length === 2;
+  if (parts[1] === 'prompt') return method === 'POST' && parts.length === 3;
+  if (parts[1] === 'generation-jobs') {
+    if (parts.length === 2) return method === 'GET' || method === 'POST';
+    if (parts.length === 3) {
+      if (parts[2] === 'stream') return method === 'GET';
+      return method === 'GET' || method === 'DELETE';
+    }
+    return false;
+  }
+  if (parts[1] === 'history') {
+    return method === 'GET' && parts.length === 5 && parts[3] === 'assets';
+  }
+  return false;
+}
+
+function authenticateGuestBYOK(req, parts) {
+  if (AUTH_MODE !== 'standalone') return null;
+  if (String(req.headers.authorization || '').trim()) return null;
+  if (!isGuestBYOKAllowedRoute(req.method, parts)) return null;
+  const guestId = String(req.headers['x-studio-guest-id'] || '').trim();
+  if (!GUEST_ID_PATTERN.test(guestId)) return null;
+  const hash = createHash('sha256').update(`guest:${guestId}`).digest('hex');
+  return {
+    isGuest: true,
+    user: { id: '', username: 'Guest' },
+    userKey: `guest:${hash}`,
+    userDir: path.join(DATA_DIR, 'guest-sessions', hash)
+  };
+}
+
 function reserveJobCredits(auth, job, runtime) {
-  if (!standaloneAuthStore || AUTH_MODE !== 'standalone') return null;
+  if (auth?.isGuest || !standaloneAuthStore || AUTH_MODE !== 'standalone') return null;
   if (!['platform', 'legacy-env'].includes(runtime.apiKeySource)) return null;
   const cost = runtime.cost || standaloneAuthStore.calculateJobCost(job);
   if (runtime.apiKeySource === 'legacy-env' && cost.unit !== undefined) {
@@ -1856,7 +1891,12 @@ function normalizeGatewayBaseUrl(value, providerType = '') {
   return `${raw}/v1`;
 }
 
-function standaloneProviderRuntime(request = {}, userId = '') {
+function standaloneProviderRuntime(request = {}, userId = '', { isGuest = false } = {}) {
+  if (isGuest && request.apiKeySource !== 'manual') {
+    const error = new Error('AUTH_REQUIRED');
+    error.status = 401;
+    throw error;
+  }
   if (AUTH_MODE === 'standalone' && request.apiKeySource === 'platform') {
     return standaloneAuthStore.platformProviders.runtime(request, standaloneAuthStore.getBillingSettings().creditsEnabled);
   }
@@ -1963,10 +2003,10 @@ function chatCompletionText(payload) {
   return '';
 }
 
-async function providerChatCompletion({ model, messages, signal, request = {}, userId = '', temperature = 0.7 }) {
+async function providerChatCompletion({ model, messages, signal, request = {}, userId = '', isGuest = false, temperature = 0.7 }) {
   if (request.apiKeySource === 'platform') throw new PlatformProviderError('PLATFORM_PROMPT_NOT_SUPPORTED');
   const runtime = AUTH_MODE === 'standalone'
-    ? standaloneProviderRuntime(request, userId)
+    ? standaloneProviderRuntime(request, userId, { isGuest })
     : {
       apiKey: text(request.apiKey, 4000),
       gatewayBaseUrl: gatewayRuntimeBase(request.gatewayBaseUrl),
@@ -2177,7 +2217,9 @@ function sanitizeChatMessages(messages) {
   })).filter((item) => item.content);
 }
 
-async function handleStandalonePromptRoute(req, res, parts, userId) {
+async function handleStandalonePromptRoute(req, res, parts, auth) {
+  const userId = auth?.user?.id || '';
+  const isGuest = Boolean(auth?.isGuest);
   if (req.method !== 'POST' || parts.length !== 3) {
     return sendJson(res, 404, { ok: false, error: 'NOT_FOUND' });
   }
@@ -2206,7 +2248,8 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
         { role: 'user', content: userContent }
       ],
       signal: req.signal,
-      userId
+      userId,
+      isGuest
     });
     return sendJson(res, 200, { ok: true, prompt: result.text, text: result.text, model: result.model });
   }
@@ -2248,7 +2291,8 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
         messages: multimodal,
         temperature: 0.3,
         signal: req.signal,
-        userId
+        userId,
+        isGuest
       });
     } catch (error) {
       if (visionUsed && [400, 415, 422].includes(error?.status)) {
@@ -2259,7 +2303,8 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
           messages: textOnly,
           temperature: 0.3,
           signal: req.signal,
-          userId
+          userId,
+          isGuest
         });
       } else {
         throw error;
@@ -2290,7 +2335,7 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
     if (!messages.length && prompt) messages.push({ role: 'user', content: `Current prompt:\n${prompt}` });
     if (instruction) messages.push({ role: 'user', content: instruction });
     if (!messages.length) return sendJson(res, 400, { ok: false, error: 'PROMPT_REQUIRED' });
-    const result = await providerChatCompletion({ model: body.model, messages, signal: req.signal, request: body, userId });
+    const result = await providerChatCompletion({ model: body.model, messages, signal: req.signal, request: body, userId, isGuest });
     return sendJson(res, 200, { ok: true, text: result.text, model: result.model });
   }
   if (parts[2] === 'reverse') {
@@ -2323,7 +2368,8 @@ async function handleStandalonePromptRoute(req, res, parts, userId) {
         }
       ],
       signal: req.signal,
-      userId
+      userId,
+      isGuest
     });
     return sendJson(res, 200, { ok: true, prompt: result.text, text: result.text, model: result.model });
   }
@@ -2787,7 +2833,7 @@ function buildJobRuntime(body, auth, job) {
   let profile;
   let providerRuntime = {};
   if (AUTH_MODE === 'standalone') {
-    providerRuntime = standaloneProviderRuntime({ ...body, ...request, ...(job ? { mode: job.mode, route: job.route, model: job.model, n: job.count } : {}) }, auth?.user?.id);
+    providerRuntime = standaloneProviderRuntime({ ...body, ...request, ...(job ? { mode: job.mode, route: job.route, model: job.model, n: job.count } : {}) }, auth?.user?.id, { isGuest: Boolean(auth?.isGuest) });
     ({ apiKey, gatewayBaseUrl, profile } = providerRuntime);
   } else {
     apiKey = text(body.apiKey || request.apiKey, 4000);
@@ -3854,7 +3900,14 @@ async function handler(req, res) {
       return serveLibraryAsset(req, res, null, parts);
     }
 
-    const auth = await authenticate(req);
+    let auth;
+    try {
+      auth = await authenticate(req);
+    } catch (authError) {
+      const guestAuth = authenticateGuestBYOK(req, parts);
+      if (!guestAuth) throw authError;
+      auth = guestAuth;
+    }
     const isGenerationJobStream = parts[1] === 'generation-jobs' && parts[2] === 'stream';
     // Lock the whole read/modify/write operation, including shared asset copies.
     // Generation runners take the same lock only when committing their history.
@@ -3931,12 +3984,13 @@ async function handler(req, res) {
     }
 
     if (parts[1] === 'prompt') {
-      return await handleStandalonePromptRoute(req, res, parts, auth.user.id);
+      return await handleStandalonePromptRoute(req, res, parts, auth);
     }
 
     if (req.method === 'POST' && parts[0] === 'studio-api' && parts[1] === 'model-sync' && parts.length === 2) {
       const body = await readJsonBody(req);
       if (AUTH_MODE === 'standalone' && body.apiKeySource === 'platform') {
+        if (auth.isGuest) return sendJson(res, 401, { ok: false, error: 'AUTH_REQUIRED' });
         const catalog = standaloneAuthStore.platformProviders.catalog(standaloneAuthStore.getBillingSettings().creditsEnabled);
         const provider = catalog.providers.find((item) => item.id === body.platformProviderId);
         if (!provider) throw new PlatformProviderError('PLATFORM_PROVIDER_UNAVAILABLE', 403);
@@ -3946,7 +4000,7 @@ async function handler(req, res) {
       let gatewayBaseUrl;
       let profile;
       if (AUTH_MODE === 'standalone') {
-        ({ apiKey, gatewayBaseUrl, profile } = standaloneProviderRuntime(body, auth.user.id));
+        ({ apiKey, gatewayBaseUrl, profile } = standaloneProviderRuntime(body, auth.user.id, { isGuest: Boolean(auth.isGuest) }));
       } else {
         apiKey = text(body.apiKey, 4000);
         profile = gatewayRuntimeProfile(body.providerType || body.providerId);
@@ -4261,6 +4315,13 @@ async function handler(req, res) {
 
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library-assets') {
       return serveLibraryAsset(req, res, auth, parts);
+    }
+
+    if (auth.isGuest) {
+      if (req.method === 'GET' && parts.length === 5 && parts[3] === 'assets') {
+        return serveAsset(req, res, auth, parts);
+      }
+      return sendJson(res, 401, { ok: false, error: 'AUTH_REQUIRED' });
     }
 
     if (req.method === 'GET' && parts.length === 2) {

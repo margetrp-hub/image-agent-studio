@@ -153,7 +153,7 @@ function StudioApp() {
     return <main className="studioError">{t('errors.loadFailedPrefix', '加载失败：')}{auth.bootError}</main>;
   }
 
-  if ((STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && !auth.session?.accessToken) {
+  if ((STUDIO_GATEWAY_PROXY && !auth.session?.accessToken) || (STUDIO_STANDALONE && !auth.session?.accessToken && auth.embeddedAuthStatus === 'pending')) {
     return <main className="studioError">{t('auth.redirectingToLogin', '正在前往登录...')}</main>;
   }
 
@@ -251,7 +251,7 @@ function StudioApp() {
       onToggleTemplateFavorite: lib.handleToggleTemplateFavorite,
       onReactTemplate: lib.handleReactTemplate,
       onAppendTemplate: lib.handleAppendTemplate,
-      onOpenUpload: () => { setInspirationUploadDraft(null); setInspirationUploadOpen(true); },
+      onOpenUpload: () => lib.handleOpenCommunityShare(null),
       onShareResult: lib.handleOpenCommunityShare,
       onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
       onCloseHistoryDetail: overrides.onCloseHistoryDetail,
@@ -306,7 +306,9 @@ function StudioApp() {
             onNewSession: lib.handleNewSession
           }}
           accountState={{
-            accountLabel: Boolean(auth.session?.accessToken) ? (auth.profile?.email || auth.profile?.username || auth.session?.user?.email || auth.session?.user?.username || t('rail.loggedIn', '已登录用户')) : t('rail.notLoggedIn', '未登录'),
+            accountLabel: Boolean(auth.session?.accessToken)
+              ? (auth.profile?.email || auth.profile?.username || auth.session?.user?.email || auth.session?.user?.username || t('rail.loggedIn', '已登录用户'))
+              : (STUDIO_STANDALONE ? t('rail.guestMode', '访客模式') : t('rail.notLoggedIn', '未登录')),
             accountDetail: Boolean(auth.session?.accessToken)
               ? (STUDIO_STANDALONE
                 ? (auth.providerSettings.apiKeySource === 'manual'
@@ -315,7 +317,7 @@ function StudioApp() {
                 : (apiKeyDisplay(auth.apiKey) || t('rail.hiddenKey', 'Key 已隐藏')))
               : (auth.providerSettings.apiKeySource === 'manual' && auth.providerSettings.manualGatewayBaseUrl
                 ? providerLabel(auth.providerSettings, auth.apiKey, t)
-                : t('rail.notLoggedIn', '未登录')),
+                : (STUDIO_STANDALONE ? t('rail.guestByokHint', '配置自有 Key 免注册') : t('rail.notLoggedIn', '未登录'))),
             accountCredits: STUDIO_STANDALONE && auth.creditsEnabled && auth.profile?.credits
               ? Number(auth.profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
               : null,
@@ -324,6 +326,7 @@ function StudioApp() {
             onOpenFirstRun: auth.handleOpenFirstRun,
             onOpenBilling: () => setBillingOpen(true),
             onOpenAdmin: () => { window.location.href = STUDIO_ADMIN_URL; },
+            onLogin: STUDIO_STANDALONE && !auth.session?.accessToken ? auth.handleRequireLogin : undefined,
             onLogout: auth.session?.accessToken ? auth.handleLogout : undefined
           }}
           historyState={{
@@ -392,6 +395,14 @@ function StudioApp() {
           platformCatalog: auth.platformCatalog,
           handleFirstRunPlatformSelection: auth.handleFirstRunPlatformSelection
         }}
+        authDialogState={{
+          authDialogOpen: auth.authDialogOpen,
+          authDialogMode: auth.authDialogMode,
+          authDialogReason: auth.authDialogReason,
+          handleCloseAuthDialog: auth.handleCloseAuthDialog,
+          handleAuthDialogSuccess: auth.handleAuthDialogSuccess,
+          handleUseOwnKeyFromAuth: () => setSettingsOpen(true)
+        }}
         settingsState={{
           settingsOpen,
           setSettingsOpen,
@@ -440,6 +451,7 @@ function StudioApp() {
           setInspirationUploadDraft,
           handleCreateCommunityPrompt: lib.handleCreateCommunityPrompt
         }}
+        language={language}
         t={t}
       />
       <StudioToastBridge t={t} />
