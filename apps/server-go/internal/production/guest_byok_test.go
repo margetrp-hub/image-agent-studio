@@ -44,7 +44,7 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(libDir, "cases.json"), []byte(`{"categories":[],"cases":[]}`), 0o644)
 
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer sk-guest-own-key" {
+		if r.Header.Get("Authorization") != "Bearer test-guest-own-key" {
 			w.WriteHeader(http.StatusUnauthorized)
 			_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "bad upstream key"}})
 			return
@@ -86,7 +86,7 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 		CreditsEnabled:               true,
 		UserProviderOnly:             false,
 		ProviderBaseURL:              upstream.URL + "/v1",
-		ProviderAPIKey:               "sk-server-managed-secret",
+		ProviderAPIKey:               "test-server-managed-key",
 		MasterKey:                    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 		AllowPrivateProviderURLs:     true,
 		HistoryLimit:                 50,
@@ -118,19 +118,19 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 
 	// 1. Without Authorization or X-Studio-Guest-Id, endpoints still require auth.
 	if rr := doGuestReq(t, srv, http.MethodPost, "/studio-api/model-sync", "", "", map[string]any{
-		"apiKeySource": "manual", "apiKey": "sk-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
+		"apiKeySource": "manual", "apiKey": "test-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
 	}); rr.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 without guest header, got %d: %s", rr.Code, rr.Body.String())
 	}
 	// Invalid guest id format must also be rejected.
 	if rr := doGuestReq(t, srv, http.MethodPost, "/studio-api/model-sync", "bad", "", map[string]any{
-		"apiKeySource": "manual", "apiKey": "sk-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
+		"apiKeySource": "manual", "apiKey": "test-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
 	}); rr.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 with invalid guest header, got %d", rr.Code)
 	}
 	// 2. Invalid bearer token must NOT downgrade to guest mode even with valid X-Studio-Guest-Id.
 	if rr := doGuestReq(t, srv, http.MethodPost, "/studio-api/model-sync", guestA, "invalid-session-token", map[string]any{
-		"apiKeySource": "manual", "apiKey": "sk-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
+		"apiKeySource": "manual", "apiKey": "test-guest-own-key", "gatewayBaseUrl": upstream.URL + "/v1",
 	}); rr.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 with invalid bearer token, got %d", rr.Code)
 	}
@@ -163,7 +163,7 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 	syncRR := doGuestReq(t, srv, http.MethodPost, "/studio-api/model-sync", guestA, "", map[string]any{
 		"apiKeySource":   "manual",
 		"providerType":   "openai-compatible",
-		"apiKey":         "sk-guest-own-key",
+		"apiKey":         "test-guest-own-key",
 		"gatewayBaseUrl": upstream.URL + "/v1",
 	})
 	if syncRR.Code != http.StatusOK {
@@ -173,7 +173,7 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 	optRR := doGuestReq(t, srv, http.MethodPost, "/studio-api/prompt/optimize", guestA, "", map[string]any{
 		"apiKeySource":   "manual",
 		"providerType":   "openai-compatible",
-		"apiKey":         "sk-guest-own-key",
+		"apiKey":         "test-guest-own-key",
 		"gatewayBaseUrl": upstream.URL + "/v1",
 		"model":          "gpt-4o-mini",
 		"prompt":         "studio portrait",
@@ -194,7 +194,7 @@ func TestStandaloneGuestBYOKSecurityAndIsolation(t *testing.T) {
 		"prompt":         "minimalist studio ceramic vase",
 		"apiKeySource":   "manual",
 		"providerId":     "openai-compatible",
-		"apiKey":         "sk-guest-own-key",
+		"apiKey":         "test-guest-own-key",
 		"gatewayBaseUrl": upstream.URL + "/v1",
 	})
 	if createRR.Code != http.StatusAccepted {
