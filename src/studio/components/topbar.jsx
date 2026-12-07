@@ -1,4 +1,5 @@
 import { ArrowLeft, KeyRound, LogOut, Moon, Server, Sun, WandSparkles } from 'lucide-react';
+import { AppearancePicker } from '../../ui/index.js';
 
 import { assetPath } from '../util/assets.js';
 import { providerLabel } from '../util/providerSettings.js';
@@ -20,6 +21,9 @@ export function Topbar({
   onWorkspaceChange,
   t,
   theme,
+  appearance,
+  onAppearanceChange,
+  onAppearanceReset,
   onLogin,
   onLogout,
   onOpenSettings,
@@ -62,7 +66,15 @@ export function Topbar({
         </button>
         {isAuthenticated ? (
           <>
-            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')}>
+            <AppearancePicker
+              theme={theme}
+              appearance={appearance}
+              onChange={onAppearanceChange}
+              onReset={onAppearanceReset}
+              variant="topbar"
+              t={t}
+            />
+            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('rail.lightGlisse', 'Glisse · 切换浅色玻璃') : t('rail.darkGlisse', 'Glisse · 切换深色玻璃')}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <button type="button" className="iconButton" onClick={onLogout} aria-label={t('topbar.logout', '退出')}>
@@ -71,7 +83,15 @@ export function Topbar({
           </>
         ) : (
           <>
-            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')}>
+            <AppearancePicker
+              theme={theme}
+              appearance={appearance}
+              onChange={onAppearanceChange}
+              onReset={onAppearanceReset}
+              variant="topbar"
+              t={t}
+            />
+            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('rail.lightGlisse', 'Glisse · 切换浅色玻璃') : t('rail.darkGlisse', 'Glisse · 切换深色玻璃')}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <button type="button" className="topbarLogin" onClick={onLogin}>

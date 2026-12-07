@@ -131,7 +131,9 @@
   background: transparent;
   color: var(--studio-muted);
   text-align: left;
+  cursor: pointer;
 }
+.inspirationWorkspace .casePromptButton svg { flex: 0 0 auto; width: 13px; height: 13px; color: var(--studio-primary); opacity: 0.82; }
 .inspirationWorkspace .casePromptButton p {
   min-width: 0;
   margin: 0;
@@ -170,35 +172,27 @@
 }
 .inspirationWorkspace .caseTileActions button,
 .inspirationWorkspace .communityPromptStats button {
-  min-width: 30px;
-  height: 30px;
-  min-height: 30px;
-  padding: 0 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-surface-strong);
-  color: var(--studio-muted);
-  font-size: 11.5px;
-  font-weight: 500;
+  width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px);
+  background: var(--glisse-surface-pill, var(--studio-surface-strong)); color: var(--studio-muted);
+  box-shadow: var(--glisse-glass-rim, none); font-size: 12px; font-weight: 550;
+  transition: transform 160ms var(--glisse-spring, ease), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
+.inspirationWorkspace .caseTileActions button:active,
+.inspirationWorkspace .communityPromptStats button:active { transform: scale(0.92); }
 .inspirationWorkspace .caseTileActions .appendMiniButton {
-  width: auto;
-  padding: 0 10px;
-  font-weight: 600;
+  width: auto; padding: 0 13px; font-weight: 650; color: var(--studio-primary);
+  background: color-mix(in srgb, var(--studio-primary) 12%, var(--glisse-surface-pill, #fff));
+  border-color: color-mix(in srgb, var(--studio-primary) 28%, var(--glisse-glass-border-subtle, var(--studio-border)));
 }
 .inspirationWorkspace .caseTileActions button:hover,
-.inspirationWorkspace .communityPromptStats button:hover,
-.inspirationWorkspace .caseTileActions button.active,
-.inspirationWorkspace .communityPromptStats button.active {
-  background: var(--studio-surface-soft);
-  color: var(--studio-primary);
-  border-color: var(--studio-primary);
+.inspirationWorkspace .communityPromptStats button:hover {
+  background: var(--studio-surface-hover); color: var(--studio-primary);
+  border-color: color-mix(in srgb, var(--studio-primary) 40%, var(--studio-border));
 }
-.inspirationWorkspace .caseTileActions .appendMiniButton { color: var(--studio-primary); }
+.inspirationWorkspace .caseTileActions .appendMiniButton:hover { background: var(--studio-primary); color: var(--studio-on-primary, #fff); border-color: var(--studio-primary); }
+.inspirationWorkspace .caseTileActions .favoriteMiniButton.active { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
 
 .inspirationWorkspace .promptOnlyZone {
   grid-column: 1 / -1;
@@ -279,11 +273,15 @@
   font-size: 11px;
 }
 .inspirationWorkspace .galleryLicenseLine p { flex: 1 1 320px; margin: 0; }
-.inspirationWorkspace :is(button, a, select):focus-visible,
+.inspirationWorkspace :is(button, a, select:not(.iasEmbeddedSelect)):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--studio-primary) 72%, transparent);
+  outline-offset: 2px;
+}
 .inspirationWorkspace .gallerySearch:focus-within,
 .inspirationWorkspace .galleryCategoryFilter:focus-within {
-  outline: 2px solid var(--studio-primary);
-  outline-offset: 2px;
+  border-color: var(--studio-primary);
+  box-shadow: var(--studio-focus);
+  outline: none;
 }
 .inspirationWorkspace .caseTileMain:focus-visible { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) {
@@ -292,17 +290,16 @@
     transition: none !important;
   }
 }
-.galleryWorkspacePanel { background: var(--studio-bg) !important; }
-.galleryWorkspaceHead,
-.galleryWorkspaceToolbar,
+.galleryWorkspacePanel { background: transparent !important; }
 .gallerySelectionPreview,
 .galleryLicenseLine,
 .workspaceEmptyPanel,
 .historyDetailPanel {
-  border-color: var(--studio-border) !important;
-  border-radius: var(--studio-radius-panel, 12px) !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: none !important;
+  border-color: var(--glisse-glass-border-subtle, var(--studio-border)) !important;
+  border-radius: var(--studio-radius-panel, 20px) !important;
+  background: var(--glisse-surface-elevated, var(--studio-surface-strong)) !important;
+  box-shadow: var(--glisse-glass-rim, none) !important;
+  backdrop-filter: var(--glisse-blur-control, none);
 }
 .categoryTile,
 .caseTile,
@@ -310,18 +307,19 @@
 .videoInspirationCard,
 .promptOnlyZone,
 .galleryWorkspacePanel .inspirationCanvasGrid .caseTile {
-  border: 1px solid var(--studio-border) !important;
-  border-radius: var(--studio-radius-card, 11px) !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: none !important;
+  border: 1px solid var(--glisse-glass-border, var(--studio-border)) !important;
+  border-radius: var(--studio-radius-card, 20px) !important;
+  background: var(--glisse-surface-elevated, var(--studio-surface-strong)) !important;
+  box-shadow: var(--glisse-glass-rim), var(--studio-shadow-soft) !important;
+  backdrop-filter: var(--glisse-blur-control, none);
 }
 .categoryTile:hover,
 .caseTile:hover,
 .historyGalleryCard:hover,
 .videoInspirationCard:hover {
-  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) !important;
+  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--glisse-glass-border)) !important;
   background: var(--studio-surface-strong) !important;
-  box-shadow: var(--studio-shadow-soft) !important;
+  box-shadow: var(--glisse-glass-rim), var(--studio-shadow) !important;
 }
 .caseMedia,
 .categoryThumbs,
@@ -330,7 +328,7 @@
   border-radius: var(--studio-radius-card, 11px) !important;
 }
 .historyGalleryWorkspace { height: 100%; max-height: 100%; min-height: 0; display: flex !important; flex-direction: column !important; gap: 14px !important; padding: 20px 24px 36px !important; overflow-y: auto !important; }
-.historyGalleryWorkspace .galleryWorkspaceHead { margin-bottom: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+.historyGalleryWorkspace .galleryWorkspaceHead { margin-bottom: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: 0; background: transparent; box-shadow: none; align-items: center; }
 .historyGalleryWorkspace .galleryWorkspaceHead h2 { margin: 0 !important; font-size: 20px !important; line-height: 1.3 !important; }
 .historyGalleryWorkspace .galleryWorkspaceHead p { margin: 3px 0 0 !important; font-size: 12.5px !important; color: var(--studio-muted) !important; }
 .historyGalleryGrid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)) !important; gap: 12px !important; align-items: stretch !important; overflow: visible !important; }
@@ -341,10 +339,10 @@
 .historyGalleryGrid .historyThumb { width: 96px !important; height: 96px !important; min-width: 96px !important; border-radius: 8px !important; overflow: hidden !important; }
 .historyGalleryGrid .historyActions { position: static; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin-top: auto !important; padding-top: 8px !important; border-top: 1px solid var(--studio-border) !important; }
 .historyGalleryGrid .historyActions > a,
-.historyGalleryGrid .historyActions > button { height: 30px !important; min-height: 30px !important; padding: 0 10px !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; border: 1px solid var(--studio-border) !important; border-radius: 7px !important; background: var(--studio-surface-soft) !important; color: var(--studio-text) !important; font-size: 12px !important; white-space: nowrap !important; }
+.historyGalleryGrid .historyActions > button { height: 30px !important; min-height: 30px !important; padding: 0 11px !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)) !important; border-radius: var(--studio-radius-control, 999px) !important; background: var(--glisse-surface-pill, var(--studio-surface-soft)) !important; color: var(--studio-text) !important; font-size: 12px !important; white-space: nowrap !important; }
 .historyGalleryGrid .historyActions > .historyExportSelect { margin-right: auto !important; }
 .historyPromptDisclosure { display: grid; gap: 8px; }
-.historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
+.historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
 .historyPromptExcerpt { max-height: 76px; margin: 0; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historyPromptExpanded { max-height: min(360px, 42dvh); overflow-y: auto; padding-right: 4px; }
 .caseMedia > video { width: 100%; height: 100%; object-fit: cover; }

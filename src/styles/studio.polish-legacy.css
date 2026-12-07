@@ -143,7 +143,6 @@
 
   .creationDesk.composerOpen .composerAssistantAction span,
   .creationDesk.composerOpen .composerGenerateAction span,
-  .creationDesk.composerOpen .composerParamLane.secondary,
   .creationDesk.composerOpen .composerModeSegment,
   .creationDesk.composerOpen .composerParamField span,
   .creationDesk.composerOpen .composerReferenceParamButton span {
@@ -505,7 +504,6 @@
     display: none !important;
   }
 
-  .creationDesk.composerOpen .composerParamLane.secondary,
   .creationDesk.composerOpen .composerModeSegment {
     display: none !important;
   }
@@ -1806,13 +1804,13 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideChatCard {
   display: grid;
-  align-items: start;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 16px);
-  background: var(--studio-surface-strong);
+  align-items: center;
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  border-radius: 16px;
+  background: var(--glisse-surface-pill, var(--studio-surface-strong));
   color: var(--studio-text);
   text-align: left;
-  box-shadow: var(--studio-shadow-soft);
+  box-shadow: var(--glisse-glass-rim, var(--studio-shadow-soft));
 }
 
 .sideChatCard.active {
@@ -1826,7 +1824,7 @@ html[lang="en"] .bottomComposerBar::before {
 .sideChatIcon {
   display: grid;
   place-items: center;
-  background: var(--studio-surface-hover);
+  background: color-mix(in srgb, var(--studio-primary) 13%, transparent);
   color: var(--studio-primary);
 }
 

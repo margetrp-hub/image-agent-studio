@@ -249,12 +249,12 @@
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded),
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer.hasLiveStatus:has(.composerParamShelf.isExpanded) {
-  grid-template-rows: 50px 82px minmax(160px, 1fr) 124px 138px !important;
+  grid-template-rows: 50px 82px minmax(160px, 1fr) 124px 138px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:not(.hasLiveStatus):has(.composerParamShelf.isExpanded),
 .studioLayout .creationDesk.referencesOpen.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer:not(.hasLiveStatus):has(.composerParamShelf.isExpanded) {
-  grid-template-rows: 50px minmax(0, 1fr) 124px 138px !important;
+  grid-template-rows: 50px minmax(0, 1fr) 124px 138px;
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerParamShelf.isExpanded {

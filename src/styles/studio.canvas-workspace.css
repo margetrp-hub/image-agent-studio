@@ -1657,14 +1657,16 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 }
 
 .sidePrimaryNav {
-  gap: 6px;
+  gap: 4px;
 }
 
 .sidePrimaryNav button {
-  min-height: 32px;
-  padding: 0 8px;
-  gap: 6px;
-  font-size: 11px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 11px;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 550;
 }
 
 .sideLibraryItem {
@@ -1690,7 +1692,6 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 
 .sideChatCard em {
   margin-top: 2px;
-  -webkit-line-clamp: 1;
 }
 
 /* Bottom chat collapse keeps the composer usable as a one-line input. */
@@ -1928,27 +1929,11 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 }
 
 /* Final detail pass: make the narrow rail and floating panels breathe. */
-.sideChatCard {
-  min-height: 54px;
-  padding: 6px;
-  grid-template-columns: 24px minmax(0, 1fr);
-}
-
-.sideChatCard strong {
-  font-size: 11px;
-  line-height: 1.15;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sideChatCard em {
-  max-width: 100%;
-  font-size: 10px;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.sideChatCard { min-height: 64px; padding: 12px; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; border-radius: var(--studio-radius-card); }
+.sideChatCard > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.sideChatIcon { width: 36px; height: 36px; min-width: 36px; border-radius: min(var(--studio-radius-field), 11px); }
+.sideChatCard strong { font-size: 13px; font-weight: 650; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.sideChatCard em { display: block; max-width: 100%; font-size: 11.5px; line-height: 1.45; white-space: normal; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; -webkit-box-orient: initial; }
 
 .railAccountCard {
   min-height: 48px;

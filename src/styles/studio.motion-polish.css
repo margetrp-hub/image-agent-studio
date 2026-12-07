@@ -125,7 +125,7 @@
   .canvasAutoTuneDock {
     top: 66px;
     left: 56px;
-    right: 8px;
+    right: 58px;
     width: auto;
     justify-items: stretch;
     max-width: none;
@@ -144,14 +144,22 @@
 }
 .singleGenerationFormPanel .autoTuneModeGroup { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .singleGenerationFormPanel .autoTuneModeBtn { justify-content: center; padding: 0 6px; white-space: nowrap; }
+@media (min-width: 1041px) {
+  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel { flex: 1 0 auto; min-height: 100%; padding-bottom: 0; }
+  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .singlePromptBox { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 120px; }
+  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .singlePromptBox textarea { flex: 1 1 auto; min-height: clamp(114px, 16vh, 210px); max-height: 280px; }
+  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .autoTuneControlBar { margin-top: auto; padding-top: 6px; }
+  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel:not(:has(.autoTuneControlBar)) > .singleActionBar { margin-top: auto; }
+  .singleGenerationWorkspace .singleActionBar { padding: 12px 0 14px; }
+}
 @media (min-width: 1041px) and (max-height: 940px) {
-  .singleGenerationWorkspace .singleGenerationFormPanel { gap: 7px; padding: 10px 16px 2px; }
-  .singlePromptBox textarea { min-height: 94px; padding: 10px 12px; }
+  .singleGenerationWorkspace .singleGenerationFormPanel { gap: 8px; padding: 12px 16px 0; }
+  .singlePromptBox textarea { min-height: 108px; padding: 10px 12px; }
   .singleField :is(select, input, .singleCountStepper) { min-height: 38px; height: 38px; }
   .singleField:has(.singleKeyButton) .singleKeyButton { min-height: 38px; }
   .singleUploadDrop { min-height: 38px; padding: 6px 10px; }
   .singleGenerationWorkspace .singleAdvancedToggle { min-height: 30px; padding: 4px 0; margin-top: 0; }
-  .singleActionBar { margin-top: 2px; padding: 8px 0 10px; }
+  .singleActionBar { margin-top: 2px; padding: 10px 0 14px; }
   .singleGenerationWorkspace .singleStatusPanel { padding: 8px 16px 10px; gap: 5px; }
 }
 
@@ -162,9 +170,11 @@
   isolation: isolate;
   padding: 0 7px 0 10px;
   gap: 7px;
-  border-color: var(--studio-border);
-  background: var(--studio-surface-strong);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  border-color: var(--glisse-glass-border-subtle, var(--studio-border));
+  border-radius: var(--studio-radius-control, 999px);
+  background: var(--glisse-surface-pill, var(--studio-surface-strong));
+  box-shadow: var(--glisse-glass-rim, 0 1px 2px rgba(15, 23, 42, 0.05));
+  backdrop-filter: var(--glisse-blur-control, blur(12px));
   transition: transform 280ms cubic-bezier(0.34, 1.56, 0.5, 1), box-shadow 220ms var(--ias-ease-out-expo), border-color 180ms ease;
 }
 .workbenchTopControls .commandKButton:hover { border-color: color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border-strong)); }
@@ -213,20 +223,41 @@
   top: 0;
   left: 0;
   z-index: 0;
-  border-radius: 7px;
-  background: var(--studio-surface-strong);
-  box-shadow: 0 1px 3px rgba(18, 18, 16, 0.12), inset 0 0 0 1px color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
+  border-radius: var(--studio-radius-control, 999px);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   pointer-events: none;
   transition: transform 280ms cubic-bezier(0.32, 1.18, 0.42, 1), width 240ms var(--ias-ease-out-expo), height 220ms var(--ias-ease-out-expo);
 }
-.slidingPillThumb.isPrimaryPill { background: var(--studio-primary); box-shadow: 0 2px 8px -2px rgba(20, 108, 99, 0.45); }
+:root[data-theme="dark"] .slidingPillThumb {
+  background: rgba(235, 235, 245, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 8px rgba(0, 0, 0, 0.36);
+}
+.slidingPillThumb.isPrimaryPill { background: var(--studio-primary); box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--studio-primary) 42%, transparent); }
 .slidingPillThumb.isInstant { transition: none; }
 .studioLayout .creationDesk .workbenchTopControls .slidingPillGroup.hasSlidingPill button.active { background: transparent; box-shadow: none; }
 .autoTuneModeGroup.hasSlidingPill .autoTuneModeBtn.isActive { background: transparent; color: var(--studio-on-primary, #fff); }
 
 /* Tactile press, keyboard focus ring & scrollability affordance hints */
 .studioLayout :where(.newChatButton, .sidePrimaryNav button, .railThemeButton, .singleActionBar button, .singleHeadGhostBtn):active:not(:disabled) { transform: scale(0.98); }
-.studioLayout :where(button, a, select, input, textarea):focus-visible { outline: 2px solid var(--studio-primary); outline-offset: 2px; }
+.studioLayout :where(button, a, select:not(.iasEmbeddedSelect), input:not(.iasEmbeddedInput), textarea:not(.bottomComposerTextarea)):focus-visible { outline: 2px solid color-mix(in srgb, var(--studio-primary) 76%, transparent); outline-offset: 2px; }
+/* iOS 27 Liquid Glass range slider & subtle modal starting-style */
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; accent-color: var(--studio-primary); }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--studio-text) 14%, transparent); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 18px; margin-top: -6px; border-radius: 999px;
+  border: 0.5px solid rgba(0, 0, 0, 0.08); background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 180ms var(--glisse-spring, ease), background-color 140ms ease, box-shadow 140ms ease;
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.16, 1.2); background: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.settingsDialog, .lightboxPanel) { transition: opacity 180ms var(--ias-ease-out-expo), transform 200ms var(--ias-ease-out-expo); }
+  @starting-style { :is(.settingsDialog, .lightboxPanel) { opacity: 0; transform: translateY(8px) scale(0.985); } }
+}
 :where(.emptyResultFrame p, .sideBrand strong, .singleGenerationHead strong) { text-wrap: balance; }
 @supports (animation-timeline: scroll()) {
   @keyframes iasFadeY {
@@ -245,4 +276,27 @@
 @media (prefers-reduced-motion: reduce) {
   .workbenchTopControls .commandKButton, .cmdKIcon, .cmdKCapTop, .slidingPillThumb { transition: none; animation: none; }
 }
+
+/* Single workspace provider/model quick-action header */
+.singleFieldHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+.singleFieldHead label { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--studio-text); }
+.singleFieldLinkBtn {
+  height: 22px; min-height: 22px; padding: 0 5px;
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--studio-muted);
+  font-size: 11.5px; font-weight: 550; cursor: pointer; white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.singleField .singleFieldLinkBtn span { color: inherit; font-size: inherit; font-weight: inherit; }
+.singleFieldLinkBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--studio-primary) 10%, transparent);
+  color: var(--studio-primary);
+}
+.singleFieldLinkBtn.isAttention {
+  background: color-mix(in srgb, var(--studio-primary) 8%, transparent);
+  color: var(--studio-primary);
+}
+.singleFieldLinkBtn.isSpinning svg { animation: settingsSyncSpin 0.9s linear infinite; }
+.singleFieldLinkBtn:disabled { opacity: 0.65; cursor: progress; }
 }

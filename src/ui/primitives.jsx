@@ -3,6 +3,12 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import './primitives.css';
 
+export { Select } from './Select.jsx';
+export { SearchField } from './SearchField.jsx';
+export { Segmented } from './Segmented.jsx';
+export { AppearancePicker } from './AppearancePicker.jsx';
+export { Tooltip } from './Tooltip.jsx';
+
 function cx(...values) {
   return values.filter(Boolean).join(' ');
 }
@@ -59,6 +65,35 @@ export const IconButton = forwardRef(function IconButton({ className = '', tone 
       type={type}
       {...props}
     />
+  );
+});
+
+const badgeVariants = {
+  neutral: 'iasBadgeNeutral',
+  accent: 'iasBadgeAccent',
+  success: 'iasBadgeSuccess',
+  warning: 'iasBadgeWarm',
+  danger: 'iasBadgeDanger'
+};
+
+export function Badge({ variant = 'neutral', className = '', children, ...props }) {
+  return (
+    <span className={cx('iasBadge', 'iasBadgePill', badgeVariants[variant] || badgeVariants.neutral, className)} {...props}>
+      {children}
+    </span>
+  );
+}
+
+export const Surface = forwardRef(function Surface({ material = 'glass', lens = false, className = '', children, ...props }, ref) {
+  return (
+    <div
+      ref={ref}
+      className={cx('iasSurface', lens && 'iasSurfaceLens', className)}
+      data-material={material}
+      {...props}
+    >
+      {children}
+    </div>
   );
 });
 

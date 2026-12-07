@@ -17,11 +17,12 @@
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  border: 1px solid var(--studio-border, #e2dfd7);
-  border-radius: var(--studio-radius-panel, 12px);
-  background: var(--studio-surface-strong, #fff);
+  border: 1px solid var(--glisse-glass-border, var(--studio-border, #e2dfd7));
+  border-radius: 26px;
+  background: var(--glisse-surface-elevated, var(--studio-surface-strong, #fff));
   color: var(--studio-text, #161614);
-  box-shadow: var(--studio-shadow, 0 22px 60px rgba(18, 18, 16, 0.18));
+  box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.65)), var(--studio-shadow, 0 22px 60px rgba(18, 18, 16, 0.18));
+  backdrop-filter: var(--glisse-blur-panel, blur(24px) saturate(1.85));
   outline: none;
   letter-spacing: 0;
 }

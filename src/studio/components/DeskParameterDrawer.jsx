@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { LoaderCircle, SlidersHorizontal, Upload, Video, WandSparkles, X } from 'lucide-react';
+import { Select } from '../../ui/index.js';
 import { CreativeRecipeBar } from './promptTools.jsx';
 import { GenerationTimingPanel, ProgressBar } from './generationStatus.jsx';
 import { clampCountForProvider } from '../providers/index.js';
@@ -127,11 +128,11 @@ export const DeskParameterDrawer = memo(function DeskParameterDrawer({
           <>
             <label className="controlField modelField">
               <span>{t('params.videoModel', '视频模型')}</span>
-              <select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
+              <Select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
                 {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
                   <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
                 )}
-              </select>
+              </Select>
             </label>
             <div className="controlField">
               <span>{t('params.duration', '时长')}</span>
@@ -210,9 +211,9 @@ export const DeskParameterDrawer = memo(function DeskParameterDrawer({
           <>
             <label className="controlField modelField">
               <span>{t('params.imageModel', '图片模型')}</span>
-              <select value={model} onChange={(event) => setModel(event.target.value)}>
+              <Select value={model} onChange={(event) => setModel(event.target.value)}>
                 {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-              </select>
+              </Select>
             </label>
             <div className="controlField countField">
               <div className="fieldHead">
@@ -245,9 +246,9 @@ export const DeskParameterDrawer = memo(function DeskParameterDrawer({
                 ))}
               </div>
               {aspect === 'custom' ? (
-                <select className="compactSelect" aria-label={t('params.apiSize', '接口尺寸')} value={customSize} onChange={(event) => setCustomSize(normalizeSize(event.target.value))}>
+                <Select className="compactSelect" aria-label={t('params.apiSize', '接口尺寸')} value={customSize} onChange={(event) => setCustomSize(normalizeSize(event.target.value))}>
                   {customSizeOptions.map((item) => <option key={item.value} value={item.value}>{customSizeLabel(item)}</option>)}
-                </select>
+                </Select>
               ) : null}
             </div>
             <div className="controlField">

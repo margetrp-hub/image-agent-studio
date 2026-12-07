@@ -64,17 +64,18 @@ export function BottomComposerPanel({
           <div className="composerSessionIdentity">
             <span className="composerSessionIcon"><Sparkles size={17} /></span>
             <div className="composerPanelTitle">
-              <strong>
-                {t('composer.conversation', '创作会话')}
+              <strong>{t('composer.conversation', '创作会话')}</strong>
+              <span className={selectedCanvasNode ? 'composerSubtitleRow hasContext' : 'composerSubtitleRow'}>
                 {selectedCanvasNode ? (
-                  <b className="composerBranchBadge">{t('composer.branchMode', '节点续写')}</b>
-                ) : null}
-              </strong>
-              <span>
-                {selectedCanvasNode
-                  ? t('composer.selected', '基于画布 #{index}', { index: selectedCanvasNode.canvasIndex || '' })
-                  : t('composer.defaultTitle', '提示词优化与生成')}
-                <em>{composerRouteLabel}</em>
+                  <span className="composerContextChip">
+                    <i className="composerContextDot" aria-hidden="true" />
+                    <em>{t('composer.selected', '基于画布 #{index}', { index: selectedCanvasNode.canvasIndex || '' })}</em>
+                    <b className="composerBranchBadge">{t('composer.branchMode', '节点续写')}</b>
+                  </span>
+                ) : (
+                  <span className="composerSubtitleText">{t('composer.defaultTitle', '提示词优化与生成')}</span>
+                )}
+                {composerRouteLabel ? <em className="composerRouteTag">{composerRouteLabel}</em> : null}
               </span>
             </div>
           </div>

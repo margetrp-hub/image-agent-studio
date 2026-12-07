@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bot, Check, KeyRound, Link2, Pencil, Plus, RefreshCw, Rocket, Save, Search, Server, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Eye, EyeOff, KeyRound, Link2, Pencil, Plus, RefreshCw, Rocket, Save, Search, Server, Trash2, X } from 'lucide-react';
 import { bindDialogFocusTrap } from '../util/focusTrap.js';
+import { Select } from '../../ui/index.js';
 import '../../styles/studio.provider-settings.css';
 import '../../styles/studio.provider-settings-responsive.css';
 import '../../styles/studio.provider-settings-sync.css';
@@ -54,7 +55,7 @@ function ModelSettingControl({ value, options, placeholder, onChange, t }) {
 
   return (
     <>
-      <select
+      <Select
         value={currentIsSynced ? current : MANUAL_MODEL_OPTION}
         onChange={(event) => onChange(event.target.value === MANUAL_MODEL_OPTION ? '' : event.target.value)}
         aria-label={t('settings.modelSelection', '模型选择')}
@@ -62,7 +63,7 @@ function ModelSettingControl({ value, options, placeholder, onChange, t }) {
         {current && !currentIsSynced ? <option value={MANUAL_MODEL_OPTION}>{current}</option> : null}
         {choices.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
         <option value={MANUAL_MODEL_OPTION}>{t('settings.modelManualChoice', '手动填写模型名')}</option>
-      </select>
+      </Select>
       {!currentIsSynced ? (
         <input
           value={current}
@@ -125,7 +126,7 @@ export function SettingsPanel({
   connectionSyncState,
   t
 }) {
-  const { open, onClose, onOpenOnboarding } = dialogState;
+  const { open, initialView = 'library', onClose, onOpenOnboarding } = dialogState;
   const {
     isAuthenticated, onLogin, apiKey, keys, onSelectKey, providerSettings, onProviderChange,
     platformCatalog, onSelectPlatformProvider, providerConnections = [],
@@ -155,7 +156,10 @@ export function SettingsPanel({
   const [bindingBusy, setBindingBusy] = useState(false);
   const [bindingFeedback, setBindingFeedback] = useState('');
   const [activePresetId, setActivePresetId] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
   const [connectionTestState, setConnectionTestState] = useState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
+  const directModeRef = useRef(false);
+  const openMode = typeof initialView === 'string' ? initialView : 'library';
 
   const activeId = activeProviderProfileId || providerSettings.providerProfileId || providerProfiles[0]?.id || '';
   const selectedProfile = providerProfiles.find((profile) => profile.id === selectedProfileId) || null;
@@ -211,11 +215,8 @@ export function SettingsPanel({
 
   useEffect(() => {
     if (!open) return;
-    setSelectedProfileId('');
-    setDraft(blankProviderSettings());
-    setDraftName('');
-    setEditing(false);
     setFeedback('');
+    setShowSecret(false);
     setBindingProviderType(DEFAULT_PROVIDER_CONNECTION_TYPE);
     setBindingBaseUrl('');
     setBindingIdentifier('');
@@ -224,7 +225,36 @@ export function SettingsPanel({
     setBindingFeedback('');
     setActivePresetId('');
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
-  }, [open]);
+    if (openMode === 'edit-active') {
+      const targetProfile = providerProfiles.find((profile) => profile.id === activeId) || providerProfiles[0] || null;
+      directModeRef.current = true;
+      if (targetProfile) {
+        setSelectedProfileId(targetProfile.id);
+        setDraft(providerSettingsFromProfile(targetProfile));
+        setDraftName(targetProfile.name);
+        setEditing(true);
+      } else {
+        setSelectedProfileId('');
+        setDraft(blankProviderSettings());
+        setDraftName('');
+        setEditing(true);
+      }
+      return;
+    }
+    if (openMode === 'create') {
+      directModeRef.current = true;
+      setSelectedProfileId('');
+      setDraft(blankProviderSettings());
+      setDraftName('');
+      setEditing(true);
+      return;
+    }
+    directModeRef.current = false;
+    setSelectedProfileId('');
+    setDraft(blankProviderSettings());
+    setDraftName('');
+    setEditing(false);
+  }, [open, openMode]);
 
   if (!open) return null;
 
@@ -270,11 +300,9 @@ export function SettingsPanel({
     setActivePresetId('');
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     updateDraft({
-      providerProfileId: '',
+      providerProfileId: selectedProfileId ? draft.providerProfileId : '',
       providerId: nextProvider.id,
       apiKeySource: nextProvider.nextApiKeySource,
-      manualApiKey: '',
-      manualGatewayBaseUrl: '',
       ...providerModelDefaults(nextProvider)
     });
   };
@@ -402,15 +430,29 @@ export function SettingsPanel({
       setDraft(nextDraft);
     }
     const profileId = selectedProfileId || nextDraft.providerProfileId || '';
+    const sameEndpointConfig = profileId === providerSettings.providerProfileId
+      && nextDraft.providerId === providerSettings.providerId
+      && nextDraft.apiKeySource === providerSettings.apiKeySource
+      && nextDraft.manualGatewayBaseUrl === providerSettings.manualGatewayBaseUrl
+      && nextDraft.manualApiKey === providerSettings.manualApiKey;
     onSaveProvider?.({
       id: profileId,
       name,
       settings: { ...nextDraft, providerProfileId: profileId },
       activate: true
     });
+    if (sameEndpointConfig && nextDraft.manualGatewayBaseUrl && modelsStatus !== 'ready') {
+      onSyncModels?.();
+    }
     setFeedback(t('settings.providerSaved', '供应商已保存并启用。'));
     setActivePresetId('');
+    setShowSecret(false);
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
+    if (directModeRef.current) {
+      directModeRef.current = false;
+      onClose();
+      return;
+    }
     setEditing(false);
   };
 
@@ -440,13 +482,20 @@ export function SettingsPanel({
     setEditing(false);
   };
 
-  const handleCancelEditing = () => {
+  const handleCancelEditing = (closeIfDirect = true) => {
     setSelectedProfileId('');
     setDraft(blankProviderSettings());
     setDraftName('');
     setFeedback('');
     setActivePresetId('');
+    setShowSecret(false);
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
+    if (closeIfDirect && directModeRef.current) {
+      directModeRef.current = false;
+      onClose();
+      return;
+    }
+    directModeRef.current = false;
     setEditing(false);
   };
 
@@ -474,7 +523,7 @@ export function SettingsPanel({
       >
         <div className={`settingsTitle ${editing ? 'isEditing' : ''}`}>
           {editing ? (
-            <button type="button" className="providerEditorBack" onClick={handleCancelEditing} aria-label={t('settings.backToLibrary', '返回供应商库')} title={t('settings.backToLibrary', '返回供应商库')}>
+            <button type="button" className="providerEditorBack" onClick={() => handleCancelEditing(false)} aria-label={t('settings.backToLibrary', '返回供应商库')} title={t('settings.backToLibrary', '返回供应商库')}>
               <ArrowLeft size={17} />
             </button>
           ) : null}
@@ -532,7 +581,7 @@ export function SettingsPanel({
           </div>
           <label className="providerLibrarySearch">
             <Search size={15} />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('settings.providerSearch', '搜索名称、地址或类型')} aria-label={t('settings.providerSearch', '搜索供应商')} />
+            <input className="iasEmbeddedInput" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('settings.providerSearch', '搜索名称、地址或类型')} aria-label={t('settings.providerSearch', '搜索供应商')} />
           </label>
           <div className="providerLibraryList">
             {filteredProfiles.length ? filteredProfiles.map((profile) => {
@@ -570,9 +619,9 @@ export function SettingsPanel({
             {assistantProfile ? <div className="providerAssistantRouteFields">
               <label className="providerAssistantProviderField">
                 <span>{t('settings.assistantProvider', '助手供应商')}</span>
-                <select value={assistantProfile.id} onChange={(event) => handleAssistantProviderChange(event.target.value)}>
+                <Select value={assistantProfile.id} onChange={(event) => handleAssistantProviderChange(event.target.value)}>
                   {assistantProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
-                </select>
+                </Select>
               </label>
               <label className="providerAssistantModelField">
                 <span>{t('settings.assistantModel', '助手模型')}</span>
@@ -654,9 +703,9 @@ export function SettingsPanel({
             <div className="providerBindingFields">
               <label>
                 <span>{t('settings.bindingProviderType', '平台')}</span>
-                <select value={bindingProviderType} onChange={(event) => setBindingProviderType(event.target.value)} disabled={!providerConnectionsEnabled || bindingBusy}>
+                <Select value={bindingProviderType} onChange={(event) => setBindingProviderType(event.target.value)} disabled={!providerConnectionsEnabled || bindingBusy}>
                   {accountBindingTypes.map((providerType) => <option key={providerType} value={providerType}>{providerConnectionTypeLabel(providerType)}</option>)}
-                </select>
+                </Select>
               </label>
               <label>
                 <span>{t('settings.bindingBaseUrl', '地址')}</span>
@@ -677,6 +726,23 @@ export function SettingsPanel({
             </div>
           </section>
         ) : null}
+
+        <div className="manualFields providerIdentityRow">
+          <label className="settingsSelectField">
+            <small>{t('settings.providerFamily', '接口类型')}</small>
+            <Select
+              className="providerTypeSelect"
+              value={currentProvider?.id || draft.providerId}
+              onChange={(event) => handleProviderTypeChange(event.target.value)}
+            >
+              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
+            </Select>
+          </label>
+          <label className="providerNameField">
+            <span>{t('settings.providerNameOptional', '名称（选填）')}</span>
+            <input value={draftName} onChange={(event) => { setDraftName(event.target.value); setEditing(true); }} placeholder={t('settings.providerNamePlaceholder', '留空自动命名')} />
+          </label>
+        </div>
 
         {usesLinkedProvider && STUDIO_STANDALONE ? (
           <div className="settingsEmpty providerLinkedState">{t('settings.providerLinked', '账号已绑定')}</div>
@@ -715,27 +781,26 @@ export function SettingsPanel({
             </label>
             <label>
               <span>{t('settings.key', '密钥')}</span>
-              <input type="password" value={draft.manualApiKey} onChange={(event) => updateDraft({ manualApiKey: event.target.value })} placeholder="sk-..." />
+              <div className="providerSecretInputWrap">
+                <input
+                  type={showSecret ? 'text' : 'password'}
+                  value={draft.manualApiKey}
+                  onChange={(event) => updateDraft({ manualApiKey: event.target.value })}
+                  placeholder="sk-..."
+                />
+                <button
+                  type="button"
+                  className="providerSecretToggle"
+                  onClick={() => setShowSecret((prev) => !prev)}
+                  aria-label={showSecret ? t('settings.hideSecret', '隐藏密钥') : t('settings.showSecret', '显示密钥')}
+                  title={showSecret ? t('settings.hideSecret', '隐藏密钥') : t('settings.showSecret', '显示密钥')}
+                >
+                  {showSecret ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
             </label>
           </div>
         )}
-
-        <div className="manualFields providerIdentityRow">
-          <label className="providerNameField">
-            <span>{t('settings.providerNameOptional', '名称（选填）')}</span>
-            <input value={draftName} onChange={(event) => { setDraftName(event.target.value); setEditing(true); }} placeholder={t('settings.providerNamePlaceholder', '留空自动命名')} />
-          </label>
-          <label className="settingsSelectField">
-            <small>{t('settings.providerFamily', '接口类型')}</small>
-            <select
-              className="providerTypeSelect"
-              value={currentProvider?.id || draft.providerId}
-              onChange={(event) => handleProviderTypeChange(event.target.value)}
-            >
-              {providerChoices.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
-            </select>
-          </label>
-        </div>
 
         <div className="manualFields">
           {(!STUDIO_STANDALONE || draft.apiKeySource !== 'gateway') && generationModelSlots.size ? (
@@ -820,11 +885,13 @@ export function SettingsPanel({
                 </button>
               ) : null}
             </div>
-          </div> : null}
+          </div> : (!selectedProfile && draft.apiKeySource === 'manual' && String(draft.manualGatewayBaseUrl || '').trim()) ? (
+            <div className="settingsAutoSyncHint">{t('settings.autoSyncOnSaveHint', '保存后将自动连接并同步可用模型。')}</div>
+          ) : null}
         </div>
 
         <div className="settingsActions">
-          <button type="button" className="secondaryAction" onClick={handleCancelEditing}>{t('settings.cancel', '取消')}</button>
+          <button type="button" className="secondaryAction" onClick={() => handleCancelEditing(true)}>{t('settings.cancel', '取消')}</button>
           <button type="button" className="primaryAction" onClick={handleSave}><Save size={14} />{t('settings.saveProvider', '保存供应商')}</button>
         </div>
         </> : null}

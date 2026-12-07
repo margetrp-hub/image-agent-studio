@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.41
+
+### Highlights
+
+- **Glisse Liquid Glass Theme System & Centralized Tokens**: Introduces the new Glisse (iOS 27) liquid glass visual language alongside 5 design languages, 8 accent palettes, light/dark modes, and a lazy-loaded `AppearancePickerPanel` driven by unified `:root` design tokens.
+- **Unified Shared UI Primitives & Top-Right Workbench Utilities**: Adds shared `Select`, `SearchField`, `Segmented`, and Portal `Tooltip` components across the studio, consolidates Quick Guide, Language, Light/Dark, and Appearance actions into the top-right utility bar (`TopUtilityActions`), removes duplicate bottom-left rail controls, and adds collapsed rail tooltips.
+- **Desktop Bottom-Anchored Form Layout & Visual Bug Fixes**: Refines desktop Single-Generation spacing so controls anchor cleanly to the bottom edge, restores clean Canvas mode pills, fixes Geist square-radius consistency, removes gallery header ghost borders and empty-project text truncation, and keeps Entry CSS under budget (`<= 710 KiB`).
+
 ## 1.0.40
 
 ### Highlights

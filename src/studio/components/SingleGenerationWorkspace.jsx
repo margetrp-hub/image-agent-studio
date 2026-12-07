@@ -3,6 +3,8 @@ import {
   ChevronDown,
   KeyRound,
   LoaderCircle,
+  Pencil,
+  RefreshCw,
   ScanSearch,
   Server,
   Upload,
@@ -10,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
+import { Select } from '../../ui/index.js';
 import '../../styles/studio.motion-polish.css';
 import { clampCountForProvider, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { providerLabel } from '../util/providerSettings.js';
@@ -21,6 +24,9 @@ import { GenerationTimingPanel, ProgressBar } from './generationStatus.jsx';
 import { AutoTuneControlBar, AutoTuneCritiqueCard } from './AutoTunePanel.jsx';
 import { LazyImage } from './media.jsx';
 import { ResultGrid, VideoResultGrid } from './resultDisplay.jsx';
+
+const PROVIDER_EDIT_ACTIVE_ACTION = '__edit_active__';
+const PROVIDER_ADD_ACTION = '__add_provider__';
 
 export function SingleGenerationWorkspace({
   t,
@@ -46,9 +52,9 @@ export function SingleGenerationWorkspace({
     removeVideoReferenceImage, removeReferenceImage
   } = referenceState;
   const {
-    providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings,
+    providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings, onSyncModels,
     providerSettings, apiKey, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
-    model, setModel, imageModelOptions, currentImageProvider
+    model, setModel, imageModelOptions, currentImageProvider, modelsStatus = 'idle'
   } = providerState;
   const {
     videoAspect, setVideoAspect, videoDuration, setVideoDuration, videoFps, setVideoFps,
@@ -70,6 +76,8 @@ export function SingleGenerationWorkspace({
     setPreviewVideo, setPreviewImage, handleShareResult, results, compareBeforeUrl,
     openCompareForResult, handleExtendResultToCanvas, onCritiqueResult
   } = resultState;
+  const activeProviderNeedsConfig = providerSettings.apiKeySource === 'manual'
+    && !String(providerSettings.manualGatewayBaseUrl || '').trim();
   const showStatusPanel = Boolean(
     isGenerating
     || message
@@ -240,38 +248,107 @@ export function SingleGenerationWorkspace({
               ) : null}
             </div>
             <div className="singleFieldGrid">
-              <label className="singleField">
-                <span>{t('settings.provider', '供应商')}</span>
+              <div className="singleField">
+                <div className="singleFieldHead">
+                  <label htmlFor="singleProviderSelect">{t('settings.provider', '供应商')}</label>
+                  {onOpenSettings ? (
+                    <button
+                      type="button"
+                      className={`singleFieldLinkBtn ${activeProviderNeedsConfig ? 'isAttention' : ''}`}
+                      onClick={() => onOpenSettings('edit-active')}
+                    >
+                      <Pencil size={11} />
+                      <span>{activeProviderNeedsConfig ? t('settings.configureNow', '去配置') : t('settings.configure', '配置')}</span>
+                    </button>
+                  ) : null}
+                </div>
                 {providerProfiles.length ? (
-                  <select value={activeProviderProfileId} onChange={(event) => onSelectProvider?.(event.target.value)}>
+                  <Select
+                    id="singleProviderSelect"
+                    value={activeProviderProfileId}
+                    onChange={(event) => {
+                      const val = event.target.value;
+                      if (val === PROVIDER_EDIT_ACTIVE_ACTION) {
+                        onOpenSettings?.('edit-active');
+                        return;
+                      }
+                      if (val === PROVIDER_ADD_ACTION) {
+                        onOpenSettings?.('create');
+                        return;
+                      }
+                      onSelectProvider?.(val);
+                    }}
+                  >
                     {providerProfiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.disabled}>{profile.name}</option>)}
-                  </select>
+                    {onOpenSettings ? (
+                      <optgroup label={t('settings.quickActions', '快捷操作')}>
+                        <option value={PROVIDER_EDIT_ACTIVE_ACTION}>{t('settings.editCurrentProviderOption', '编辑当前供应商…')}</option>
+                        <option value={PROVIDER_ADD_ACTION}>{t('settings.addProviderOption', '新增供应商…')}</option>
+                      </optgroup>
+                    ) : null}
+                  </Select>
                 ) : (
-                  <button type="button" className="singleKeyButton" onClick={onOpenSettings}>
+                  <button type="button" className="singleKeyButton" onClick={() => onOpenSettings?.('edit-active')}>
                     {STUDIO_STANDALONE ? <Server size={14} /> : <KeyRound size={14} />}
                     <strong>{STUDIO_STANDALONE && !['manual', 'platform'].includes(providerSettings.apiKeySource)
                       ? t('settings.studioManagedProvider', '服务端托管')
                       : providerLabel(providerSettings, apiKey, t)}</strong>
                   </button>
                 )}
-              </label>
+              </div>
               {isVideoSingleMode ? (
-                <label className="singleField">
-                  <span>{t('params.videoModel', '视频模型')}</span>
-                  <select value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
+                <div className="singleField">
+                  <div className="singleFieldHead">
+                    <label htmlFor="singleVideoModelSelect">{t('params.videoModel', '视频模型')}</label>
+                    {activeProviderNeedsConfig && onOpenSettings ? (
+                      <button type="button" className="singleFieldLinkBtn isAttention" onClick={() => onOpenSettings('edit-active')}>
+                        <Pencil size={11} />
+                        <span>{t('settings.configureEndpoint', '配置接口')}</span>
+                      </button>
+                    ) : onSyncModels ? (
+                      <button
+                        type="button"
+                        className={`singleFieldLinkBtn ${modelsStatus === 'loading' ? 'isSpinning' : ''}`}
+                        onClick={() => onSyncModels()}
+                        disabled={modelsStatus === 'loading'}
+                      >
+                        <RefreshCw size={11} />
+                        <span>{modelsStatus === 'loading' ? t('settings.syncingShort', '同步中') : t('settings.syncShort', '同步')}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <Select id="singleVideoModelSelect" value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
                     {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
                       <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
                     )}
-                  </select>
-                </label>
+                  </Select>
+                </div>
               ) : (
-                <label className="singleField">
-                  <span>{t('params.imageModel', '图片模型')}</span>
-                  <select value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
+                <div className="singleField">
+                  <div className="singleFieldHead">
+                    <label htmlFor="singleImageModelSelect">{t('params.imageModel', '图片模型')}</label>
+                    {activeProviderNeedsConfig && onOpenSettings ? (
+                      <button type="button" className="singleFieldLinkBtn isAttention" onClick={() => onOpenSettings('edit-active')}>
+                        <Pencil size={11} />
+                        <span>{t('settings.configureEndpoint', '配置接口')}</span>
+                      </button>
+                    ) : onSyncModels ? (
+                      <button
+                        type="button"
+                        className={`singleFieldLinkBtn ${modelsStatus === 'loading' ? 'isSpinning' : ''}`}
+                        onClick={() => onSyncModels()}
+                        disabled={modelsStatus === 'loading'}
+                      >
+                        <RefreshCw size={11} />
+                        <span>{modelsStatus === 'loading' ? t('settings.syncingShort', '同步中') : t('settings.syncShort', '同步')}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <Select id="singleImageModelSelect" value={model} onChange={(event) => setModel(event.target.value)} disabled={!imageModelOptions.length}>
                     {!imageModelOptions.length ? <option value="">{providerSettings.apiKeySource === 'platform' ? t('params.noAvailableModels', '暂无可用模型') : t('params.defaultModels', '默认模型')}</option> : null}
                     {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                  </select>
-                </label>
+                  </Select>
+                </div>
               )}
             </div>
             <div className="singleParamsGrid">
@@ -279,46 +356,46 @@ export function SingleGenerationWorkspace({
                 <>
                   <label className="singleField">
                     <span>{t('params.videoAspect', '视频比例')}</span>
-                    <select value={videoAspect} onChange={(event) => setVideoAspect(event.target.value)}>
+                    <Select value={videoAspect} onChange={(event) => setVideoAspect(event.target.value)}>
                       {VIDEO_ASPECT_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.duration', '时长')}</span>
-                    <select value={videoDuration} onChange={(event) => setVideoDuration(Number(event.target.value))}>
+                    <Select value={videoDuration} onChange={(event) => setVideoDuration(Number(event.target.value))}>
                       {VIDEO_DURATIONS.map((item) => <option key={item} value={item}>{item}s</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.fps', '帧率')}</span>
-                    <select value={videoFps} onChange={(event) => setVideoFps(Number(event.target.value))}>
+                    <Select value={videoFps} onChange={(event) => setVideoFps(Number(event.target.value))}>
                       {VIDEO_FPS_OPTIONS.map((item) => <option key={item} value={item}>{item} fps</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.motion', '镜头运动')}</span>
-                    <select value={videoMotion} onChange={(event) => setVideoMotion(event.target.value)}>
+                    <Select value={videoMotion} onChange={(event) => setVideoMotion(event.target.value)}>
                       {VIDEO_MOTIONS.map((item) => <option key={item.value} value={item.value}>{videoMotionLabel(item)}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.style', '风格')}</span>
-                    <select value={videoStyle} onChange={(event) => setVideoStyle(event.target.value)}>
+                    <Select value={videoStyle} onChange={(event) => setVideoStyle(event.target.value)}>
                       {VIDEO_STYLES.map((item) => <option key={item.value} value={item.value}>{videoStyleLabel(item)}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.videoQuality', '视频画质')}</span>
-                    <select value={videoQuality} onChange={(event) => setVideoQuality(event.target.value)}>
+                    <Select value={videoQuality} onChange={(event) => setVideoQuality(event.target.value)}>
                       {VIDEO_QUALITY.map((item) => <option key={item} value={item}>{item === 'auto' ? t('params.auto', '自动') : item === 'high' ? t('params.high', '高') : t('params.standard', '标准')}</option>)}
-                    </select>
+                    </Select>
                   </label>
                 </>
               ) : (
                 <>
                   <label className="singleField">
                     <span>{t('params.aspect', '尺寸比例')}</span>
-                    <select
+                    <Select
                       value={aspect}
                       onChange={(event) => {
                         const nextAspect = event.target.value;
@@ -328,27 +405,27 @@ export function SingleGenerationWorkspace({
                       }}
                     >
                       {imageAspectOptions.map((item) => <option key={item.value} value={item.value}>{aspectLabel ? aspectLabel(item) : item.label}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   {aspect === 'custom' ? (
                     <label className="singleField">
                       <span>{t('params.apiSize', '接口尺寸')}</span>
-                      <select value={customSize} onChange={(event) => setCustomSize(normalizeSize(event.target.value))}>
+                      <Select value={customSize} onChange={(event) => setCustomSize(normalizeSize(event.target.value))}>
                         {customSizeOptions.map((item) => <option key={item.value} value={item.value}>{customSizeLabel(item)}</option>)}
-                      </select>
+                      </Select>
                     </label>
                   ) : null}
                   <label className="singleField">
                     <span>{t('params.quality', '质量')}</span>
-                    <select value={quality} onChange={(event) => setQuality(event.target.value)}>
+                    <Select value={quality} onChange={(event) => setQuality(event.target.value)}>
                       {imageQualityOptions.map((item) => <option key={item} value={item}>{qualityLabel(item)}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="singleField">
                     <span>{t('params.resolution', '分辨率')}</span>
-                    <select value={resolutionTier} onChange={(event) => setResolutionTier(event.target.value)}>
+                    <Select value={resolutionTier} onChange={(event) => setResolutionTier(event.target.value)}>
                       {imageResolutionTierOptions.map((item) => <option key={item.value} value={item.value}>{resolutionTierLabel(item)}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <div className="singleField">
                     <span>{t('params.imageCount', '图片数量')}</span>
@@ -362,6 +439,7 @@ export function SingleGenerationWorkspace({
                       >-</button>
                       <input
                         type="number"
+                        className="iasEmbeddedInput"
                         aria-label={t('params.imageCount', '图片数量')}
                         min={imageCountRange.min}
                         max={imageCountRange.max}
@@ -401,15 +479,15 @@ export function SingleGenerationWorkspace({
                     <div className="singleAdvancedGrid">
                       <label className="singleField">
                         <span>{t('params.format', '格式')}</span>
-                        <select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
+                        <Select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}>
                           {imageOutputFormatOptions.map((item) => <option key={item} value={item}>{OUTPUT_FORMAT_LABELS[item] || item}</option>)}
-                        </select>
+                        </Select>
                       </label>
                       <label className="singleField">
                         <span>{t('params.moderation', '审核')}</span>
-                        <select value={moderation} onChange={(event) => setModeration(event.target.value)}>
+                        <Select value={moderation} onChange={(event) => setModeration(event.target.value)}>
                           {MODERATION.map((item) => <option key={item} value={item}>{moderationLabel(item)}</option>)}
-                        </select>
+                        </Select>
                       </label>
                     </div>
                   </div>

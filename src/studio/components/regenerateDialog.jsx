@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useRef } from 'react';
 import { Redo2, SlidersHorizontal, X } from 'lucide-react';
+import { Select } from '../../ui/index.js';
 import { ProgressBar, progressText } from './generationStatus.jsx';
 import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import '../../styles/studio.regenerate-dialog.css';
@@ -119,9 +120,9 @@ export function RegenerateDialog({
               <div className="regenerateDialogGrid">
                 <label className="regenerateDialogField wide">
                   <span>{t('params.videoModel', '视频模型')}</span>
-                  <select value={videoModel} onChange={(event) => onVideoModelChange(event.target.value)}>
+                  <Select value={videoModel} onChange={(event) => onVideoModelChange(event.target.value)}>
                     {videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <div className="regenerateDialogField">
                   <span>{t('params.videoAspect', '视频比例')}</span>
@@ -148,9 +149,9 @@ export function RegenerateDialog({
               <div className="regenerateDialogGrid">
                 <label className="regenerateDialogField wide">
                   <span>{t('params.imageModel', '图片模型')}</span>
-                  <select value={model} onChange={(event) => onModelChange(event.target.value)}>
+                  <Select value={model} onChange={(event) => onModelChange(event.target.value)}>
                     {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <div className="regenerateDialogField">
                   <span>{t('params.aspect', '尺寸比例')}</span>

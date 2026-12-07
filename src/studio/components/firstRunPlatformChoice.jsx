@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
+import { Select } from '../../ui/index.js';
 import { platformModelSupports, platformPriceLabel } from '../providers/platformCatalog.js';
 
 export function FirstRunPlatformChoice({ catalogState, onSelect, onSkip, t = (key, fallback) => fallback || key }) {
@@ -37,12 +38,12 @@ export function FirstRunPlatformChoice({ catalogState, onSelect, onSkip, t = (ke
       {status === 'ready' && !catalog.creditsEnabled ? <p>{t('platform.creditsDisabled', '平台积分调用尚未开放。')}</p> : null}
       {status === 'ready' && catalog.creditsEnabled && !providers.length ? <p>{t('platform.noPublishedModels', '暂无已发布模型。')}</p> : null}
       <div className="firstRunFields">
-        <label className="firstRunWideField"><span>{t('platform.providerLabel', '平台供应商')}</span><select aria-label={t('platform.providerLabel', '平台供应商')} value={providerId} disabled={status !== 'ready' || !providers.length || busy} onChange={(event) => { setProviderId(event.target.value); setChoiceId(''); setError(''); }}>
+        <label className="firstRunWideField"><span>{t('platform.providerLabel', '平台供应商')}</span><Select aria-label={t('platform.providerLabel', '平台供应商')} value={providerId} disabled={status !== 'ready' || !providers.length || busy} onChange={(event) => { setProviderId(event.target.value); setChoiceId(''); setError(''); }}>
           <option value="">{t('platform.selectProvider', '选择平台供应商')}</option>{providers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select></label>
-        <label className="firstRunWideField"><span>{t('platform.modelLabel', '平台模型')}</span><select aria-label={t('platform.modelLabel', '平台模型')} value={choiceId} disabled={status !== 'ready' || !provider || busy} onChange={(event) => { setChoiceId(event.target.value); setError(''); }}>
+        </Select></label>
+        <label className="firstRunWideField"><span>{t('platform.modelLabel', '平台模型')}</span><Select aria-label={t('platform.modelLabel', '平台模型')} value={choiceId} disabled={status !== 'ready' || !provider || busy} onChange={(event) => { setChoiceId(event.target.value); setError(''); }}>
           <option value="">{t('platform.selectModel', '选择平台模型')}</option>{choices.map((item) => <option key={item.id} value={item.id}>{item.model.name || item.model.id} · {opLabels[item.operation]} · {platformPriceLabel(item.model, item.operation, 1, t)}</option>)}
-        </select></label>
+        </Select></label>
       </div>
       {selected ? <div className="firstRunConnectionSummary"><strong>{platformPriceLabel(selected.model, selected.operation, 1, t)}</strong></div> : null}
       {error ? <div className="firstRunFeedback" role="alert">{error}</div> : null}

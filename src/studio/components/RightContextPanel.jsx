@@ -10,6 +10,7 @@ import {
   X
 } from 'lucide-react';
 import { LazyImage } from './media.jsx';
+import { Select } from '../../ui/index.js';
 import { PromptSectionList } from './promptTools.jsx';
 import { REFERENCE_ROLES } from '../util/studioHelpers.js';
 import { formatFileSize } from '../util/formatters.js';
@@ -248,7 +249,7 @@ export const RightContextPanel = React.memo(function RightContextPanel({
                               <LazyImage src={url} alt={referenceItems[index]?.file?.name || t('references.referenceIndex', '参考 {index}', { index: index + 1 })} />
                             </button>
                             <figcaption>
-                              <select
+                              <Select
                                 value={referenceItems[index]?.role || 'identity'}
                                 onChange={(event) => updateReferenceRole(index, event.target.value)}
                                 aria-label={t('references.role', '参考图 {index} 角色', { index: index + 1 })}
@@ -256,7 +257,7 @@ export const RightContextPanel = React.memo(function RightContextPanel({
                                 {REFERENCE_ROLES.map((role) => (
                                   <option key={role.value} value={role.value}>{t(`references.roles.${role.value}`, role.label)}</option>
                                 ))}
-                              </select>
+                              </Select>
                               <span>{index === 0 ? t('references.mainReference', '主参考') : t('references.referenceIndex', '参考 {index}', { index: index + 1 })}</span>
                             </figcaption>
                             <div className="referenceFileMeta">

@@ -22,6 +22,7 @@ import {
   WandSparkles
 } from 'lucide-react';
 import { ProtectedHistoryThumb } from './media.jsx';
+import { Tooltip } from '../../ui/index.js';
 import {
   groupHistorySessions,
   historyResultItems,
@@ -101,47 +102,58 @@ export function LeftRail({
   ].filter(Boolean).slice(0, 5);
 
   if (collapsed && !mobileOpen) {
+    const historyTip = historySessionItems.length > 0
+      ? `${t('rail.history', '历史图库')} (${historySessionItems.length})`
+      : t('rail.history', '历史图库');
     return (
       <aside className="templateRail collapsed" aria-label={t('rail.aria', '创作侧栏')}>
-        <button type="button" className="railIconAction" onClick={onToggleCollapse} aria-label={t('rail.expand', '展开侧栏')}>
-          <PanelLeftOpen size={18} />
-        </button>
-        <button type="button" className="railIconAction active" onClick={onToggleCollapse} aria-label={t('rail.session', '会话')}>
-          <MessageSquareText size={18} />
-        </button>
-        <button
-          type="button"
-          className={`railIconAction ${isHistoryWorkspace ? 'active' : ''}`}
-          data-workspace="history"
-          onClick={() => { onWorkspaceChange('history'); onToggleCollapse(); }}
-          aria-label={t('rail.history', '历史图库')}
-        >
-          <History size={18} />
-          <span>{historySessionItems.length}</span>
-        </button>
-        <button
-          type="button"
-          className={`railIconAction ${isInspirationWorkspace ? 'active' : ''}`}
-          data-workspace="inspiration"
-          onClick={() => { onWorkspaceChange('inspiration'); onToggleCollapse(); }}
-          aria-label={t('rail.inspiration', '灵感库')}
-        >
-          <Sparkles size={18} />
-        </button>
-        <div className="collapsedRailBottom">
+        <Tooltip side="right" content={t('rail.expand', '展开侧栏')}>
+          <button type="button" className="railIconAction" onClick={onToggleCollapse} aria-label={t('rail.expand', '展开侧栏')}>
+            <PanelLeftOpen size={18} />
+          </button>
+        </Tooltip>
+        <Tooltip side="right" content={t('rail.workspace', '工作台')}>
           <button
             type="button"
-            className="railIconAction railLanguageButton"
-            onClick={onLanguageToggle}
-            aria-label={t('language.switchTo', 'Switch language')}
-            title={`${t('language.current', '当前语言')} · ${t('language.switchTo', 'Switch language')}`}
+            className={`railIconAction ${!isHistoryWorkspace && !isInspirationWorkspace ? 'active' : ''}`}
+            onClick={() => {
+              if (isHistoryWorkspace || isInspirationWorkspace) onWorkspaceChange('image');
+              onToggleCollapse();
+            }}
+            aria-label={t('rail.workspace', '工作台')}
           >
-            <Languages size={16} />
-            <span>{currentLanguage?.shortLabel || ''}</span>
+            <MessageSquareText size={18} />
           </button>
-          <button type="button" className="railAvatarButton" data-action="open-settings" onClick={onOpenSettings} aria-label={t('rail.settings', '连接设置')}>
-            <span className="collapsedRailAvatar">{String(safeAccountLabel).slice(0, 1).toUpperCase()}</span>
+        </Tooltip>
+        <Tooltip side="right" content={historyTip}>
+          <button
+            type="button"
+            className={`railIconAction ${isHistoryWorkspace ? 'active' : ''}`}
+            data-workspace="history"
+            onClick={() => { onWorkspaceChange('history'); onToggleCollapse(); }}
+            aria-label={t('rail.history', '历史图库')}
+          >
+            <History size={18} />
+            {historySessionItems.length > 0 ? <span>{historySessionItems.length}</span> : null}
           </button>
+        </Tooltip>
+        <Tooltip side="right" content={t('rail.inspiration', '灵感库')}>
+          <button
+            type="button"
+            className={`railIconAction ${isInspirationWorkspace ? 'active' : ''}`}
+            data-workspace="inspiration"
+            onClick={() => { onWorkspaceChange('inspiration'); onToggleCollapse(); }}
+            aria-label={t('rail.inspiration', '灵感库')}
+          >
+            <Sparkles size={18} />
+          </button>
+        </Tooltip>
+        <div className="collapsedRailBottom">
+          <Tooltip side="right" content={`${safeAccountLabel} · ${t('rail.settings', '连接设置')}`}>
+            <button type="button" className="railAvatarButton" data-action="open-settings" onClick={onOpenSettings} aria-label={t('rail.settings', '连接设置')}>
+              <span className="collapsedRailAvatar">{String(safeAccountLabel).slice(0, 1).toUpperCase()}</span>
+            </button>
+          </Tooltip>
         </div>
       </aside>
     );
@@ -163,9 +175,11 @@ export function LeftRail({
           <strong>{t('rail.brand', 'Image Studio')}</strong>
           <em>{t('rail.brandMeta', 'Studio')}</em>
         </span>
-        <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
-          <PanelLeftClose size={15} />
-        </button>
+        <Tooltip side="right" content={t('rail.collapse', '收起侧栏')}>
+          <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
+            <PanelLeftClose size={15} />
+          </button>
+        </Tooltip>
       </div>
       <button type="button" className="newChatButton" onClick={() => { onNewSession(); onCloseMobile?.(); }}>
         <CirclePlus size={16} />
@@ -298,30 +312,32 @@ export function LeftRail({
           </span>
           <KeyRound size={15} />
         </button>
-        <div className="railPreferenceRow">
-          {accountCredits !== null && accountCredits !== undefined ? <button type="button" className="railThemeButton" onClick={() => { onOpenBilling(); onCloseMobile?.(); }} aria-label={t('rail.billing', '积分充值')} title={t('rail.billing', '积分充值')}><WalletCards size={16} /></button> : null}
-          {onOpenFirstRun ? <button type="button" className="railThemeButton" onClick={() => { onOpenFirstRun(); onCloseMobile?.(); }} aria-label={t('rail.quickSetup', '快速向导')} title={t('rail.quickSetup', '快速向导')}><Rocket size={15} /></button> : null}
-          <button
-            type="button"
-            className="railThemeButton railLanguageButton"
-            onClick={onLanguageToggle}
-            aria-label={t('language.switchTo', 'Switch language')}
-            title={`${t('language.current', '当前语言')} · ${t('language.switchTo', 'Switch language')}`}
-          >
-            <Languages size={16} />
-            <span>{currentLanguage?.shortLabel || ''}</span>
-          </button>
-          <button type="button" className="railThemeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('rail.light', '切换浅色') : t('rail.dark', '切换深色')}>
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-          {onLogin ? <button type="button" className="railThemeButton" data-action="open-login" onClick={() => { onLogin(); onCloseMobile?.(); }} aria-label={t('topbar.login', '登录')} title={t('rail.loginHint', '登录 / 注册账号')}><LogIn size={16} /></button> : null}
-          {onLogout ? <button type="button" className="railThemeButton" onClick={() => { onLogout(); onCloseMobile?.(); }} aria-label={t('topbar.logout', '退出')} title={t('topbar.logout', '退出')}><LogOut size={16} /></button> : null}
-          {isAdmin ? (
-            <button type="button" className="railThemeButton railAdminButton" onClick={() => { onOpenAdmin(); onCloseMobile?.(); }} aria-label={t('rail.admin', '管理控制台')} title={t('rail.admin', '管理控制台')}>
-              <ShieldCheck size={16} />
-            </button>
-          ) : null}
-        </div>
+        {(mobileOpen || (accountCredits !== null && accountCredits !== undefined) || onLogin || onLogout || isAdmin) ? (
+          <div className="railPreferenceRow">
+            {accountCredits !== null && accountCredits !== undefined ? <Tooltip side="top" content={t('rail.billing', '积分充值')}><button type="button" className="railThemeButton" onClick={() => { onOpenBilling(); onCloseMobile?.(); }} aria-label={t('rail.billing', '积分充值')}><WalletCards size={16} /></button></Tooltip> : null}
+            {mobileOpen && onOpenFirstRun ? <button type="button" className="railThemeButton" onClick={() => { onOpenFirstRun(); onCloseMobile?.(); }} aria-label={t('rail.quickSetup', '快速向导')}><Rocket size={15} /></button> : null}
+            {mobileOpen ? (
+              <button type="button" className="railThemeButton railLanguageButton" onClick={onLanguageToggle} aria-label={t('language.switchTo', 'Switch language')}>
+                <Languages size={16} />
+                <span>{currentLanguage?.shortLabel || ''}</span>
+              </button>
+            ) : null}
+            {mobileOpen ? (
+              <button type="button" className="railThemeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('rail.light', '切换浅色') : t('rail.dark', '切换深色')}>
+                {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              </button>
+            ) : null}
+            {onLogin ? <Tooltip side="top" content={t('rail.loginHint', '登录 / 注册账号')}><button type="button" className="railThemeButton" data-action="open-login" onClick={() => { onLogin(); onCloseMobile?.(); }} aria-label={t('topbar.login', '登录')}><LogIn size={16} /></button></Tooltip> : null}
+            {onLogout ? <Tooltip side="top" content={t('topbar.logout', '退出')}><button type="button" className="railThemeButton" onClick={() => { onLogout(); onCloseMobile?.(); }} aria-label={t('topbar.logout', '退出')}><LogOut size={16} /></button></Tooltip> : null}
+            {isAdmin ? (
+              <Tooltip side="top" content={t('rail.admin', '管理控制台')}>
+                <button type="button" className="railThemeButton railAdminButton" onClick={() => { onOpenAdmin(); onCloseMobile?.(); }} aria-label={t('rail.admin', '管理控制台')}>
+                  <ShieldCheck size={16} />
+                </button>
+              </Tooltip>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </aside>
     </>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, EyeOff, Image as ImageIcon, KeyRound, Link2, Sparkles, Wifi, X } from 'lucide-react';
+import { Select } from '../../ui/index.js';
 import '../../styles/studio.first-run.css';
 
 import { orderedImageProviders, providerModelSlots, QUICK_PROVIDER_PRESETS, STARTER_PROMPT_PRESETS } from '../providers/index.js';
@@ -299,9 +300,9 @@ export function FirstRunGuide({
             <div className="firstRunFields">
               <label className="firstRunWideField">
                 <span>{t('settings.providerFamily', '接口类型')}</span>
-                <select value={providerId} onChange={(event) => handleProviderChange(event.target.value)}>
+                <Select value={providerId} onChange={(event) => handleProviderChange(event.target.value)}>
                   {providers.map((provider) => <option key={provider.id} value={provider.id}>{t(`providers.${provider.id}`, provider.label)}</option>)}
-                </select>
+                </Select>
               </label>
               <label>
                 <span>{t('settings.gateway', '接口地址')}</span>

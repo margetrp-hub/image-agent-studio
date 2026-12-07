@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, GripVertical, Redo2, Trash2, X } from 'lucide-react';
+import { Select } from '../../ui/index.js';
 import { StudioModal, CopyTextButton } from './studioModal.jsx';
 import { generationErrorDetail, generationErrorMessage, serverJobMessage } from '../util/generationJobs.js';
 
@@ -265,7 +266,7 @@ export const GenerationQueueDock = React.memo(function GenerationQueueDock({
           {(onConcurrencyChange || (onClearCompleted && queueItems.some((item) => item.status !== 'queued' && item.status !== 'running'))) ? (
             <div className="canvasQueueTools">
               {onConcurrencyChange ? (
-                <select
+                <Select
                   className="canvasQueueConcurrencySelect"
                   value={Number(maxConcurrency || 3)}
                   onPointerDown={(event) => event.stopPropagation()}
@@ -276,7 +277,7 @@ export const GenerationQueueDock = React.memo(function GenerationQueueDock({
                   {[1, 2, 3, 5].map((value) => (
                     <option key={value} value={value}>{t('composer.queueConcurrencyOption', '{count} 并发', { count: value })}</option>
                   ))}
-                </select>
+                </Select>
               ) : <span />}
               {onClearCompleted && queueItems.some((item) => item.status !== 'queued' && item.status !== 'running') ? (
                 <button

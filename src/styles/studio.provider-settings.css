@@ -18,11 +18,12 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--studio-muted) 42%, transparent) transparent;
-  padding: 16px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-panel, 12px);
-  background: var(--studio-surface-strong);
-  box-shadow: var(--studio-shadow, 0 20px 50px rgba(18, 18, 16, 0.14));
+  padding: 18px 20px;
+  border: 1px solid var(--glisse-glass-border, rgba(255, 255, 255, 0.78));
+  border-radius: 26px;
+  background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.80));
+  box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.92)), 0 28px 72px rgba(15, 23, 42, 0.18);
+  backdrop-filter: var(--glisse-blur-panel, blur(28px) saturate(1.9));
 }
 
 .settingsDialog::-webkit-scrollbar {
@@ -57,17 +58,19 @@
   flex: 0 0 auto;
 }
 
-.providerEditorBack {
+.providerEditorBack,
+.settingsTitle > .iconButton {
   width: 36px;
   min-width: 36px;
   min-height: 36px;
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 11px);
-  background: var(--studio-surface-soft);
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  border-radius: 999px;
+  background: var(--glisse-surface-pill, var(--studio-surface-soft));
   color: var(--studio-text);
+  box-shadow: var(--glisse-glass-rim);
 }
 
 .providerEditorBack:hover {
@@ -108,7 +111,7 @@
 }
 
 .providerIdentityRow .settingsSelectField > small {
-  color: var(--studio-muted) !important;
+  color: var(--studio-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -116,20 +119,30 @@
 .settingsDialog .manualFields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-}
-
-.settingsDialog .manualFields {
-  gap: 9px 10px !important;
-  margin: 8px 0 !important;
+  gap: 10px 12px;
+  margin: 10px 0;
 }
 
 .settingsDialog .manualFields label {
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 .settingsDialog .manualFields input {
-  min-height: 38px !important;
+  height: 40px;
+  min-height: 40px !important;
+  border-radius: 12px !important;
+  font-size: 13.5px;
+  font-weight: 560;
 }
+
+.providerSecretInputWrap { position: relative; display: flex; align-items: center; }
+.providerSecretInputWrap input { width: 100%; padding-right: 38px !important; }
+.providerSecretToggle {
+  position: absolute; right: 6px; width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--studio-muted); cursor: pointer;
+}
+.providerSecretToggle:hover { background: color-mix(in srgb, var(--studio-primary) 12%, transparent); color: var(--studio-primary); }
+.settingsAutoSyncHint { grid-column: 1 / -1; font-size: 12px; color: var(--studio-muted); padding: 2px; }
 
 .settingsHint {
   grid-column: 1 / -1;
@@ -187,26 +200,37 @@
 .settingsActions {
   position: sticky;
   right: 0;
-  bottom: -16px;
+  bottom: -18px;
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin: 8px -16px -16px;
-  padding: 9px 16px 10px;
-  border-top: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
-  background: color-mix(in srgb, var(--studio-surface-strong) 94%, transparent);
-  backdrop-filter: blur(14px);
+  gap: 10px;
+  margin: 12px -20px -18px;
+  padding: 12px 20px;
+  border-top: 1px solid color-mix(in srgb, var(--studio-border) 68%, transparent);
+  background: color-mix(in srgb, var(--glisse-surface-elevated, var(--studio-surface-strong)) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
 }
 
 .settingsActions button {
-  min-height: 36px !important;
-  padding: 0 13px !important;
-  border-radius: var(--studio-radius-control, 13px) !important;
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  font-weight: 650;
+  transition: transform 160ms var(--glisse-spring, ease), box-shadow 160ms ease, background 160ms ease !important;
+}
+
+.settingsDialog .settingsActions button.primaryAction:not(:disabled) {
+  border: 1px solid transparent !important;
+  background: var(--studio-cta-bg, var(--studio-primary)) !important;
+  color: var(--studio-on-primary, #ffffff) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px -4px color-mix(in srgb, var(--studio-primary) 44%, transparent);
+}
+.settingsDialog .settingsActions button.primaryAction:not(:disabled):hover {
+  filter: brightness(1.04);
 }
 
 .settingsActions button:hover {
-  transform: translateY(-1px) !important;
+  transform: translateY(-1px);
 }
 
 .settingsSelectField {
@@ -237,18 +261,21 @@
 
 .settingsSelectField select {
   width: 100% !important;
-  min-height: 38px !important;
-  padding: 0 36px 0 12px !important;
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 18%, var(--studio-border)) !important;
-  border-radius: var(--studio-radius-control, 12px) !important;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 88%, transparent), color-mix(in srgb, var(--studio-surface-soft) 88%, transparent)),
-    var(--studio-surface) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 9px 36px 9px 12px !important;
+  border: 1px solid var(--studio-border) !important;
+  border-radius: 12px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-color: var(--studio-surface) !important;
   color: var(--studio-text-strong) !important;
   font: inherit !important;
-  font-weight: 700 !important;
+  font-size: 13.5px !important;
+  font-weight: 560 !important;
+  line-height: 20px !important;
   outline: none !important;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease !important;
 }
 
 .settingsSelectField select:focus {
@@ -257,13 +284,13 @@
 }
 
 .settingsCallConfig {
-  grid-column: 1 / -1 !important;
-  display: grid !important;
-  gap: 8px !important;
-  padding: 8px 11px !important;
-  border: 1px solid var(--studio-border) !important;
-  border-radius: var(--studio-radius-control, 9px) !important;
-  background: var(--studio-surface-soft) !important;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  border-radius: 14px;
+  background: var(--glisse-surface-pill, var(--studio-surface-soft));
 }
 
 .settingsCallConfigHead {
@@ -320,8 +347,8 @@
   margin-top: 6px !important;
 }
 .settingsOverlay {
-  background: rgba(0, 0, 0, 0.28) !important;
-  backdrop-filter: blur(12px);
+  background: rgba(15, 23, 42, 0.24) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
 }
 
 .providerSettingsPanel {
@@ -412,11 +439,7 @@
 .settingsModelSyncActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .settingsConnectionTestOk { color: var(--studio-primary); font-size: 11.5px; font-weight: 600; }
 .settingsGuestBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px;
   border-radius: var(--studio-radius-control, 9px);
   border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border));
   background: color-mix(in srgb, var(--studio-primary) 8%, var(--studio-surface-strong));
@@ -425,20 +448,9 @@
 .settingsGuestBannerCopy strong { font-size: 12.5px; font-weight: 650; color: var(--studio-text); }
 .settingsGuestBannerCopy span { font-size: 11.5px; line-height: 1.45; color: var(--studio-muted); }
 .settingsGuestLoginButton {
-  flex: none;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-primary);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
+  flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--studio-radius-control, 9px);
+  background: var(--studio-primary); color: #fff; font-size: 12px; font-weight: 650;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
 }
 .settingsGuestLoginButton:hover { opacity: 0.92; }
 @media (max-width: 560px) {

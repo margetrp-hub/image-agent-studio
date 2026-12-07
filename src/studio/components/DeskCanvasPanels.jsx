@@ -1,7 +1,10 @@
 import React from 'react';
 import { CanvasPlane } from './CanvasPlane.jsx';
-import { CanvasComposerSection } from './CanvasComposerSection.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
+
+const CanvasComposerSection = React.lazy(() => import('./CanvasComposerSection.jsx').then((module) => ({
+  default: module.CanvasComposerSection
+})));
 
 const WorkflowStoryboard = React.lazy(() => import('./workflowStoryboard.jsx').then((module) => ({
   default: module.WorkflowStoryboard
@@ -51,7 +54,11 @@ export function DeskCanvasPanels({ rightContextProps, parameterDrawerProps, comp
           <DeskParameterDrawer {...parameterDrawerProps} t={t} />
         </React.Suspense>
       </StudioErrorBoundary>
-      <CanvasComposerSection {...composerSectionProps} t={t} />
+      <StudioErrorBoundary scope="panel" t={t}>
+        <React.Suspense fallback={null}>
+          <CanvasComposerSection {...composerSectionProps} t={t} />
+        </React.Suspense>
+      </StudioErrorBoundary>
     </>
   );
 }

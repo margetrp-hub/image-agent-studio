@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, History } from 'lucide-react';
+import { ChevronDown, ChevronUp, CornerDownLeft, History, Sparkles, User } from 'lucide-react';
 
 export const ComposerThread = forwardRef(function ComposerThread({
   messages,
@@ -37,17 +37,32 @@ export const ComposerThread = forwardRef(function ComposerThread({
       {historyOpen ? (
         <div className="composerThreadMessages" id="composer-thread-messages">
           {recentMessages.map((item) => (
-            <div className={`composerMessage ${item.role} ${item.pending ? 'pending' : ''} ${item.failed ? 'failed' : ''}`} key={item.id}>
-              <span>{item.role === 'assistant' ? 'AI' : t('composer.you', '你')}</span>
+            <article className={`composerMessage ${item.role} ${item.pending ? 'pending' : ''} ${item.failed ? 'failed' : ''}`} key={item.id}>
+              <header className="composerMessageMeta">
+                <span className="composerMessageRole">
+                  {item.role === 'assistant' ? <Sparkles size={12} aria-hidden="true" /> : <User size={12} aria-hidden="true" />}
+                  <em>{item.role === 'assistant' ? t('composer.roleAssistant', 'AI 助手') : t('composer.roleUser', '我')}</em>
+                </span>
+              </header>
               <div className="composerMessageBubble">
-                <p>{item.content}</p>
+                {item.pending ? (
+                  <div className="composerThinkingRow">
+                    <span className="composerThinkingDots" aria-hidden="true"><i /><i /><i /></span>
+                    <p>{item.content || t('composer.thinking', 'AI 正在整理提示词...')}</p>
+                  </div>
+                ) : (
+                  <p>{item.content}</p>
+                )}
                 {item.finalPrompt ? (
-                  <button type="button" onClick={() => onUseFinalPrompt(item.finalPrompt)}>
-                    {t('composer.putIntoInput', '放入输入框')}
-                  </button>
+                  <div className="composerMessageActions">
+                    <button type="button" onClick={() => onUseFinalPrompt(item.finalPrompt)}>
+                      <CornerDownLeft size={12} aria-hidden="true" />
+                      <span>{t('composer.putIntoInput', '放入输入框')}</span>
+                    </button>
+                  </div>
                 ) : null}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       ) : null}

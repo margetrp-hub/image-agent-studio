@@ -157,7 +157,7 @@ export function StudioAppModals({
     authDialogOpen, authDialogMode, authDialogReason,
     handleCloseAuthDialog, handleAuthDialogSuccess, handleUseOwnKeyFromAuth
   } = authDialogState || {};
-  const { settingsOpen, setSettingsOpen, settingsProps } = settingsState;
+  const { settingsOpen, setSettingsOpen, settingsIntent = 'library', setSettingsIntent, settingsProps } = settingsState;
   const { billingOpen, setBillingOpen, setProfile, client, profile, billingConfig } = billingState;
   const {
     inspirationUploadOpen, setInspirationUploadOpen,
@@ -186,7 +186,11 @@ export function StudioAppModals({
             <SettingsPanel
               dialogState={{
                 open: settingsOpen,
-                onClose: () => setSettingsOpen(false),
+                initialView: settingsIntent,
+                onClose: () => {
+                  setSettingsOpen(false);
+                  setSettingsIntent?.('library');
+                },
                 onOpenOnboarding: settingsProps.onOpenOnboarding
               }}
               gatewayAuthState={{

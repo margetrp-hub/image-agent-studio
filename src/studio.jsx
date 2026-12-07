@@ -36,7 +36,14 @@ import { StudioAppModals } from './studio/components/StudioModalHost.jsx';
 import { createTranslator, loadStudioLanguage, nextLanguage, saveStudioLanguage, SUPPORTED_LANGUAGES } from './studio/i18n.js';
 import { LeftRail } from './studio/components/leftRail.jsx';
 import { apiKeyDisplay, providerLabel } from './studio/util/providerSettings.js';
-import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
+import {
+  loadAppearance,
+  loadTheme,
+  normalizeAppearance,
+  resetAppearanceStorage,
+  saveAppearance,
+  saveTheme
+} from './studio/storage/themeStorage.js';
 import { Topbar } from './studio/components/topbar.jsx';
 import { StudioToastBridge } from './studio/components/StudioToastBridge.jsx';
 import { StudioErrorBoundary } from './studio/components/StudioErrorBoundary.jsx';
@@ -78,12 +85,18 @@ function StudioApp() {
   ), [initialSession?.accessToken, authorizingOnEntry]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsIntent, setSettingsIntent] = useState('library');
+  const handleOpenSettings = (intent) => {
+    setSettingsIntent(typeof intent === 'string' ? intent : 'library');
+    setSettingsOpen(true);
+  };
   const [billingOpen, setBillingOpen] = useState(false);
   const [inspirationUploadOpen, setInspirationUploadOpen] = useState(false);
   const [inspirationUploadDraft, setInspirationUploadDraft] = useState(null);
   const [language, setLanguage] = useState(() => loadStudioLanguage());
   const t = useMemo(() => createTranslator(language), [language]);
   const [theme, setTheme] = useState(() => loadTheme());
+  const [appearance, setAppearance] = useState(() => loadAppearance());
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [activeWorkspace, setActiveWorkspace] = useState(() => (initialCurrentSession?.mode === 'video' ? 'video' : 'image'));
@@ -125,11 +138,19 @@ function StudioApp() {
   resetLibraryRef.current = lib.resetLibraryForLogout;
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.iasTheme = theme;
-    document.documentElement.style.colorScheme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.dataset.iasTheme = theme;
+    root.dataset.studioSkin = 'glisse';
+    root.dataset.uiDesign = appearance.design;
+    root.dataset.uiPalette = appearance.palette;
+    root.dataset.uiFont = appearance.font;
+    root.dataset.uiDensity = appearance.density;
+    root.style.colorScheme = theme;
+    root.style.setProperty('--studio-font-scale', String((appearance.fontSize || 15) / 15));
     saveTheme(theme);
-  }, [theme]);
+    saveAppearance(appearance);
+  }, [theme, appearance]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -147,6 +168,19 @@ function StudioApp() {
       variant: 'info',
       durationMs: 2800
     });
+  };
+  const handleAppearanceChange = (patch = {}) => {
+    if (patch.mode === 'light' || patch.mode === 'dark') {
+      setTheme(patch.mode);
+    }
+    const { mode: _ignoredMode, ...rest } = patch;
+    if (Object.keys(rest).length) {
+      setAppearance((current) => normalizeAppearance({ ...current, ...rest }));
+    }
+  };
+  const handleAppearanceReset = () => {
+    setTheme('light');
+    setAppearance(resetAppearanceStorage());
   };
 
   if (!STUDIO_GATEWAY_PROXY && auth.bootError && lib.libraryRequested && !lib.siteData) {
@@ -167,7 +201,10 @@ function StudioApp() {
       sessionSnapshot: lib.currentSessionSnapshot,
       promptPresets: lib.siteData?.promptPresets || PROMPT_PRESETS,
       focusSignal: canvasFocusSignal,
+      theme,
+      appearance,
       language,
+      currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0],
       t
     },
     libraryState: {
@@ -197,7 +234,8 @@ function StudioApp() {
       onProviderChange: auth.handleProviderChange,
       onSelectProvider: auth.handleSelectProvider,
       onRequireLogin: auth.handleRequireLogin,
-      onOpenSettings: () => setSettingsOpen(true),
+      onOpenSettings: handleOpenSettings,
+      onSyncModels: auth.syncProviderModels,
       onOpenMissingConnection: () => {
         if (!['completed', 'dismissed'].includes(loadFirstRunState())) auth.handleOpenFirstRun();
         else setSettingsOpen(true);
@@ -211,7 +249,12 @@ function StudioApp() {
       onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
       onFirstRunRequestConsumed: (requestId) => auth.setFirstRunRequest((current) => (current?.id === requestId ? null : current)),
       onShareResult: lib.handleOpenCommunityShare,
-      onOpenMobileRail: () => setMobileRailOpen(true)
+      onOpenMobileRail: () => setMobileRailOpen(true),
+      onAppearanceChange: handleAppearanceChange,
+      onAppearanceReset: handleAppearanceReset,
+      onThemeToggle: handleThemeToggle,
+      onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
+      onOpenFirstRun: auth.handleOpenFirstRun
     }
   });
 
@@ -221,7 +264,10 @@ function StudioApp() {
       query: lib.query,
       category: lib.category,
       showFavoritesOnly: lib.showFavoritesOnly,
-      loading: !lib.siteData
+      loading: !lib.siteData,
+      theme,
+      appearance,
+      currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0]
     },
     catalogState: {
       cases: lib.visibleCases,
@@ -255,7 +301,12 @@ function StudioApp() {
       onShareResult: lib.handleOpenCommunityShare,
       onOpenWorkspace: (workspace) => lib.handleWorkspaceChange(workspace, { preserveHistory: true }),
       onCloseHistoryDetail: overrides.onCloseHistoryDetail,
-      onOpenMobileRail: () => setMobileRailOpen(true)
+      onOpenMobileRail: () => setMobileRailOpen(true),
+      onAppearanceChange: handleAppearanceChange,
+      onAppearanceReset: handleAppearanceReset,
+      onThemeToggle: handleThemeToggle,
+      onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
+      onOpenFirstRun: auth.handleOpenFirstRun
     },
     t
   });
@@ -290,9 +341,12 @@ function StudioApp() {
         onWorkspaceChange={lib.handleWorkspaceChange}
         t={t}
         theme={theme}
+        appearance={appearance}
+        onAppearanceChange={handleAppearanceChange}
+        onAppearanceReset={handleAppearanceReset}
         onLogin={auth.handleRequireLogin}
         onLogout={auth.handleLogout}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => handleOpenSettings('library')}
         onThemeToggle={handleThemeToggle}
         workspaces={WORKSPACES}
         studioBackUrl={STUDIO_BACK_URL}
@@ -322,7 +376,7 @@ function StudioApp() {
               ? Number(auth.profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
               : null,
             isAdmin: STUDIO_STANDALONE && auth.profile?.role === 'admin',
-            onOpenSettings: () => setSettingsOpen(true),
+            onOpenSettings: () => handleOpenSettings('library'),
             onOpenFirstRun: auth.handleOpenFirstRun,
             onOpenBilling: () => setBillingOpen(true),
             onOpenAdmin: () => { window.location.href = STUDIO_ADMIN_URL; },
@@ -339,6 +393,9 @@ function StudioApp() {
           }}
           shellState={{
             theme,
+            appearance,
+            onAppearanceChange: handleAppearanceChange,
+            onAppearanceReset: handleAppearanceReset,
             onThemeToggle: handleThemeToggle,
             currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0],
             onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
@@ -401,11 +458,13 @@ function StudioApp() {
           authDialogReason: auth.authDialogReason,
           handleCloseAuthDialog: auth.handleCloseAuthDialog,
           handleAuthDialogSuccess: auth.handleAuthDialogSuccess,
-          handleUseOwnKeyFromAuth: () => setSettingsOpen(true)
+          handleUseOwnKeyFromAuth: () => handleOpenSettings('edit-active')
         }}
         settingsState={{
           settingsOpen,
           setSettingsOpen,
+          settingsIntent,
+          setSettingsIntent,
           settingsProps: {
             apiKey: auth.apiKey,
             keys: auth.keys,

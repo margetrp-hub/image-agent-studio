@@ -1,5 +1,9 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, SlidersHorizontal, Video } from 'lucide-react';
+import { Select } from '../../ui/index.js';
+
+const PROVIDER_EDIT_ACTIVE_ACTION = '__edit_active__';
+const PROVIDER_ADD_ACTION = '__add_provider__';
 
 export const ComposerParamShelf = React.memo(function ComposerParamShelf({
   activeWorkspace,
@@ -21,6 +25,7 @@ export const ComposerParamShelf = React.memo(function ComposerParamShelf({
   providerProfiles = [],
   activeProviderProfileId = '',
   onProviderChange,
+  onOpenSettings,
   onAspectChange,
   onCountChange,
   onModeChange,
@@ -87,9 +92,30 @@ export const ComposerParamShelf = React.memo(function ComposerParamShelf({
             {providerProfiles.length ? (
               <label className="composerParamField composerParamGroup composerProviderParamGroup">
                 <span>{t('settings.provider', '供应商')}</span>
-                <select value={activeProviderProfileId} onChange={(event) => onProviderChange?.(event.target.value)}>
+                <Select
+                  variant="embedded"
+                  value={activeProviderProfileId}
+                  onChange={(event) => {
+                    const val = event.target.value;
+                    if (val === PROVIDER_EDIT_ACTIVE_ACTION) {
+                      onOpenSettings?.('edit-active');
+                      return;
+                    }
+                    if (val === PROVIDER_ADD_ACTION) {
+                      onOpenSettings?.('create');
+                      return;
+                    }
+                    onProviderChange?.(val);
+                  }}
+                >
                   {providerProfiles.map((profile) => <option key={profile.id} value={profile.id} disabled={profile.disabled}>{profile.name}</option>)}
-                </select>
+                  {onOpenSettings ? (
+                    <optgroup label={t('settings.quickActions', '快捷操作')}>
+                      <option value={PROVIDER_EDIT_ACTIVE_ACTION}>{t('settings.editCurrentProviderOption', '编辑当前供应商…')}</option>
+                      <option value={PROVIDER_ADD_ACTION}>{t('settings.addProviderOption', '新增供应商…')}</option>
+                    </optgroup>
+                  ) : null}
+                </Select>
               </label>
             ) : null}
             {activeWorkspace === 'image' ? (
@@ -113,18 +139,18 @@ export const ComposerParamShelf = React.memo(function ComposerParamShelf({
             {mode === 'video' ? (
               <label className="composerParamField wide composerParamGroup composerParamModelGroup">
                 <span>{t('params.videoModel', '视频模型')}</span>
-                <select value={hasVideoModels ? videoModel : ''} onChange={(event) => onVideoModelChange(event.target.value)} disabled={!hasVideoModels}>
+                <Select variant="embedded" value={hasVideoModels ? videoModel : ''} onChange={(event) => onVideoModelChange(event.target.value)} disabled={!hasVideoModels}>
                   {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
                     <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
                   )}
-                </select>
+                </Select>
               </label>
             ) : (
               <label className="composerParamField wide composerParamGroup composerParamModelGroup">
                 <span>{t('params.imageModel', '图片模型')}</span>
-                <select value={model} onChange={(event) => onModelChange(event.target.value)}>
+                <Select variant="embedded" value={model} onChange={(event) => onModelChange(event.target.value)}>
                   {imageModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>)}
-                </select>
+                </Select>
               </label>
             )}
             {mode === 'video' ? (

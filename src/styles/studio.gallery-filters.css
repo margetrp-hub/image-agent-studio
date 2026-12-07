@@ -1,98 +1,65 @@
 @layer workbench {
 .inspirationWorkspace .galleryWorkspaceHead {
-  min-height: 40px;
-  margin-bottom: 14px;
+  min-height: 44px;
+  padding: 0 0 12px;
+  margin-bottom: 12px;
   align-items: center;
   gap: 12px;
+  border-bottom: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
 }
 .inspirationWorkspace .galleryWorkspaceHead,
 .inspirationWorkspace .galleryWorkspaceToolbar {
-  border: 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
   border-radius: 0 !important;
   background: transparent !important;
-}
-.inspirationWorkspace .galleryWorkspaceHead h2 { margin: 0; font-size: 22px; line-height: 1.25; }
-.inspirationWorkspace .galleryWorkspaceActions { gap: 8px; }
-.inspirationWorkspace .galleryWorkspaceActions > .primaryAction { min-height: 36px; font-size: 12px; }
-.inspirationWorkspace .galleryKindSwitch { box-shadow: none; }
-.inspirationWorkspace .galleryWorkspaceToolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-.inspirationWorkspace .gallerySearch {
-  flex: 1 1 240px;
-  width: auto;
-  min-width: 180px;
-  min-height: 36px;
-  padding: 0 10px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-surface-strong);
   box-shadow: none;
 }
-.inspirationWorkspace .gallerySearch input {
-  height: 34px;
-  padding: 0;
-  border: 0 !important;
-  border-radius: 0;
-  box-shadow: none !important;
-  font-size: 13px;
+.inspirationWorkspace .galleryWorkspaceHead h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.inspirationWorkspace .galleryWorkspaceActions { gap: 8px; align-items: center; }
+.galleryWorkspaceActions > :is(.primaryAction, .secondaryButton) { height: var(--studio-btn-height, 34px); min-height: var(--studio-btn-height, 34px); padding: 0 13px; border-radius: var(--studio-radius-control, 999px); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.galleryWorkspaceActions .workbenchTopUtilityBtn span { color: inherit; font-weight: inherit; }
+.inspirationWorkspace .galleryKindSwitch { height: var(--studio-btn-height, 34px); min-height: var(--studio-btn-height, 34px); padding: 3px; border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-control, 999px); background: rgba(118, 118, 128, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); backdrop-filter: var(--glisse-blur-control); }
+:root[data-theme="dark"] .inspirationWorkspace .galleryKindSwitch { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.inspirationWorkspace .galleryKindSwitch button { min-height: 26px; padding: 0 11px; border-radius: var(--studio-radius-control, 999px); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.inspirationWorkspace .galleryKindSwitch button.active { background: var(--studio-surface-solid); color: var(--studio-text-strong); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+:root[data-theme="dark"] .inspirationWorkspace .galleryKindSwitch button.active { background: rgba(235, 235, 245, 0.20); color: #ffffff; }
+.inspirationWorkspace .galleryWorkspaceToolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.inspirationWorkspace .gallerySearch {
+  flex: 1 1 240px; width: auto; min-width: 180px; min-height: 38px; padding: 0 8px 0 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto; border-radius: var(--studio-radius-control, 999px);
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  background: var(--glisse-surface-pill, var(--studio-surface-strong));
+  box-shadow: var(--glisse-glass-rim, none); backdrop-filter: var(--glisse-blur-control, none);
 }
+.inspirationWorkspace .gallerySearch input { height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; font-size: 13px; }
 .inspirationWorkspace .gallerySearch input::-webkit-search-cancel-button { display: none; }
-.inspirationWorkspace .gallerySearch button {
-  width: 30px; height: 30px; padding: 0;
-  display: grid; place-items: center;
-  background: transparent; color: var(--studio-muted);
-}
+.inspirationWorkspace .gallerySearch button { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--studio-radius-control, 999px); background: transparent; color: var(--studio-muted); }
 .inspirationWorkspace .gallerySourceSwitch {
-  min-height: 36px;
-  padding: 2px;
-  display: flex;
-  gap: 2px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-surface-soft);
+  min-height: 38px; padding: 3px; display: flex; gap: 2px; border-radius: var(--studio-radius-control, 999px);
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-text, #111827) 6%, transparent); backdrop-filter: var(--glisse-blur-control, none);
 }
 .inspirationWorkspace .gallerySourceSwitch button {
-  min-height: 30px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--studio-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  min-height: 30px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 0; border-radius: var(--studio-radius-control, 999px); background: transparent; color: var(--studio-muted); font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.inspirationWorkspace .gallerySourceSwitch button.active { background: var(--studio-surface-strong); color: var(--studio-primary); }
+.inspirationWorkspace .gallerySourceSwitch button.active { background: var(--studio-surface-solid); color: var(--studio-primary); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
 .inspirationWorkspace .gallerySourceSwitch em { font-size: 10px; font-style: normal; font-variant-numeric: tabular-nums; }
 .inspirationWorkspace .galleryCategoryFilter {
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-surface-strong);
-  color: var(--studio-muted);
+  min-width: 0; height: 38px; min-height: 38px; padding: 0 6px 0 12px; display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px);
+  background: var(--glisse-surface-pill, var(--studio-surface-strong)); color: var(--studio-muted);
+  box-shadow: var(--glisse-glass-rim, none); backdrop-filter: var(--glisse-blur-control, none);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .inspirationWorkspace .galleryCategoryFilter select {
-  width: 132px;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 32px;
-  height: 32px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--studio-text);
-  font-size: 12px;
+  width: 138px; max-width: 100%; min-width: 0; min-height: 32px; height: 32px; padding: 0 26px 0 4px;
+  border: 0; border-radius: 0; background-color: transparent; box-shadow: none; outline: none;
+  color: var(--studio-text); font-size: 12.5px; font-weight: 550; line-height: 1.25;
 }
-.inspirationWorkspace .galleryFilterButton { min-height: 36px; padding: 0 10px; border-radius: var(--studio-radius-control, 9px); box-shadow: none; }
+.inspirationWorkspace .galleryFilterButton { min-height: 38px; padding: 0 12px; border-radius: var(--studio-radius-control, 999px); box-shadow: var(--glisse-glass-rim, none); }
 .inspirationWorkspace .uploadInspirationButton { color: var(--studio-primary); }
 .inspirationWorkspace .galleryResultsSummary {
   min-height: 36px;
@@ -114,11 +81,11 @@
   font-size: 12px;
 }
 .historyFilterToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--studio-border); border-radius: 0; background: transparent; }
-.historyFilterSearch { flex: 1 1 220px; min-width: 180px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 36px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 9px); background: var(--studio-surface-strong); color: var(--studio-muted); }
-.historyFilterSearch input { width: 100%; height: 34px; padding: 0; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--studio-text); font-size: 12.5px; outline: none; }
-.historyModePills { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 9px); background: var(--studio-surface-soft); }
-.historyModePills button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--studio-muted); font-size: 12px; cursor: pointer; }
-.historyModePills button.active { background: var(--studio-surface-strong); color: var(--studio-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(18, 18, 16, 0.06); }
+.historyFilterSearch { flex: 1 1 220px; min-width: 180px; padding: 0 8px 0 12px; min-height: 38px; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: var(--glisse-surface-pill, var(--studio-surface-strong)); color: var(--studio-muted); box-shadow: var(--glisse-glass-rim, none); }
+.historyFilterSearch input { width: 100%; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--studio-text); font-size: 12.5px; outline: none; }
+.historyModePills { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: color-mix(in srgb, var(--studio-text, #111827) 6%, transparent); }
+.historyModePills button { min-height: 30px; padding: 0 12px; border: 0; border-radius: var(--studio-radius-control, 999px); background: transparent; color: var(--studio-muted); font-size: 12px; cursor: pointer; }
+.historyModePills button.active { background: var(--studio-surface-solid); color: var(--studio-primary); font-weight: 600; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
 .historyExportSelect { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; cursor: pointer; }
 .historyExportSelect input { width: 15px; height: 15px; min-height: 15px; padding: 0; accent-color: var(--studio-primary); cursor: pointer; }
 .galleryHeadTitleGroup { display: flex; align-items: center; gap: 10px; min-width: 0; }

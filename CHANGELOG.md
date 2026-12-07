@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.41] - 2026-12-07
+
+### Added
+- **Glisse (iOS 27) Liquid Glass Theme System & Centralized Design Tokens**: Added `src/ui/appearancePresets.js`, `src/ui/AppearancePicker.jsx`, lazy-loaded `src/ui/AppearancePickerPanel.jsx` + `src/ui/appearance-picker.css`, and updated `src/studio/storage/themeStorage.js` and `src/styles/studio.apple-refinement.css` to centralize 5 design languages (`glisse`, `glass`, `material`, `geist`, `atelier`), 8 accent palettes, and light/dark/system modes at `:root` while supporting cross-engine `appearance: base-select` styling.
+- **Shared UI Primitives & Portal Glass Tooltip**: Added and integrated `Select`, `SearchField`, `Segmented`, and Portal-positioned `Tooltip` (`src/ui/Select.jsx`, `SearchField.jsx`, `Segmented.jsx`, `Tooltip.jsx`, `primitives.jsx`, `primitives.css`) across workbench, composer, modal, settings, and gallery controls without extra layout wrapper elements.
+
+### Changed
+- **Unified Top-Right Utility Bar & Streamlined Left Rail**: Introduced `src/studio/components/TopUtilityActions.jsx` to consolidate Quick Start Guide, Language toggle, Light/Dark theme toggle, and Appearance picker into the top-right utility bar of both the creation desk (`CreationDesk.jsx`) and galleries (`galleryWorkspace.jsx`), removed duplicate bottom-left desktop utility buttons in `leftRail.jsx`, added right-side tooltips for collapsed rail icons, hid zero-count history badges, and refreshed active navigation tinting.
+- **Single-Generation Bottom-Anchored Form Layout & Parameter Header Parity**: Refactored desktop `SingleGenerationWorkspace` spacing in `studio.single-flow.css` and `studio.motion-polish.css` so the prompt textarea expands naturally and `autoTuneControlBar` + `singleActionBar` align cleanly with the bottom of the left rail account card, while unifying Provider/Configure and Image Model/Sync header rows.
+
+### Fixed
+- **Geist Square Radii, Canvas Mode Buttons, Rail Card Wrap & Gallery Header**: Removed hardcoded `.studioLayout` radius overrides and remaining pill `999px` radii (including `.composerParamFoldButton`, `.composerCountField`, and `.slidingPillThumb`) so Geist square tokens apply consistently across every view; neutralized legacy `.bottomComposerBar span` pill collisions on Canvas mode buttons in lazy-loaded `studio.canvas-composer-ai.css`; cleared residual `-webkit-line-clamp: 1` clipping on the empty `.sideChatCard` placeholder; removed the stray `.galleryWorkspaceHead` border/box-shadow in `studio.gallery-cards.css` and aligned the History Gallery back-to-workbench CTA with Inspiration Library (`primaryAction`).
+
 ## [1.0.40] - 2026-12-07
 
 ### Added

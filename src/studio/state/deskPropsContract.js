@@ -34,7 +34,10 @@ export function buildCreationDeskProps({
       sessionSnapshot: sessionState.sessionSnapshot,
       promptPresets: sessionState.promptPresets,
       focusSignal: sessionState.focusSignal ?? 0,
+      theme: sessionState.theme ?? 'dark',
+      appearance: sessionState.appearance ?? null,
       language: sessionState.language ?? 'zh-CN',
+      currentLanguage: sessionState.currentLanguage ?? null,
       t: sessionState.t
     },
     libraryState: {
@@ -65,6 +68,7 @@ export function buildCreationDeskProps({
       onSelectProvider: deskActions.onSelectProvider,
       onRequireLogin: deskActions.onRequireLogin,
       onOpenSettings: deskActions.onOpenSettings,
+      onSyncModels: deskActions.onSyncModels,
       onOpenMissingConnection: deskActions.onOpenMissingConnection,
       onProfileRefresh: deskActions.onProfileRefresh,
       onHistoryAdd: deskActions.onHistoryAdd,
@@ -73,7 +77,12 @@ export function buildCreationDeskProps({
       onOpenWorkspace: deskActions.onOpenWorkspace,
       onFirstRunRequestConsumed: deskActions.onFirstRunRequestConsumed,
       onShareResult: deskActions.onShareResult,
-      onOpenMobileRail: deskActions.onOpenMobileRail
+      onOpenMobileRail: deskActions.onOpenMobileRail,
+      onAppearanceChange: deskActions.onAppearanceChange,
+      onAppearanceReset: deskActions.onAppearanceReset,
+      onThemeToggle: deskActions.onThemeToggle,
+      onLanguageToggle: deskActions.onLanguageToggle,
+      onOpenFirstRun: deskActions.onOpenFirstRun
     }
   };
 }
@@ -96,6 +105,8 @@ export function unpackCreationDeskProps(input = {}) {
     ...onboardingState,
     ...deskActions,
     focusSignal: sessionState.focusSignal ?? input.focusSignal ?? 0,
+    theme: sessionState.theme ?? input.theme ?? 'dark',
+    appearance: sessionState.appearance ?? input.appearance ?? null,
     canClientGenerationFallback: providerState.canClientGenerationFallback ?? input.canClientGenerationFallback ?? false,
     language: sessionState.language ?? input.language ?? 'zh-CN'
   };
@@ -118,7 +129,10 @@ export function buildGalleryWorkspaceProps({
       query: viewState.query ?? '',
       category: viewState.category ?? 'all',
       showFavoritesOnly: Boolean(viewState.showFavoritesOnly),
-      loading: Boolean(viewState.loading)
+      loading: Boolean(viewState.loading),
+      theme: viewState.theme ?? 'light',
+      appearance: viewState.appearance ?? null,
+      currentLanguage: viewState.currentLanguage ?? null
     },
     catalogState: {
       cases: catalogState.cases ?? [],
@@ -152,7 +166,12 @@ export function buildGalleryWorkspaceProps({
       onShareResult: galleryActions.onShareResult,
       onOpenWorkspace: galleryActions.onOpenWorkspace,
       onCloseHistoryDetail: galleryActions.onCloseHistoryDetail,
-      onOpenMobileRail: galleryActions.onOpenMobileRail
+      onOpenMobileRail: galleryActions.onOpenMobileRail,
+      onAppearanceChange: galleryActions.onAppearanceChange,
+      onAppearanceReset: galleryActions.onAppearanceReset,
+      onThemeToggle: galleryActions.onThemeToggle,
+      onLanguageToggle: galleryActions.onLanguageToggle,
+      onOpenFirstRun: galleryActions.onOpenFirstRun
     },
     t
   };

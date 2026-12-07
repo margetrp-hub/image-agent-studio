@@ -32,6 +32,8 @@ import {
   Video,
   X
 } from 'lucide-react';
+import { SearchField, Select } from '../../ui/index.js';
+import { TopUtilityActions } from './TopUtilityActions.jsx';
 import '../../styles/studio.gallery-workspace-base.css';
 import '../../styles/studio.gallery-cards.css';
 
@@ -173,11 +175,27 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
       ) : null}
       <div className="caseTileActions">
         {item.canWithdraw ? (
-          <button type="button" onClick={() => onReact?.(item, 'withdraw')} aria-label={t('gallery.withdrawPublication', '撤回公开分享')} title={t('gallery.withdrawPublication', '撤回公开分享')}>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onReact?.(item, 'withdraw');
+            }}
+            aria-label={t('gallery.withdrawPublication', '撤回公开分享')}
+            title={t('gallery.withdrawPublication', '撤回公开分享')}
+          >
             <Trash2 size={13} />
           </button>
         ) : null}
-        <button type="button" onClick={() => onReact?.(item, 'share')} aria-label={t('gallery.shareToLibrary', '分享到灵感库')} title={t('gallery.shareToLibrary', '分享到灵感库')}>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onReact?.(item, 'share');
+          }}
+          aria-label={t('gallery.shareInspiration', '发布同款灵感')}
+          title={t('gallery.shareInspiration', '发布同款灵感')}
+        >
           <Share2 size={13} />
         </button>
         {onAppend ? (
@@ -584,7 +602,15 @@ export function GalleryWorkspacePanel({
     licenseNotice,
     onOpenWorkspace,
     onCloseHistoryDetail,
-    onOpenMobileRail
+    onOpenMobileRail,
+    theme,
+    appearance,
+    currentLanguage,
+    onAppearanceChange,
+    onAppearanceReset,
+    onThemeToggle,
+    onLanguageToggle,
+    onOpenFirstRun
   } = unpackGalleryWorkspaceProps({ viewState, catalogState, historyState, galleryActions, t });
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_TEMPLATE_LIMIT);
   const [promptLimit, setPromptLimit] = useState(6);
@@ -806,24 +832,35 @@ export function GalleryWorkspacePanel({
                 {t('gallery.clear', '清空')}
               </button>
             ) : null}
-            <button type="button" className="secondaryButton" onClick={() => onOpenWorkspace?.('image')}>
+            <button type="button" className="primaryAction" onClick={() => onOpenWorkspace?.('image')}>
               <Sparkles size={15} />
               {t('gallery.backToCreate', '回到创作')}
             </button>
+            <TopUtilityActions
+              theme={theme}
+              appearance={appearance}
+              currentLanguage={currentLanguage}
+              onOpenFirstRun={onOpenFirstRun}
+              onLanguageToggle={onLanguageToggle}
+              onThemeToggle={onThemeToggle}
+              onAppearanceChange={onAppearanceChange}
+              onAppearanceReset={onAppearanceReset}
+              t={t}
+            />
           </div>
         </div>
         {historyItems.length ? (
           <div className="historyFilterToolbar">
-            <label className="historyFilterSearch">
-              <Search size={14} aria-hidden="true" />
-              <input
-                type="search"
-                value={historySearch}
-                onChange={(event) => setHistorySearch(event.target.value)}
-                placeholder={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
-                aria-label={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
-              />
-            </label>
+            <SearchField
+              className="historyFilterSearch"
+              iconSize={14}
+              value={historySearch}
+              onChange={(event) => setHistorySearch(event.target.value)}
+              onClear={() => setHistorySearch('')}
+              clearLabel={t('gallery.clear', '清空')}
+              placeholder={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
+              ariaLabel={t('gallery.historySearchPlaceholder', '按提示词或模型筛选历史记录...')}
+            />
             <div className="historyModePills" role="group" aria-label={t('gallery.historyTypeFilter', '类型筛选')}>
               {[
                 ['all', t('gallery.filterAll', '全部')],
@@ -970,14 +1007,30 @@ export function GalleryWorkspacePanel({
             <Sparkles size={15} />
             {t('gallery.backToCreate', '回到创作')}
           </button>
+          <TopUtilityActions
+            theme={theme}
+            appearance={appearance}
+            currentLanguage={currentLanguage}
+            onOpenFirstRun={onOpenFirstRun}
+            onLanguageToggle={onLanguageToggle}
+            onThemeToggle={onThemeToggle}
+            onAppearanceChange={onAppearanceChange}
+            onAppearanceReset={onAppearanceReset}
+            t={t}
+          />
         </div>
       </div>
       <div className="galleryWorkspaceToolbar">
-        <div className="gallerySearch">
-          <Search size={16} />
-          <input ref={searchInput} type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={isVideo ? t('gallery.searchVideo', '搜索视频灵感') : t('gallery.searchImage', '搜索图片模板')} placeholder={isVideo ? t('gallery.searchVideo', '搜索视频灵感') : t('gallery.searchImage', '搜索图片模板')} />
-          {query ? <button type="button" onClick={() => { setQuery(''); searchInput.current?.focus(); }} aria-label={t('gallery.clear', '清空')} title={t('gallery.clear', '清空')}><X size={15} /></button> : null}
-        </div>
+        <SearchField
+          ref={searchInput}
+          className="gallerySearch"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onClear={() => { setQuery(''); searchInput.current?.focus(); }}
+          clearLabel={t('gallery.clear', '清空')}
+          ariaLabel={isVideo ? t('gallery.searchVideo', '搜索视频灵感') : t('gallery.searchImage', '搜索图片模板')}
+          placeholder={isVideo ? t('gallery.searchVideo', '搜索视频灵感') : t('gallery.searchImage', '搜索图片模板')}
+        />
         {!isVideo ? (
           <>
             <div className="gallerySourceSwitch" role="group" aria-label={t('gallery.sourceFilter', '灵感来源')}>
@@ -999,10 +1052,10 @@ export function GalleryWorkspacePanel({
             </div>
             <label className="galleryCategoryFilter">
               <Filter size={15} />
-              <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t('gallery.categoryFilter', '分类筛选')}>
+              <Select variant="embedded" value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t('gallery.categoryFilter', '分类筛选')}>
                 <option value="All">{t('gallery.allCategories', '全部分类')}</option>
                 {categoryGroups.map((group) => <option value={group.id} key={group.id}>{group.label} · {group.count}</option>)}
-              </select>
+              </Select>
             </label>
             <button
               type="button"

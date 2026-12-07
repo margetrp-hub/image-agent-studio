@@ -35,7 +35,7 @@ export function useDeskViewModels({
   const {
     activeWorkspace, selectedCase, apiKey, providerSettings, providerProfiles = [],
     activeProviderProfileId = '', onSelectProvider, modelOptions, modelsStatus, usageSummary,
-    isAuthenticated, onOpenSettings, onOpenMissingConnection, onOpenWorkspace, onShareResult, language, t
+    isAuthenticated, onOpenSettings, onSyncModels, onOpenMissingConnection, onOpenWorkspace, onShareResult, language, t
   } = props;
   const {
     switchWorkflowMode, switchWorkflowView, composerFolded, toggleComposerFold, foldComposerPanel,
@@ -525,7 +525,7 @@ export function useDeskViewModels({
     },
     props: {
       activeWorkspace, selectedCase, apiKey, providerSettings, providerProfiles,
-      activeProviderProfileId, onSelectProvider, onOpenSettings, onOpenWorkspace,
+      activeProviderProfileId, onSelectProvider, onOpenSettings, onSyncModels, onOpenWorkspace,
       skipSingleConfirm, setSkipSingleConfirm, t
     },
     actions: {

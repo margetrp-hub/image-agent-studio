@@ -1,4 +1,6 @@
 export {
+  AppearancePicker,
+  Badge,
   Button,
   Dialog,
   DialogClose,
@@ -9,6 +11,11 @@ export {
   IconButton,
   Input,
   Notice,
+  SearchField,
+  Segmented,
+  Select,
+  Surface,
   Switch,
-  Textarea
+  Textarea,
+  Tooltip
 } from './primitives.jsx';

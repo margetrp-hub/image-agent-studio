@@ -42,7 +42,7 @@ export function buildDeskPanelProps({
 }) {
   const {
     activeWorkspace, selectedCase, apiKey, providerSettings, providerProfiles = [],
-    activeProviderProfileId = '', onSelectProvider, onOpenSettings, onOpenWorkspace,
+    activeProviderProfileId = '', onSelectProvider, onOpenSettings, onSyncModels, onOpenWorkspace,
     skipSingleConfirm, setSkipSingleConfirm, t
   } = props;
   const {
@@ -233,7 +233,7 @@ export function buildDeskPanelProps({
     },
     providerState: {
       model, setModel, videoModel, setVideoModel, providerProfiles, activeProviderProfileId,
-      onSelectProvider, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
+      onSelectProvider, onOpenSettings, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
     },
     paramState: {
       outputFormat, countValue, setCount, aspect, setAspect, aspectLabel, imageAspectOptions,
@@ -276,9 +276,9 @@ export function buildDeskPanelProps({
       removeVideoReferenceImage, removeReferenceImage
     },
     providerState: {
-      providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings,
+      providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings, onSyncModels,
       providerSettings, apiKey, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
-      model, setModel, imageModelOptions, currentImageProvider
+      model, setModel, imageModelOptions, currentImageProvider, modelsStatus
     },
     paramState: {
       videoAspect, setVideoAspect, videoDuration, setVideoDuration, videoFps, setVideoFps,

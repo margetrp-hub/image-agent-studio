@@ -1,3 +1,4 @@
+import '../../styles/studio.canvas-composer-ai.css';
 import { BottomComposerPanel } from './bottomComposerPanel.jsx';
 import { ComposerPromptRow } from './composerPromptRow.jsx';
 import { ComposerParamShelf } from './composerParamShelf.jsx';
@@ -38,7 +39,7 @@ export function CanvasComposerSection({
   } = referenceState;
   const {
     model, setModel, videoModel, setVideoModel, providerProfiles, activeProviderProfileId,
-    onSelectProvider, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
+    onSelectProvider, onOpenSettings, currentImageProvider, hasVideoModels, imageModelOptions, videoModelOptions
   } = providerState;
   const {
     outputFormat, countValue, setCount, aspect, setAspect, aspectLabel, imageAspectOptions,
@@ -170,6 +171,7 @@ export function CanvasComposerSection({
             providerProfiles={providerProfiles}
             activeProviderProfileId={activeProviderProfileId}
             onProviderChange={onSelectProvider}
+            onOpenSettings={onOpenSettings}
             onAspectChange={setAspect}
             onCountChange={(value) => setCount(clampCountForProvider(value, currentImageProvider, normalizeCount))}
             onModeChange={setMode}

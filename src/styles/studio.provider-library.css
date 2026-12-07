@@ -62,9 +62,9 @@
 .providerLibraryStartButton,
 .providerLibraryNewButton {
   min-height: 32px !important;
-  padding: 0 10px !important;
+  padding: 0 12px !important;
   border: 1px solid color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border));
-  border-radius: var(--studio-radius-control, 11px);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface));
   color: var(--studio-primary);
   font-size: 11px;
@@ -74,9 +74,9 @@
 }
 
 .providerLibraryStartButton {
-  padding: 0 9px !important;
+  padding: 0 11px !important;
   border: 1px solid var(--studio-border) !important;
-  border-radius: var(--studio-radius-control, 11px) !important;
+  border-radius: 999px !important;
   background: var(--studio-surface-strong) !important;
   color: var(--studio-text) !important;
   font-size: 11px;
@@ -411,30 +411,31 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  padding: 3px;
-  border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 11px);
-  background: var(--studio-surface-soft);
+  padding: 4px;
+  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
+  border-radius: 999px;
+  background: var(--glisse-surface-pill, var(--studio-surface-soft));
+  backdrop-filter: var(--glisse-blur-control);
 }
 
 .providerAuthMode button {
   min-height: 32px !important;
-  padding: 0 10px !important;
+  padding: 0 12px !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background: transparent !important;
   color: var(--studio-muted) !important;
-  font-size: 11px;
-  font-weight: 850;
+  font-size: 11.5px;
+  font-weight: 700;
   transform: none !important;
 }
 
 .providerAuthMode button.isActive {
-  background: var(--studio-surface-strong) !important;
+  background: var(--studio-surface-solid, #ffffff) !important;
   color: var(--studio-primary) !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
@@ -444,21 +445,21 @@
 }
 
 :root[data-theme="dark"] .settingsOverlay {
-  background: rgba(0, 0, 0, 0.56);
+  background: rgba(5, 8, 16, 0.54);
 }
 
 :root[data-theme="dark"] .settingsDialog {
-  border-color: var(--studio-border-strong);
-  background: #1a1c20;
+  border-color: var(--glisse-glass-border, rgba(255, 255, 255, 0.18));
+  background: var(--glisse-surface-elevated, rgba(24, 28, 40, 0.80));
   color: var(--studio-text);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--glisse-glass-rim), 0 28px 72px rgba(0, 0, 0, 0.56);
 }
 
 :root[data-theme="dark"] .settingsDialog input,
 :root[data-theme="dark"] .settingsDialog select,
 :root[data-theme="dark"] .settingsDialog textarea {
-  border-color: var(--studio-border-strong) !important;
-  background: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(11, 16, 26, 0.66) !important;
   color: var(--studio-text) !important;
   -webkit-text-fill-color: var(--studio-text) !important;
 }
@@ -472,60 +473,60 @@
 :root[data-theme="dark"] .settingsDialog select:focus,
 :root[data-theme="dark"] .settingsDialog textarea:focus {
   border-color: var(--studio-primary) !important;
-  background: #181b20 !important;
-  box-shadow: 0 0 0 3px rgba(62, 196, 182, 0.16) !important;
+  background-color: rgba(14, 20, 32, 0.82) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 20%, transparent) !important;
 }
 
 :root[data-theme="dark"] .settingsDialog option {
-  background: #1a1c20;
-  color: #f3f2ee;
+  background: #141824;
+  color: #f3f6fb;
 }
 
 :root[data-theme="dark"] .providerLibrary,
 :root[data-theme="dark"] .settingsCallConfig,
 :root[data-theme="dark"] .settingsModelSync {
-  border-color: var(--studio-border) !important;
-  background: #23262c !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
 }
 
 :root[data-theme="dark"] .providerLibrarySearch,
 :root[data-theme="dark"] .providerLibraryItem {
-  background: #141619 !important;
+  background: rgba(11, 16, 26, 0.54) !important;
 }
 
 :root[data-theme="dark"] .providerLibraryItem.isSelected {
-  border-color: rgba(62, 196, 182, 0.48) !important;
-  background: rgba(62, 196, 182, 0.10) !important;
+  border-color: color-mix(in srgb, var(--studio-primary) 48%, transparent) !important;
+  background: color-mix(in srgb, var(--studio-primary) 12%, transparent) !important;
 }
 
 :root[data-theme="dark"] .providerLibraryNewButton {
-  background: rgba(62, 196, 182, 0.12) !important;
-  color: #5ed4c7 !important;
+  background: color-mix(in srgb, var(--studio-primary) 15%, transparent) !important;
+  color: var(--studio-primary) !important;
 }
 
 :root[data-theme="dark"] .providerLibraryStartButton {
-  border-color: var(--studio-border-strong) !important;
-  background: #23262c !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .keyList button,
 :root[data-theme="dark"] .settingsEmpty {
-  border-color: var(--studio-border) !important;
-  background: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(11, 16, 26, 0.58) !important;
   color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .loginInlineButton,
 :root[data-theme="dark"] .settingsActions .secondaryAction {
-  border-color: var(--studio-border-strong) !important;
-  background: #23262c !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   color: var(--studio-text) !important;
 }
 
 :root[data-theme="dark"] .settingsActions {
-  border-top-color: var(--studio-border);
-  background: rgba(26, 28, 32, 0.96);
+  border-top-color: rgba(255, 255, 255, 0.12);
+  background: rgba(20, 24, 36, 0.84);
 }
 
 :root[data-theme="dark"] .settingsActions .primaryAction {
