@@ -70,7 +70,8 @@ import {
 import { ProtectedHistoryThumb, ProtectedStudioImage } from './media.jsx';
 import '../../styles/studio.gallery-filters.css';
 import '../../styles/studio.gallery-cards-responsive.css';
-import { Lightbox, ResultGrid, VideoLightbox, VideoResultGrid } from './resultDisplay.jsx';
+import { ResultGrid, VideoResultGrid } from './resultDisplay.jsx';
+import { Lightbox, VideoLightbox } from './StudioLightbox.jsx';
 
 const INITIAL_TEMPLATE_LIMIT = 12;
 const TEMPLATE_PAGE_SIZE = 12;

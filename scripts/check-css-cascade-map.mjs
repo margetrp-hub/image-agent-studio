@@ -38,7 +38,10 @@ const lazyCssImports = [
   './styles/studio.regenerate-dialog.css',
   './styles/studio.generation-confirm-dialog.css',
   './styles/studio.workflow-board.css',
-  './styles/studio.first-run.css'
+  './styles/studio.first-run.css',
+  './styles/studio.auto-tune-config.css',
+  './styles/studio.auto-tune-critique.css',
+  './styles/studio.toast.css'
 ];
 const cssBudgets = {
   'src/styles/studio.canvas-view-toolbar.css': {
@@ -94,11 +97,11 @@ const cssBudgets = {
     important: 51
   },
   'src/styles/studio.gallery-cards.css': {
-    lines: 356,
+    lines: 400,
     important: 95
   },
   'src/styles/studio.gallery-filters.css': {
-    lines: 132,
+    lines: 148,
     important: 8
   },
   'src/styles/studio.prompt-lightbox.css': {
@@ -106,7 +109,7 @@ const cssBudgets = {
     important: 12
   },
   'src/styles/studio.modal.css': {
-    lines: 92,
+    lines: 185,
     important: 40
   },
   'src/styles/studio.inspiration-share.css': {
@@ -150,7 +153,7 @@ const cssBudgets = {
     important: 154
   },
   'src/styles/studio.workflow-board.css': {
-    lines: 536,
+    lines: 560,
     important: 7
   },
   'src/styles/studio.typography.css': {
@@ -178,7 +181,7 @@ const cssBudgets = {
     important: 0
   },
   'src/styles/studio.command-palette.css': {
-    lines: 180,
+    lines: 295,
     important: 0
   },
   'src/styles/studio.compare-overlay.css': {
@@ -202,11 +205,23 @@ const cssBudgets = {
     important: 14
   },
   'src/styles/studio.auto-tune.css': {
-    lines: 300,
+    lines: 140,
+    important: 0
+  },
+  'src/styles/studio.auto-tune-config.css': {
+    lines: 90,
+    important: 0
+  },
+  'src/styles/studio.auto-tune-critique.css': {
+    lines: 140,
+    important: 0
+  },
+  'src/styles/studio.toast.css': {
+    lines: 240,
     important: 0
   },
   'src/styles/studio.motion-polish.css': {
-    lines: 280,
+    lines: 340,
     important: 0
   }
 };
@@ -380,6 +395,8 @@ const componentLayeredCssFiles = [
   'src/ui/primitives.css',
   'src/styles/studio.account-billing.css',
   'src/styles/studio.auto-tune.css',
+  'src/styles/studio.auto-tune-config.css',
+  'src/styles/studio.auto-tune-critique.css',
   'src/styles/studio.canvas-view-toolbar.css',
   'src/styles/studio.command-palette.css',
   'src/styles/studio.compare-overlay.css',
@@ -399,6 +416,7 @@ const componentLayeredCssFiles = [
   'src/styles/studio.provider-settings-responsive.css',
   'src/styles/studio.provider-settings-sync.css',
   'src/styles/studio.regenerate-dialog.css',
+  'src/styles/studio.toast.css',
   'src/styles/studio.workflow-board.css'
 ];
 

@@ -1,0 +1,93 @@
+@layer components {
+.autoTuneCritiqueCard {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--studio-border);
+  border-radius: 14px;
+  background: var(--studio-surface-strong);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.autoTuneCritiqueCard.isPassed { border-color: color-mix(in srgb, var(--studio-success) 46%, var(--studio-border)); }
+.autoTuneCritiqueCard.isNeedsTune { border-color: color-mix(in srgb, var(--studio-warning) 44%, var(--studio-border)); }
+.autoTuneCritiqueCard.isError { border-color: color-mix(in srgb, var(--studio-danger) 44%, var(--studio-border)); }
+.autoTuneCritiqueHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.autoTuneCritiqueTitleGroup, .autoTuneCritiqueHeadRight { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.autoTuneCritiqueRound {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--studio-primary) 14%, var(--studio-surface));
+  color: var(--studio-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.autoTuneCritiqueHeading { display: inline-flex; align-items: center; gap: 5px; color: var(--studio-text-strong); font-size: 13px; }
+.autoTuneHistoryTrail { font-size: 11.5px; color: var(--studio-muted); }
+.autoTuneScorePill { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 720; }
+.autoTuneScorePill.isPassed { background: color-mix(in srgb, var(--studio-success) 14%, var(--studio-surface)); color: var(--studio-success); }
+.autoTuneScorePill.isPending { background: color-mix(in srgb, var(--studio-warning) 15%, var(--studio-surface)); color: var(--studio-warning); }
+
+.autoTuneDismissBtn {
+  min-height: 28px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--studio-border);
+  border-radius: 8px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.autoTuneCritiqueSummary { margin: 0; color: var(--studio-text); font-size: 12.5px; line-height: 1.5; }
+.autoTuneCritiqueLists { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+.autoTuneCritiqueListBlock {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--studio-surface-soft);
+}
+
+.autoTuneCritiqueListBlock span { font-size: 11.5px; font-weight: 680; color: var(--studio-text-strong); }
+.autoTuneCritiqueListBlock ul { margin: 0; padding-left: 16px; display: grid; gap: 2px; font-size: 12px; color: var(--studio-text); }
+.autoTuneTunedPromptWrap { display: grid; gap: 6px; padding-top: 2px; }
+.autoTuneTunedPromptHead span { font-size: 11.5px; font-weight: 660; color: var(--studio-muted); }
+
+.autoTuneTunedPromptBox {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text-strong);
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.autoTuneCritiqueActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.autoTuneActionBtn {
+  min-height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text-strong);
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.autoTuneActionBtn.isPrimary { border-color: var(--studio-primary); background: var(--studio-primary); color: var(--studio-on-primary, #ffffff); }
+}

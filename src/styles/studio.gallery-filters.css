@@ -123,4 +123,12 @@
 .historyExportSelect input { width: 15px; height: 15px; min-height: 15px; padding: 0; accent-color: var(--studio-primary); cursor: pointer; }
 .galleryHeadTitleGroup { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .historyDetailActions { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.inspirationWorkspace .gallerySourceSwitch button,
+.historyModePills button {
+  transition: background-color 160ms ease, color 160ms ease, transform 90ms ease;
+}
+.inspirationWorkspace .gallerySourceSwitch button:active,
+.historyModePills button:active {
+  transform: scale(0.96);
+}
 }

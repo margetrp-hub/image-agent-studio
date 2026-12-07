@@ -1,6 +1,12 @@
 import React from 'react';
-import { Lightbox, VideoLightbox } from './resultDisplay.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
+
+const Lightbox = React.lazy(() => import('./StudioLightbox.jsx').then((module) => ({
+  default: module.Lightbox
+})));
+const VideoLightbox = React.lazy(() => import('./StudioLightbox.jsx').then((module) => ({
+  default: module.VideoLightbox
+})));
 
 const AccountBillingDialog = React.lazy(() => import('./accountBillingDialog.jsx').then((module) => ({
   default: module.AccountBillingDialog
@@ -97,24 +103,36 @@ export function StudioDeskOverlays({
           </React.Suspense>
         </StudioErrorBoundary>
       ) : null}
-      <Lightbox
-        url={previewImage?.url}
-        fallbackSrc={previewImage?.fallbackSrc || ''}
-        index={previewImage?.index || 0}
-        outputFormat={outputFormat}
-        downloadMeta={previewImage?.downloadMeta || currentDownloadMeta}
-        t={t}
-        onShare={handleShareResult}
-        onClose={() => setPreviewImage(null)}
-      />
-      <VideoLightbox
-        url={previewVideo?.url || previewVideo}
-        index={previewVideo?.index || 0}
-        downloadMeta={previewVideo?.downloadMeta || currentDownloadMeta}
-        onShare={handleShareResult}
-        t={t}
-        onClose={() => setPreviewVideo('')}
-      />
+      {previewImage?.url ? (
+        <StudioErrorBoundary scope="modal" t={t} onRetry={() => setPreviewImage(null)}>
+          <React.Suspense fallback={null}>
+            <Lightbox
+              url={previewImage?.url}
+              fallbackSrc={previewImage?.fallbackSrc || ''}
+              index={previewImage?.index || 0}
+              outputFormat={outputFormat}
+              downloadMeta={previewImage?.downloadMeta || currentDownloadMeta}
+              t={t}
+              onShare={handleShareResult}
+              onClose={() => setPreviewImage(null)}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
+      ) : null}
+      {(previewVideo?.url || previewVideo) ? (
+        <StudioErrorBoundary scope="modal" t={t} onRetry={() => setPreviewVideo('')}>
+          <React.Suspense fallback={null}>
+            <VideoLightbox
+              url={previewVideo?.url || previewVideo}
+              index={previewVideo?.index || 0}
+              downloadMeta={previewVideo?.downloadMeta || currentDownloadMeta}
+              onShare={handleShareResult}
+              t={t}
+              onClose={() => setPreviewVideo('')}
+            />
+          </React.Suspense>
+        </StudioErrorBoundary>
+      ) : null}
     </>
   );
 }

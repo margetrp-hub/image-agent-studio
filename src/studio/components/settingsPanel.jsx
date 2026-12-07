@@ -9,7 +9,6 @@ import '../../styles/studio.provider-connections.css';
 
 import { getConfiguredBaseUrls, STUDIO_STANDALONE } from '../../aiGatewayClient';
 import {
-  DEFAULT_IMAGE_PROVIDER_ID,
   DEFAULT_MANUAL_IMAGE_PROVIDER_ID,
   DEFAULT_PROVIDER_CONNECTION_TYPE,
   getImageProvider,

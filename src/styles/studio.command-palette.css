@@ -1,4 +1,5 @@
 @layer workbench {
+/* Lucian UX/UI Prompt #046 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#046 */
 .commandPaletteBackdrop {
   position: fixed;
   inset: 0;
@@ -8,6 +9,9 @@
   padding: clamp(48px, 11vh, 112px) 16px 24px;
   background: color-mix(in srgb, var(--studio-text-strong) 34%, transparent);
   backdrop-filter: blur(10px);
+  opacity: 1;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  @starting-style { opacity: 0; }
 }
 
 .commandPaletteDialog {
@@ -18,8 +22,16 @@
   border: 1px solid var(--studio-border-strong);
   border-radius: 16px;
   background: var(--studio-surface-strong);
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+  isolation: isolate;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28), 0 0 0 1px color-mix(in srgb, var(--studio-border) 50%, transparent);
   overflow: hidden;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
 }
 
 .commandPaletteInputRow {
@@ -41,31 +53,107 @@
   outline: none;
 }
 
-.commandPaletteClose {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+.commandPaletteClear {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
-  border-radius: 8px;
+  border: 0;
+  border-radius: 999px;
   background: var(--studio-surface-soft);
   color: var(--studio-muted);
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 90ms ease;
+}
+
+.commandPaletteEscBtn {
+  flex: 0 0 auto;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 82%, transparent);
+  border-radius: 7px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+
+.commandPaletteEscBtn kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.commandPaletteClear:hover,
+.commandPaletteEscBtn:hover {
+  color: var(--studio-text-strong);
+  border-color: var(--studio-border-strong);
+  background: var(--studio-surface-hover);
+}
+
+.commandPaletteClear:active,
+.commandPaletteEscBtn:active {
+  transform: scale(0.95);
 }
 
 .commandPaletteList {
+  position: relative;
   padding: 8px;
   display: grid;
-  gap: 4px;
+  gap: 2px;
   overflow-y: auto;
   align-content: start;
+  overscroll-behavior: contain;
+  background: var(--studio-surface-strong);
+}
+
+.commandPaletteHighlight {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
+  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft));
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 240ms cubic-bezier(0.22, 1.15, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+
+.commandPaletteHighlight.isInstant {
+  transition: opacity 120ms ease;
+}
+
+.commandPaletteGroupHeading {
+  position: relative;
+  z-index: 1;
+  padding: 8px 10px 4px;
+  color: var(--studio-muted);
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.commandPaletteGroupHeading:first-of-type {
+  padding-top: 2px;
 }
 
 .commandPaletteItem {
+  position: relative;
+  z-index: 1;
   width: 100%;
   padding: 9px 11px;
+  scroll-margin-block: 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -75,16 +163,15 @@
   color: var(--studio-text);
   text-align: left;
   cursor: pointer;
+  transition: color 140ms ease, transform 90ms ease;
 }
 
-.commandPaletteItem.active,
-.commandPaletteItem:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft));
+.commandPaletteItem:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .commandPaletteItem:disabled {
-  opacity: 0.48;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -95,8 +182,14 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--studio-primary) 12%, var(--studio-surface));
+  background: color-mix(in srgb, var(--studio-primary) 11%, var(--studio-surface));
   color: var(--studio-primary);
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.commandPaletteItem.active .commandPaletteItemIcon {
+  background: color-mix(in srgb, var(--studio-primary) 18%, var(--studio-surface));
+  transform: scale(1.04);
 }
 
 .commandPaletteItemText {
@@ -123,13 +216,12 @@
   text-overflow: ellipsis;
 }
 
-.commandPaletteGroup {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--studio-surface-soft);
-  color: var(--studio-muted);
-  font-size: 10.5px;
-  white-space: nowrap;
+.commandPaletteMark {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--studio-primary) 18%, transparent);
+  color: var(--studio-primary);
+  font-weight: 700;
 }
 
 .commandPaletteShortcut {
@@ -142,9 +234,12 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--studio-border) 90%, transparent);
 }
 
 .commandPaletteEmpty {
+  position: relative;
+  z-index: 1;
   padding: 28px 12px;
   text-align: center;
   color: var(--studio-muted);
@@ -163,9 +258,36 @@
   font-size: 11px;
 }
 
-.commandPaletteFoot span {
+.commandPaletteFootKeys {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+.commandPaletteFootKeys kbd {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 85%, transparent);
+  border-radius: 5px;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commandPaletteBackdrop,
+  .commandPaletteDialog,
+  .commandPaletteHighlight,
+  .commandPaletteItem,
+  .commandPaletteItemIcon {
+    transition: none;
+    transform: none;
+  }
 }
 }

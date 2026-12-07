@@ -20,6 +20,7 @@ import { historyScopeFromIdentity, mergeHistoryRecords } from '../storage/index.
 import { clearDraft, loadDraft } from '../storage/draftStorage.js';
 import { loadTemplateFavorites, saveTemplateFavorites } from '../storage/templateFavoritesStorage.js';
 import { templateKey } from '../util/formatters.js';
+import { pushStudioToast } from '../util/toastBus.js';
 import { CURRENT_PROJECT_QUEUE_STATUSES } from '../util/generationJobs.js';
 import { buildHistoryInspirationCases, mergeHistoryInspirationCases } from '../util/historyInspiration.js';
 import { currentSessionProject } from '../util/historyView.js';
@@ -326,6 +327,7 @@ export function useStudioLibraryAndHistory({
     const latestSession = loadSession() || session;
     const historyClient = createHistoryClient({ session: latestSession });
     historyClient.clearCurrentSession(nextDeskSessionId).catch(() => {});
+    pushStudioToast({ title: t('toast.newSession', '已开启新会话'), variant: 'info', durationMs: 2200 });
   }
 
   function handleSelectCase(item) {
@@ -374,6 +376,11 @@ export function useStudioLibraryAndHistory({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       prompt: nextPrompt
     });
+    pushStudioToast({
+      title: t('toast.templateApplied', '已带入模板提示词'),
+      description: resolved?.title || item?.title || '',
+      variant: 'success'
+    });
   }
 
   async function handleCreateCommunityPrompt(item) {
@@ -396,6 +403,11 @@ export function useStudioLibraryAndHistory({
     setActiveWorkspace('inspiration');
     setInspirationUploadOpen(false);
     setInspirationUploadDraft(null);
+    pushStudioToast({
+      title: t('toast.published', '已发布到灵感库'),
+      description: created.title || '',
+      variant: 'success'
+    });
   }
 
   async function handleOpenCommunityShare(draft) {
@@ -419,7 +431,15 @@ export function useStudioLibraryAndHistory({
           }));
           return;
         }
-        if (resolved.prompt) await navigator.clipboard.writeText(resolved.prompt);
+        if (resolved.prompt) {
+          await navigator.clipboard.writeText(resolved.prompt);
+          pushStudioToast({
+            title: t('toast.copied', '已复制到剪贴板'),
+            description: resolved.title || '',
+            variant: 'success',
+            durationMs: 2400
+          });
+        }
       }
       if (!String(item?.id || '').startsWith('share-')) return;
       const historyClient = createHistoryClient({ session });
@@ -432,6 +452,7 @@ export function useStudioLibraryAndHistory({
           cases: current.cases.filter((entry) => String(entry.id) !== String(item.id))
         } : current));
         setSelectedCase((current) => (String(current?.id) === String(item.id) ? null : current));
+        pushStudioToast({ title: t('toast.withdrawn', '已撤回公开分享'), variant: 'info' });
         return;
       }
       const updated = await historyClient.reactCommunityPrompt(item.id, action);
@@ -448,12 +469,19 @@ export function useStudioLibraryAndHistory({
   function handleToggleTemplateFavorite(item) {
     const key = templateKey(item);
     if (!key) return;
+    const added = !favoriteTemplates.has(key);
     setFavoriteTemplates((current) => {
       const next = new Set(current);
       if (next.has(key)) next.delete(key);
       else next.add(key);
       saveTemplateFavorites(next);
       return next;
+    });
+    pushStudioToast({
+      title: added ? t('toast.favoriteAdded', '已加入收藏') : t('toast.favoriteRemoved', '已取消收藏'),
+      description: item?.title || '',
+      variant: added ? 'success' : 'info',
+      durationMs: 2200
     });
   }
 

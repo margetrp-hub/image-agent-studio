@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { Command, KeyRound, Menu } from 'lucide-react';
+import { KeyRound, Menu } from 'lucide-react';
 import { SingleGenerationWorkspace } from './SingleGenerationWorkspace.jsx';
 import { StudioErrorBoundary } from './StudioErrorBoundary.jsx';
 import { StudioDeskOverlays } from './StudioModalHost.jsx';
 import { DeskCanvasPanels, DeskCanvasStage } from './DeskCanvasPanels.jsx';
 import { WorkbenchModeSwitch, WorkflowModeSwitch, WorkflowViewSwitch } from './workbenchSwitches.jsx';
+import { CommandKButton } from './CommandKButton.jsx';
 import { GenerationQueueDock } from './generationQueue.jsx';
 import { notifySessionSnapshotChange } from '../state/sessionApply.js';
 import { composeCanvasContinuationPrompt } from '../generation/promptComposition.js';
@@ -459,16 +460,10 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
             )}
           </div>
           <div className="workbenchTopRight">
-            <button
-              type="button"
-              className="workbenchTopUtilityBtn"
-              aria-label={t('commandPalette.button', '命令')}
-              onClick={() => setCommandPaletteOpen(true)}
-              title={typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '') ? '⌘ + K' : 'Ctrl + K'}
-            >
-              <Command size={14} />
-              <span>{t('commandPalette.button', '命令')}</span>
-            </button>
+            <CommandKButton
+              label={t('commandPalette.button', '命令')}
+              onTrigger={() => setCommandPaletteOpen(true)}
+            />
             <button type="button" className="workbenchTopUtilityBtn" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
               <KeyRound size={14} />
               <span>{t('settings.title', '设置')}</span>

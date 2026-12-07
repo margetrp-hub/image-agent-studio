@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.39
+
+### Highlights
+
+- **Product-Grade Micro-Interactions & Global Feedback**: Added a lazy-loaded bottom-right stacked Toast notification system (native `popover="manual"` Top-Layer, hover expand/pause, swipe-to-dismiss, SVG checkmark draw, and `ariaNotify`/`aria-live` accessibility), a tactile 3D `⌘K / Ctrl+K` topbar button, a spring-highlighted Command Palette with `<mark>` match highlights and consolidated group headers, `ResizeObserver`-synced sliding pill segmented switches across workbench/auto-tune controls, and a morphing checkmark copy button.
+- **Lazy First-Screen Splitting & Scroll/Focus Craft**: Extracted `AutoTuneCritiqueCard`, `AutoTuneConfigBody`, and `StudioLightbox` into lazy chunks (keeping entry CSS under the `710 KiB` gate while adding rich polish), added global `:focus-visible` rings, 90ms press feedback, scroll-driven edge fade hints, gallery hover elevation, and streamlined Add Provider presets.
+- **Three-Round Browser-Verified Fixes**: Restored full mobile (`375px`) navigation drawer items, eliminated `.canvasAutoTuneDock` overlap with Canvas toolbar and Storyboard batch buttons, lifted Storyboard empty-state CTA above the floating composer, removed duplicate `<select>` arrows on Chromium, enforced WCAG AAA dark-mode `--studio-on-primary` button contrast, stabilized Auto-Tune switch width on expand, and eliminated React render-phase toast `setState` warnings.
+
 ## 1.0.38
 
 ### Highlights

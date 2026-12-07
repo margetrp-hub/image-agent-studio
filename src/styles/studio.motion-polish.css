@@ -20,31 +20,6 @@
 .singleAdvancedCollapse.isOpen .singleAdvancedGrid { padding-top: 2px; }
 .singleAdvancedToggle svg { transition: transform 220ms var(--ias-ease-out-expo); }
 
-:where(.studioModalOverlay, [role="presentation"]:has(> [role="dialog"][aria-modal="true"])) {
-  opacity: 1;
-  transition: opacity 200ms var(--ias-ease-out-expo);
-  @starting-style { opacity: 0; }
-}
-
-:where(.studioModalPanel, [role="presentation"]:has(> [role="dialog"][aria-modal="true"]) > [role="dialog"][aria-modal="true"]) {
-  opacity: 1;
-  transition: opacity 220ms var(--ias-ease-out-expo), transform 240ms var(--ias-ease-out-expo);
-}
-@media (prefers-reduced-motion: no-preference) {
-  :where(.studioModalPanel, [role="presentation"]:has(> [role="dialog"][aria-modal="true"]) > [role="dialog"][aria-modal="true"]) {
-    transform: translateY(0) scale(1);
-    @starting-style {
-      opacity: 0;
-      transform: translateY(8px) scale(0.985);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  @starting-style {
-    :where(.studioModalPanel, [role="presentation"]:has(> [role="dialog"][aria-modal="true"]) > [role="dialog"][aria-modal="true"]) { opacity: 0; }
-  }
-}
-
 .canvasQueueList {
   opacity: 1;
   transition: opacity 180ms var(--ias-ease-out-expo), transform 200ms var(--ias-ease-out-expo);
@@ -73,8 +48,26 @@
 }
 
 :is(.resultGrid, .videoResultGrid) figure .resultMediaActions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   opacity: 0.9;
   transition: opacity 180ms var(--ias-ease-out-expo);
+}
+:is(.resultGrid, .videoResultGrid) figure .resultMediaActions > :is(a, button) {
+  position: static;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
 }
 :is(.resultGrid, .videoResultGrid) figure:is(:hover, :focus-within) .resultMediaActions { opacity: 1; }
 
@@ -95,12 +88,8 @@
   .singleAdvancedToggle svg,
   .canvasQueueList,
   .resultPreviewButton img.resultMediaImage.isLoaded,
-  :is(.resultGrid, .videoResultGrid) figure .resultMediaActions {
+  .resultMediaActions {
     transition: none;
-    transform: none;
-  }
-  :where(.studioModalOverlay, .studioModalPanel, [role="presentation"]:has(> [role="dialog"][aria-modal="true"]), [role="presentation"]:has(> [role="dialog"][aria-modal="true"]) > [role="dialog"][aria-modal="true"]) {
-    transition-duration: 100ms;
     transform: none;
   }
   .resultPreviewButton:has(.resultMediaImage.isLoading) { animation: none; }
@@ -118,16 +107,19 @@
 .canvasAutoTuneDock {
   position: absolute;
   top: 64px;
-  left: 224px;
+  right: calc(16px + var(--workbench-side-reserved, 0px));
+  left: auto;
   z-index: 17;
   display: grid;
+  justify-items: end;
   gap: 8px;
   width: fit-content;
-  max-width: min(440px, calc(100% - 248px - var(--workbench-side-reserved, 0px)));
+  max-width: min(440px, calc(100% - 264px - var(--workbench-side-reserved, 0px)));
   max-height: calc(100dvh - 340px);
   overflow-y: auto;
   pointer-events: auto;
 }
+.creationDesk.workflowBoardMode .canvasAutoTuneDock { display: none; }
 :root[lang^="en"] .studioLayout .creationDesk .canvasAutoTuneDock { top: 120px; }
 @media (max-width: 760px) {
   .canvasAutoTuneDock {
@@ -135,11 +127,21 @@
     left: 56px;
     right: 8px;
     width: auto;
+    justify-items: stretch;
     max-width: none;
     max-height: calc(100dvh - 300px);
   }
 }
-.singleGenerationFormPanel .autoTuneControlBar:not(.isEnabled) { padding: 2px 0; border: 0; background: transparent; }
+.singleGenerationFormPanel .autoTuneControlBar {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+}
+.singleGenerationFormPanel .autoTuneControlBar.isEnabled {
+  padding-bottom: 8px;
+  border: 0;
+  background: transparent;
+}
 .singleGenerationFormPanel .autoTuneModeGroup { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .singleGenerationFormPanel .autoTuneModeBtn { justify-content: center; padding: 0 6px; white-space: nowrap; }
 @media (min-width: 1041px) and (max-height: 940px) {
@@ -151,5 +153,96 @@
   .singleGenerationWorkspace .singleAdvancedToggle { min-height: 30px; padding: 4px 0; margin-top: 0; }
   .singleActionBar { margin-top: 2px; padding: 8px 0 10px; }
   .singleGenerationWorkspace .singleStatusPanel { padding: 8px 16px 10px; gap: 5px; }
+}
+
+/* Lucian #471 Command K tactile keycap button */
+.workbenchTopControls .commandKButton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0 7px 0 10px;
+  gap: 7px;
+  border-color: var(--studio-border);
+  background: var(--studio-surface-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.5, 1), box-shadow 220ms var(--ias-ease-out-expo), border-color 180ms ease;
+}
+.workbenchTopControls .commandKButton:hover { border-color: color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border-strong)); }
+.workbenchTopControls .commandKButton.isDown { transform: scale(0.975); transition-duration: 90ms; }
+.workbenchTopControls .commandKButton.isHit { border-color: var(--studio-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 18%, transparent); }
+@keyframes cmdKPop { 0% { transform: scale(0.975); } 48% { transform: scale(1.022); } 100% { transform: scale(1); } }
+.workbenchTopControls .commandKButton.isPop { animation: cmdKPop 460ms cubic-bezier(0.34, 1.56, 0.5, 1); }
+.cmdKIcon { flex: none; transition: transform 320ms cubic-bezier(0.34, 1.7, 0.5, 1), color 180ms ease; }
+.commandKButton.isHit .cmdKIcon { transform: rotate(-12deg) scale(1.1); color: var(--studio-primary); }
+.cmdKCaps { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; margin-left: 1px; }
+.cmdKCap { position: relative; display: block; min-width: 20px; height: 21px; font-family: inherit; }
+.cmdKCap.isWide { min-width: 28px; }
+.cmdKCap::before { content: ""; position: absolute; inset: 2px 0 0; border-radius: 5px; background: var(--studio-border-strong); box-shadow: 0 1px 1px rgba(15, 23, 42, 0.14); }
+.cmdKCapTop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--studio-surface-strong), var(--studio-surface-soft));
+  box-shadow: inset 0 0 0 1px var(--studio-border), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  font-weight: 680;
+  line-height: 1;
+  transition: transform 320ms cubic-bezier(0.3, 1.85, 0.5, 1), color 160ms ease, box-shadow 180ms ease;
+}
+:root[data-theme="dark"] .cmdKCapTop { box-shadow: inset 0 0 0 1px var(--studio-border-strong), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.cmdKCap.isDown .cmdKCapTop { transform: translateY(2px); color: var(--studio-primary); box-shadow: inset 0 0 0 1px var(--studio-primary); transition-duration: 70ms; }
+@keyframes cmdKAsk { 50% { transform: translateY(1px); box-shadow: inset 0 0 0 1px var(--studio-primary); } }
+.cmdKCap.isAsk .cmdKCapTop { animation: cmdKAsk 1.05s ease-in-out infinite; }
+@keyframes cmdKRippleOut { 0% { opacity: 0.24; transform: scale(0.35); } 100% { opacity: 0; transform: scale(18); } }
+.cmdKRipple { position: absolute; z-index: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--studio-primary); pointer-events: none; animation: cmdKRippleOut 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+@media (max-width: 760px) {
+  .workbenchTopControls .commandKButton { padding: 0; gap: 0; }
+  .workbenchTopControls .commandKButton .cmdKCaps { display: none; }
+}
+
+/* Lucian #039 Sliding pill segmented switches */
+.slidingPillGroup { position: relative; }
+.slidingPillGroup > button { position: relative; z-index: 1; }
+.slidingPillThumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 7px;
+  background: var(--studio-surface-strong);
+  box-shadow: 0 1px 3px rgba(18, 18, 16, 0.12), inset 0 0 0 1px color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.32, 1.18, 0.42, 1), width 240ms var(--ias-ease-out-expo), height 220ms var(--ias-ease-out-expo);
+}
+.slidingPillThumb.isPrimaryPill { background: var(--studio-primary); box-shadow: 0 2px 8px -2px rgba(20, 108, 99, 0.45); }
+.slidingPillThumb.isInstant { transition: none; }
+.studioLayout .creationDesk .workbenchTopControls .slidingPillGroup.hasSlidingPill button.active { background: transparent; box-shadow: none; }
+.autoTuneModeGroup.hasSlidingPill .autoTuneModeBtn.isActive { background: transparent; color: var(--studio-on-primary, #fff); }
+
+/* Tactile press, keyboard focus ring & scrollability affordance hints */
+.studioLayout :where(.newChatButton, .sidePrimaryNav button, .railThemeButton, .singleActionBar button, .singleHeadGhostBtn):active:not(:disabled) { transform: scale(0.98); }
+.studioLayout :where(button, a, select, input, textarea):focus-visible { outline: 2px solid var(--studio-primary); outline-offset: 2px; }
+:where(.emptyResultFrame p, .sideBrand strong, .singleGenerationHead strong) { text-wrap: balance; }
+@supports (animation-timeline: scroll()) {
+  @keyframes iasFadeY {
+    0% { mask-image: linear-gradient(to bottom, #000, #000 calc(100% - 18px), transparent); }
+    10%, 90% { mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 18px), transparent); }
+    100% { mask-image: linear-gradient(to bottom, transparent, #000 14px, #000); }
+  }
+  @keyframes iasFadeX {
+    0% { mask-image: linear-gradient(to right, #000, #000 calc(100% - 20px), transparent); }
+    10%, 90% { mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 20px), transparent); }
+    100% { mask-image: linear-gradient(to right, transparent, #000 16px, #000); }
+  }
+  .sideProjectList { animation: iasFadeY linear both; animation-timeline: scroll(self y); }
+  .singleReferenceThumbs { animation: iasFadeX linear both; animation-timeline: scroll(self x); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbenchTopControls .commandKButton, .cmdKIcon, .cmdKCapTop, .slidingPillThumb { transition: none; animation: none; }
 }
 }

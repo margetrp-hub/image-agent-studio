@@ -2,6 +2,7 @@ import { buildCanvasContinuationPlan } from '../generation/promptComposition.js'
 import { normalizeAspect, sizeFromAspect } from '../util/imageOptions.js';
 import { createReferenceItem } from '../util/reference.js';
 import { imageUrlToFile } from '../util/studioHelpers.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 /**
  * Encapsulates canvas node editing, continuation, reroll, reference-reuse,
@@ -54,8 +55,10 @@ export function useCanvasNodeActions({
     const text = node?.prompt?.trim();
     if (!text) return;
     await navigator.clipboard.writeText(text);
+    const copiedMsg = t('statusMessages.nodePromptCopied', '#{index} 的提示词已复制。', { index: node.canvasIndex || '' });
     setStatus('success');
-    setMessage(t('statusMessages.nodePromptCopied', '#{index} 的提示词已复制。', { index: node.canvasIndex || '' }));
+    setMessage(copiedMsg);
+    pushStudioToast({ title: copiedMsg, variant: 'success', durationMs: 2400 });
     window.setTimeout(() => setStatus('idle'), 1200);
   }
 
@@ -67,8 +70,10 @@ export function useCanvasNodeActions({
       setSelectedCanvasNodeId(node.id);
       setMode('edit');
       updateLayoutSections({ references: true, bottomComposer: true });
+      const refMsg = t('statusMessages.nodeReferenceSet', '#{index} 已设为本轮参考图。', { index: node.canvasIndex || '' });
       setStatus('success');
-      setMessage(t('statusMessages.nodeReferenceSet', '#{index} 已设为本轮参考图。', { index: node.canvasIndex || '' }));
+      setMessage(refMsg);
+      pushStudioToast({ title: refMsg, variant: 'success', durationMs: 2600 });
       window.setTimeout(() => setStatus('idle'), 1200);
     } catch (error) {
       setStatus('error');
@@ -113,8 +118,10 @@ export function useCanvasNodeActions({
     setCanvasLinkDraft((current) => (current && deletedIds.has(current.fromId) ? null : current));
     if (deletedIds.has(selectedCanvasNodeId)) setSelectedCanvasNodeId('');
     if (deletedIds.has(canvasEditorNodeId)) closeCanvasEditor();
+    const delMsg = t('statusMessages.nodeDeleted', '#{index} 已从当前画布移除。', { index: node.canvasIndex || '' });
     setStatus('success');
-    setMessage(t('statusMessages.nodeDeleted', '#{index} 已从当前画布移除。', { index: node.canvasIndex || '' }));
+    setMessage(delMsg);
+    pushStudioToast({ title: delMsg, variant: 'info', durationMs: 2400 });
     window.setTimeout(() => setStatus('idle'), 1200);
   }
 

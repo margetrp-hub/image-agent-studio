@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { IMAGE_REFERENCE_LIMIT, createReferenceItem, filePreviewUrl, supportedReferenceFiles } from '../util/reference.js';
 import { extractPngMetadata } from '../util/pngMetadata.js';
 import { normalizeAspect, normalizeQuality, normalizeResolutionTier, normalizeSize } from '../util/imageOptions.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 export function useDeskReferences({
   mode,
@@ -83,8 +84,10 @@ export function useDeskReferences({
     if (detectedPngMeta.quality) setQuality(normalizeQuality(detectedPngMeta.quality));
     if (detectedPngMeta.resolutionTier) setResolutionTier(normalizeResolutionTier(detectedPngMeta.resolutionTier));
     setDetectedPngMeta(null);
+    const appliedMsg = t('references.pngMetaApplied', '已导入图片内嵌的提示词与创作参数。');
     setStatus('success');
-    setMessage(t('references.pngMetaApplied', '已导入图片内嵌的提示词与创作参数。'));
+    setMessage(appliedMsg);
+    pushStudioToast({ title: appliedMsg, variant: 'success', durationMs: 3000 });
   }
 
   function appendVideoReferenceImage(files) {

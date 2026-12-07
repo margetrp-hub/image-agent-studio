@@ -16,6 +16,7 @@ import {
 import { usesGatewayAccount } from '../util/providerSettings.js';
 import { RESOLUTION_TIER_LABELS } from '../util/resultFiles.js';
 import { connectionReady, providerSetupMessage } from '../util/studioHelpers.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 function currentLocaleCode() {
   if (typeof document !== 'undefined') {
@@ -600,7 +601,9 @@ export function useAutoTuneSession({
         patch = { quality: candidate };
       }
     }
-    setStatusMessage(rt.t('autoTune.promptApplied', '已采纳调优提示词。'));
+    const appliedMsg = rt.t('autoTune.promptApplied', '已采纳调优提示词。');
+    setStatusMessage(appliedMsg);
+    pushStudioToast({ title: appliedMsg, variant: 'success', durationMs: 2600 });
     if (andRegenerate) {
       rt.enqueueGeneration?.({
         prompt: nextPrompt,

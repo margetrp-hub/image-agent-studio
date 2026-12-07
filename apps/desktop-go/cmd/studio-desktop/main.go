@@ -17,7 +17,7 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/gui"
 )
 
-var version = "1.0.38"
+var version = "1.0.39"
 
 const studioAuthor = "ohlao"
 

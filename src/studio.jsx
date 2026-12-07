@@ -38,7 +38,9 @@ import { LeftRail } from './studio/components/leftRail.jsx';
 import { apiKeyDisplay, providerLabel } from './studio/util/providerSettings.js';
 import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
 import { Topbar } from './studio/components/topbar.jsx';
+import { StudioToastBridge } from './studio/components/StudioToastBridge.jsx';
 import { StudioErrorBoundary } from './studio/components/StudioErrorBoundary.jsx';
+import { pushStudioToast } from './studio/util/toastBus.js';
 import { loadFirstRunState } from './studio/util/firstRun.js';
 import {
   clearCurrentSessionCache,
@@ -137,6 +139,15 @@ function StudioApp() {
 
   const isLibraryLocked = LIBRARY_AUTH_REQUIRED && !auth.session?.accessToken;
   const workspaceIsDesk = activeWorkspace === 'image' || activeWorkspace === 'video';
+  const handleThemeToggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    pushStudioToast({
+      title: next === 'dark' ? t('toast.themeDark', '已切换至深色主题') : t('toast.themeLight', '已切换至浅色主题'),
+      variant: 'info',
+      durationMs: 2800
+    });
+  };
 
   if (!STUDIO_GATEWAY_PROXY && auth.bootError && lib.libraryRequested && !lib.siteData) {
     return <main className="studioError">{t('errors.loadFailedPrefix', '加载失败：')}{auth.bootError}</main>;
@@ -282,7 +293,7 @@ function StudioApp() {
         onLogin={auth.handleRequireLogin}
         onLogout={auth.handleLogout}
         onOpenSettings={() => setSettingsOpen(true)}
-        onThemeToggle={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
+        onThemeToggle={handleThemeToggle}
         workspaces={WORKSPACES}
         studioBackUrl={STUDIO_BACK_URL}
         imageGenerationRouteLabel={t('statusMessages.autoRoute', '自动选择')}
@@ -325,7 +336,7 @@ function StudioApp() {
           }}
           shellState={{
             theme,
-            onThemeToggle: () => setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
+            onThemeToggle: handleThemeToggle,
             currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0],
             onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
             collapsed: railCollapsed,
@@ -431,6 +442,7 @@ function StudioApp() {
         }}
         t={t}
       />
+      <StudioToastBridge t={t} />
     </main>
   );
 }

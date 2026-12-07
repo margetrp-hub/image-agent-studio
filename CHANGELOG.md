@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.39] - 2026-12-07
+
+### Added
+- **Global Stacked Toast Notification System (Lazy Top-Layer)**: Added `src/studio/util/toastBus.js` (with `toastBus.test.mjs`), `StudioToastBridge.jsx`, `StudioToastHost.jsx`, and `src/styles/studio.toast.css` (100% lazy-loaded, zero first-screen CSS overhead). Supports native `popover="manual"` Top-Layer promotion, upward 3-card spring stack from the bottom-right safe area, hover/focus expand with countdown pause, swipe-to-dismiss gesture, drawn SVG checkmark icon, and `ariaNotify` / `aria-live` assistive announcements wired across clipboard copy, template apply, favorite toggles, canvas node actions, PNG metadata import, AI auto-tune adoption, community publishing/withdrawal, new session, and theme switching.
+- **Tactile Command K Entry & Sliding-Highlight Command Palette**: Added `CommandKButton.jsx` (Mac `⌘K` / Windows `Ctrl+K` 3D keycap depression, spring bounce, ripple feedback, and `<=760px` compact icon collapse) and upgraded `commandPalette.jsx` + `studio.command-palette.css` with a smooth spring highlight tracker, multi-token `<mark>` search highlighting, unified group aggregation, opaque high-contrast surface, and an `Esc` keycap dismiss button.
+- **Spring Sliding Pill Switches & Morphing Checkmark Copy Button**: Upgraded `workbenchSwitches.jsx` (`WorkbenchModeSwitch`, `WorkflowModeSwitch`, `WorkflowViewSwitch`) and `AutoTunePanel.jsx` 3-segment mode switcher with `ResizeObserver`-synced spring pill thumbs and roving arrow-key navigation; upgraded `CopyTextButton` (`studioModal.jsx`) with morphing copy-to-drawn-check SVG feedback and soft sheen sweep.
+
+### Changed
+- **First-Screen CSS & Component Lazy Splitting**: Split `AutoTuneCritiqueCard.jsx`, `AutoTuneConfigBody.jsx`, and `StudioLightbox.jsx` (with their stylesheets) into lazy-loaded chunks while adding global `:focus-visible` rings, 90ms tactile active press feedback, `text-wrap: balance`, scroll-driven fade affordances (`@supports (animation-timeline: scroll())`), and refined gallery card hover elevation — keeping entry CSS under budget (`726.69 kB <= 710 KiB`) and entry JS lighter (`347.21 kB`).
+- **Streamlined Provider Setup**: Simplified the Add Provider modal with single-select quick presets and optional auto-naming (`settingsPanel.jsx`).
+
+### Fixed
+- **Mobile Navigation Drawer, Storyboard/Canvas Overlap & Accessibility Polish**: Excluded `:not(.mobileOpen)` in `studio.canvas-workspace.css` (`@media (max-width: 900px)`) so mobile `375px` drawers render all navigation, project, and preference controls cleanly without the stray top square; docked `.canvasAutoTuneDock` to the top-right safe zone on Canvas view and hid it on Storyboard view so `.canvasViewToolbar` and batch action buttons are never occluded; padded `.workflowEmpty` above the floating composer and softened disabled `Batch Video` styling; removed duplicate `<select>` dropdown arrows on Chromium; unified high-contrast `--studio-on-primary` text on solid primary buttons in dark mode; stabilized `AutoTuneControlBar` segmented switch width across expand states; and moved theme-switch toast dispatch out of React's `setTheme` updater to eliminate render-phase state update warnings.
+
 ## [1.0.38] - 2026-12-06
 
 ### Fixed
@@ -292,7 +306,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...HEAD
+[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.39...HEAD
+[1.0.39]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...v1.0.39
 [1.0.38]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...v1.0.38
 [1.0.37]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...v1.0.37
 [1.0.36]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.35...v1.0.36

@@ -21,6 +21,7 @@ import { prepareCommunityInspirationDraft } from '../util/share.js';
 import { CURRENT_PROJECT_QUEUE_STATUSES, activeGenerationQueueCount } from '../util/generationJobs.js';
 import { IMAGE_REFERENCE_LIMIT, createReferenceItem, supportedReferenceFiles } from '../util/reference.js';
 import { templatePreviewImage, templateReferenceFullImage, templateReferenceThumb, templateThumbnail } from '../util/templates.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 /**
  * Builds memoized canvas/composer/overlay view-models and interaction handlers
@@ -386,8 +387,10 @@ export function useDeskViewModels({
   const copySidePrompt = async () => {
     if (!sidePromptText) return;
     await navigator.clipboard.writeText(sidePromptText);
+    const copiedMsg = t('statusMessages.promptCopied', '提示词已复制。');
     setStatus('success');
-    setMessage(t('statusMessages.promptCopied', '提示词已复制。'));
+    setMessage(copiedMsg);
+    pushStudioToast({ title: copiedMsg, variant: 'success', durationMs: 2400 });
     window.setTimeout(() => setStatus((current) => (current === 'success' ? 'idle' : current)), 1200);
   };
   const composerPromptPlaceholder = selectedCanvasNode

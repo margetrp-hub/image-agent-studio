@@ -68,8 +68,13 @@
   bottom: 18px;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowScenes {
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowScenes,
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowEmpty {
   padding-bottom: 252px;
+}
+
+.studioLayout .creationDesk.composerFolded .workflowEmpty {
+  padding-bottom: 88px;
 }
 
 .studioLayout .creationDesk:not(.composerOpen) .workflowStoryboard {
@@ -158,12 +163,19 @@
 .workflowBatchDialog button.primary {
   border-color: var(--studio-primary);
   background: var(--studio-primary);
-  color: #fff;
+  color: var(--studio-on-primary, #fff);
 }
 
 .workflowPrimaryActions button:disabled {
   cursor: not-allowed;
-  opacity: 0.46;
+  opacity: 0.56;
+}
+
+.workflowPrimaryActions button.primary:disabled {
+  border-color: var(--studio-border);
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  opacity: 0.72;
 }
 
 .workflowStageTrack {

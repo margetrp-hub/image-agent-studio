@@ -1072,23 +1072,23 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
     grid-template-columns: 64px minmax(0, 1fr);
   }
 
-  .templateRail:not(.collapsed) {
+  .templateRail:not(.collapsed):not(.mobileOpen) {
     width: 64px;
     padding: 10px 8px;
     align-items: center;
   }
 
-  .templateRail:not(.collapsed) .sideBrand,
-  .templateRail:not(.collapsed) .newChatButton,
-  .templateRail:not(.collapsed) .sidePrimaryNav,
-  .templateRail:not(.collapsed) .sideChatBlock,
-  .templateRail:not(.collapsed) .sideRecentBlock,
-  .templateRail:not(.collapsed) .sideLibraryBlock,
-  .templateRail:not(.collapsed) .railBottomBar {
+  .templateRail:not(.collapsed):not(.mobileOpen) .sideBrand,
+  .templateRail:not(.collapsed):not(.mobileOpen) .newChatButton,
+  .templateRail:not(.collapsed):not(.mobileOpen) .sidePrimaryNav,
+  .templateRail:not(.collapsed):not(.mobileOpen) .sideChatBlock,
+  .templateRail:not(.collapsed):not(.mobileOpen) .sideRecentBlock,
+  .templateRail:not(.collapsed):not(.mobileOpen) .sideLibraryBlock,
+  .templateRail:not(.collapsed):not(.mobileOpen) .railBottomBar {
     display: none;
   }
 
-  .templateRail:not(.collapsed)::before {
+  .templateRail:not(.collapsed):not(.mobileOpen)::before {
     content: "";
     width: 40px;
     height: 40px;

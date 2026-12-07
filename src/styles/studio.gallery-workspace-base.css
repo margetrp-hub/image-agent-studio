@@ -92,7 +92,7 @@
 .galleryKindSwitch button.active,
 .galleryFilterButton.active {
   background: var(--studio-primary);
-  color: #fff;
+  color: var(--studio-on-primary, #fff);
 }
 
 .galleryWorkspaceToolbar {

@@ -347,4 +347,40 @@
 .historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
 .historyPromptExcerpt { max-height: 76px; margin: 0; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historyPromptExpanded { max-height: min(360px, 42dvh); overflow-y: auto; padding-right: 4px; }
+.caseMedia > video { width: 100%; height: 100%; object-fit: cover; }
+.categoryTile,
+.caseTile,
+.historyGalleryCard,
+.videoInspirationCard,
+.historyGalleryGrid .historyTile {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .categoryTile:hover,
+  .caseTile:hover,
+  .historyGalleryCard:hover,
+  .videoInspirationCard:hover,
+  .historyGalleryGrid .historyTile:hover {
+    transform: translateY(-2px);
+  }
+}
+.caseTileActions button,
+.communityPromptStats button,
+.historyGalleryGrid .historyActions > :is(a, button) {
+  transition: transform 110ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.caseTileActions button:active,
+.communityPromptStats button:active,
+.historyGalleryGrid .historyActions > :is(a, button):active {
+  transform: scale(0.95);
+}
+@keyframes favoritePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.favoriteMiniButton.active svg {
+  animation: favoritePop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.galleryWorkspaceHead h2 { text-wrap: balance; }
 }
