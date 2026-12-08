@@ -37,12 +37,11 @@ export function TopUtilityActions({
         <Tooltip side="bottom" content={langTitle}>
           <button
             type="button"
-            className="workbenchTopUtilityBtn isLangUtility isDesktopOnlyUtility"
+            className="workbenchTopUtilityBtn isIconUtility isDesktopOnlyUtility"
             aria-label={t('language.switchTo', 'Switch language')}
             onClick={onLanguageToggle}
           >
             <Languages size={15} />
-            <em>{currentLanguage?.shortLabel || ''}</em>
           </button>
         </Tooltip>
       ) : null}

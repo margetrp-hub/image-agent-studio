@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 1.0.45
+
+### Highlights
+
+- **Unified Icon-Only Top-Right Utility Bar & Deduplicated Rail Actions**: Converts the Command Palette, Language, and Appearance triggers into crisp uniform icon buttons with Tooltip hints and a compact color-swatch corner dot across workbench and gallery headers, removes redundant desktop Login and Settings/Connection buttons from the top-right bar (preserving them in mobile headers and adding a Login trigger to the collapsed left rail).
+
 ## 1.0.44
 
 ### Highlights

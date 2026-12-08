@@ -154,6 +154,13 @@ export function LeftRail({
               <span className="collapsedRailAvatar">{String(safeAccountLabel).slice(0, 1).toUpperCase()}</span>
             </button>
           </Tooltip>
+          {onLogin ? (
+            <Tooltip side="right" content={t('rail.loginHint', '登录 / 注册账号')}>
+              <button type="button" className="railIconAction" data-action="open-login" onClick={onLogin} aria-label={t('topbar.login', '登录')}>
+                <LogIn size={17} />
+              </button>
+            </Tooltip>
+          ) : null}
         </div>
       </aside>
     );

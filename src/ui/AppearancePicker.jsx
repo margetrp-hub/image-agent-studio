@@ -69,7 +69,7 @@ export function AppearancePicker({
 
   const triggerClass = variant === 'rail'
     ? `railThemeButton iasAppearanceTrigger ${open ? 'active' : ''} ${className}`.trim()
-    : `workbenchTopUtilityBtn iasAppearanceTrigger ${open ? 'active' : ''} ${className}`.trim();
+    : `workbenchTopUtilityBtn isIconUtility iasAppearanceTrigger ${open ? 'active' : ''} ${className}`.trim();
 
   return (
     <>
@@ -89,9 +89,7 @@ export function AppearancePicker({
             style={{ background: activePalette.swatch }}
             aria-hidden="true"
           />
-          {variant === 'rail'
-            ? <Palette size={15} aria-hidden="true" />
-            : <><Palette size={15} className="iasAppearanceTopIcon" aria-hidden="true" /><span>{label}</span></>}
+          <Palette size={15} aria-hidden="true" />
         </button>
       </Tooltip>
       {open && typeof document !== 'undefined' ? createPortal(

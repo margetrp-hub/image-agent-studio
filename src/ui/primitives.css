@@ -230,7 +230,6 @@
 .iasBadgeNeutral { background: color-mix(in srgb, var(--studio-text, #111827) 8%, transparent); color: var(--studio-muted); }
 
 .iasAppearanceTrigger { position: relative; gap: 6px; }
-.iasAppearanceTopIcon { display: none; }
 .iasAppearanceSwatchDot {
   display: inline-block;
   width: 11px;
@@ -239,6 +238,14 @@
   flex: none;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.workbenchTopUtilityBtn.iasAppearanceTrigger .iasAppearanceSwatchDot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 7px;
+  height: 7px;
+  border-width: 1px;
 }
 
 .iasTooltip {

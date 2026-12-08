@@ -163,18 +163,11 @@
   .singleGenerationWorkspace .singleStatusPanel { padding: 8px 16px 10px; gap: 5px; }
 }
 
-/* Lucian #471 Command K tactile keycap button */
+/* Command K icon button ripple & hit animation */
 .workbenchTopControls .commandKButton {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: 0 7px 0 10px;
-  gap: 7px;
-  border-color: var(--glisse-glass-border-subtle, var(--studio-border));
-  border-radius: var(--studio-radius-control, 999px);
-  background: var(--glisse-surface-pill, var(--studio-surface-strong));
-  box-shadow: var(--glisse-glass-rim, 0 1px 2px rgba(15, 23, 42, 0.05));
-  backdrop-filter: var(--glisse-blur-control, blur(12px));
   transition: transform 280ms cubic-bezier(0.34, 1.56, 0.5, 1), box-shadow 220ms var(--ias-ease-out-expo), border-color 180ms ease;
 }
 .workbenchTopControls .commandKButton:hover { border-color: color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border-strong)); }
@@ -184,36 +177,8 @@
 .workbenchTopControls .commandKButton.isPop { animation: cmdKPop 460ms cubic-bezier(0.34, 1.56, 0.5, 1); }
 .cmdKIcon { flex: none; transition: transform 320ms cubic-bezier(0.34, 1.7, 0.5, 1), color 180ms ease; }
 .commandKButton.isHit .cmdKIcon { transform: rotate(-12deg) scale(1.1); color: var(--studio-primary); }
-.cmdKCaps { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; margin-left: 1px; }
-.cmdKCap { position: relative; display: block; min-width: 20px; height: 21px; font-family: inherit; }
-.cmdKCap.isWide { min-width: 28px; }
-.cmdKCap::before { content: ""; position: absolute; inset: 2px 0 0; border-radius: 5px; background: var(--studio-border-strong); box-shadow: 0 1px 1px rgba(15, 23, 42, 0.14); }
-.cmdKCapTop {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 19px;
-  display: grid;
-  place-items: center;
-  padding: 0 4px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, var(--studio-surface-strong), var(--studio-surface-soft));
-  box-shadow: inset 0 0 0 1px var(--studio-border), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  color: var(--studio-muted);
-  font-size: 10.5px;
-  font-weight: 680;
-  line-height: 1;
-  transition: transform 320ms cubic-bezier(0.3, 1.85, 0.5, 1), color 160ms ease, box-shadow 180ms ease;
-}
-:root[data-theme="dark"] .cmdKCapTop { box-shadow: inset 0 0 0 1px var(--studio-border-strong), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
-.cmdKCap.isDown .cmdKCapTop { transform: translateY(2px); color: var(--studio-primary); box-shadow: inset 0 0 0 1px var(--studio-primary); transition-duration: 70ms; }
-@keyframes cmdKAsk { 50% { transform: translateY(1px); box-shadow: inset 0 0 0 1px var(--studio-primary); } }
-.cmdKCap.isAsk .cmdKCapTop { animation: cmdKAsk 1.05s ease-in-out infinite; }
 @keyframes cmdKRippleOut { 0% { opacity: 0.24; transform: scale(0.35); } 100% { opacity: 0; transform: scale(18); } }
 .cmdKRipple { position: absolute; z-index: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--studio-primary); pointer-events: none; animation: cmdKRippleOut 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
-@media (max-width: 760px) {
-  .workbenchTopControls .commandKButton { padding: 0; gap: 0; }
-  .workbenchTopControls .commandKButton .cmdKCaps { display: none; }
-}
 
 /* Lucian #039 Sliding pill segmented switches */
 .slidingPillGroup { position: relative; }
@@ -274,7 +239,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   .singleReferenceThumbs { animation: iasFadeX linear both; animation-timeline: scroll(self x); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workbenchTopControls .commandKButton, .cmdKIcon, .cmdKCapTop, .slidingPillThumb { transition: none; animation: none; }
+  .workbenchTopControls .commandKButton, .cmdKIcon, .slidingPillThumb { transition: none; animation: none; }
 }
 
 /* Single workspace provider/model quick-action header */

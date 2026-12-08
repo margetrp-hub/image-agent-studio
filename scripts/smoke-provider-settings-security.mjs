@@ -213,7 +213,7 @@ try {
   assert(assistantInvocation?.authorization === 'Bearer second-provider-secret', 'Prompt optimization did not use the selected assistant provider key.', assistantInvocation);
   assert(assistantInvocation?.body?.model === 'assistant-special-model', 'Prompt optimization did not use the selected assistant model.', assistantInvocation);
 
-  await page.locator('.workbenchTopRight .workbenchTopUtilityBtn').last().click();
+  await page.locator('.railAccountCard[data-action="open-settings"]').click();
   await page.waitForSelector('.providerLibrary');
 
   page.once('dialog', (dialog) => dialog.accept());

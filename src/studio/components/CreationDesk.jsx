@@ -487,16 +487,14 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
               t={t}
             />
             <Tooltip side="bottom" content={t('settings.title', '设置')}>
-              <button type="button" className="workbenchTopUtilityBtn" data-action="top-settings" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
-                <KeyRound size={14} />
-                <span>{t('settings.title', '设置')}</span>
+              <button type="button" className="workbenchTopUtilityBtn isIconUtility isMobileOnlyUtility" data-action="top-settings" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
+                <KeyRound size={15} />
               </button>
             </Tooltip>
             {STUDIO_STANDALONE && !isAuthenticated ? (
               <Tooltip side="bottom" content={t('topbar.login', '登录')}>
-                <button type="button" className="workbenchTopUtilityBtn" data-action="top-login" aria-label={t('topbar.login', '登录')} onClick={() => onRequireLogin()}>
-                  <LogIn size={14} />
-                  <span>{t('topbar.login', '登录')}</span>
+                <button type="button" className="workbenchTopUtilityBtn isIconUtility isMobileOnlyUtility" data-action="top-login" aria-label={t('topbar.login', '登录')} onClick={() => onRequireLogin()}>
+                  <LogIn size={15} />
                 </button>
               </Tooltip>
             ) : null}

@@ -261,8 +261,7 @@ html, body { background: var(--glisse-ambient); color: var(--studio-text); }
 .studioLayout .creationDesk .workPreview.infiniteCanvas { border-radius: 0; }
 .workbenchTopUtilityBtn, .mobileMenuButton { flex: 0 0 auto; white-space: nowrap; min-height: var(--studio-btn-height); height: var(--studio-btn-height); padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-control); background: var(--glisse-surface-pill); color: var(--studio-text); font-size: 12.5px; font-weight: 550; box-shadow: var(--glisse-glass-rim); backdrop-filter: var(--glisse-blur-control); }
 .workbenchTopUtilityBtn.isIconUtility { width: var(--studio-btn-height); min-width: var(--studio-btn-height); padding: 0; justify-content: center; }
-.workbenchTopUtilityBtn.isLangUtility { gap: 4px; padding: 0 10px; }
-.workbenchTopUtilityBtn.isLangUtility em { font-style: normal; font-size: 11.5px; font-weight: 650; }
+.workbenchTopUtilityBtn.isMobileOnlyUtility { display: none; }
 .templateRail.collapsed .railIconAction:not(.railLanguageButton) span { background: var(--studio-primary); color: var(--studio-on-primary, #fff); box-shadow: 0 0 0 1.5px var(--studio-surface-solid); }
 .workbenchTopUtilityBtn:hover, .mobileMenuButton:hover { background: var(--studio-surface-hover) !important; color: var(--studio-text-strong) !important; }
 :is(.secondaryButton, .loadMoreButton, .galleryFilterButton):not(:disabled) { min-height: var(--studio-btn-height); padding: 0 13px; gap: 6px; font-size: 12.5px; font-weight: 600; backdrop-filter: var(--glisse-blur-control); }
@@ -727,26 +726,12 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   .studioLayout .creationDesk .workbenchTopLeft,
   .studioLayout .creationDesk .workbenchTopRight { gap: 5px; }
   .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 9px; gap: 5px; font-size: 12px; white-space: nowrap; }
-  .workbenchTopUtilityBtn { padding: 0 9px; font-size: 12px; white-space: nowrap; }
-  .workbenchTopControls .commandKButton { padding: 0 6px 0 8px; gap: 5px; flex: 0 0 auto; }
-  .workbenchTopControls .commandKButton > .cmdKLabel { display: none; }
 }
 
 @media (min-width: 761px) and (max-width: 1680px) {
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls { padding: 0 10px; gap: 6px; }
-  .studioLayout .creationDesk.canvasFlowMode :is(.workbenchTopLeft, .workbenchTopRight) { gap: 4px; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 8px; gap: 4px; font-size: 12px; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls .commandKButton { padding: 0 6px 0 8px; gap: 5px; flex: 0 0 auto; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls .commandKButton > .cmdKLabel { display: none; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) {
-    width: var(--studio-btn-height);
-    min-width: var(--studio-btn-height);
-    padding: 0;
-    justify-content: center;
-  }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) > span { display: none; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceTopIcon { display: block; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceSwatchDot { position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-width: 1px; }
+  .studioLayout .creationDesk.canvasFlowMode :is(.workbenchTopLeft, .workbenchTopRight) { gap: 5px; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 9px; gap: 5px; font-size: 12px; }
 }
 
 @media (min-width: 761px) and (max-width: 1360px) {
@@ -817,14 +802,13 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
     padding: 0;
     justify-content: center;
   }
+  .studioLayout .creationDesk .workbenchTopControls .workbenchTopUtilityBtn.isMobileOnlyUtility { display: inline-flex; }
   .studioLayout .creationDesk .workbenchTopControls .workbenchTopUtilityBtn.commandKButton,
   .workbenchTopUtilityBtn.isDesktopOnlyUtility { display: none; }
 
   .studioLayout .creationDesk .workbenchTopRight span {
     display: none !important;
   }
-  .studioLayout .creationDesk .workbenchTopRight .iasAppearanceTopIcon { display: block; }
-  .studioLayout .creationDesk .workbenchTopRight .iasAppearanceSwatchDot { position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-width: 1px; }
 }
 
 @media (max-width: 460px) {

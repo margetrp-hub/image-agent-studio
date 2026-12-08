@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.45] - 2026-12-08
+
+### Changed
+- **Compact Icon-Only Top-Right Utility Bar & Desktop Deduplication**: Converted `CommandKButton`, `TopUtilityActions` language switcher, and `AppearancePicker` (`variant="topbar"`) into uniform `isIconUtility` (`38px`) icon buttons with glass `Tooltip` hints and a bottom-right palette swatch badge (`iasAppearanceSwatchDot`) across workbench and galleries; moved desktop duplicate Connection/Settings and Login actions out of the top-right bar (`isMobileOnlyUtility`, kept on `<=760px` viewports) and added a matching `LogIn` button to `.collapsedRailBottom` in `src/studio/components/leftRail.jsx`.
+
 ## [1.0.44] - 2026-12-08
 
 ### Fixed
