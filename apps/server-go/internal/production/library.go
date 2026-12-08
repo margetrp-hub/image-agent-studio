@@ -290,7 +290,7 @@ func (u *UserStore) sanitizeLibrarySummaryWithIndex(item map[string]any, assetIn
 		"imageAlt":               limitText(strField(item, "imageAlt"), 240),
 		"sourceLabel":            limitText(strField(item, "sourceLabel"), 120),
 		"sourceName":             limitText(strField(item, "sourceName"), 120),
-		"promptPreview":          limitText(strField(item, "promptPreview"), 160),
+		"promptPreview":          limitText(firstNonEmpty(strField(item, "promptPreview"), strField(item, "prompt")), 160),
 		"kind":                   limitText(strField(item, "kind"), 80),
 		"visibility":             vis,
 		"canWithdraw":            item["canWithdraw"] == true,

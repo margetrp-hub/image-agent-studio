@@ -185,6 +185,27 @@ func TestProductionServerImageEditVideoSSEAndBackup(t *testing.T) {
 	if lr.Code != 200 || decodeMap(t, lr)["totalCases"] != float64(1) {
 		t.Fatalf("library failed: %d %s", lr.Code, lr.Body.String())
 	}
+	guestCase := doReq(t, srv, http.MethodGet, "/studio-api/library/case-1", "", nil)
+	if guestCase.Code != 200 {
+		t.Fatalf("guest library detail failed: %d %s", guestCase.Code, guestCase.Body.String())
+	}
+	if caseObj, _ := decodeMap(t, guestCase)["case"].(map[string]any); strField(caseObj, "prompt") != "clean lamp" {
+		t.Fatalf("unexpected guest library detail: %+v", caseObj)
+	}
+	guestVideo := doReq(t, srv, http.MethodGet, "/studio-api/video-inspirations/video-product-launch", "", nil)
+	if guestVideo.Code != 200 {
+		t.Fatalf("guest video inspiration detail failed: %d %s", guestVideo.Code, guestVideo.Body.String())
+	}
+	if inspObj, _ := decodeMap(t, guestVideo)["inspiration"].(map[string]any); strField(inspObj, "prompt") == "" {
+		t.Fatalf("expected non-empty guest video inspiration prompt: %+v", inspObj)
+	}
+	guestPreset := doReq(t, srv, http.MethodGet, "/studio-api/prompt-presets/image-product-poster", "", nil)
+	if guestPreset.Code != 200 {
+		t.Fatalf("guest prompt preset detail failed: %d %s", guestPreset.Code, guestPreset.Body.String())
+	}
+	if presetObj, _ := decodeMap(t, guestPreset)["preset"].(map[string]any); strField(presetObj, "prompt") == "" {
+		t.Fatalf("expected non-empty guest prompt preset prompt: %+v", presetObj)
+	}
 
 	// 2. Register user & test SSE + generation + edit (multipart) + video + history + backup
 	reg := doReq(t, srv, http.MethodPost, "/studio-api/auth/register", "", map[string]any{

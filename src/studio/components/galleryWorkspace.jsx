@@ -602,6 +602,7 @@ export function GalleryWorkspacePanel({
     onToggleFavoritesOnly,
     onToggleTemplateFavorite,
     onReactTemplate,
+    onResolveCase,
     onAppendTemplate,
     onOpenUpload,
     onShareResult,
@@ -623,6 +624,7 @@ export function GalleryWorkspacePanel({
   const [activeKind, setActiveKind] = useState('image');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [galleryPreview, setGalleryPreview] = useState(null);
+  const previewResolveSeqRef = useRef(0);
   const searchInput = useRef(null);
   const isHistory = type === 'history';
   const isVideo = activeKind === 'video';
@@ -776,44 +778,56 @@ export function GalleryWorkspacePanel({
   const selectLibraryItem = (item) => {
     openTemplatePreview(item);
   };
+  const buildTemplateDownloadMeta = (item) => ({
+    mode: 'library-reference',
+    providerId: item?.generation?.providerId || item?.generation?.model || 'library',
+    title: item?.title || t('gallery.preview', '查看'),
+    prompt: item?.prompt || item?.promptPreview || item?.summary || '',
+    generationPrompt: item?.generationPrompt || item?.generation?.generationPrompt || '',
+    ...(item?.generation || {}),
+    createdAt: item?.createdAt || item?.updatedAt || ''
+  });
   const openTemplatePreview = (item) => {
     const preview = templatePreviewImage(item);
     const fallback = templateThumbnail(item);
     const url = preview || fallback;
-    if (!url || item?.imageUnavailable) {
-      setGalleryPreview({
-        url: '',
-        promptOnly: true,
-        item,
-        index: typeof item?.id === 'number' ? Math.max(0, item.id - 1) : 0,
-        downloadMeta: {
-          mode: 'library-reference',
-          providerId: item?.generation?.providerId || item?.generation?.model || 'library',
-          title: item?.title || t('gallery.preview', '查看'),
-          prompt: item?.prompt || item?.promptPreview || item?.summary || '',
-          generationPrompt: item?.generationPrompt || item?.generation?.generationPrompt || '',
-          ...(item?.generation || {}),
-          createdAt: item?.createdAt || item?.updatedAt || ''
-        }
-      });
-      return;
-    }
-    const fallbackUrl = preview && fallback && fallback !== preview ? fallback : '';
+    const promptOnly = !url || Boolean(item?.imageUnavailable);
+    const shouldResolve = Boolean(
+      !item?.prompt
+      && !item?.staticLibrary
+      && onResolveCase
+      && item?.id !== undefined
+      && item?.id !== null
+      && item?.id !== ''
+    );
+    const seq = previewResolveSeqRef.current + 1;
+    previewResolveSeqRef.current = seq;
     setGalleryPreview({
-      url,
-      fallbackSrc: fallbackUrl,
+      url: promptOnly ? '' : url,
+      promptOnly,
+      fallbackSrc: promptOnly ? '' : (preview && fallback && fallback !== preview ? fallback : ''),
       item,
+      resolving: shouldResolve,
       index: typeof item?.id === 'number' ? Math.max(0, item.id - 1) : 0,
-      downloadMeta: {
-        mode: 'library-reference',
-        providerId: item?.generation?.providerId || item?.generation?.model || 'library',
-        title: item?.title || t('gallery.preview', '查看'),
-        prompt: item?.prompt || item?.promptPreview || item?.summary || '',
-        generationPrompt: item?.generationPrompt || item?.generation?.generationPrompt || '',
-        ...(item?.generation || {}),
-        createdAt: item?.createdAt || item?.updatedAt || ''
-      }
+      downloadMeta: buildTemplateDownloadMeta(item)
     });
+    if (shouldResolve) {
+      Promise.resolve(onResolveCase(item, { updateSelection: false }))
+        .then((resolved) => {
+          if (previewResolveSeqRef.current !== seq) return;
+          const nextItem = resolved ? { ...item, ...resolved } : item;
+          setGalleryPreview((current) => (current ? {
+            ...current,
+            item: nextItem,
+            resolving: false,
+            downloadMeta: buildTemplateDownloadMeta(nextItem)
+          } : current));
+        })
+        .catch(() => {
+          if (previewResolveSeqRef.current !== seq) return;
+          setGalleryPreview((current) => (current ? { ...current, resolving: false } : current));
+        });
+    }
   };
 
   if (isHistory) {
@@ -1195,17 +1209,22 @@ export function GalleryWorkspacePanel({
       <Lightbox
         url={galleryPreview?.url}
         promptOnly={galleryPreview?.promptOnly}
+        promptLoading={Boolean(galleryPreview?.resolving)}
         fallbackSrc={galleryPreview?.fallbackSrc || ''}
         index={galleryPreview?.index || 0}
         downloadMeta={galleryPreview?.downloadMeta}
         onShare={handleGalleryShare}
         onUse={galleryPreview?.item ? () => {
           const item = galleryPreview.item;
+          previewResolveSeqRef.current += 1;
           setGalleryPreview(null);
           useLibraryItem(item);
         } : undefined}
         t={t}
-        onClose={() => setGalleryPreview(null)}
+        onClose={() => {
+          previewResolveSeqRef.current += 1;
+          setGalleryPreview(null);
+        }}
       />
     </section>
   );

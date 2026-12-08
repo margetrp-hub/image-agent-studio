@@ -3888,12 +3888,26 @@ async function handler(req, res) {
       return sendJson(res, 200, paginateLibraryPayload(payload, url));
     }
 
-    if (!hasAuthHeader && req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library' && parts.length === 3) {
-      const id = cleanLibraryId(decodeURIComponent(parts[2]));
-      const { rawCases } = await readLibrary(null);
-      const item = rawCases.find((caseItem) => String(caseItem.id) === id);
-      if (!item) return sendJson(res, 404, { ok: false, error: 'LIBRARY_ITEM_NOT_FOUND' });
-      return sendJson(res, 200, { ok: true, case: sanitizeLibraryDetail(item) });
+    if (!hasAuthHeader && req.method === 'GET' && parts[0] === 'studio-api' && parts.length === 3) {
+      if (parts[1] === 'library') {
+        const id = cleanLibraryId(decodeURIComponent(parts[2]));
+        const { rawCases } = await readLibrary(null);
+        const item = rawCases.find((caseItem) => String(caseItem.id) === id);
+        if (!item) return sendJson(res, 404, { ok: false, error: 'LIBRARY_ITEM_NOT_FOUND' });
+        return sendJson(res, 200, { ok: true, case: sanitizeLibraryDetail(item) });
+      }
+      if (parts[1] === 'prompt-presets') {
+        const id = cleanLibraryId(decodeURIComponent(parts[2]));
+        const item = PROMPT_PRESETS.find((preset) => preset.id === id);
+        if (!item) return sendJson(res, 404, { ok: false, error: 'PROMPT_PRESET_NOT_FOUND' });
+        return sendJson(res, 200, { ok: true, preset: sanitizePromptPresetDetail(item) });
+      }
+      if (parts[1] === 'video-inspirations') {
+        const id = cleanLibraryId(decodeURIComponent(parts[2]));
+        const item = VIDEO_INSPIRATIONS.find((inspiration) => inspiration.id === id);
+        if (!item) return sendJson(res, 404, { ok: false, error: 'VIDEO_INSPIRATION_NOT_FOUND' });
+        return sendJson(res, 200, { ok: true, inspiration: sanitizeVideoInspirationDetail(item) });
+      }
     }
 
     if (req.method === 'GET' && parts[0] === 'studio-api' && parts[1] === 'library-assets') {

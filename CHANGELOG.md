@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.47] - 2026-12-08
+
+### Fixed
+- **Full Library Prompts in Lightbox Preview & Guest Mode**: Kept `/studio-api/library` summary items eligible for on-demand detail fetching instead of marking them `staticLibrary: true`, relaxed `resolveLibraryCase` so both guests and signed-in users fetch full prompts from `GET /studio-api/library/:id` and `GET /studio-api/video-inspirations/:id`, exposed anonymous read access on `GET /studio-api/video-inspirations/:id` and `GET /studio-api/prompt-presets/:id` in Go and Node servers, added a `prompt` fallback when building `promptPreview`, and wired asynchronous detail resolution into `GalleryWorkspacePanel`'s `Lightbox` preview with a loading status hint.
+- **Sequential Prompt Section Numbering & Structured JSON Rendering**: Fixed `PromptSectionList` line/sentence numbering from skipping odd indices (`1 -> 3 -> 5`) to strict sequential numbering (`1 -> 2 -> 3`), and rendered JSON and JSON-placeholder prompt templates intact inside a formatted monospace code block instead of splitting or truncating them at 160 characters.
+
 ## [1.0.46] - 2026-12-08
 
 ### Added

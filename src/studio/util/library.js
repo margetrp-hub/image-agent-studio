@@ -118,11 +118,7 @@ export async function fetchServiceLibraryData({ signal } = {}) {
 export async function loadStaticLibraryData(options = {}) {
   const serviceData = options.skipService ? null : await fetchServiceLibraryData(options);
   if (serviceData?.cases?.length) {
-    const data = normalizeLibraryPayload(serviceData, options);
-    return {
-      ...data,
-      cases: data.cases.map((item) => ({ ...item, staticLibrary: true }))
-    };
+    return normalizeLibraryPayload(serviceData, options);
   }
 
   const [localData, inspirationData] = await Promise.all([

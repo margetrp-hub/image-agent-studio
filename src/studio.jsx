@@ -298,6 +298,7 @@ function StudioApp() {
       onToggleFavoritesOnly: () => lib.setShowFavoritesOnly((value) => !value),
       onToggleTemplateFavorite: lib.handleToggleTemplateFavorite,
       onReactTemplate: lib.handleReactTemplate,
+      onResolveCase: lib.resolveLibraryCase,
       onAppendTemplate: lib.handleAppendTemplate,
       onOpenUpload: () => lib.handleOpenCommunityShare(null),
       onShareResult: lib.handleOpenCommunityShare,

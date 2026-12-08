@@ -283,22 +283,10 @@ func (s *Server) routeAPI(w http.ResponseWriter, r *http.Request, parts []string
 		writeJSON(w, http.StatusOK, PaginateLibraryPayload(payload, r))
 		return nil
 	}
-	if !hasAuthHeader && r.Method == http.MethodGet && len(parts) == 3 && parts[1] == "library" {
-		id, err := cleanLibraryID(parts[2])
-		if err != nil {
+	if !hasAuthHeader && r.Method == http.MethodGet {
+		if handled, err := s.handlePublicCatalogDetailRoute(w, parts); handled {
 			return err
 		}
-		rawCases, _, err := s.store.ReadLibrary(nil)
-		if err != nil {
-			return err
-		}
-		for _, item := range rawCases {
-			if fmt.Sprint(item["id"]) == id {
-				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "case": s.store.SanitizeLibraryDetail(item)})
-				return nil
-			}
-		}
-		return errAPI(http.StatusNotFound, "LIBRARY_ITEM_NOT_FOUND", "")
 	}
 	if r.Method == http.MethodGet && parts[1] == "library-assets" {
 		s.store.ServeLibraryAsset(w, r, parts)
@@ -676,7 +664,36 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "item": SanitizeCommunityPrompt(it)})
 		return true, nil
 	}
-	if parts[1] == "prompt-presets" && len(parts) == 3 && r.Method == http.MethodGet {
+	if parts[1] == "prompt-presets" || parts[1] == "video-inspirations" {
+		if r.Method == http.MethodGet && len(parts) == 3 {
+			return s.handlePublicCatalogDetailRoute(w, parts)
+		}
+	}
+	return false, nil
+}
+
+func (s *Server) handlePublicCatalogDetailRoute(w http.ResponseWriter, parts []string) (bool, error) {
+	if len(parts) != 3 {
+		return false, nil
+	}
+	switch parts[1] {
+	case "library":
+		id, err := cleanLibraryID(parts[2])
+		if err != nil {
+			return true, err
+		}
+		rawCases, _, err := s.store.ReadLibrary(nil)
+		if err != nil {
+			return true, err
+		}
+		for _, item := range rawCases {
+			if fmt.Sprint(item["id"]) == id {
+				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "case": s.store.SanitizeLibraryDetail(item)})
+				return true, nil
+			}
+		}
+		return true, errAPI(http.StatusNotFound, "LIBRARY_ITEM_NOT_FOUND", "")
+	case "prompt-presets":
 		id, err := cleanLibraryID(parts[2])
 		if err != nil {
 			return true, err
@@ -688,8 +705,7 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 			}
 		}
 		return true, errAPI(http.StatusNotFound, "PROMPT_PRESET_NOT_FOUND", "")
-	}
-	if parts[1] == "video-inspirations" && len(parts) == 3 && r.Method == http.MethodGet {
+	case "video-inspirations":
 		id, err := cleanLibraryID(parts[2])
 		if err != nil {
 			return true, err
@@ -701,8 +717,9 @@ func (s *Server) handleLibraryAndCommunityRoutes(w http.ResponseWriter, r *http.
 			}
 		}
 		return true, errAPI(http.StatusNotFound, "VIDEO_INSPIRATION_NOT_FOUND", "")
+	default:
+		return false, nil
 	}
-	return false, nil
 }
 
 func (s *Server) handleHistoryRoutes(w http.ResponseWriter, r *http.Request, parts []string, auth AuthContext) (bool, error) {

@@ -163,6 +163,7 @@ export function buildGalleryWorkspaceProps({
       onToggleFavoritesOnly: galleryActions.onToggleFavoritesOnly,
       onToggleTemplateFavorite: galleryActions.onToggleTemplateFavorite,
       onReactTemplate: galleryActions.onReactTemplate,
+      onResolveCase: galleryActions.onResolveCase,
       onAppendTemplate: galleryActions.onAppendTemplate,
       onOpenUpload: galleryActions.onOpenUpload,
       onShareResult: galleryActions.onShareResult,

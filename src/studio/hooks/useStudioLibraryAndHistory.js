@@ -345,7 +345,7 @@ export function useStudioLibraryAndHistory({
 
   async function resolveLibraryCase(item, options = {}) {
     const updateSelection = options.updateSelection !== false;
-    if (!session?.accessToken || item?.prompt || item?.staticLibrary) return item;
+    if (!item || item.prompt || item.staticLibrary || item.id === undefined || item.id === null || item.id === '') return item;
     const historyClient = createHistoryClient({ session });
     if (item?.kind === 'video-inspiration') {
       const resolvedInspiration = await historyClient.getVideoInspiration(item.id);

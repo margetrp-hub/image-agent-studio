@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.47
+
+### Highlights
+
+- **Full Inspiration & Video Prompts Without 160-Char Truncation**: Resolves full library and video-inspiration prompts asynchronously when opening Lightbox previews or clicking Use/Copy (including anonymous guest mode), adds anonymous detail endpoints for `/studio-api/video-inspirations/:id` and `/studio-api/prompt-presets/:id`, and provides a `prompt` fallback for `promptPreview`.
+- **Sequential Section Numbering & Whole-Block JSON Prompt Display**: Fixes `PromptSectionList` numbering gaps (`1 -> 3` becomes `1 -> 2 -> 3`) and keeps structured JSON / template JSON prompts intact in a monospace block.
+
 ## 1.0.46
 
 ### Highlights

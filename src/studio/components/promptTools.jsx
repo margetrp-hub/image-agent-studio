@@ -38,9 +38,35 @@ function splitLabeledPromptBlock(block, fallbackTitle) {
   return sections;
 }
 
-function promptSectionsFromText(value, t = (key, fallback) => fallback || key) {
+function tryStructuredJsonPrompt(text, t) {
+  const trimmed = String(text || '').trim();
+  if (!((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']')))) {
+    return null;
+  }
+  let body = trimmed;
+  let isJson = false;
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed && typeof parsed === 'object') {
+      isJson = true;
+      body = trimmed.includes('\n') ? trimmed : JSON.stringify(parsed, null, 2);
+    }
+  } catch {
+    isJson = /\n/.test(trimmed) && /"[^"]+"\s*:/.test(trimmed);
+  }
+  if (!isJson) return null;
+  return [{
+    title: t('lightbox.structuredPromptTitle', 'JSON 提示词'),
+    body,
+    isStructured: true
+  }];
+}
+
+export function promptSectionsFromText(value, t = (key, fallback) => fallback || key) {
   const text = String(value || '').replace(/\r\n/g, '\n').trim();
   if (!text) return [];
+  const structured = tryStructuredJsonPrompt(text, t);
+  if (structured) return structured;
   const fallbackTitle = t('lightbox.promptDefaultTitle', '提示词');
   const blocks = text.split(/\n{2,}/).map((item) => item.trim()).filter(Boolean);
   const sections = [];
@@ -54,12 +80,12 @@ function promptSectionsFromText(value, t = (key, fallback) => fallback || key) {
 
     const lines = block.split('\n').map((item) => item.trim()).filter(Boolean);
     if (lines.length > 1) {
-      lines.forEach((line, lineIndex) => {
+      lines.forEach((line) => {
         const lineLabeled = splitLabeledPromptBlock(line, fallbackTitle);
         if (lineLabeled.length) {
           sections.push(...lineLabeled);
         } else {
-          sections.push({ title: `${fallbackTitle} ${sections.length + lineIndex + 1}`, body: line });
+          sections.push({ title: `${fallbackTitle} ${sections.length + 1}`, body: line });
         }
       });
       return;
@@ -69,8 +95,8 @@ function promptSectionsFromText(value, t = (key, fallback) => fallback || key) {
       ? block.split(/(?:；|;\s+|。\s+|(?<=\.)\s+)/).map((item) => trimPromptBody(item)).filter(Boolean)
       : [];
     if (sentenceParts.length > 1) {
-      sentenceParts.forEach((part, partIndex) => {
-        sections.push({ title: `${fallbackTitle} ${sections.length + partIndex + 1}`, body: part });
+      sentenceParts.forEach((part) => {
+        sections.push({ title: `${fallbackTitle} ${sections.length + 1}`, body: part });
       });
       return;
     }
@@ -89,7 +115,7 @@ export function PromptSectionList({ prompt, t = (key, fallback) => fallback || k
   return (
     <div className="promptSectionList">
       {sections.map((section, index) => (
-        <section className="promptSection" key={`${section.title}-${index}`}>
+        <section className={`promptSection${section.isStructured ? ' isStructured' : ''}`} key={`${section.title}-${index}`}>
           <span>{section.title}</span>
           <p>{section.body}</p>
         </section>

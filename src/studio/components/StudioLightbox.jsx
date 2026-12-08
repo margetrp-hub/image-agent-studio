@@ -42,7 +42,7 @@ function PreviewToolbar({ url, downloadName, onShare, onClose, title, t }) {
   );
 }
 
-export function Lightbox({ url, fallbackSrc = '', promptOnly = false, index = 0, total, outputFormat = 'png', downloadMeta, onClose, onShare, onUse, onPrevious, onNext, t = (key, fallback) => fallback || key }) {
+export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoading = false, index = 0, total, outputFormat = 'png', downloadMeta, onClose, onShare, onUse, onPrevious, onNext, t = (key, fallback) => fallback || key }) {
   const isOpen = Boolean(url || promptOnly);
   const isReferencePreview = downloadMeta?.mode === 'reference' || downloadMeta?.mode === 'library-reference';
   const isVideoPreview = downloadMeta?.mode === 'video';
@@ -75,6 +75,7 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, index = 0,
           </div>
         </div>
         <div className="lightboxMetaChips">{[...new Set(meta)].map((item) => <span key={item}>{item}</span>)}</div>
+        {promptLoading ? <p className="promptLoadingHint" role="status">{t('lightbox.loadingPrompt', '正在加载完整提示词...')}</p> : null}
         <PromptSectionList prompt={promptText} t={t} />
       </aside>
     </StudioModal>
