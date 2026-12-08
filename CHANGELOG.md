@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.44] - 2026-12-08
+
+### Fixed
+- **Wide-Locale Canvas Topbar Parity & Overflow Isolation (`<=1680px`)**: Added horizontal overflow isolation (`flex: 1 1 auto; overflow-x: auto`) on `.workbenchTopLeft` so left mode switches never slide beneath `.workbenchTopRight` / `Ctrl K` keycaps, expanded Canvas-mode compact topbar rules up to `1680px` so both Chinese (`1280px`) and English (`1440px`) viewports fit cleanly with dual side panels open, and hid redundant switch icons below `1360px` for English Canvas headers.
+
 ## [1.0.43] - 2026-12-08
 
 ### Fixed

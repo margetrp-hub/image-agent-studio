@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 1.0.44
+
+### Highlights
+
+- **Canvas Topbar En/Zh Zero-Overlap Fix (`<=1680px`)**: Expands Canvas-mode compact header breakpoints to `1680px` and isolates `.workbenchTopLeft` overflow so English (`1440px`) and Chinese (`1280px`) Canvas headers keep every switch clickable with zero overlap against `Ctrl K`.
+
 ## 1.0.43
 
 ### Highlights

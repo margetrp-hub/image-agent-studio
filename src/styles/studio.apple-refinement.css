@@ -605,7 +605,14 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 .studioLayout .creationDesk .workbenchTopLeft {
+  flex: 1 1 auto;
   gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.studioLayout .creationDesk .workbenchTopLeft::-webkit-scrollbar {
+  display: none;
 }
 
 .studioLayout .creationDesk .workbenchTopRight {
@@ -725,10 +732,12 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   .workbenchTopControls .commandKButton > .cmdKLabel { display: none; }
 }
 
-@media (min-width: 761px) and (max-width: 1360px) {
+@media (min-width: 761px) and (max-width: 1680px) {
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls { padding: 0 10px; gap: 6px; }
   .studioLayout .creationDesk.canvasFlowMode :is(.workbenchTopLeft, .workbenchTopRight) { gap: 4px; }
-  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { padding: 0 8px; gap: 4px; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 8px; gap: 4px; font-size: 12px; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls .commandKButton { padding: 0 6px 0 8px; gap: 5px; flex: 0 0 auto; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls .commandKButton > .cmdKLabel { display: none; }
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) {
     width: var(--studio-btn-height);
     min-width: var(--studio-btn-height);
@@ -738,6 +747,10 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) > span { display: none; }
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceTopIcon { display: block; }
   .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceSwatchDot { position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-width: 1px; }
+}
+
+@media (min-width: 761px) and (max-width: 1360px) {
+  :root[lang^="en"] .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button svg { display: none; }
 }
 
 @media (max-width: 760px) {
