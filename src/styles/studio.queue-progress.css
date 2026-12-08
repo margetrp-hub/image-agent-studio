@@ -51,21 +51,21 @@
 }
 
 .canvasQueueItem.unknown span {
-  background: color-mix(in srgb, #c084fc 12%, var(--studio-surface-strong));
-  color: color-mix(in srgb, #7c3aed 82%, var(--studio-text-strong));
+  background: color-mix(in oklab, var(--studio-warning) 12%, var(--studio-surface-strong));
+  color: var(--studio-warning);
 }
 
 .canvasQueueItem b {
   color: var(--studio-primary);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasQueueItem span {
   border-radius: 999px;
   background: color-mix(in srgb, var(--studio-surface-strong) 86%, transparent);
   color: var(--studio-muted);
-  font-weight: 900;
+  font-weight: 600;
   white-space: nowrap;
 }
 

@@ -10,6 +10,7 @@ button, a { touch-action: manipulation; }
 button svg, a svg { flex-shrink: 0; }
 button:disabled { cursor: not-allowed; }
 h1, h2, h3, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
 h1 { font-size: 24px; line-height: 1.4; font-weight: 650; }
 h2 { font-size: 16px; font-weight: 650; line-height: 1.5; }
 h3 { font-size: 14px; }
@@ -19,7 +20,7 @@ small { font-size: 12px; }
 .iasAdminApp { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100dvh; overflow: hidden; }
 .iasAdminSidebar { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ias-line); background: var(--ias-surface); }
 .iasAdminBrand { display: flex; align-items: center; gap: 10px; min-height: 80px; padding: 18px 16px; }
-.iasAdminBrandMark { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 34px; border-radius: 8px; background: var(--ias-ink); color: var(--ias-surface); font: 600 20px/1 Georgia, serif; }
+.iasAdminBrandMark { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; background: var(--ias-accent); color: #ffffff; font: 700 15px/1 var(--ias-font-family); }
 .iasAdminBrand strong { display: block; font-size: 13px; font-weight: 650; }
 .iasAdminBrand small { display: block; color: var(--ias-muted); font-size: 11px; }
 .iasAdminNavigation { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
@@ -55,7 +56,7 @@ small { font-size: 12px; }
 .iasSectionHeader a { display: flex; align-items: center; gap: 5px; color: var(--ias-accent); font-size: 12px; }
 .iasSectionFooter { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
 .iasStatsGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 10px; }
-.iasStatCard { border: 1px solid var(--ias-line); border-radius: 8px; padding: 20px; background: var(--ias-surface); }
+.iasStatCard { border: 1px solid var(--ias-line); border-radius: 10px; padding: 20px; background: var(--ias-surface); }
 .iasStatCard > div { display: flex; justify-content: space-between; align-items: center; color: var(--ias-copy); font-size: 12px; }
 .iasStatCard > div > svg { color: var(--ias-muted); }
 .iasStatCard > strong { display: block; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 10px 0 3px; overflow-wrap: anywhere; }
@@ -108,7 +109,7 @@ small { font-size: 12px; }
 .iasSearchBox > svg { position: absolute; left: 12px; pointer-events: none; color: var(--ias-muted); }
 .iasSearchBox .iasInput { padding-left: 36px; width: 100%; }
 .iasSelect { background: var(--ias-surface); color: var(--ias-ink); border: 1px solid var(--ias-line); padding: 9px 12px; border-radius: 8px; min-height: 40px; font-size: 13px; max-width: 100%; }
-.iasTableWrap { width: 100%; overflow-x: auto; border: 1px solid var(--ias-line); border-radius: 8px; background: var(--ias-surface); }
+.iasTableWrap { width: 100%; overflow-x: auto; border: 1px solid var(--ias-line); border-radius: 10px; background: var(--ias-surface); }
 .iasUserTable { width: 100%; border-collapse: collapse; text-align: left; min-width: 750px; font-size: 12px; }
 .iasUserTable th { padding: 12px 16px; color: var(--ias-copy); font-weight: 500; background: var(--ias-surface-muted); white-space: nowrap; }
 .iasUserTable td { padding: 16px; border-top: 1px solid var(--ias-line-subtle); vertical-align: middle; }
@@ -129,7 +130,7 @@ small { font-size: 12px; }
 .iasPagination { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; font-size: 12px; color: var(--ias-muted); }
 .iasPagination > div { display: flex; align-items: center; gap: 12px; }
 
-.iasDialog { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--ias-line); border-radius: 12px; background: var(--ias-surface); color: var(--ias-ink); box-shadow: var(--ias-shadow-panel); }
+.iasDialog { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--ias-line); border-radius: var(--ias-radius-panel, 16px); background: var(--ias-surface); color: var(--ias-ink); box-shadow: var(--ias-shadow-panel); }
 .iasDialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .iasDialog h2 { font-size: 17px; overflow-wrap: anywhere; }
 .iasDialogHint { margin: 12px 0 20px; color: var(--ias-copy); font-size: 13px; }

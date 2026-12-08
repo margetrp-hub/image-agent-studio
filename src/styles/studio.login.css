@@ -1,9 +1,9 @@
 /* Base styles expect packages/theme/web.css, studio.foundation.css, and ui/primitives.css loaded by entry module. */
 
 :root {
-  color-scheme: light;
   background: var(--ias-bg);
   color: var(--ias-ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -17,57 +17,43 @@ button, input { font: inherit; }
   overflow: hidden;
   padding: 32px 20px;
   position: relative;
-}
-
-.studioLoginShell::before {
-  background-image: linear-gradient(var(--ias-line) 1px, transparent 1px), linear-gradient(90deg, var(--ias-line) 1px, transparent 1px);
-  background-size: 36px 36px;
-  content: "";
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
+  background: var(--ias-bg);
 }
 
 .studioLoginPanel {
   animation: iasReveal 420ms var(--ias-ease) both;
   background: var(--ias-surface);
-  border: 1px solid var(--ias-line-strong);
+  border: 1px solid var(--ias-line);
+  border-radius: var(--ias-radius-panel, 16px);
+  box-shadow: var(--ias-shadow-panel);
   display: grid;
   grid-template-columns: minmax(245px, .83fr) minmax(340px, 1.17fr);
   overflow: hidden;
   position: relative;
+  width: min(100%, 790px);
   z-index: 1;
 }
 
 .studioLoginAside {
-  color: #f8fbfa;
+  background: #14171d;
+  color: #f1f5f9;
   display: flex;
   flex-direction: column;
+  min-height: 492px;
   padding: 34px;
   position: relative;
 }
 
-.studioLoginAside::after {
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 50%;
-  content: "";
-  height: 270px;
-  position: absolute;
-  right: -124px;
-  top: 34%;
-  width: 270px;
-}
-
 .studioLoginBrand { align-items: center; display: flex; gap: 12px; position: relative; z-index: 1; }
-.studioLoginMark { align-items: center; background: var(--ias-accent); border-radius: 11px; color: #fff; display: grid; flex: 0 0 auto; font-size: 20px; font-weight: 800; height: 40px; justify-content: center; width: 40px; }
-.studioLoginBrand h1 { color: #f8fbfa; font-size: 20px; letter-spacing: 0; line-height: 1.2; margin: 0; }
-.studioLoginBrand p { color: rgba(248, 251, 250, .62); font-size: 12px; margin: 4px 0 0; }
+.studioLoginMark { align-items: center; background: var(--ias-accent); border-radius: var(--ias-radius-control, 10px); color: #fff; display: grid; flex: 0 0 auto; font-size: 18px; font-weight: 700; height: 40px; justify-content: center; width: 40px; }
+.studioLoginBrand h1 { color: #f8fafc; font-size: 20px; letter-spacing: -0.01em; line-height: 1.2; margin: 0; text-wrap: balance; }
+.studioLoginBrand p { color: rgba(241, 245, 249, .64); font-size: 12px; margin: 4px 0 0; }
 .studioLoginIntro { display: grid; gap: 9px; margin: auto 0 0; max-width: 270px; position: relative; z-index: 1; }
-.studioLoginKicker { color: var(--ias-accent-secondary); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
-.studioLoginIntro strong { font-size: 29px; letter-spacing: -.02em; line-height: 1.17; }
-.studioLoginIntro p { color: rgba(248, 251, 250, .66); font-size: 13px; line-height: 1.65; margin: 0; }
-.studioLoginAsideMeta { align-items: center; border-top: 1px solid rgba(255, 255, 255, .14); color: rgba(248, 251, 250, .48); display: flex; font-size: 10px; gap: 10px; letter-spacing: .12em; margin-top: 38px; padding-top: 13px; position: relative; z-index: 1; }
-.studioLoginAsideMeta span:first-child { color: var(--ias-accent-secondary); font-weight: 800; }
+.studioLoginKicker { color: var(--ias-accent-secondary); font-size: 10px; font-weight: 600; letter-spacing: .12em; }
+.studioLoginIntro strong { font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.18; text-wrap: balance; }
+.studioLoginIntro p { color: rgba(241, 245, 249, .68); font-size: 13px; line-height: 1.65; margin: 0; }
+.studioLoginAsideMeta { align-items: center; border-top: 1px solid rgba(255, 255, 255, .12); color: rgba(241, 245, 249, .50); display: flex; font-size: 10px; gap: 10px; letter-spacing: .1em; margin-top: 38px; padding-top: 13px; position: relative; z-index: 1; }
+.studioLoginAsideMeta span:first-child { color: var(--ias-accent-secondary); font-weight: 600; }
 
 .studioLoginContent { padding: 34px 38px 30px; }
 .studioLoginMode { background: var(--ias-surface-muted); border: 1px solid var(--ias-line); border-radius: 11px; display: grid; gap: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 27px; padding: 4px; }
@@ -101,60 +87,22 @@ button, input { font: inherit; }
   .studioLoginShell { align-items: start; padding: 18px 12px; }
   .studioLoginPanel { grid-template-columns: 1fr; max-width: 470px; }
   .studioLoginAside { min-height: 0; padding: 25px 24px 23px; }
-  .studioLoginAside::after { height: 180px; right: -90px; top: -98px; width: 180px; }
   .studioLoginIntro { margin-top: 42px; }
   .studioLoginIntro strong { font-size: 24px; }
   .studioLoginAsideMeta { margin-top: 25px; }
   .studioLoginContent { padding: 24px 22px 25px; }
 }
 
-/* Atelier Slate login refinement: warm gallery paper, obsidian showcase, ink-teal accent. */
-:root {
-  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --ias-bg: #f6f5f1;
-  --ias-surface: #ffffff;
-  --ias-surface-muted: #efeee9;
-  --ias-ink: #161614;
-  --ias-copy: #52504a;
-  --ias-muted: #85827a;
-  --ias-line: #e2dfd7;
-  --ias-line-strong: #c9c4b8;
-  --ias-accent: #146c63;
-  --ias-accent-strong: #0f5750;
-  --ias-accent-soft: rgba(20, 108, 99, 0.09);
-}
-
-.studioLoginShell {
-  background: var(--ias-bg);
-}
-
-.studioLoginShell::before {
-  opacity: 0.28;
-}
-
-.studioLoginAside::after {
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-.studioLoginPanel {
-  width: min(100%, 790px);
-  border-color: var(--ias-line);
-  border-radius: 14px;
-  box-shadow: 0 20px 54px rgba(18, 18, 16, 0.11);
-}
-
-.studioLoginAside {
-  min-height: 492px;
-  background: #161614;
-}
-
 .studioLoginMark,
 .studioLoginRewardMark,
 .studioLoginMode,
-.studioLoginMode button,
 .studioLoginReward,
 .studioLoginField input {
-  border-radius: 9px;
+  border-radius: var(--ias-radius-control, 10px);
+}
+
+.studioLoginMode button {
+  border-radius: calc(var(--ias-radius-control, 10px) - 2px);
 }
 
 .studioLoginMark,
@@ -163,22 +111,14 @@ button, input { font: inherit; }
   background: var(--ias-accent);
 }
 
-.studioLoginBrand h1,
-.studioLoginIntro strong,
-.studioLoginKicker,
-.studioLoginAsideMeta,
-.studioLoginRecoveryHeading h2 {
-  letter-spacing: 0;
-}
-
 .studioLoginMode button.is-active {
-  box-shadow: 0 1px 3px rgba(18, 18, 16, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .studioLoginSubmit {
   border-color: var(--ias-accent);
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
 }
 
 .studioLoginSubmit:hover {
@@ -197,21 +137,9 @@ button, input { font: inherit; }
   .studioLoginShell.isGatewayLogin .studioLoginContent,
   .studioLoginShell.isLocalLaunch .studioLoginContent { padding: 24px; }
 }
+html[data-ias-theme="dark"] .studioLoginAside { background: #11141a; border-right: 1px solid var(--ias-line); }
+html[data-ias-theme="dark"] .studioLoginField input { background: var(--ias-canvas-bg); border-color: var(--ias-line-strong); color: var(--ias-ink); }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ias-bg: #0f1012;
-    --ias-surface: #1a1c20;
-    --ias-surface-muted: #23262c;
-    --ias-ink: #f3f2ee;
-    --ias-copy: #b5b3ac;
-    --ias-muted: #8b8981;
-    --ias-line: #2d3138;
-    --ias-line-strong: #434954;
-    --ias-accent: #2ca89b;
-    --ias-accent-strong: #248f84;
-    --ias-accent-soft: rgba(62, 196, 182, 0.12);
-  }
-  .studioLoginAside { background: #141619; border-right: 1px solid var(--ias-line); }
-  .studioLoginPanel { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48); }
-  .studioLoginField input { background: #141619; border-color: var(--ias-line-strong); color: var(--ias-ink); }
+  :root:not([data-ias-theme="light"]) .studioLoginAside { background: #11141a; border-right: 1px solid var(--ias-line); }
+  :root:not([data-ias-theme="light"]) .studioLoginField input { background: var(--ias-canvas-bg); border-color: var(--ias-line-strong); color: var(--ias-ink); }
 }

@@ -7,13 +7,13 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid var(--glisse-glass-border, rgba(255, 255, 255, 0.72));
-  background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.72));
+  border-radius: var(--studio-radius-panel, 16px);
+  border: 1px solid var(--glisse-glass-border, rgba(15, 23, 42, 0.10));
+  background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.94));
   color: var(--studio-text);
   box-shadow: var(--glisse-glass-rim), var(--studio-shadow);
-  backdrop-filter: blur(26px) saturate(1.9);
-  -webkit-backdrop-filter: blur(26px) saturate(1.9);
+  backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
+  -webkit-backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
   animation: uiApEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -177,13 +177,6 @@
   flex-direction: column;
   gap: 4px;
 }
-.ui-ap-mini-win[data-glass="true"]::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
-}
 .ui-ap-mini-bar { display: flex; align-items: center; gap: 3px; }
 .ui-ap-mini-dot { width: 4px; height: 4px; border-radius: 999px; opacity: 0.75; }
 .ui-ap-mini-pill { margin-left: auto; width: 18px; height: 4px; border-radius: 999px; }
@@ -210,8 +203,8 @@
 .ui-ap-design-tile { border-radius: 7px; border: 1px solid var(--studio-border); background: var(--studio-surface-solid); padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between; }
 .ui-ap-design-accent { border-radius: 7px; background: var(--studio-primary); }
 .ui-ap-design-stage[data-ap-style="ios"] {
-  border-radius: 12px;
-  background: radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--studio-primary) 36%, transparent), transparent 62%), var(--studio-stage-bg);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--studio-primary) 7%, var(--studio-stage-bg));
 }
 .ui-ap-design-stage[data-ap-style="ios"] .ui-ap-design-tile,
 .ui-ap-design-stage[data-ap-style="glass"] .ui-ap-design-tile { background: rgba(255, 255, 255, 0.66); border-color: rgba(255, 255, 255, 0.72); }

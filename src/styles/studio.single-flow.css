@@ -46,7 +46,7 @@ body:has(.singleGenerationWorkspace),
   padding: 0;
   border-right: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
   background: var(--studio-surface-strong);
-  backdrop-filter: var(--glisse-blur-panel, blur(24px) saturate(1.85));
+  backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: auto;

@@ -20,6 +20,16 @@ const studioLanguage = loadStudioLanguage();
 const t = createTranslator(studioLanguage);
 if (typeof document !== 'undefined') {
   document.documentElement.lang = studioLanguage;
+  let storedTheme = '';
+  try {
+    storedTheme = localStorage.getItem('image-sub2api-studio:theme:v1') || localStorage.getItem('image-agent-studio:theme:v1') || '';
+  } catch {
+    storedTheme = '';
+  }
+  const initialTheme = storedTheme === 'dark' || storedTheme === 'light'
+    ? storedTheme
+    : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.iasTheme = initialTheme;
   document.title = t('login.pageTitle', '登录 | Image Agent Studio');
   const subtitle = document.querySelector('.studioLoginBrand p');
   if (subtitle) subtitle.textContent = t('login.subtitle', '独立创作工作台');

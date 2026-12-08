@@ -94,7 +94,7 @@
   stroke-width: 4px;
   stroke-linejoin: round;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 650;
   letter-spacing: 0;
   opacity: 0.78;
 }
@@ -319,7 +319,7 @@
     var(--studio-text-strong);
   color: var(--studio-on-dark);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 650;
   line-height: 1.5;
   text-align: center;
 }
@@ -345,7 +345,7 @@
   background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
   color: var(--studio-text);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -410,7 +410,7 @@
   background: color-mix(in srgb, var(--studio-surface-strong) 92%, transparent);
   color: var(--studio-text);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 650;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(14px);
   cursor: pointer;
@@ -528,7 +528,7 @@
 .canvasInlineEditorHead strong {
   color: var(--studio-text);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasInlineEditorHead button,
@@ -583,7 +583,7 @@
 
 .canvasWorkflowPreview summary span {
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasWorkflowPreview summary em {
@@ -591,7 +591,7 @@
   color: var(--studio-muted);
   font-size: 10px;
   font-style: normal;
-  font-weight: 850;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -616,7 +616,7 @@
 .canvasWorkflowRows span {
   color: var(--studio-muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
   text-transform: uppercase;
 }
 
@@ -640,7 +640,7 @@
 .canvasWorkflowTimelineTitle {
   color: var(--studio-muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
   text-transform: uppercase;
 }
 
@@ -672,7 +672,7 @@
   color: var(--studio-muted);
   font-size: 10px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasWorkflowTimeline li.latest em {
@@ -700,7 +700,7 @@
   background: var(--studio-surface-soft);
   color: var(--studio-muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 650;
 }
 
 .canvasInlineModes button.active {
@@ -721,7 +721,7 @@
 .canvasInlineRerollLabel {
   color: var(--studio-muted);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -741,7 +741,7 @@
   background: var(--studio-surface-strong);
   color: var(--studio-text);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .canvasInlineRerollActions button:disabled {
@@ -776,7 +776,7 @@
   background: var(--studio-text);
   color: var(--studio-bg);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .graphNode.editing small {
@@ -797,7 +797,7 @@
   background: color-mix(in srgb, var(--studio-surface-strong) 92%, transparent);
   color: var(--studio-text);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -865,7 +865,7 @@
 .canvasNodePlaceholder strong {
   color: var(--studio-text-strong);
   font-size: 17px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasNodePlaceholder span {
@@ -873,7 +873,7 @@
   overflow: hidden;
   color: var(--studio-muted);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -949,7 +949,7 @@
 .bottomComposerToggle::before {
   content: "收起";
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 html[lang="en"] .bottomComposerToggle::before {
@@ -1002,7 +1002,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   border-radius: 999px;
   background: var(--studio-surface-strong);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -1038,7 +1038,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 .canvasNextHint strong {
   color: var(--studio-primary);
   font-size: 12.5px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .canvasNextHint span {
@@ -1138,7 +1138,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: color-mix(in srgb, var(--studio-surface-soft) 72%, transparent);
   color: var(--studio-muted);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -1306,7 +1306,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: var(--studio-surface-soft);
   color: var(--studio-muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerMessage.assistant span {
@@ -1338,13 +1338,13 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: var(--studio-surface-soft);
   color: var(--studio-primary);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerQuotaHint {
   border: 0;
   background: transparent;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1363,7 +1363,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: var(--studio-surface-soft);
   color: var(--studio-primary);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerInspirationDock.isOpen .composerInspirationToggle {
@@ -1397,7 +1397,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 .composerInspirationHead strong {
   color: var(--studio-text-strong);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerInspirationHead button {
@@ -1408,7 +1408,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: var(--studio-surface-soft);
   color: var(--studio-primary);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerRecipeList {
@@ -1440,7 +1440,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 .composerRecipeList strong {
   color: var(--studio-text-strong);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerRecipeList span {
@@ -1463,7 +1463,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   min-width: 0;
   overflow: hidden;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1478,7 +1478,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   background: var(--studio-surface-soft);
   color: var(--studio-primary);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .composerToolAction {
@@ -1563,7 +1563,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   box-shadow: var(--studio-shadow-soft);
   backdrop-filter: blur(14px);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 @media (max-width: 900px) {
@@ -1832,7 +1832,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   border-radius: 8px;
   background: linear-gradient(135deg, var(--studio-primary), var(--studio-accent));
   color: #fff;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .sideLibraryDrawer {
@@ -1975,7 +1975,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 .railLanguageButton {
   gap: 4px;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 650;
 }
 
 .railLanguageButton span {
@@ -2026,7 +2026,7 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
 
 .uploadDrop span {
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .paramRail {

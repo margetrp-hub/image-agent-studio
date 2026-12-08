@@ -28,6 +28,7 @@ body textarea,
   font-kerning: normal;
   font-weight: 650;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .studioLayout :is(button, input, select, textarea) {

@@ -8,6 +8,7 @@
       content="Image Agent Studio is an independent AI image creation workspace."
     />
     <meta name="author" content="ohlao" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta http-equiv="refresh" content="0; url=./studio.html" />
     <title>Image Agent Studio</title>
@@ -17,8 +18,8 @@
         margin: 0;
         min-width: 320px;
         min-height: 100%;
-        background: #f6f3ee;
-        color: #171717;
+        background: #f3f5f8;
+        color: #111827;
         font-family:
           Inter,
           ui-sans-serif,
@@ -43,13 +44,14 @@
       h1 {
         margin: 0;
         font-size: clamp(28px, 5vw, 54px);
-        line-height: 1;
+        line-height: 1.05;
+        text-wrap: balance;
       }
 
       p {
         margin: 0;
         max-width: 620px;
-        color: #57524b;
+        color: #475569;
         line-height: 1.7;
       }
 
@@ -62,8 +64,22 @@
       }
 
       a {
-        color: #7c2d12;
-        font-weight: 700;
+        color: #0071e3;
+        font-weight: 600;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #0c0e12;
+          color: #f1f5f9;
+        }
+        p {
+          color: #94a3b8;
+        }
+        a {
+          color: #0a84ff;
+        }
       }
     </style>
   </head>

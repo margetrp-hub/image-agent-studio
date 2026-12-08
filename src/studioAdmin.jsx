@@ -38,7 +38,11 @@ function AdminApp() {
   const state = useAdminData();
   const [page, setPage] = useState(currentPage);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('image-agent-studio:theme:v1') === 'dark' ? 'dark' : 'light');
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('image-agent-studio:theme:v1') || localStorage.getItem('image-sub2api-studio:theme:v1');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const selected = PAGES.find((item) => item.id === page);

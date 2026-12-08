@@ -233,7 +233,7 @@
   background: rgba(235, 235, 245, 0.22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 8px rgba(0, 0, 0, 0.36);
 }
-.slidingPillThumb.isPrimaryPill { background: var(--studio-primary); box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--studio-primary) 42%, transparent); }
+.slidingPillThumb.isPrimaryPill { background: var(--studio-primary); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14); }
 .slidingPillThumb.isInstant { transition: none; }
 .studioLayout .creationDesk .workbenchTopControls .slidingPillGroup.hasSlidingPill button.active { background: transparent; box-shadow: none; }
 .autoTuneModeGroup.hasSlidingPill .autoTuneModeBtn.isActive { background: transparent; color: var(--studio-on-primary, #fff); }
@@ -251,8 +251,8 @@ input[type="range"]::-webkit-slider-thumb {
   transition: transform 180ms var(--glisse-spring, ease), background-color 140ms ease, box-shadow 140ms ease;
 }
 input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.16, 1.2); background: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 16px rgba(0, 0, 0, 0.22);
+  transform: scale(1.06); background: #ffffff; border-color: var(--studio-primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.settingsDialog, .lightboxPanel) { transition: opacity 180ms var(--ias-ease-out-expo), transform 200ms var(--ias-ease-out-expo); }

@@ -20,8 +20,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   border: 1px solid var(--studio-border-strong);
-  border-radius: 16px;
-  background: var(--studio-surface-strong);
+  border-radius: var(--studio-radius-panel, 16px);
+  background: var(--glisse-surface-elevated, var(--studio-surface-solid));
   isolation: isolate;
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28), 0 0 0 1px color-mix(in srgb, var(--studio-border) 50%, transparent);
   overflow: hidden;

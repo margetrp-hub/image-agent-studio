@@ -46,12 +46,12 @@
   align-items: center;
   gap: 10px;
   padding: 11px 11px 13px 12px;
-  border: 1px solid color-mix(in srgb, var(--studio-border-strong) 84%, transparent);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--studio-surface-strong) 96%, transparent);
+  border: 1px solid color-mix(in oklab, var(--studio-border-strong) 84%, transparent);
+  border-radius: var(--studio-radius-card, 12px);
+  background: color-mix(in oklab, var(--studio-surface-strong) 96%, transparent);
   color: var(--studio-text-strong);
   box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.08);
-  backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: blur(12px) saturate(1.2);
   overflow: hidden;
   pointer-events: auto;
   touch-action: pan-y;

@@ -1,23 +1,14 @@
 @layer workbench {
   /* Glisse iOS 26 Liquid Glass + Design-Assets AI Composer Surface (lazy-loaded with CanvasComposerSection) */
   .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel {
-    position: absolute; overflow: hidden; border: 1px solid var(--glisse-glass-border, rgba(255, 255, 255, 0.78)); border-radius: var(--studio-radius-panel, 24px);
-    background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.72));
-    box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.92)), var(--studio-shadow);
-    backdrop-filter: blur(28px) saturate(1.9);
-  }
-  .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; display: block;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), transparent 28%, transparent 72%, rgba(255, 255, 255, 0.36));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
+    position: absolute; overflow: hidden; border: 1px solid var(--glisse-glass-border, rgba(15, 23, 42, 0.10)); border-radius: var(--studio-radius-panel, 16px);
+    background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.94));
+    box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.65)), var(--studio-shadow);
+    backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
   }
   :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel {
-    border-color: var(--glisse-glass-border, rgba(255, 255, 255, 0.18)); background: var(--glisse-surface-elevated, rgba(24, 28, 40, 0.70));
-    box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.22)), var(--studio-shadow);
-  }
-  :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel::before {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.30), transparent 32%, transparent 72%, color-mix(in srgb, var(--studio-primary) 20%, transparent));
+    border-color: var(--glisse-glass-border, rgba(255, 255, 255, 0.12)); background: var(--glisse-surface-elevated, rgba(24, 26, 33, 0.95));
+    box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.09)), var(--studio-shadow);
   }
 
   @media (min-width: 761px) {
@@ -54,12 +45,12 @@
   /* Header identity & zero-drift subtitle alignment */
   .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerSessionIdentity { grid-template-columns: 38px minmax(0, 1fr); gap: 10px; }
   .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerSessionIcon {
-    width: 38px; min-width: 38px; height: 38px; min-height: 38px; border-radius: 13px;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--studio-primary) 20%, rgba(255, 255, 255, 0.85)), color-mix(in srgb, var(--studio-primary) 10%, rgba(255, 255, 255, 0.6)));
-    color: var(--studio-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px color-mix(in srgb, var(--studio-primary) 12%, transparent);
+    width: 38px; min-width: 38px; height: 38px; min-height: 38px; border-radius: 10px;
+    background: color-mix(in oklab, var(--studio-primary) 12%, var(--studio-surface-solid));
+    color: var(--studio-primary); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--studio-primary) 18%, transparent);
   }
   :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerSessionIcon {
-    background: linear-gradient(145deg, color-mix(in srgb, var(--studio-primary) 24%, transparent), color-mix(in srgb, var(--studio-primary) 10%, transparent)); color: var(--studio-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    background: color-mix(in oklab, var(--studio-primary) 16%, transparent); color: var(--studio-primary); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--studio-primary) 24%, transparent);
   }
   .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerPanelTitle {
     margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
@@ -186,9 +177,9 @@
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread .composerPromptRow {
       box-sizing: border-box; grid-column: 1 / -1; grid-row: 3; height: 112px; min-height: 112px; max-height: 112px; padding: 5px;
       display: grid; grid-template-columns: minmax(0, 1fr) 104px; grid-template-rows: minmax(0, 1fr); gap: 8px; align-items: stretch; align-self: stretch;
-      border-radius: var(--studio-radius-field, 14px); border: 1px solid var(--glisse-glass-border-subtle, rgba(15, 23, 42, 0.10)); background: rgba(255, 255, 255, 0.66);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 16px rgba(15, 23, 42, 0.05);
-      backdrop-filter: blur(16px) saturate(1.7); transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      border-radius: var(--studio-radius-field, 10px); border: 1px solid var(--glisse-glass-border-subtle, rgba(15, 23, 42, 0.10)); background: var(--studio-input-solid, #ffffff);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
     }
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.noThread .composerPromptRow,
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer.isEmptyComposer .composerPromptRow { grid-row: 2; }
@@ -197,16 +188,16 @@
       box-sizing: border-box; width: 100%; height: 100%; min-height: 0; max-height: 100%;
     }
     :root[data-theme="dark"] .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow {
-      border-color: rgba(255, 255, 255, 0.14); background: rgba(11, 16, 26, 0.62);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 6px 20px rgba(0, 0, 0, 0.28);
+      border-color: var(--glisse-glass-border-subtle, rgba(255, 255, 255, 0.12)); background: var(--studio-input-solid, #14161c);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
     }
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow:focus-within {
-      border-color: color-mix(in srgb, var(--studio-primary) 58%, transparent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      border-color: var(--studio-primary);
+      box-shadow: var(--studio-focus);
     }
     :root[data-theme="dark"] .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow:focus-within {
-      border-color: color-mix(in srgb, var(--studio-primary) 62%, transparent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-primary) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border-color: var(--studio-primary);
+      box-shadow: var(--studio-focus);
     }
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow .bottomComposerInput textarea.bottomComposerTextarea,
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerPromptRow .bottomComposerInput textarea.bottomComposerTextarea:focus,
@@ -246,11 +237,11 @@
     }
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction {
       border: 1px solid transparent; background: var(--studio-cta-bg); color: var(--studio-on-primary);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 6px 18px -4px color-mix(in srgb, var(--studio-primary) 46%, transparent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     :root[data-theme="dark"] .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction {
       background: var(--studio-cta-bg); color: var(--studio-on-primary);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px -4px color-mix(in srgb, var(--studio-primary) 36%, transparent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerAssistantAction:active:not(:disabled),
     .studioLayout .creationDesk:is(.canvasFlowMode, .workflowBoardMode).composerOpen:not(.composerFolded) .bottomComposerBar.codexComposerPanel.isExpandedComposer .composerGenerateAction:active:not(:disabled) { transform: scale(0.96); }
@@ -289,11 +280,11 @@
       height: 78px; min-height: 78px; max-height: 78px; border-radius: var(--studio-radius-control, 999px); padding: 8px 12px;
     }
     .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
-      padding: 4px 5px; border-radius: var(--studio-radius-control, 999px); border: 1px solid var(--glisse-glass-border-subtle);
-      background: rgba(255, 255, 255, 0.56); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 4px 5px; border-radius: var(--studio-radius-control, 10px); border: 1px solid var(--glisse-glass-border-subtle);
+      background: var(--studio-input-solid, #ffffff); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .composerPromptRow {
-      background: rgba(12, 18, 28, 0.56); border-color: rgba(255, 255, 255, 0.14);
+      background: var(--studio-input-solid, #14161c); border-color: var(--glisse-glass-border-subtle);
     }
     .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .bottomComposerInput,
     .studioLayout .creationDesk.composerOpen.composerFolded .bottomComposerBar.codexComposerPanel.isFolded .bottomComposerInput textarea.bottomComposerTextarea,

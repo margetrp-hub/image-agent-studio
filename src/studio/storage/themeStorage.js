@@ -23,10 +23,10 @@ export function loadTheme() {
   } catch {
     // Ignore storage failures and fall back to a stable default.
   }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-    return 'light';
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
   }
-  return 'dark';
+  return 'light';
 }
 
 export function saveTheme(theme) {

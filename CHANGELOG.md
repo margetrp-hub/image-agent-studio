@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.42] - 2026-12-08
+
+### Changed
+- **Optical Neutral Studio Chrome & Light-Mode Baseline**: Updated `packages/theme/tokens.json`, `packages/theme/web.css`, `src/studio/storage/themeStorage.js`, and `src/styles/studio.apple-refinement.css` to adopt a calibrated neutral gallery light/dark palette (`#f3f5f8` light / `#0c0e12` dark) defaulting to light mode when no dark OS preference is active, replacing saturated rainbow/violet ambient blobs with crisp neutral surfaces and moderated blur saturation (`blur(16px) saturate(1.25)`).
+- **Flat Solid Primary CTAs & Physical Surface Tiering**: Converted all 8 palette primary CTA definitions from plastic 180deg gradients and colored outer glows to clean solid accents with tactile contact shadows, removed glass blur from solid form inputs, and eliminated decorative top/edge sheen overlays in `src/ui/primitives.css`, `src/styles/studio.canvas-composer-ai.css`, and `src/ui/appearance-picker.css`.
+- **Unified Four-Entry HTML Theme Alignment**: Added `<meta name="color-scheme" content="light dark" />` across `studio.html`, `index.html`, `login.html`, and `admin.html`; synced `src/studioLogin.js` and `src/studioAdmin.jsx` theme initialization with workbench preferences; removed the full-viewport grid and decorative circle from `src/styles/studio.login.css`; and replaced the isolated serif badge in `src/styles/studio.admin.css` with a unified sans-serif mark.
+- **Four-Tier Typographic Hierarchy & Balanced Headings**: Normalized heavy `800`–`950` weights down to `500`–`700` across `studio.canvas-workspace.css`, `studio.composer-codex.css`, `studio.queue-progress.css`, `studio.first-run.css`, `studio.provider-settings.css`, and `studio.account-billing.css`, and added `text-wrap: balance` to headings in `studio.typography.css`.
+
+### Fixed
+- **1280px Compact Desktop Topbar Wrapping & Shortcut Clipping**: Added `761px`–`1360px` and `<=1290px` breakpoints in `src/styles/studio.apple-refinement.css` so Canvas mode switches stay single-line and the `Ctrl K` keycap pill renders without right-edge clipping on narrower laptop viewports.
+- **Dialog Radius Consistency & Queue Warning Neutrality**: Bound `.studioModalPanel`, `.studioAuthDialog`, `.settingsDialog`, `.commandPaletteDialog`, `.studioToastCard`, and `.ui-ap-panel` radii cleanly to `--studio-radius-panel` / `--studio-radius-card` / `--studio-radius-control`, and replaced hardcoded violet in `.canvasQueueItem.unknown span` with semantic `--studio-warning`.
+
 ## [1.0.41] - 2026-12-07
 
 ### Added

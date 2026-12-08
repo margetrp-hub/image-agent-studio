@@ -64,7 +64,7 @@
 .firstRunBrand strong {
   color: var(--studio-text-strong);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 650;
 }
 
 .firstRunProgress {
@@ -107,8 +107,8 @@
   padding: 16px 22px 18px;
 }
 
-.firstRunSource { display: flex; gap: 4px; margin: 16px 22px 0; padding: 3px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-surface-soft); }
-.firstRunSource button { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; font-size: 12.5px; font-weight: 600; background: transparent; color: var(--studio-muted); transition: background 140ms var(--studio-ease, ease), color 140ms var(--studio-ease, ease), border-color 140ms var(--studio-ease, ease); }
+.firstRunSource { display: flex; gap: 4px; margin: 16px 22px 0; padding: 3px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 10px); background: var(--studio-surface-soft); }
+.firstRunSource button { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: calc(var(--studio-radius-control, 10px) - 2px); font-size: 12.5px; font-weight: 600; background: transparent; color: var(--studio-muted); transition: background 140ms var(--studio-ease, ease), color 140ms var(--studio-ease, ease), border-color 140ms var(--studio-ease, ease); }
 .firstRunSource button:disabled { opacity: 0.68; cursor: not-allowed; }
 .firstRunSource button[aria-pressed=true] { border-color: color-mix(in srgb, var(--studio-primary) 45%, var(--studio-border)); background: var(--studio-surface-strong); color: var(--studio-text-strong); box-shadow: var(--studio-shadow-soft); }
 
@@ -127,7 +127,7 @@
 .firstRunStepTitle strong {
   color: var(--studio-text-strong);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 650;
 }
 
 .firstRunFields {

@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.42
+
+### Highlights
+
+- **Anti-Plastic Optical Neutral Chrome & Solid CTAs**: Replaces rainbow ambient gradients, oversaturated backdrop blurs, and glowing gradient buttons with a calibrated neutral gallery canvas (`#f3f5f8` light / `#0c0e12` dark, defaulting to light), crisp three-tier physical surfaces, and solid palette CTAs across all 8 palettes.
+- **Consistent 4-Page Visual Identity & Balanced Typography**: Aligns `studio.html`, `index.html`, `login.html`, and `admin.html` under unified neutral theme tokens and dark/light sync, removes legacy grid/circle overlays from login and mismatched serif marks from admin, and normalizes bloated `800–950` weights to a restrained `400–700` hierarchy with `text-wrap: balance`.
+- **Compact 1280px Desktop Topbar & Modal Token Parity**: Eliminates Canvas-mode topbar button wrapping and `Ctrl K` keycap clipping on `1280px` laptop viewports, binds dialog and composer radii cleanly to design-language tokens, and shrinks Entry CSS to `718.88 kB`.
+
 ## 1.0.41
 
 ### Highlights
