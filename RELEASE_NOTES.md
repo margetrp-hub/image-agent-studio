@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.48
+
+### Highlights
+
+- **Interactive Template Variables & Clean Card Summaries**: Detects `{argument ...}` placeholders (including JSON-escaped tokens) in `Lightbox` for live value editing before copying or applying to the desk, and turns raw JSON or prefix-tagged card excerpts into concise human-readable summaries.
+- **Continuous Gallery Lightbox, Quick Categories & Visual Token Cleanup**: Adds Previous/Next browsing (`←`/`→` and buttons), inline favorite toggling, real template titles with category/source chips inside `Lightbox`, quick horizontal category filter pills, quick action controls on video cards, Back-to-Top navigation, and unified tokenized styling in `studio.gallery-workspace-base.css`.
+
 ## 1.0.47
 
 ### Highlights

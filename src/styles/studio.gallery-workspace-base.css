@@ -40,7 +40,7 @@
 .galleryWorkspaceHead span {
   color: var(--studio-primary);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 600;
 }
 
 .galleryWorkspaceHead h2 {
@@ -72,7 +72,7 @@
   display: inline-flex;
   gap: 4px;
   border: 1px solid var(--studio-border);
-  border-radius: 999px;
+  border-radius: var(--studio-radius-control, 999px);
   background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
   box-shadow: var(--studio-shadow-soft);
 }
@@ -82,11 +82,11 @@
   min-height: 30px;
   padding: 0 11px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--studio-radius-control, 999px);
   background: transparent;
   color: var(--studio-muted);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 600;
 }
 
 .galleryKindSwitch button.active,
@@ -108,7 +108,7 @@
   gap: 8px;
   align-items: center;
   border: 1px solid var(--studio-border);
-  border-radius: 999px;
+  border-radius: var(--studio-radius-control, 999px);
   background: color-mix(in srgb, var(--studio-surface-strong) 92%, transparent);
   color: var(--studio-muted);
   box-shadow: var(--studio-shadow-soft);
@@ -168,7 +168,7 @@
 .historyGalleryGrid .historyTile:hover,
 .historyGalleryGrid .historyTile.selected {
   border-color: var(--studio-border-strong);
-  box-shadow: 0 22px 54px color-mix(in srgb, var(--studio-primary) 16%, transparent);
+  box-shadow: var(--studio-shadow);
   transform: translateY(-2px);
 }
 
@@ -199,7 +199,7 @@
   left: 18px;
   top: 18px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--studio-radius-control, 999px);
   background: rgba(10, 16, 32, 0.72);
   color: #fff;
   font-size: 11px;
@@ -242,7 +242,7 @@
   border: 1px dashed var(--studio-border-strong);
   background: color-mix(in srgb, var(--studio-surface-strong) 76%, transparent);
   color: var(--studio-primary);
-  font-weight: 950;
+  font-weight: 600;
 }
 
 .galleryLicenseLine {
@@ -252,7 +252,7 @@
   gap: 10px;
   align-items: center;
   border: 1px solid var(--studio-border);
-  border-radius: 999px;
+  border-radius: var(--studio-radius-control, 999px);
   background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
   color: var(--studio-muted);
   font-size: 11px;

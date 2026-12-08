@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.48] - 2026-12-08
+
+### Added
+- **Interactive Template Variable Editor & Readable Summaries**: Added `src/studio/util/promptTemplate.js` (`extractPromptTemplateArgs`, `applyPromptTemplateArgs`, `readablePromptSummary`) and `promptTemplate.test.mjs`; rendered inline variable inputs inside `Lightbox` so templates with `{argument name="..." default="..."}` (including JSON-escaped tokens) update live and apply clean executable prompts on Use/Copy; cleaned gallery card excerpts to strip raw JSON punctuation and prefix noise.
+- **Gallery Quick Category Pills, Video Actions & Back-to-Top**: Added horizontally scrollable top category filter pills (`.galleryQuickCategoryBar`), direct Use-style quick action buttons on `VideoInspirationCard`, and a floating Back-to-Top button (`.galleryBackToTop`) in `GalleryWorkspacePanel`.
+
+### Changed
+- **Continuous Lightbox Browsing, Rich Metadata & Tokenized Gallery Surfaces**: Wired `index`, `total`, `onPrevious`, `onNext`, `favorite`, and `onToggleFavorite` into `GalleryWorkspacePanel`'s `Lightbox` (displaying actual template titles, localized category labels, and source attributions instead of raw `library` badges); replaced legacy hardcoded `999px` radii, heavy drop shadows, and `950` weights in `studio.gallery-workspace-base.css` with unified theme tokens.
+
 ## [1.0.47] - 2026-12-08
 
 ### Fixed

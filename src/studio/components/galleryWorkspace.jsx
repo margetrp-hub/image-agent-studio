@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUp,
   Check,
   Copy,
   Download,
@@ -43,6 +44,8 @@ import { displayResultUrl } from '../util/assets.js';
 import { prepareCommunityInspirationDraft } from '../util/share.js';
 import { createZipBlob } from '../util/zipExport.js';
 import { COMMUNITY_LICENSE_NOTICE } from '../util/library.js';
+import { readablePromptSummary } from '../util/promptTemplate.js';
+import { categoryLabel } from '../util/studioHelpers.js';
 import { unpackGalleryWorkspaceProps } from '../state/deskPropsContract.js';
 import {
   groupHistorySessions,
@@ -138,7 +141,8 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
   const fallback = imageFallback(item);
   const meta = caseCardMeta(item, t);
   const risks = Array.isArray(item.riskTags) ? item.riskTags.slice(0, 3) : [];
-  const promptPreview = item.promptPreview || item.prompt || item.summary || '';
+  const rawPreview = item.promptPreview || item.prompt || item.summary || '';
+  const promptPreview = readablePromptSummary(rawPreview);
   const duplicatePrompt = isDuplicatePreview(item.title, promptPreview);
   return (
     <div className={`caseTile ${selected ? 'selected' : ''}`}>
@@ -239,7 +243,7 @@ function CaseCard({ item, selected, onPreview, favorite, onToggleFavorite, onApp
 
 function PromptCaseCard({ item, selected, onSelect, onPreview, favorite, onToggleFavorite, onAppend, onReact, t = (key, fallback) => fallback || key }) {
   const meta = caseCardMeta(item, t);
-  const promptPreview = item.promptPreview || item.summary || item.prompt || '';
+  const promptPreview = readablePromptSummary(item.promptPreview || item.summary || item.prompt || '');
   return (
     <div className={`caseTile promptOnly ${selected ? 'selected' : ''}`}>
       <button className="caseTileMain promptCaseMain" type="button" aria-label={`${t('gallery.viewPrompt', '查看提示词')} ${item.title}`} onClick={() => (onPreview ? onPreview(item) : onSelect(item))}>
@@ -306,7 +310,7 @@ function PromptCaseCard({ item, selected, onSelect, onPreview, favorite, onToggl
   );
 }
 
-function VideoInspirationCard({ item, selected, onSelect, t = (key, fallback) => fallback || key }) {
+function VideoInspirationCard({ item, selected, onSelect, onAppend, t = (key, fallback) => fallback || key }) {
   const cover = templateThumbnail(item) || imageFallback(item);
   const hasCover = Boolean(cover && !item?.imageUnavailable);
   const meta = [
@@ -317,35 +321,50 @@ function VideoInspirationCard({ item, selected, onSelect, t = (key, fallback) =>
   ].filter(Boolean);
   const sourceBadge = caseCardMeta(item, t);
   return (
-    <button
-      className={`videoInspirationTile ${hasCover ? 'hasCover' : ''} ${selected ? 'selected' : ''}`}
-      type="button"
-      onClick={() => onSelect(item)}
-    >
-      {hasCover ? (
-        <div className="videoInspirationMedia">
-          <GalleryThumbnail
-            key={cover}
-            src={cover}
-            fallbackSrc={imageFallback(item) && imageFallback(item) !== cover ? imageFallback(item) : ''}
-            alt={item.imageAlt || item.title}
-          />
-          <span className="videoInspirationBadge" aria-hidden="true">
-            <Video size={13} />
-          </span>
+    <div className={`videoInspirationTile ${hasCover ? 'hasCover' : ''} ${selected ? 'selected' : ''}`}>
+      <button className="videoInspirationMain" type="button" onClick={() => onSelect(item)}>
+        {hasCover ? (
+          <div className="videoInspirationMedia">
+            <GalleryThumbnail
+              key={cover}
+              src={cover}
+              fallbackSrc={imageFallback(item) && imageFallback(item) !== cover ? imageFallback(item) : ''}
+              alt={item.imageAlt || item.title}
+            />
+            <span className="videoInspirationBadge" aria-hidden="true">
+              <Video size={13} />
+            </span>
+          </div>
+        ) : (
+          <div className="videoInspirationIcon">
+            <Video size={18} />
+          </div>
+        )}
+        <div className="videoInspirationBody">
+          <span>{meta.join(' · ')}</span>
+          <strong>{item.title}</strong>
+          <p>{item.summary}</p>
+          {sourceBadge ? <em>{sourceBadge}</em> : null}
         </div>
-      ) : (
-        <div className="videoInspirationIcon">
-          <Video size={18} />
+      </button>
+      {onAppend ? (
+        <div className="caseTileActions">
+          <button
+            type="button"
+            className="appendMiniButton"
+            onClick={(event) => {
+              event.stopPropagation();
+              onAppend(item);
+            }}
+            aria-label={t('gallery.useTemplate', '选用这个模板')}
+            title={t('gallery.useTemplateHint', '选用后带入底部对话框')}
+          >
+            <Check size={13} />
+            <span>{t('gallery.useStyle', '做同款')}</span>
+          </button>
         </div>
-      )}
-      <div className="videoInspirationBody">
-        <span>{meta.join(' · ')}</span>
-        <strong>{item.title}</strong>
-        <p>{item.summary}</p>
-        {sourceBadge ? <em>{sourceBadge}</em> : null}
-      </div>
-    </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -624,7 +643,9 @@ export function GalleryWorkspacePanel({
   const [activeKind, setActiveKind] = useState('image');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [galleryPreview, setGalleryPreview] = useState(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const previewResolveSeqRef = useRef(0);
+  const inspirationWorkspaceRef = useRef(null);
   const searchInput = useRef(null);
   const isHistory = type === 'history';
   const isVideo = activeKind === 'video';
@@ -780,14 +801,24 @@ export function GalleryWorkspacePanel({
   };
   const buildTemplateDownloadMeta = (item) => ({
     mode: 'library-reference',
-    providerId: item?.generation?.providerId || item?.generation?.model || 'library',
+    providerId: item?.generation?.providerId || item?.generation?.model || '',
+    categoryLabel: item?.category ? categoryLabel(item.category, t) : '',
+    sourceLabel: caseCardMeta(item, t),
     title: item?.title || t('gallery.preview', '查看'),
     prompt: item?.prompt || item?.promptPreview || item?.summary || '',
     generationPrompt: item?.generationPrompt || item?.generation?.generationPrompt || '',
     ...(item?.generation || {}),
     createdAt: item?.createdAt || item?.updatedAt || ''
   });
-  const openTemplatePreview = (item) => {
+  const resolvePreviewPool = (item) => {
+    if (item?.kind === 'video-inspiration') return visibleVideoInspirations;
+    if (!hasLibraryPreviewImage(item)) return promptOnlyCases;
+    return imageCases;
+  };
+  const openTemplatePreview = (item, explicitPool = null) => {
+    const pool = Array.isArray(explicitPool) && explicitPool.length ? explicitPool : resolvePreviewPool(item);
+    const foundIndex = pool.findIndex((entry) => String(entry?.id) === String(item?.id));
+    const listIndex = foundIndex >= 0 ? foundIndex : 0;
     const preview = templatePreviewImage(item);
     const fallback = templateThumbnail(item);
     const url = preview || fallback;
@@ -807,8 +838,10 @@ export function GalleryWorkspacePanel({
       promptOnly,
       fallbackSrc: promptOnly ? '' : (preview && fallback && fallback !== preview ? fallback : ''),
       item,
+      pool,
       resolving: shouldResolve,
-      index: typeof item?.id === 'number' ? Math.max(0, item.id - 1) : 0,
+      index: listIndex,
+      total: pool.length || undefined,
       downloadMeta: buildTemplateDownloadMeta(item)
     });
     if (shouldResolve) {
@@ -828,6 +861,13 @@ export function GalleryWorkspacePanel({
           setGalleryPreview((current) => (current ? { ...current, resolving: false } : current));
         });
     }
+  };
+  const moveTemplatePreview = (direction) => {
+    const pool = galleryPreview?.pool || [];
+    if (!pool.length) return;
+    const nextIdx = (galleryPreview.index ?? 0) + direction;
+    if (nextIdx < 0 || nextIdx >= pool.length) return;
+    openTemplatePreview(pool[nextIdx], pool);
   };
 
   if (isHistory) {
@@ -1002,7 +1042,15 @@ export function GalleryWorkspacePanel({
   const hasActiveFilters = Boolean(query || (!isVideo && (category !== 'All' || sourceFilter !== 'all' || showFavoritesOnly)));
 
   return (
-    <section className="galleryWorkspacePanel inspirationWorkspace" aria-label={t('workspace.inspiration', '灵感库')}>
+    <section
+      ref={inspirationWorkspaceRef}
+      className="galleryWorkspacePanel inspirationWorkspace"
+      aria-label={t('workspace.inspiration', '灵感库')}
+      onScroll={(event) => {
+        const nextVisible = event.currentTarget.scrollTop > 480;
+        if (nextVisible !== showBackToTop) setShowBackToTop(nextVisible);
+      }}
+    >
       <div className="galleryWorkspaceHead">
         <div className="galleryHeadTitleGroup">
           {onOpenMobileRail ? (
@@ -1097,6 +1145,18 @@ export function GalleryWorkspacePanel({
           </>
         ) : null}
       </div>
+      {!isVideo && categoryGroups.length > 1 ? (
+        <div className="galleryQuickCategoryBar" role="group" aria-label={t('gallery.quickCategories', '快捷分类')}>
+          <button type="button" className={category === 'All' ? 'active' : ''} onClick={() => setCategory('All')}>
+            {t('gallery.allCategories', '全部分类')}
+          </button>
+          {categoryGroups.slice(0, 8).map((group) => (
+            <button type="button" key={group.id} className={category === group.id ? 'active' : ''} onClick={() => setCategory(group.id)}>
+              {group.label}<em>{group.count}</em>
+            </button>
+          ))}
+        </div>
+      ) : null}
       {hasActiveFilters ? (
         <div className="galleryResultsSummary" role="status" aria-live="polite" aria-atomic="true">
           {isVideo ? <Video size={14} /> : <ImageIcon size={14} />}
@@ -1115,7 +1175,7 @@ export function GalleryWorkspacePanel({
           visibleVideoInspirations.length ? (
             <>
               {visibleVideoItems.map((item) => (
-            <VideoInspirationCard item={item} selected={selected?.id === item.id} onSelect={selectLibraryItem} t={t} key={item.id} />
+            <VideoInspirationCard item={item} selected={selected?.id === item.id} onSelect={selectLibraryItem} onAppend={useLibraryItem} t={t} key={item.id} />
               ))}
               {videoLocalHasMore ? (
                 <button type="button" className="loadMoreButton galleryLoadMore" onClick={() => setVisibleLimit((value) => value + TEMPLATE_PAGE_SIZE)}>
@@ -1206,19 +1266,39 @@ export function GalleryWorkspacePanel({
           <strong>{`${filteredSourceCases.length} / ${Math.max(totalCaseCount, filteredSourceCases.length)}`}</strong>
         </div>
       ) : null}
+      {showBackToTop ? (
+        <button
+          type="button"
+          className="galleryBackToTop"
+          onClick={() => inspirationWorkspaceRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label={t('gallery.backToTop', '回到顶部')}
+          title={t('gallery.backToTop', '回到顶部')}
+        >
+          <ArrowUp size={15} />
+          <span>{t('gallery.backToTop', '回到顶部')}</span>
+        </button>
+      ) : null}
       <Lightbox
         url={galleryPreview?.url}
         promptOnly={galleryPreview?.promptOnly}
         promptLoading={Boolean(galleryPreview?.resolving)}
         fallbackSrc={galleryPreview?.fallbackSrc || ''}
         index={galleryPreview?.index || 0}
+        total={galleryPreview?.total}
         downloadMeta={galleryPreview?.downloadMeta}
+        favorite={Boolean(galleryPreview?.item && galleryPreview.item.kind !== 'video-inspiration' && favoriteTemplates.has(templateKey(galleryPreview.item)))}
+        onToggleFavorite={galleryPreview?.item && galleryPreview.item.kind !== 'video-inspiration' ? () => onToggleTemplateFavorite?.(galleryPreview.item) : undefined}
+        onPrevious={galleryPreview?.pool?.length && galleryPreview.index > 0 ? () => moveTemplatePreview(-1) : undefined}
+        onNext={galleryPreview?.pool?.length && galleryPreview.index < galleryPreview.pool.length - 1 ? () => moveTemplatePreview(1) : undefined}
         onShare={handleGalleryShare}
-        onUse={galleryPreview?.item ? () => {
-          const item = galleryPreview.item;
+        onUse={galleryPreview?.item ? (effectivePrompt) => {
+          const baseItem = galleryPreview.item;
+          const nextItem = typeof effectivePrompt === 'string' && effectivePrompt && effectivePrompt !== baseItem.prompt
+            ? { ...baseItem, prompt: effectivePrompt }
+            : baseItem;
           previewResolveSeqRef.current += 1;
           setGalleryPreview(null);
-          useLibraryItem(item);
+          useLibraryItem(nextItem);
         } : undefined}
         t={t}
         onClose={() => {

@@ -1,57 +1,40 @@
 @layer workbench {
 /* Modal geometry is scoped so legacy workbench button/grid rules cannot leak in. */
-.studioModalPanel.lightboxPanel {
-  width: min(1180px, calc(100vw - 32px)) !important;
-  height: min(860px, calc(100dvh - 32px));
-  max-height: calc(100dvh - 32px);
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr) !important;
-  grid-template-rows: 58px minmax(0, 1fr) !important;
-  overflow: hidden;
-}
-.lightboxPanel .lightboxToolbar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--studio-border, #dfe1e6);
-  background: var(--studio-surface-strong, #fff);
-}
+.studioModalPanel.lightboxPanel { width: min(1180px, calc(100vw - 32px)) !important; height: min(860px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); display: grid !important; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr) !important; grid-template-rows: 58px minmax(0, 1fr) !important; overflow: hidden; }
+.lightboxPanel .lightboxToolbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 10px 14px; border-bottom: 1px solid var(--studio-border, #dfe1e6); background: var(--studio-surface-strong, #fff); }
 .lightboxToolbar > span { min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lightboxToolbar .lightboxMediaActions { position: static; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.lightboxPanel .lightboxMediaActions > a, .lightboxPanel .lightboxMediaActions > button {
-  position: static; width: 36px; height: 36px;
-  min-width: 36px; min-height: 36px; max-width: 36px;
-  padding: 0; display: grid; place-items: center;
-  border: 1px solid var(--studio-border, #dfe1e6); border-radius: 8px;
-  background: var(--studio-surface-soft, #f5f6f8) !important; color: var(--studio-text, #202124); cursor: pointer;
-}
+.lightboxPanel .lightboxMediaActions > a, .lightboxPanel .lightboxMediaActions > button { position: static; width: 36px; height: 36px; min-width: 36px; min-height: 36px; max-width: 36px; padding: 0; display: grid; place-items: center; border: 1px solid var(--studio-border, #dfe1e6); border-radius: var(--studio-radius-control, 8px); background: var(--studio-surface-soft, #f5f6f8) !important; color: var(--studio-text, #202124); cursor: pointer; }
 .lightboxPanel .lightboxImageStage { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #151719; }
-.lightboxPanel .lightboxPromptPanel { min-width: 0; min-height: 0; padding: 18px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 12px; overflow: hidden; }
-.lightboxPanel .lightboxPromptHead { min-width: 0; padding: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.lightboxPromptHead > div:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.lightboxPanel .lightboxPromptHead strong { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.lightboxPanel .lightboxPromptPanel { min-width: 0; min-height: 0; padding: 18px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; gap: 10px; overflow: hidden; }
+.lightboxPanel .lightboxPromptHead { min-width: 0; padding: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.lightboxPromptHead > div:first-child { min-width: 0; flex: 1; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.lightboxPromptHead > div:first-child > span { font-size: 11.5px; color: var(--studio-muted, #5f6368); }
+.lightboxPanel .lightboxPromptHead strong { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
 .lightboxPromptHead .lightboxPromptActions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.lightboxPromptActions button { width: auto; min-height: 34px; white-space: nowrap; }
+.lightboxPromptActions button { width: auto; min-height: 32px; white-space: nowrap; }
+.lightboxPromptActions .lightboxFavButton, .lightboxPromptActions .lightboxMiniNav { width: 32px; min-width: 32px; padding: 0; display: grid; place-items: center; }
+.lightboxPromptActions .lightboxFavButton.isFavorited { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
 .lightboxPanel .lightboxPromptPanel > .promptSectionList { min-width: 0; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-gutter: stable; align-content: start; }
 .lightboxPanel .promptSection { padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--studio-border, #dfe1e6); border-radius: 0; background: transparent; box-shadow: none; }
 .lightboxPanel .promptSection p { font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
 .lightboxPanel .promptSection.isStructured p { font-family: var(--studio-font-mono, ui-monospace, Consolas, monospace); font-size: 12.5px; line-height: 1.65; padding: 10px 12px; border-radius: var(--studio-radius-field, 8px); background: var(--studio-surface-soft, #f5f6f8); border: 1px solid var(--studio-border, #dfe1e6); overflow-x: auto; white-space: pre-wrap; }
 .lightboxPanel .promptLoadingHint { margin: 0; font-size: 12.5px; color: var(--studio-muted, #5f6368); }
+.lightboxTemplateArgs { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--studio-border, #dfe1e6); border-radius: var(--studio-radius-field, 8px); background: var(--studio-surface-soft, #f5f6f8); }
+.lightboxTemplateArgHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lightboxTemplateArgHead strong { font-size: 12px; font-weight: 600; color: var(--studio-text-strong, #202124); }
+.lightboxTemplateArgHead > div { display: flex; align-items: center; gap: 6px; }
+.lightboxTemplateArgHead button { min-height: 24px; padding: 0 8px; border: 1px solid var(--studio-border, #dfe1e6); border-radius: var(--studio-radius-control, 6px); background: var(--studio-surface-strong, #fff); color: var(--studio-muted, #5f6368); font-size: 11px; cursor: pointer; }
+.lightboxTemplateArgList { display: grid; gap: 6px; max-height: 164px; overflow-y: auto; padding-right: 2px; }
+.lightboxTemplateArgRow { display: grid; grid-template-columns: minmax(84px, 0.42fr) minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; color: var(--studio-muted, #5f6368); }
+.lightboxTemplateArgRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.lightboxTemplateArgRow input { min-width: 0; height: 30px; min-height: 30px; padding: 0 9px; border: 1px solid var(--studio-border, #dfe1e6); border-radius: var(--studio-radius-field, 6px); background: var(--studio-surface-strong, #fff); color: var(--studio-text, #202124); font-size: 12.5px; }
 .studioModalPanel.promptOnlyLightboxPanel { width: min(760px, calc(100vw - 32px)) !important; grid-template-columns: minmax(0, 1fr) !important; }
 .promptOnlyLightboxPanel .lightboxPromptPanel { border-left: 0; }
 .studioModalPanel.videoLightboxPanel { grid-template-columns: minmax(0, 1fr) !important; }
 .lightboxPanel .lightboxImageStage > video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .caseMedia > video { width: 100%; height: 100%; object-fit: cover; }
-.lightboxImageStage .lightboxNavButton {
-  position: absolute; top: 50%; z-index: 2; width: 36px; height: 36px;
-  min-width: 36px; min-height: 36px; padding: 0;
-  display: grid; place-items: center; border: 1px solid #dfe1e6; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92); color: #202124; transform: translateY(-50%); cursor: pointer;
-}
+.lightboxImageStage .lightboxNavButton { position: absolute; top: 50%; z-index: 2; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid #dfe1e6; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #202124; transform: translateY(-50%); cursor: pointer; }
 .lightboxNavPrevious { left: 12px; }
 .lightboxNavNext { right: 12px; }
 .resultMediaActions { position: absolute; top: 10px; right: 10px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; }

@@ -98,4 +98,12 @@
 .historyModePills button:active {
   transform: scale(0.96);
 }
+.inspirationWorkspace .galleryQuickCategoryBar { min-width: 0; max-width: 100%; margin: -6px 0 14px; padding: 2px 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.inspirationWorkspace .galleryQuickCategoryBar::-webkit-scrollbar { display: none; }
+.inspirationWorkspace .galleryQuickCategoryBar button { flex: 0 0 auto; min-height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: var(--glisse-surface-pill, var(--studio-surface-soft)); color: var(--studio-muted); font-size: 12px; font-weight: 550; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; }
+.inspirationWorkspace .galleryQuickCategoryBar button:hover { background: var(--studio-surface-hover); color: var(--studio-text-strong); border-color: var(--studio-border-strong); }
+.inspirationWorkspace .galleryQuickCategoryBar button.active { background: var(--studio-primary); color: var(--studio-on-primary, #fff); border-color: var(--studio-primary); }
+.inspirationWorkspace .galleryQuickCategoryBar em { font-size: 10.5px; font-style: normal; opacity: 0.78; font-variant-numeric: tabular-nums; }
+.inspirationWorkspace .galleryBackToTop { position: fixed; right: 24px; bottom: 24px; z-index: 15; min-height: 36px; padding: 0 13px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: var(--glisse-surface-elevated, var(--studio-surface-strong)); color: var(--studio-text-strong); box-shadow: var(--studio-shadow); backdrop-filter: var(--glisse-blur-control, none); font-size: 12px; font-weight: 600; cursor: pointer; }
+.inspirationWorkspace .galleryBackToTop:hover { border-color: var(--studio-primary); color: var(--studio-primary); }
 }

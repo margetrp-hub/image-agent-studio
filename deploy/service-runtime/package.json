@@ -1,7 +1,7 @@
 {
   "name": "image-agent-studio-service",
   "private": true,
-  "version": "1.0.47",
+  "version": "1.0.48",
   "type": "module",
   "engines": {
     "node": ">=22"

@@ -1,8 +1,10 @@
-import { Check, ChevronLeft, ChevronRight, Download, ImageIcon, Share2, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Download, ImageIcon, Share2, Star, X } from 'lucide-react';
 import '../../styles/studio.prompt-lightbox.css';
 import { StudioModal, CopyTextButton } from './studioModal.jsx';
 import { PromptSectionList } from './promptTools.jsx';
 import { ProtectedStudioImage } from './media.jsx';
+import { applyPromptTemplateArgs, extractPromptTemplateArgs } from '../util/promptTemplate.js';
 import {
   buildStudioDownloadFilename,
   formatHistoryTime,
@@ -42,15 +44,32 @@ function PreviewToolbar({ url, downloadName, onShare, onClose, title, t }) {
   );
 }
 
-export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoading = false, index = 0, total, outputFormat = 'png', downloadMeta, onClose, onShare, onUse, onPrevious, onNext, t = (key, fallback) => fallback || key }) {
+export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoading = false, index = 0, total, outputFormat = 'png', downloadMeta, favorite = false, onToggleFavorite, onClose, onShare, onUse, onPrevious, onNext, t = (key, fallback) => fallback || key }) {
   const isOpen = Boolean(url || promptOnly);
   const isReferencePreview = downloadMeta?.mode === 'reference' || downloadMeta?.mode === 'library-reference';
   const isVideoPreview = downloadMeta?.mode === 'video';
   const promptText = downloadMeta?.generationPrompt || downloadMeta?.prompt || '';
+  const templateArgs = useMemo(() => extractPromptTemplateArgs(promptText), [promptText]);
+  const [argValues, setArgValues] = useState({});
+  const [applyArgs, setApplyArgs] = useState(true);
+  useEffect(() => {
+    const initial = {};
+    templateArgs.forEach((arg) => {
+      initial[arg.name] = arg.defaultValue || '';
+    });
+    setArgValues(initial);
+    setApplyArgs(true);
+  }, [promptText, templateArgs]);
+  const effectivePrompt = templateArgs.length && applyArgs
+    ? applyPromptTemplateArgs(promptText, argValues)
+    : promptText;
   const position = total > 0 ? `#${index + 1} / ${total}` : `#${index + 1}`;
   const title = promptOnly ? t('lightbox.promptLabel', '完整提示词') : isReferencePreview ? t('references.preview', '查看参考图') : t('lightbox.preview', '预览');
+  const displayHeading = downloadMeta?.title || '';
   const downloadName = buildStudioDownloadFilename({ ...(downloadMeta || {}), mode: isVideoPreview ? 'video' : 'image', index, extension: isVideoPreview ? resultVideoExtension(url) : resultExtension(url || 'prompt.txt', outputFormat) });
   const meta = [
+    downloadMeta?.categoryLabel,
+    downloadMeta?.sourceLabel,
     downloadMeta?.model || downloadMeta?.providerId,
     downloadMeta?.aspectRatio || downloadMeta?.aspect,
     downloadMeta?.size,
@@ -68,15 +87,49 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoad
       </div> : null}
       <aside className="lightboxPromptPanel">
         <div className="lightboxPromptHead">
-          <div><span>{promptOnly ? downloadMeta?.title || '' : t('lightbox.promptLabel', '完整提示词')}</span><strong>{position}</strong></div>
+          <div>
+            <span>{displayHeading ? `${t('lightbox.promptLabel', '完整提示词')} · ${position}` : t('lightbox.promptLabel', '完整提示词')}</span>
+            <strong>{displayHeading || position}</strong>
+          </div>
           <div className="lightboxPromptActions">
-            {promptText ? <CopyTextButton text={promptText} t={t} /> : null}
-            {onUse ? <button type="button" className="primaryAction lightboxUseButton" onClick={onUse}><Check size={14} />{t('gallery.useTemplate', '使用')}</button> : null}
+            {promptOnly && onPrevious ? <button type="button" className="secondaryButton lightboxMiniNav" onClick={onPrevious} aria-label={t('canvas.previousResult', '上一张')} title={t('canvas.previousResult', '上一张')}><ChevronLeft size={15} /></button> : null}
+            {promptOnly && onNext ? <button type="button" className="secondaryButton lightboxMiniNav" onClick={onNext} aria-label={t('canvas.nextResult', '下一张')} title={t('canvas.nextResult', '下一张')}><ChevronRight size={15} /></button> : null}
+            {onToggleFavorite ? <button type="button" className={`secondaryButton lightboxFavButton ${favorite ? 'isFavorited' : ''}`} onClick={onToggleFavorite} aria-pressed={favorite} aria-label={favorite ? t('lightbox.unfavorite', '取消收藏') : t('lightbox.favorite', '收藏灵感')} title={favorite ? t('lightbox.unfavorite', '取消收藏') : t('lightbox.favorite', '收藏灵感')}><Star size={14} /></button> : null}
+            {effectivePrompt ? <CopyTextButton text={effectivePrompt} t={t} /> : null}
+            {onUse ? <button type="button" className="primaryAction lightboxUseButton" onClick={() => onUse(effectivePrompt)}><Check size={14} />{t('gallery.useTemplate', '使用')}</button> : null}
           </div>
         </div>
         <div className="lightboxMetaChips">{[...new Set(meta)].map((item) => <span key={item}>{item}</span>)}</div>
         {promptLoading ? <p className="promptLoadingHint" role="status">{t('lightbox.loadingPrompt', '正在加载完整提示词...')}</p> : null}
-        <PromptSectionList prompt={promptText} t={t} />
+        {templateArgs.length ? (
+          <div className="lightboxTemplateArgs">
+            <div className="lightboxTemplateArgHead">
+              <strong>{t('lightbox.templateArgsTitle', '模板参数替换 ({count})', { count: templateArgs.length })}</strong>
+              <div>
+                <button type="button" onClick={() => setApplyArgs((value) => !value)}>{applyArgs ? t('lightbox.showRawTemplate', '查看原模板') : t('lightbox.applyTemplateArgs', '已填充参数')}</button>
+                <button type="button" onClick={() => {
+                  const reset = {};
+                  templateArgs.forEach((arg) => { reset[arg.name] = arg.defaultValue || ''; });
+                  setArgValues(reset);
+                }}>{t('lightbox.templateArgsReset', '重置参数')}</button>
+              </div>
+            </div>
+            <div className="lightboxTemplateArgList">
+              {templateArgs.map((arg) => (
+                <label className="lightboxTemplateArgRow" key={arg.name}>
+                  <span>{arg.name}</span>
+                  <input
+                    type="text"
+                    value={argValues[arg.name] ?? ''}
+                    placeholder={arg.defaultValue || arg.name}
+                    onChange={(event) => setArgValues((current) => ({ ...current, [arg.name]: event.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <PromptSectionList prompt={effectivePrompt} t={t} />
       </aside>
     </StudioModal>
   );

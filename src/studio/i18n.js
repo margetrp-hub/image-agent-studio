@@ -297,7 +297,9 @@ export const dictionaries = {
       historyFilterEmpty: '没有匹配的历史记录',
       resetHistoryFilters: '清除筛选条件',
       useStyle: '做同款',
-      closeDetail: '收起详情'
+      closeDetail: '收起详情',
+      backToTop: '回到顶部',
+      quickCategories: '快捷分类'
     },
     canvas: {
       toolbar: '画布工具',
@@ -689,7 +691,13 @@ export const dictionaries = {
       copyPrompt: '复制',
       copiedPrompt: '已复制',
       copyFailed: '复制失败',
-      share: '分享'
+      share: '分享',
+      templateArgsTitle: '模板参数替换 ({count})',
+      templateArgsReset: '重置参数',
+      showRawTemplate: '查看原模板',
+      applyTemplateArgs: '已填充参数',
+      favorite: '收藏灵感',
+      unfavorite: '取消收藏'
     },
     settings: {
       title: '连接',
@@ -1776,7 +1784,9 @@ export const dictionaries = {
       historyFilterEmpty: 'No matching history records',
       resetHistoryFilters: 'Clear filters',
       useStyle: 'Use style',
-      closeDetail: 'Close detail'
+      closeDetail: 'Close detail',
+      backToTop: 'Back to top',
+      quickCategories: 'Quick categories'
     },
     canvas: {
       toolbar: 'Canvas tools',
@@ -2168,7 +2178,13 @@ export const dictionaries = {
       copyPrompt: 'Copy',
       copiedPrompt: 'Copied',
       copyFailed: 'Copy failed',
-      share: 'Share'
+      share: 'Share',
+      templateArgsTitle: 'Template Variables ({count})',
+      templateArgsReset: 'Reset',
+      showRawTemplate: 'Raw template',
+      applyTemplateArgs: 'Applied',
+      favorite: 'Save to favorites',
+      unfavorite: 'Remove favorite'
     },
     settings: {
       title: 'Connection',
