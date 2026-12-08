@@ -239,8 +239,8 @@
   font-weight: 700;
   color: var(--studio-text-strong);
 }
-.ui-ap-font-sample[data-font="editorial"] { font-family: Georgia, 'Songti SC', serif; }
-.ui-ap-font-sample[data-font="mono"] { font-family: ui-monospace, Consolas, monospace; }
+.ui-ap-font-sample[data-font="editorial"] { font-family: Georgia, "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif; }
+.ui-ap-font-sample[data-font="mono"] { font-family: "Cascadia Mono", "JetBrains Mono", ui-monospace, Consolas, "FangSong", "NSimSun", monospace; }
 
 .ui-ap-slider-box {
   border-radius: min(var(--studio-radius-card, 14px), 14px);

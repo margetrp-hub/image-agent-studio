@@ -243,14 +243,49 @@
 :root[data-theme="dark"][data-ui-design="geist"] { --glisse-ambient: #09090b; --studio-surface: #111113; --studio-surface-strong: #111113; --glisse-surface-elevated: #141417; --glisse-surface-pill: #1c1c20; --glisse-glass-border: rgba(255, 255, 255, 0.16); }
 :root[data-ui-design="atelier"] { --glisse-ambient: #f5f2eb; --studio-surface: rgba(255, 253, 248, 0.86); --studio-surface-strong: rgba(255, 253, 248, 0.94); --glisse-surface-elevated: #fffdf8; --glisse-surface-pill: #f0ece1; --glisse-blur-panel: blur(12px); --studio-radius-panel: 18px; --studio-radius-card: 14px; --studio-radius-field: 10px; --studio-radius-control: 10px; }
 :root[data-theme="dark"][data-ui-design="atelier"] { --glisse-ambient: #171512; --studio-surface: rgba(28, 25, 21, 0.88); --studio-surface-strong: rgba(34, 30, 25, 0.94); --glisse-surface-elevated: #221e19; --glisse-surface-pill: rgba(255, 245, 225, 0.08); }
-:root[data-ui-font="system"] body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', sans-serif; }
-:root[data-ui-font="editorial"] body { font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif; }
-:root[data-ui-font="mono"] body { font-family: 'Geist Mono Variable', ui-monospace, Consolas, monospace; }
+:root {
+  --studio-fs-2xs: calc(11px * var(--studio-font-scale, 1));
+  --studio-fs-xs: calc(12px * var(--studio-font-scale, 1));
+  --studio-fs-sm: calc(13px * var(--studio-font-scale, 1));
+  --studio-fs-md: calc(14px * var(--studio-font-scale, 1));
+  --studio-fs-lg: calc(16px * var(--studio-font-scale, 1));
+  --studio-fs-xl: calc(20px * var(--studio-font-scale, 1));
+}
+:root[data-ui-font="system"] {
+  --studio-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --studio-font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-ui-font="editorial"] {
+  --studio-font-sans: Georgia, "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+  --studio-font-display: Georgia, "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+}
+:root[data-ui-font="mono"] {
+  --studio-font-sans: "Cascadia Mono", "JetBrains Mono", ui-monospace, Consolas, "FangSong", "NSimSun", monospace;
+  --studio-font-display: "Cascadia Mono", "JetBrains Mono", ui-monospace, Consolas, "FangSong", "NSimSun", monospace;
+}
 :root[data-ui-density="compact"] { --studio-btn-height: 32px; }
 :root[data-ui-density="compact"] .sideProjectItem { padding: 1px 2px; }
 :root[data-ui-density="compact"] .sideProjectOpen { padding: 5px 7px; gap: 7px; }
+:root[data-ui-density="compact"] .templateRail { padding: 10px 10px 12px; gap: 8px; }
+:root[data-ui-density="compact"] .sidePrimaryNav button { min-height: 32px; padding: 0 10px; }
+:root[data-ui-density="compact"] .singleGenerationFormPanel { padding: 12px 14px; gap: 8px; }
+:root[data-ui-density="compact"] .singleFieldGrid { gap: 8px; }
 :root[data-ui-density="comfortable"] { --studio-btn-height: 38px; }
 html { font-size: calc(16px * var(--studio-font-scale, 1)); }
+.studioLayout .sideBrand strong { font-size: var(--studio-fs-md); }
+.studioLayout .sidePrimaryNav button,
+.studioLayout .newChatButton { font-size: var(--studio-fs-sm); }
+.studioLayout .sideProjectOpen strong,
+.studioLayout .railAccountCard strong,
+.studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { font-size: var(--studio-fs-xs); }
+.studioLayout :is(.singlePromptBox > span, .singleField > span, .singleFieldHead label, .singleUploadDrop, .singleAdvancedToggle, .emptyResultFrame p, .caseTile strong) { font-size: var(--studio-fs-sm); }
+.studioLayout :is(.singlePromptBox textarea, .singleField select, .singleField input, .singleActionBar button, .bottomComposerTextarea, .composerMessage p) { font-size: var(--studio-fs-md); }
+.studioLayout .singleStarterChip { font-size: var(--studio-fs-xs); }
+.studioLayout .emptyResultFrame strong { font-size: var(--studio-fs-lg); }
+.studioLayout .galleryWorkspaceHead h2 { font-size: var(--studio-fs-xl); }
+.settingsDialog :is(label, input, select) { font-size: var(--studio-fs-sm); }
+.ui-ap-panel .ui-ap-title { font-size: var(--studio-fs-sm); }
+.ui-ap-panel .ui-ap-card-name { font-size: var(--studio-fs-xs); }
 
 html, body { background: var(--glisse-ambient); color: var(--studio-text); }
 ::selection { background: color-mix(in srgb, var(--studio-primary) 24%, transparent); }
@@ -639,7 +674,7 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 .studioLayout .creationDesk .workbenchTopControls > .workbenchTopLeft > .workbenchModeSwitch {
-  position: static;
+  position: relative;
   inset: auto;
   transform: none;
 }
@@ -767,7 +802,7 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   }
 
   .studioLayout .creationDesk .workbenchTopControls > .workbenchTopLeft > :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) {
-    position: static;
+    position: relative;
     inset: auto;
     transform: none;
     flex: 0 0 auto;

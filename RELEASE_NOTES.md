@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.46
+
+### Highlights
+
+- **Independent AI Optimizer & Critique Model Controls**: Adds an inline `Optimizer / Critique` provider + model selector directly inside the AI Auto-Tune configuration panel (shared across Single-Generation and Canvas), a model-aware Refine button Tooltip, and clarified Settings copy.
+- **Full Appearance Token Fidelity & Sliding-Pill Fix**: Wires font presets directly into `--studio-font-sans`/`--studio-font-display` with CJK fallbacks, connects all major workbench/gallery/modal typography to live `13px–18px` `--studio-font-scale` sizing, expands `compact` density spacing, fixes topbar `.slidingPillThumb` positioning under `Material` / `Geist` and collapsed rails, binds Auto-Tune radii to design tokens, and removes the unnecessary prompt textarea resize grip.
+
 ## 1.0.45
 
 ### Highlights

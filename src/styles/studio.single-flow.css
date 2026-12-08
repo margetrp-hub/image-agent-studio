@@ -337,7 +337,7 @@ body:has(.singleGenerationWorkspace),
   max-height: 260px;
   padding: 12px 13px;
   line-height: 1.55;
-  resize: vertical;
+  resize: none;
   scrollbar-gutter: auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border)) transparent;

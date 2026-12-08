@@ -45,7 +45,10 @@ export const AutoTuneControlBar = memo(function AutoTuneControlBar({ autoTune, c
     critiqueError = '',
     platformBlocked = false,
     videoBlocked = false,
-    stopAutoRun
+    stopAutoRun,
+    assistantRoute = null,
+    onAssistantConfigChange,
+    onOpenSettings
   } = autoTune;
 
   const modes = [
@@ -135,6 +138,9 @@ export const AutoTuneControlBar = memo(function AutoTuneControlBar({ autoTune, c
             toggleFocusTag={toggleFocusTag}
             requirements={requirements}
             setRequirements={setRequirements}
+            assistantRoute={assistantRoute}
+            onAssistantConfigChange={onAssistantConfigChange}
+            onOpenSettings={onOpenSettings}
             t={t}
           />
         </Suspense>

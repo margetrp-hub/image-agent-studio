@@ -12,7 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
-import { Select } from '../../ui/index.js';
+import { Select, Tooltip } from '../../ui/index.js';
 import '../../styles/studio.motion-polish.css';
 import { clampCountForProvider, STARTER_PROMPT_PRESETS } from '../providers/index.js';
 import { providerLabel } from '../util/providerSettings.js';
@@ -52,7 +52,7 @@ export function SingleGenerationWorkspace({
     removeVideoReferenceImage, removeReferenceImage
   } = referenceState;
   const {
-    providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings, onSyncModels,
+    providerProfiles, activeProviderProfileId, assistantRoute = null, onSelectProvider, onOpenSettings, onSyncModels,
     providerSettings, apiKey, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
     model, setModel, imageModelOptions, currentImageProvider, modelsStatus = 'idle'
   } = providerState;
@@ -498,10 +498,12 @@ export function SingleGenerationWorkspace({
               <AutoTuneControlBar compact autoTune={autoTune} t={t} />
             ) : null}
             <div className="singleActionBar">
-              <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
-                {optimizingPrompt ? <LoaderCircle className="spin" size={18} /> : <WandSparkles size={18} />}
-                {optimizingPrompt ? t('composer.optimizing', '优化中') : t('composer.optimize', '优化')}
-              </button>
+              <Tooltip side="top" content={t('composer.optimizeTooltip', 'AI 提示词优化 · 当前模型：{model}', { model: assistantRoute?.model || 'gpt-5.5' })}>
+                <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
+                  {optimizingPrompt ? <LoaderCircle className="spin" size={18} /> : <WandSparkles size={18} />}
+                  {optimizingPrompt ? t('composer.optimizing', '优化中') : t('composer.optimize', '优化')}
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 className={`singleGenerateButton ${generationActionClass}`}

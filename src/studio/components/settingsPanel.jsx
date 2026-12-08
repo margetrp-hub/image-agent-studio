@@ -608,23 +608,23 @@ export function SettingsPanel({
               <div className="providerLibraryEmpty">{t('settings.noProviders', '还没有保存的供应商。')}</div>
             )}
           </div>
-          <section className="providerAssistantRoute" aria-label={t('settings.assistantRoute', '助手配置（独立）')}>
+          <section className="providerAssistantRoute" aria-label={t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}>
             <div className="providerAssistantRouteHead">
               <span><Bot size={15} /></span>
               <div className="providerAssistantRouteHeadText">
-                <strong>{t('settings.assistantRoute', '助手配置（独立）')}</strong>
-                <small>{t('settings.assistantRouteHint', '从已保存供应商中选择')}</small>
+                <strong>{t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}</strong>
+                <small>{t('settings.assistantRouteHint', '用于提示词优化、参考图反推与 AI 达标调优审片，与生图模型独立')}</small>
               </div>
             </div>
             {assistantProfile ? <div className="providerAssistantRouteFields">
               <label className="providerAssistantProviderField">
-                <span>{t('settings.assistantProvider', '助手供应商')}</span>
+                <span>{t('settings.assistantProvider', '优化供应商')}</span>
                 <Select value={assistantProfile.id} onChange={(event) => handleAssistantProviderChange(event.target.value)}>
                   {assistantProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
                 </Select>
               </label>
               <label className="providerAssistantModelField">
-                <span>{t('settings.assistantModel', '助手模型')}</span>
+                <span>{t('settings.assistantModel', '优化 / 审片模型')}</span>
                 <ModelSettingControl
                   value={assistantModel || assistantModelDefault}
                   options={assistantModels}

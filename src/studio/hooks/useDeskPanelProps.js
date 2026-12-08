@@ -42,7 +42,8 @@ export function buildDeskPanelProps({
 }) {
   const {
     activeWorkspace, selectedCase, apiKey, providerSettings, providerProfiles = [],
-    activeProviderProfileId = '', onSelectProvider, onOpenSettings, onSyncModels, onOpenWorkspace,
+    activeProviderProfileId = '', assistantRoute = null, onAssistantConfigChange,
+    onSelectProvider, onOpenSettings, onSyncModels, onOpenWorkspace,
     skipSingleConfirm, setSkipSingleConfirm, t
   } = props;
   const {
@@ -104,12 +105,16 @@ export function buildDeskPanelProps({
     categoryLabel
   } = derived;
 
+  const autoTuneWithAssistant = autoTune
+    ? { ...autoTune, assistantRoute, onAssistantConfigChange, onOpenSettings }
+    : autoTune;
+
   const paletteCommands = !commandPaletteOpen ? [] : buildDeskPaletteCommands({
     generationActionDisabled, handleGenerateAction, optimizingPrompt, optimizeCurrentPrompt,
     reversingPrompt, referenceFiles, selectedCanvasNode, handleReversePromptFromReference,
     compareBeforeUrl, results, openCompareForResult, workspaceFlowMode, switchWorkflowMode,
     onOpenWorkspace, onOpenSettings, skipSingleConfirm, setSkipSingleConfirm,
-    activeGenerationQueueItems, clearCompletedQueueTasks, autoTune, t
+    activeGenerationQueueItems, clearCompletedQueueTasks, autoTune: autoTuneWithAssistant, t
   });
 
   const canvasPlaneProps = {
@@ -244,7 +249,7 @@ export function buildDeskPanelProps({
     generationState: {
       isGenerating, progress, status, message, timing, stopGeneration, openRegenerateDialog,
       composerNow, caseResolving, generationActionClass, generationActionDisabled,
-      compactGenerationActionIcon, generationActionLabel, handleGenerateAction, autoTune
+      compactGenerationActionIcon, generationActionLabel, handleGenerateAction, autoTune: autoTuneWithAssistant
     },
     resultState: {
       hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
@@ -276,7 +281,7 @@ export function buildDeskPanelProps({
       removeVideoReferenceImage, removeReferenceImage
     },
     providerState: {
-      providerProfiles, activeProviderProfileId, onSelectProvider, onOpenSettings, onSyncModels,
+      providerProfiles, activeProviderProfileId, assistantRoute, onSelectProvider, onOpenSettings, onSyncModels,
       providerSettings, apiKey, hasVideoModels, videoModel, setVideoModel, videoModelOptions,
       model, setModel, imageModelOptions, currentImageProvider, modelsStatus
     },
@@ -293,7 +298,7 @@ export function buildDeskPanelProps({
     generationState: {
       handleGenerateAction, generationActionClass, generationActionDisabled,
       generationActionIcon, generationActionLabel, isGenerating, message, timing,
-      progress, status, stopGeneration, autoTune
+      progress, status, stopGeneration, autoTune: autoTuneWithAssistant
     },
     resultState: {
       hasPrimaryResult,

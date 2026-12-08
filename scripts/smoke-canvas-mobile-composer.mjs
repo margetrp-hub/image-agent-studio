@@ -244,6 +244,8 @@ try {
     await enPage.goto(new URL('studio.html', server.resolvedUrls.local[0]).href, { waitUntil: 'networkidle' });
     await enPage.locator('.creationDesk.canvasFlowMode.composerOpen').waitFor();
     await enPage.locator('.referenceSidePanel.isCollapsed').waitFor();
+    await enPage.locator('.composerGenerateAction span').waitFor();
+    await enPage.locator('.canvasViewToolbar button').first().waitFor();
     const enMetrics = await enPage.evaluate(() => {
       const topBar = document.querySelector('.workbenchTopControls')?.getBoundingClientRect();
       const canvasToolbar = document.querySelector('.canvasViewToolbar')?.getBoundingClientRect();

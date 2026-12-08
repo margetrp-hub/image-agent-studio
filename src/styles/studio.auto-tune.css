@@ -4,14 +4,14 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--studio-border);
-  border-radius: 12px;
+  border-radius: var(--studio-radius-card, 12px);
   background: color-mix(in srgb, var(--studio-surface-soft) 72%, var(--studio-surface));
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .autoTuneControlBar.isCompact {
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: var(--studio-radius-field, 10px);
   gap: 6px;
 }
 
@@ -43,7 +43,7 @@
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--studio-border);
-  border-radius: 9px;
+  border-radius: var(--studio-radius-control, 9px);
   background: var(--studio-surface);
 }
 
@@ -54,7 +54,7 @@
   align-items: center;
   gap: 4px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--studio-radius-control, 7px);
   background: transparent;
   color: var(--studio-muted);
   font-size: 12px;

@@ -35,9 +35,22 @@ export function useSlidingPill(groupRef, activeValue) {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure(true)) : null;
     ro?.observe(group);
     Array.from(group.querySelectorAll('button')).forEach((btn) => ro?.observe(btn));
+    let rafId = 0;
+    const mo = typeof MutationObserver !== 'undefined' && typeof document !== 'undefined'
+      ? new MutationObserver(() => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => measure(true));
+      })
+      : null;
+    mo?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-ui-design', 'data-ui-density', 'data-ui-font', 'style', 'lang']
+    });
     window.addEventListener('resize', onResize);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
     };
   }, [groupRef, activeValue]);

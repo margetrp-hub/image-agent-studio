@@ -217,6 +217,7 @@ function StudioApp() {
       client: auth.client,
       assistantClient: auth.assistantClient,
       assistantProviderSettings: auth.assistantProviderSettings,
+      assistantRoute: auth.assistantRoute,
       providerSettings: auth.providerSettings,
       providerProfiles: auth.workspaceProviderProfiles,
       activeProviderProfileId: auth.workspaceProviderId,
@@ -254,7 +255,8 @@ function StudioApp() {
       onAppearanceReset: handleAppearanceReset,
       onThemeToggle: handleThemeToggle,
       onLanguageToggle: () => setLanguage((current) => nextLanguage(current)),
-      onOpenFirstRun: auth.handleOpenFirstRun
+      onOpenFirstRun: auth.handleOpenFirstRun,
+      onAssistantConfigChange: auth.handleAssistantConfigChange
     }
   });
 

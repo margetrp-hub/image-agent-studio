@@ -12,6 +12,7 @@ import {
   STUDIO_STANDALONE
 } from '../../aiGatewayClient';
 import { syncGatewayModels } from '../generation/modelSync.js';
+import { providerModelSlots as providerModelSlotDefinitions } from '../providers/index.js';
 import { platformModelOptions, platformModelSupports, platformProviderSettings } from '../providers/platformCatalog.js';
 import { usePlatformCatalog } from '../providers/usePlatformCatalog.js';
 import { createGatewayClient } from '../runtime/clients.js';
@@ -143,6 +144,27 @@ export function useStudioAuthAndProviders({
     session,
     providerSettings: assistantProviderSettings
   }), [session, assistantProviderSettings]);
+  const assistantRoute = useMemo(() => {
+    const profiles = providerLibrary.profiles || [];
+    const selected = profiles.find((profile) => profile.id === assistantConfig.providerProfileId) || profiles[0] || null;
+    const models = selected
+      ? (selected.id === providerLibrary.activeProfileId
+        ? (modelOptions.responses || [])
+        : (modelOptionsForProfile(selected).responses || []))
+      : [];
+    const defaultModel = models[0]?.id
+      || providerModelSlotDefinitions(selected?.providerId).find((slot) => slot.key === 'responsesModel')?.defaultModel
+      || 'gpt-5.5';
+    return {
+      profiles: profiles.map((profile) => ({ id: profile.id, name: profile.name, providerId: profile.providerId })),
+      providerProfileId: selected?.id || '',
+      providerName: selected?.name || '',
+      model: assistantConfig.model || defaultModel,
+      defaultModel,
+      models: models.map((item) => ({ id: item.id, label: item.label || item.id })),
+      configured: Boolean(selected && (selected.apiKeySource !== 'manual' || (String(selected.manualGatewayBaseUrl || '').trim() && String(selected.manualApiKey || '').trim())))
+    };
+  }, [providerLibrary, assistantConfig.providerProfileId, assistantConfig.model, modelOptions.responses]);
 
   function applySettingsAndClient(nextSettings) {
     setProviderSettings(nextSettings);
@@ -655,6 +677,7 @@ export function useStudioAuthAndProviders({
     assistantConfig,
     assistantProviderSettings,
     assistantClient,
+    assistantRoute,
     firstRunOpen,
     firstRunRequest,
     setFirstRunRequest,

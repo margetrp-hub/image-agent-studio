@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.46] - 2026-12-08
+
+### Added
+- **Visible Independent AI Optimizer & Critique Model Controls**: Exposed `assistantRoute` (`providerProfileId`, synced `responses` models, and `configured` state) via `useStudioAuthAndProviders`, `deskPropsContract`, and `useDeskPanelProps` directly into `AutoTuneConfigBody` (both Single-Generation and Canvas Auto-Tune panels) with inline provider/model selection and a quick "Configure" jump, added a model-aware `Tooltip` on the Single-Generation Refine button, and clarified Settings labels (`AI Optimizer & Critique Model (Independent)`).
+
+### Fixed
+- **Font Family, Text Scaling, Density & Sliding-Pill Desync Across Themes**: Bound `:root[data-ui-font]` directly to `--studio-font-sans` and `--studio-font-display` with full CJK/Latin fallback stacks so font preset switching updates the entire workbench immediately; wired `--studio-fs-*` tokens scaled by `--studio-font-scale` across rail, inputs, selects, buttons, galleries, and dialogs so 13px–18px text scaling works live; fixed `.workbenchModeSwitch` `position: relative` and added a `MutationObserver` on `<html>` appearance attributes in `useSlidingPill` so switching to `Material` / `Geist` or collapsing the left rail never strands the active pill in the top-left corner; unified `studio.auto-tune.css` / `studio.auto-tune-config.css` radii to theme tokens; and changed `.singlePromptBox textarea` to `resize: none` to eliminate the unused bottom-right drag grip.
+
 ## [1.0.45] - 2026-12-08
 
 ### Changed

@@ -50,6 +50,7 @@ export function buildCreationDeskProps({
       client: providerState.client,
       assistantClient: providerState.assistantClient,
       assistantProviderSettings: providerState.assistantProviderSettings,
+      assistantRoute: providerState.assistantRoute ?? null,
       providerSettings: providerState.providerSettings,
       providerProfiles: providerState.providerProfiles ?? [],
       activeProviderProfileId: providerState.activeProviderProfileId ?? '',
@@ -82,7 +83,8 @@ export function buildCreationDeskProps({
       onAppearanceReset: deskActions.onAppearanceReset,
       onThemeToggle: deskActions.onThemeToggle,
       onLanguageToggle: deskActions.onLanguageToggle,
-      onOpenFirstRun: deskActions.onOpenFirstRun
+      onOpenFirstRun: deskActions.onOpenFirstRun,
+      onAssistantConfigChange: deskActions.onAssistantConfigChange
     }
   };
 }

@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import '../../styles/studio.auto-tune-config.css';
 import { AUTO_TUNE_FOCUS_TAGS } from '../util/autoTune.js';
 
@@ -25,10 +26,84 @@ export const AutoTuneConfigBody = memo(function AutoTuneConfigBody({
   toggleFocusTag,
   requirements,
   setRequirements,
+  assistantRoute = null,
+  onAssistantConfigChange,
+  onOpenSettings,
   t
 }) {
+  const profiles = assistantRoute?.profiles || [];
+  const activeProfileId = assistantRoute?.providerProfileId || '';
+  const activeModel = assistantRoute?.model || assistantRoute?.defaultModel || 'gpt-5.5';
+  const modelList = assistantRoute?.models || [];
+  const hasModelInList = modelList.some((item) => item.id === activeModel);
+
   return (
     <div className="autoTuneConfigBody">
+      {mode === 'auto-tune' ? (
+        <div className="autoTuneModelRow">
+          <div className="autoTuneModelHead">
+            <span className="autoTuneModelLabelWrap">
+              <span>{t('autoTune.modelLabel', '优化 / 审片模型')}</span>
+              <em className="autoTuneModelBadge">{t('autoTune.modelIndependent', '与生图独立')}</em>
+            </span>
+            {onOpenSettings ? (
+              <button type="button" className="autoTuneModelConfigBtn" onClick={onOpenSettings}>
+                <SlidersHorizontal size={11} aria-hidden="true" />
+                <span>{t('autoTune.modelConfigure', '配置')}</span>
+              </button>
+            ) : null}
+          </div>
+          {profiles.length > 0 ? (
+            <div className="autoTuneModelControls">
+              <select
+                aria-label={t('settings.assistantProvider', '优化供应商')}
+                value={activeProfileId}
+                onChange={(event) => onAssistantConfigChange?.({
+                  providerProfileId: event.target.value,
+                  model: ''
+                })}
+              >
+                {profiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>{profile.name}</option>
+                ))}
+              </select>
+              {modelList.length > 0 ? (
+                <select
+                  aria-label={t('autoTune.modelLabel', '优化 / 审片模型')}
+                  value={activeModel}
+                  onChange={(event) => onAssistantConfigChange?.({
+                    providerProfileId: activeProfileId,
+                    model: event.target.value
+                  })}
+                >
+                  {!hasModelInList && activeModel ? (
+                    <option value={activeModel}>{activeModel}</option>
+                  ) : null}
+                  {modelList.map((item) => (
+                    <option key={item.id} value={item.id}>{item.label || item.id}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  aria-label={t('autoTune.modelLabel', '优化 / 审片模型')}
+                  value={activeModel}
+                  placeholder={assistantRoute?.defaultModel || 'gpt-5.5'}
+                  onChange={(event) => onAssistantConfigChange?.({
+                    providerProfileId: activeProfileId,
+                    model: event.target.value
+                  })}
+                />
+              )}
+            </div>
+          ) : (
+            <button type="button" className="autoTuneModelEmptyBtn" onClick={onOpenSettings}>
+              <span>{t('autoTune.modelUnconfigured', '未配置可用供应商，默认回退 {model}', { model: activeModel })}</span>
+              <strong>{t('autoTune.modelConfigure', '配置')}</strong>
+            </button>
+          )}
+        </div>
+      ) : null}
       <div className="autoTuneNumericRow">
         <label className="autoTuneField">
           <span>{t('autoTune.roundsLabel', '最大轮数')}</span>
