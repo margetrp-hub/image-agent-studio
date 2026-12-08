@@ -374,9 +374,9 @@ html, body { background: var(--glisse-ambient); color: var(--studio-text); }
 @media (hover: none) { .sideProjectDelete { opacity: 0.72; pointer-events: auto; } }
 .railAccountCard { border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-card); background: var(--glisse-surface-pill); box-shadow: var(--glisse-glass-rim); backdrop-filter: var(--glisse-blur-control); }
 .railAccountCard:hover { border-color: color-mix(in srgb, var(--studio-primary) 34%, var(--glisse-glass-border)) !important; background: var(--studio-surface-hover) !important; }
-.studioLayout :is(.primaryAction, .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled) { border: 1px solid transparent !important; border-radius: var(--studio-radius-control) !important; background: var(--studio-cta-bg) !important; color: var(--studio-on-primary) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important; font-weight: 600 !important; transition: transform 180ms var(--glisse-spring), background 160ms ease, box-shadow 180ms ease; }
-.studioLayout :is(.primaryAction, .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled):hover { transform: translateY(-0.5px); background: var(--studio-cta-hover) !important; }
-.studioLayout :is(.primaryAction, .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled):active { transform: scale(0.97) !important; }
+.studioLayout :is(.primaryAction:not(.galleryBackToDeskBtn), .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled) { border: 1px solid transparent !important; border-radius: var(--studio-radius-control) !important; background: var(--studio-cta-bg) !important; color: var(--studio-on-primary) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important; font-weight: 600 !important; transition: transform 180ms var(--glisse-spring), background 160ms ease, box-shadow 180ms ease; }
+.studioLayout :is(.primaryAction:not(.galleryBackToDeskBtn), .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled):hover { transform: translateY(-0.5px); background: var(--studio-cta-hover) !important; }
+.studioLayout :is(.primaryAction:not(.galleryBackToDeskBtn), .paramGenerateAction, .maskGenerateButton, .canvasInlineGenerate, .singleGenerateButton):not(:disabled):active { transform: scale(0.97) !important; }
 button, .ghostLink { transition: transform 180ms var(--glisse-spring), background 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, box-shadow 140ms ease; }
 :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.iasEmbeddedInput), textarea:not(.bottomComposerTextarea)) { border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-field); background-color: var(--studio-input-solid); color: var(--studio-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); font-weight: 450; }
 :where(select:not(.iasEmbeddedSelect)) { border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-field); background-color: var(--studio-input-solid); color: var(--studio-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); font-weight: 550; }
@@ -851,7 +851,7 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 @media (max-width: 460px) {
-  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { padding: 0 6px; font-size: 11px; }
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 38px; padding: 0 7px; font-size: 11px; }
   .studioLayout .creationDesk .workbenchTopControls .workbenchTopRight { gap: 3px; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopControls { flex-wrap: wrap; align-items: flex-start; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 0; flex-wrap: wrap; overflow: visible; gap: 4px; }

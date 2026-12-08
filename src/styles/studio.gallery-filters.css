@@ -21,6 +21,7 @@
 .galleryWorkspaceActions > :is(.primaryAction, .secondaryButton, .galleryBackToDeskBtn) { width: auto; height: var(--studio-btn-height, 34px); min-height: var(--studio-btn-height, 34px); padding: 0 13px; border-radius: var(--studio-radius-control, 999px); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; flex: none; }
 .galleryWorkspaceActions > :is(.primaryAction, .secondaryButton, .galleryBackToDeskBtn) > svg { position: static; flex: none; }
 .galleryWorkspacePanel .galleryWorkspaceActions .primaryAction.galleryBackToDeskBtn { border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); background: var(--glisse-surface-pill, var(--studio-surface-strong)); color: var(--studio-text-strong); box-shadow: none; }
+.galleryWorkspacePanel .galleryWorkspaceActions .primaryAction.galleryBackToDeskBtn span { color: inherit; font-weight: inherit; }
 .galleryWorkspacePanel .galleryWorkspaceActions .primaryAction.galleryBackToDeskBtn:hover { border-color: var(--studio-primary); color: var(--studio-primary); background: var(--studio-surface-hover); }
 .galleryHeadTitleLine { display: flex; align-items: center; gap: 8px; }
 .galleryCountBadge { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 12%, transparent); color: var(--studio-primary); font-size: 11.5px; font-style: normal; font-weight: 650; font-variant-numeric: tabular-nums; }

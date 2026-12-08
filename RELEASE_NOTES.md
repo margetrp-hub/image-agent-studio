@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.52
+
+### Highlights
+
+- **Compact Sun/Moon Mode Switch & Opaque Theme Popover**: Replaces the two tall Light/Dark preview cards in the Appearance popover with a compact single-row Sun/Moon icon toggle and opaque panel surface to prevent background bleed-through.
+- **Live-Audit Craft Fixes Across Gallery, Mobile Settings & Rail**: Fixes Back-to-Create button text contrast and secondary styling, keeps the History count badge visible in all states, fixes symmetric single-line View Prompt / Use buttons on video cards, prevents tab clipping in mobile Settings, aligns the desktop rail Login button horizontally, ensures `>=38px` touch widths on mobile workflow switches, and auto-recovers on transient dynamic CSS preload errors in `StudioErrorBoundary`.
+
 ## 1.0.51
 
 ### Highlights

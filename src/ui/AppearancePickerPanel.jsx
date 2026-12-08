@@ -150,64 +150,31 @@ export default function AppearancePickerPanel({
               </div>
             </div>
 
-            <div className="ui-ap-section">
-              <div className="ui-ap-section-head">
-                <span className="ui-ap-section-label">{t('appearance.mode', '明暗模式')}</span>
-              </div>
-              <div className="ui-ap-mode-grid">
-                {[
-                  {
-                    value: 'light',
-                    label: t('appearance.light', '浅色玻璃'),
-                    sub: t('appearance.lightSub', '通透明亮'),
-                    bg: '#edf3fc',
-                    surface: 'rgba(255,255,255,0.78)',
-                    accent: '#007aff',
-                    line: '#334155',
-                    Icon: Sun
-                  },
-                  {
-                    value: 'dark',
-                    label: t('appearance.dark', '深色玻璃'),
-                    sub: t('appearance.darkSub', '低眩护眼'),
-                    bg: '#090b10',
-                    surface: 'rgba(255,255,255,0.12)',
-                    accent: '#0a84ff',
-                    line: '#cbd5e1',
-                    Icon: Moon
-                  }
-                ].map((modeCard) => {
-                  const active = theme === modeCard.value;
-                  const ModeIcon = modeCard.Icon;
-                  return (
-                    <button
-                      key={modeCard.value}
-                      type="button"
-                      className="ui-ap-card"
-                      data-active={active}
-                      onClick={() => onChange?.({ mode: modeCard.value })}
-                    >
-                      {active ? <span className="ui-ap-check"><Check size={10} strokeWidth={3} /></span> : null}
-                      <div className="ui-ap-mini-win" data-glass="true" style={{ background: modeCard.bg }}>
-                        <div className="ui-ap-mini-bar">
-                          <ModeIcon size={10} color={modeCard.line} />
-                          <span className="ui-ap-mini-pill" style={{ background: modeCard.accent }} />
-                        </div>
-                        <div className="ui-ap-mini-cols">
-                          <span className="ui-ap-mini-rail" style={{ background: modeCard.surface }} />
-                          <span className="ui-ap-mini-main" style={{ background: modeCard.surface }}>
-                            <span className="ui-ap-mini-line" style={{ background: modeCard.accent }} />
-                            <span className="ui-ap-mini-line-short" style={{ background: modeCard.line }} />
-                          </span>
-                        </div>
-                      </div>
-                      <div className="ui-ap-card-caption">
-                        <span className="ui-ap-card-name">{modeCard.label}</span>
-                        <span className="ui-ap-card-sub">{modeCard.sub}</span>
-                      </div>
-                    </button>
-                  );
-                })}
+            <div className="ui-ap-mode-bar">
+              <span className="ui-ap-section-label">{t('appearance.mode', '明暗模式')}</span>
+              <div className="ui-ap-mode-toggle" role="group" aria-label={t('appearance.mode', '明暗模式')}>
+                <button
+                  type="button"
+                  className="ui-ap-mode-iconBtn"
+                  data-active={theme === 'light'}
+                  aria-pressed={theme === 'light'}
+                  aria-label={t('appearance.light', '浅色')}
+                  title={t('appearance.light', '浅色')}
+                  onClick={() => onChange?.({ mode: 'light' })}
+                >
+                  <Sun size={15} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="ui-ap-mode-iconBtn"
+                  data-active={theme === 'dark'}
+                  aria-pressed={theme === 'dark'}
+                  aria-label={t('appearance.dark', '深色')}
+                  title={t('appearance.dark', '深色')}
+                  onClick={() => onChange?.({ mode: 'dark' })}
+                >
+                  <Moon size={15} aria-hidden="true" />
+                </button>
               </div>
             </div>
           </>

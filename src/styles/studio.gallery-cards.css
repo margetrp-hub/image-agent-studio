@@ -182,10 +182,11 @@
 .inspirationWorkspace .caseTileActions button:active,
 .inspirationWorkspace .communityPromptStats button:active { transform: scale(0.92); }
 .inspirationWorkspace .caseTileActions .appendMiniButton {
-  width: auto; padding: 0 13px; font-weight: 650; color: var(--studio-primary);
+  width: auto; padding: 0 13px; white-space: nowrap; font-weight: 650; color: var(--studio-primary);
   background: color-mix(in srgb, var(--studio-primary) 12%, var(--glisse-surface-pill, #fff));
   border-color: color-mix(in srgb, var(--studio-primary) 28%, var(--glisse-glass-border-subtle, var(--studio-border)));
 }
+.inspirationWorkspace .caseTileActions .secondaryMiniButton { width: auto; min-width: 0; padding: 0 12px; white-space: nowrap; color: var(--studio-text); font-weight: 600; }
 .inspirationWorkspace .caseTileActions button:hover,
 .inspirationWorkspace .communityPromptStats button:hover {
   background: var(--studio-surface-hover); color: var(--studio-primary);

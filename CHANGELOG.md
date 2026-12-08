@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.52] - 2026-12-09
+
+### Changed
+- **Compact Sun/Moon Mode Toggle in Appearance Panel**: Replaced the two large Light/Dark preview cards inside `AppearancePickerPanel` with a sleek single-row Sun/Moon icon segmented toggle (`.ui-ap-mode-bar`) and raised `.ui-ap-panel` surface opacity so underlying canvas text never bleeds through.
+
+### Fixed
+- **Gallery Back-to-Create Button, History Count Badge & Video Card Actions**: Exempted `.galleryBackToDeskBtn` from primary CTA overrides and inherited button text color so Back to Create renders cleanly as a secondary pill with visible icon + label; rendered the History count badge consistently across empty and populated states; sized `.secondaryMiniButton` inside `.caseTileActions` to `width: auto` so video cards show symmetric single-line View Prompt + Use actions without vertical text stacking.
+- **Mobile Settings Tabs, Rail Login Alignment & Chunk Reload Recovery**: Converted mobile Settings navigation into a 3-column grid so all 3 tabs fit without clipping; aligned desktop rail Login icon and label horizontally; raised mobile workflow switch button min-width to `38px`; upgraded `StudioErrorBoundary` Retry to reload the page on transient CSS/chunk preload failures.
+
 ## [1.0.51] - 2026-12-09
 
 ### Fixed

@@ -12,7 +12,7 @@ if (windowsOnly && skipWindows) {
 
 const root = process.cwd();
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-const version = pkg.version || '1.0.51';
+const version = pkg.version || '1.0.52';
 
 const embedDistDir = join(root, 'apps', 'desktop-go', 'internal', 'webui', 'dist');
 const outDir = join(root, 'release', 'desktop-go');

@@ -398,7 +398,7 @@ export function HistoryWorkspacePanel({
           <div>
             <div className="galleryHeadTitleLine">
               <h2>{t('workspace.history', '历史图库')}</h2>
-              {historySessionItems.length > 0 ? <em className="galleryCountBadge">{historySessionItems.length}</em> : null}
+              <em className="galleryCountBadge">{historySessionItems.length}</em>
             </div>
             <p>{t('gallery.historyHint', '点击任意记录会把图片放回画布，并继续基于这一轮创作。')}</p>
           </div>

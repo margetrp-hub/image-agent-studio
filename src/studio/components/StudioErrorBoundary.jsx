@@ -37,6 +37,11 @@ export class StudioErrorBoundary extends React.Component {
   }
 
   handleRetry = () => {
+    const msg = String(this.state.error?.message || this.state.error || '');
+    if (/preload CSS|dynamically imported module|ChunkLoadError|Loading chunk/i.test(msg) && typeof window !== 'undefined' && window.location?.reload) {
+      window.location.reload();
+      return;
+    }
     this.setState({ error: null });
     this.props.onRetry?.();
   };
