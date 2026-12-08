@@ -120,9 +120,13 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoad
                   <span>{arg.name}</span>
                   <input
                     type="text"
+                    aria-label={arg.name}
                     value={argValues[arg.name] ?? ''}
                     placeholder={arg.defaultValue || arg.name}
-                    onChange={(event) => setArgValues((current) => ({ ...current, [arg.name]: event.target.value }))}
+                    onChange={(event) => {
+                      setArgValues((current) => ({ ...current, [arg.name]: event.target.value }));
+                      setApplyArgs(true);
+                    }}
                   />
                 </label>
               ))}

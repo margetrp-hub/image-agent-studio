@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.49] - 2026-12-08
+
+### Fixed
+- **Lightbox Template Variable Editor Layout Collapse & Overlap**: Switched `.lightboxPanel .lightboxPromptPanel` in `src/styles/studio.prompt-lightbox.css` from a fixed 3-row grid (`auto auto minmax(0, 1fr)`) to a vertical flex column (`display: flex; flex-direction: column`) with `flex: 0 0 auto` on header/meta/template-arg blocks and `flex: 1 1 0` scrolling on `.promptSectionList`, plus `.lightboxMetaChips:empty { display: none; }` and responsive `.lightboxTemplateArgList` max-height (`148px` desktop / `112px` mobile), eliminating zero-height collapse and overlap over the JSON prompt block.
+- **Template Argument Input Accessibility & Live Sync**: Added explicit `aria-label={arg.name}` on parameter `<input>` elements in `src/studio/components/StudioLightbox.jsx` and forced `setApplyArgs(true)` on input edits so typing after toggling raw template view immediately updates the preview; added non-overlap and live replacement regression assertions in `scripts/smoke-studio-modal-flows.mjs`.
+
 ## [1.0.48] - 2026-12-08
 
 ### Added

@@ -11,11 +11,24 @@ const records = [
 ];
 const longPrompt = 'Subject: A detailed product photograph. Keep edges clear and materials realistic.\n\n'.repeat(40);
 const promptCase = { id: 'modal-prompt', title: 'Long prompt', category: 'Audit', prompt: longPrompt, promptPreview: longPrompt, imageUnavailable: true };
+const argPrompt = JSON.stringify({
+  type: 'exploded view product diagram poster',
+  subject: '{argument name="subject" default="VR headset"}',
+  header: {
+    logo: '∞ {argument name="product name" default="Meta Quest 3"}',
+    subtitle: '{argument name="subtitle" default="Next generation reality"}'
+  },
+  footer: {
+    brand: '{argument name="brand" default="Meta"}'
+  },
+  notes: 'Detailed component callout layer specification. '.repeat(24)
+}, null, 2);
+const argCase = { id: 'modal-arg-case', title: 'VR Arg Template', category: 'Product', image: image('VR Arg', '#2d5a7b'), prompt: argPrompt, promptPreview: 'Exploded product diagram poster' };
 const server = await createServer({ logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
 let browser;
 
 async function installFixtures(page, { history = records, session = null, authenticated = true } = {}) {
-  await page.addInitScript(({ history, promptCase, session, authenticated }) => {
+  await page.addInitScript(({ history, promptCase, argCase, session, authenticated }) => {
     if (authenticated) localStorage.setItem('sub2api-studio:session:v1', JSON.stringify({ accessToken: 'modal-smoke-token', user: { id: 'modal-user', username: 'modal' } }));
     localStorage.setItem('image-sub2api-studio:history:v2:guest', JSON.stringify(history));
     if (session) {
@@ -25,18 +38,18 @@ async function installFixtures(page, { history = records, session = null, authen
     const original = window.fetch.bind(window);
     window.fetch = (input, init) => {
       const url = typeof input === 'string' ? input : input.url;
-      if (url.endsWith('cases.json')) return Promise.resolve(new Response(JSON.stringify({ categories: ['Audit'], styles: [], scenes: [], cases: [promptCase], videoInspirations: [] })));
+      if (url.endsWith('cases.json')) return Promise.resolve(new Response(JSON.stringify({ categories: ['Audit', 'Product'], styles: [], scenes: [], cases: [promptCase, argCase], videoInspirations: [] })));
       if (url.endsWith('inspirations.json')) return Promise.resolve(new Response(JSON.stringify({ cases: [], categories: [], sources: [] })));
       return original(input, init);
     };
     window.__modalCopies = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => window.__modalCopies.push(value) } });
-  }, { history, promptCase, session, authenticated });
+  }, { history, promptCase, argCase, session, authenticated });
   await page.route('**/studio-api/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     let payload = { ok: true };
     if (path.endsWith('/history')) payload = { ok: true, records: history, total: history.length, nextOffset: null };
-    if (path.endsWith('/library')) payload = { ok: true, categories: ['Audit'], styles: [], scenes: [], cases: [promptCase] };
+    if (path.endsWith('/library')) payload = { ok: true, categories: ['Audit', 'Product'], styles: [], scenes: [], cases: [promptCase, argCase] };
     if (path.endsWith('/session')) payload = { ok: true, session: null };
     if (path.includes('/generation-jobs')) payload = { ok: true, jobs: [] };
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) });
@@ -133,6 +146,25 @@ try {
   await page.waitForSelector('.creationDesk textarea');
   assert.equal(await page.locator('.lightboxPanel').count(), 0);
   assert.equal(await page.locator('.creationDesk textarea').first().inputValue(), longPrompt.trim());
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await page.locator('[data-workspace="inspiration"]').click();
+  await page.locator('.caseTileMain', { hasText: 'VR Arg Template' }).click();
+  await page.waitForSelector('.lightboxPanel .lightboxTemplateArgs');
+  const argsBox = await checkBounds(page, '.lightboxTemplateArgs');
+  const sectionBox = await checkBounds(page, '.lightboxPromptPanel > .promptSectionList');
+  assert(argsBox.height >= 120, `Template args box collapsed: ${argsBox.height}`);
+  assert(argsBox.y + argsBox.height <= sectionBox.y + 1, `Template args overlaps prompt section: ${JSON.stringify({ argsBox, sectionBox })}`);
+  const argInputs = page.locator('.lightboxTemplateArgRow input');
+  assert.equal(await argInputs.count(), 4);
+  const firstInputBox = await checkBounds(page, '.lightboxTemplateArgRow input[aria-label="product name"]');
+  assert(firstInputBox.height >= 24, `Template arg input height collapsed: ${firstInputBox.height}`);
+  const productInput = page.locator('.lightboxTemplateArgRow input[aria-label="product name"]');
+  await productInput.fill('Apple Vision Pro');
+  const updatedSectionText = await page.locator('.lightboxPromptPanel > .promptSectionList').innerText();
+  assert(updatedSectionText.includes('Apple Vision Pro') && !updatedSectionText.includes('Meta Quest 3'), 'Template arg replacement did not update prompt section');
+  await page.locator('.lightboxUseButton').click();
+  await page.waitForSelector('.creationDesk textarea');
+  assert((await page.locator('.creationDesk textarea').first().inputValue()).includes('Apple Vision Pro'), 'Applied prompt missing edited template arg');
   assert.deepEqual(pageErrors, []);
   await page.close();
 

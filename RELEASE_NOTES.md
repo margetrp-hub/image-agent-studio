@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.49
+
+### Highlights
+
+- **Template Variable Editor Flex Layout & Zero-Overlap Fix**: Converts `.lightboxPromptPanel` from a 3-row CSS grid to a vertical flex column so `.lightboxTemplateArgs` always preserves its intrinsic height (`>=120px`) while `.promptSectionList` scrolls cleanly below on both desktop and mobile viewports.
+- **Parameter Input Accessibility & Regression Guard**: Adds `aria-label` to template argument inputs, ensures editing any field re-enables live parameter substitution, and adds an end-to-end Playwright non-overlap & replacement test in `smoke-studio-modal-flows.mjs`.
+
 ## 1.0.48
 
 ### Highlights
