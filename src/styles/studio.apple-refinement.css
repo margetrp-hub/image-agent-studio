@@ -784,14 +784,14 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
     flex: 0 0 auto;
     height: auto;
     min-height: 52px;
-    padding: 6px 8px !important;
+    padding: 6px 6px !important;
     flex-wrap: nowrap;
     justify-content: space-between;
-    gap: 6px !important;
+    gap: 4px !important;
     overflow: visible;
   }
 
-  .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 auto; min-width: 0; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 0; min-width: 0; gap: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .studioLayout .creationDesk .workbenchTopLeft::-webkit-scrollbar { display: none; }
 
   .studioLayout .creationDesk .mobileMenuButton {
@@ -851,7 +851,7 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 @media (max-width: 460px) {
-  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 38px; padding: 0 7px; font-size: 11px; }
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 36px; padding: 0 5px; font-size: 11px; }
   .studioLayout .creationDesk .workbenchTopControls .workbenchTopRight { gap: 3px; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopControls { flex-wrap: wrap; align-items: flex-start; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 0; flex-wrap: wrap; overflow: visible; gap: 4px; }

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.53] - 2026-12-09
+
+### Fixed
+- **100% Solid Appearance Popover Surface**: Switched `.ui-ap-panel` in `src/ui/appearance-picker.css` to solid `var(--studio-surface-solid)` with `backdrop-filter: none; isolation: isolate;` so underlying canvas/stage text never bleeds through in light or dark themes.
+- **Zero-Overlap 390px Mobile Workflow Topbar**: Changed `.workbenchTopLeft` to `flex: 1 1 0` with compact `6px` header horizontal padding and `36px` minimum switch button widths so Storyboard/Canvas buttons never touch the Appearance button on `390px` viewports while keeping every touch target `>= 36×36px`.
+
 ## [1.0.52] - 2026-12-09
 
 ### Changed

@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 1.0.53
+
+### Highlights
+
+- **100% Solid Appearance Popover & Zero-Overlap 390px Workflow Topbar**: Eliminates all background bleed-through behind `.ui-ap-panel` in both light and dark modes, and eliminates the 2px overlap between the Canvas view switch and top-right Appearance button on `390×844` mobile viewports while preserving `>= 36×36px` touch targets.
+
 ## 1.0.52
 
 ### Highlights
