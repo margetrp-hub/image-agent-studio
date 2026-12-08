@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.43
+
+### Highlights
+
+- **1280px Canvas Guest Topbar Fix**: Ensures `.workflowViewSwitch` stays strictly single-line even before loading the storyboard chunk, protects `.commandKButton` (`Ctrl K` keycap) from shrinking or clipping when the guest `Login` button is present, and adds compact icon compaction below `1360px` in Canvas mode.
+- **Gallery Cached Thumbnail Hydration**: Adds an eager `img.complete && naturalWidth > 0` state sync in `GalleryThumbnail` so cached inspiration thumbnails always transition out of `.isPending` cleanly.
+
 ## 1.0.42
 
 ### Highlights

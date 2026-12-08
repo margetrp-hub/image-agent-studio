@@ -110,6 +110,12 @@ function GalleryThumbnail({ src, fallbackSrc, alt }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!visible || loaded) return;
+    const img = holder.current?.querySelector('img');
+    if (img && img.complete && img.naturalWidth > 0) setLoaded(true);
+  }, [visible, loaded, src]);
+
   return (
     <div ref={holder} className={`galleryThumbnail ${loaded ? 'isLoaded' : 'isPending'}`} onLoadCapture={() => setLoaded(true)}>
       {visible ? <ProtectedStudioImage src={src} fallbackSrc={fallbackSrc} alt={alt} fallback={<ImageIcon size={22} />} /> : <ImageIcon size={22} aria-hidden="true" />}

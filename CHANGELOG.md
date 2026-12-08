@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.43] - 2026-12-08
+
+### Fixed
+- **1280px Canvas Guest Topbar Stacking & Shortcut Clipping**: Moved `.workflowViewSwitch` inline-flex layout rules directly into entry stylesheet `src/styles/studio.apple-refinement.css` so Canvas mode view switches stay strictly single-line without relying on lazy storyboard styles, prevented flex-shrink collapse on `.workbenchTopUtilityBtn` / `.commandKButton`, added a `<=1420px` label collapse for `.commandKButton`, and compacted Canvas-mode `Appearance` / `Settings` buttons (`data-action="top-settings"`) below `1360px` so the guest `Login` button and `Ctrl K` keycaps fit with zero clipping.
+- **Inspiration Gallery Cached Thumbnail Hydration**: Added a `complete && naturalWidth > 0` hydration effect in `GalleryThumbnail` (`src/studio/components/galleryWorkspace.jsx`) so cached library thumbnails immediately clear `.isPending` without waiting for another load event.
+
 ## [1.0.42] - 2026-12-08
 
 ### Changed

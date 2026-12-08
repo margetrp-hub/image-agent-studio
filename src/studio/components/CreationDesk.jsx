@@ -487,7 +487,7 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
               t={t}
             />
             <Tooltip side="bottom" content={t('settings.title', '设置')}>
-              <button type="button" className="workbenchTopUtilityBtn" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
+              <button type="button" className="workbenchTopUtilityBtn" data-action="top-settings" aria-label={t('settings.title', '设置')} onClick={onOpenSettings}>
                 <KeyRound size={14} />
                 <span>{t('settings.title', '设置')}</span>
               </button>

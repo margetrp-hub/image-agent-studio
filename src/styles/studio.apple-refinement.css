@@ -259,7 +259,7 @@ html, body { background: var(--glisse-ambient); color: var(--studio-text); }
 .templateRail { border: 0; border-right: 1px solid var(--glisse-glass-border-subtle); border-radius: 0; background: var(--studio-surface-strong); box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.14); backdrop-filter: var(--glisse-blur-panel); }
 
 .studioLayout .creationDesk .workPreview.infiniteCanvas { border-radius: 0; }
-.workbenchTopUtilityBtn, .mobileMenuButton { min-height: var(--studio-btn-height); height: var(--studio-btn-height); padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-control); background: var(--glisse-surface-pill); color: var(--studio-text); font-size: 12.5px; font-weight: 550; box-shadow: var(--glisse-glass-rim); backdrop-filter: var(--glisse-blur-control); }
+.workbenchTopUtilityBtn, .mobileMenuButton { flex: 0 0 auto; white-space: nowrap; min-height: var(--studio-btn-height); height: var(--studio-btn-height); padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--glisse-glass-border-subtle); border-radius: var(--studio-radius-control); background: var(--glisse-surface-pill); color: var(--studio-text); font-size: 12.5px; font-weight: 550; box-shadow: var(--glisse-glass-rim); backdrop-filter: var(--glisse-blur-control); }
 .workbenchTopUtilityBtn.isIconUtility { width: var(--studio-btn-height); min-width: var(--studio-btn-height); padding: 0; justify-content: center; }
 .workbenchTopUtilityBtn.isLangUtility { gap: 4px; padding: 0 10px; }
 .workbenchTopUtilityBtn.isLangUtility em { font-style: normal; font-size: 11.5px; font-weight: 650; }
@@ -599,12 +599,17 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 .studioLayout .creationDesk .workbenchTopRight {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
   min-width: 0;
 }
 
 .studioLayout .creationDesk .workbenchTopLeft {
   gap: 10px;
+}
+
+.studioLayout .creationDesk .workbenchTopRight {
+  flex: 0 0 auto;
 }
 
 @media (min-width: 761px) {
@@ -634,6 +639,11 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: nowrap;
+  flex: none;
   min-height: 36px;
   padding: 3px;
   opacity: 1;
@@ -650,6 +660,12 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: none;
   min-height: 28px;
   padding: 0 13px;
   border-radius: var(--studio-radius-control);
@@ -699,17 +715,29 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   }
 }
 
-@media (min-width: 761px) and (max-width: 1360px) {
+@media (min-width: 761px) and (max-width: 1420px) {
   .studioLayout .creationDesk .workbenchTopControls { padding: 0 12px; gap: 6px; }
   .studioLayout .creationDesk .workbenchTopLeft,
   .studioLayout .creationDesk .workbenchTopRight { gap: 5px; }
-  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 9px; font-size: 12px; white-space: nowrap; }
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { min-width: 0; padding: 0 9px; gap: 5px; font-size: 12px; white-space: nowrap; }
   .workbenchTopUtilityBtn { padding: 0 9px; font-size: 12px; white-space: nowrap; }
+  .workbenchTopControls .commandKButton { padding: 0 6px 0 8px; gap: 5px; flex: 0 0 auto; }
+  .workbenchTopControls .commandKButton > .cmdKLabel { display: none; }
 }
 
-@media (min-width: 761px) and (max-width: 1290px) {
-  .workbenchTopControls .commandKButton { padding: 0 6px 0 8px; gap: 5px; }
-  .workbenchTopControls .commandKButton > span:not(.cmdKCaps) { display: none; }
+@media (min-width: 761px) and (max-width: 1360px) {
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls { padding: 0 10px; gap: 6px; }
+  .studioLayout .creationDesk.canvasFlowMode :is(.workbenchTopLeft, .workbenchTopRight) { gap: 4px; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { padding: 0 8px; gap: 4px; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) {
+    width: var(--studio-btn-height);
+    min-width: var(--studio-btn-height);
+    padding: 0;
+    justify-content: center;
+  }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .workbenchTopUtilityBtn:is(.iasAppearanceTrigger, [data-action="top-settings"]) > span { display: none; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceTopIcon { display: block; }
+  .studioLayout .creationDesk.canvasFlowMode .workbenchTopRight .iasAppearanceSwatchDot { position: absolute; right: 5px; bottom: 5px; width: 7px; height: 7px; border-width: 1px; }
 }
 
 @media (max-width: 760px) {
