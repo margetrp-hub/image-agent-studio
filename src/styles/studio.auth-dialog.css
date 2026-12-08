@@ -1,6 +1,8 @@
 @layer workbench {
   .studioAuthOverlay {
     z-index: 1020;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(5px);
   }
 
   .studioAuthDialog {
@@ -9,15 +11,15 @@
     display: grid;
     gap: 14px;
     border-radius: var(--studio-radius-panel, 16px);
-    border: 1px solid var(--glisse-glass-border, rgba(15, 23, 42, 0.10));
-    background: var(--glisse-surface-elevated, rgba(255, 255, 255, 0.94));
-    backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
-    box-shadow: var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.65)), var(--studio-shadow);
+    border: 1px solid var(--studio-border-strong, rgba(15, 23, 42, 0.14));
+    background: color-mix(in srgb, var(--studio-surface-solid, #ffffff) 98%, transparent);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24), var(--glisse-glass-rim, inset 0 1px 0 rgba(255, 255, 255, 0.72));
   }
 
   html[data-theme="dark"] .studioAuthDialog {
-    background: var(--glisse-surface-elevated, rgba(24, 26, 33, 0.95));
-    border-color: var(--glisse-glass-border, rgba(255, 255, 255, 0.12));
+    background: color-mix(in srgb, var(--studio-surface-solid, #181a21) 98%, transparent);
+    border-color: var(--glisse-glass-border, rgba(255, 255, 255, 0.14));
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56);
   }
 
   .studioAuthHeader {
@@ -61,16 +63,11 @@
   }
 
   .studioAuthReason {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 11px;
-    border-radius: var(--studio-radius-control, 9px);
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+    border-radius: var(--studio-radius-field, 12px);
     border: 1px solid color-mix(in srgb, var(--studio-primary, #146c5c) 26%, var(--studio-border, #e2dfd7));
     background: color-mix(in srgb, var(--studio-primary, #146c5c) 8%, var(--studio-surface-strong, #fff));
-    color: var(--studio-text, #161614);
-    font-size: 12px;
-    line-height: 1.45;
+    color: var(--studio-text, #161614); font-size: 12px; line-height: 1.45;
   }
 
   .studioAuthReason svg {

@@ -137,13 +137,13 @@ export function LeftRail({
             {historySessionItems.length > 0 ? <span>{historySessionItems.length}</span> : null}
           </button>
         </Tooltip>
-        <Tooltip side="right" content={t('rail.inspiration', '灵感库')}>
+        <Tooltip side="right" content={t('rail.inspiration', '灵感广场')}>
           <button
             type="button"
             className={`railIconAction ${isInspirationWorkspace ? 'active' : ''}`}
             data-workspace="inspiration"
             onClick={() => { onWorkspaceChange('inspiration'); onToggleCollapse(); }}
-            aria-label={t('rail.inspiration', '灵感库')}
+            aria-label={t('rail.inspiration', '灵感广场')}
           >
             <Sparkles size={18} />
           </button>
@@ -203,7 +203,7 @@ export function LeftRail({
         </button>
         <button type="button" className={isInspirationWorkspace ? 'active' : ''} data-workspace="inspiration" onClick={() => { onWorkspaceChange('inspiration'); onCloseMobile?.(); }}>
           <Sparkles size={16} />
-          {t('workspace.inspiration', '灵感库')}
+          {t('workspace.inspiration', '灵感广场')}
         </button>
       </nav>
       <div className="sideChatBlock">
@@ -334,7 +334,14 @@ export function LeftRail({
                 {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
               </button>
             ) : null}
-            {onLogin ? <Tooltip side="top" content={t('rail.loginHint', '登录 / 注册账号')}><button type="button" className="railThemeButton" data-action="open-login" onClick={() => { onLogin(); onCloseMobile?.(); }} aria-label={t('topbar.login', '登录')}><LogIn size={16} /></button></Tooltip> : null}
+            {onLogin ? (
+              <Tooltip side="top" content={t('rail.loginHint', '登录 / 注册账号')}>
+                <button type="button" className="railThemeButton railLoginBtn" data-action="open-login" onClick={() => { onLogin(); onCloseMobile?.(); }} aria-label={t('topbar.login', '登录')}>
+                  <LogIn size={15} />
+                  {!mobileOpen ? <span>{t('rail.loginShort', '登录 / 注册')}</span> : null}
+                </button>
+              </Tooltip>
+            ) : null}
             {onLogout ? <Tooltip side="top" content={t('topbar.logout', '退出')}><button type="button" className="railThemeButton" onClick={() => { onLogout(); onCloseMobile?.(); }} aria-label={t('topbar.logout', '退出')}><LogOut size={16} /></button></Tooltip> : null}
             {isAdmin ? (
               <Tooltip side="top" content={t('rail.admin', '管理控制台')}>

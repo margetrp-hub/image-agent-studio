@@ -64,6 +64,18 @@ if (typeof document !== 'undefined') {
   if (rewardEl && rewardAmt) {
     rewardEl.replaceChildren(rewardAmt, document.createTextNode(` ${t('login.rewardSuffix', '积分注册即到账')}`));
   }
+  const guestLink = document.querySelector('#studio-login-guest-link');
+  if (guestLink) guestLink.textContent = t('login.guestBackLink', '跳过登录，使用自有 API Key 进入工作台 →');
+  const setPlaceholder = (selector, text) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute('placeholder', text);
+  };
+  setPlaceholder('#studio-login-identifier', t('auth.identifierPlaceholder', '邮箱或用户名'));
+  setPlaceholder('#studio-login-username', t('auth.usernamePlaceholder', '用于工作台显示的名称'));
+  setPlaceholder('#studio-login-reset-token', t('auth.resetTokenPlaceholder', '输入管理员提供的一次性重置码'));
+  setPlaceholder('#studio-login-bootstrap-token', t('auth.bootstrapTokenPlaceholder', '输入环境变量中的初始化令牌'));
+  setPlaceholder('#studio-login-password', t('auth.passwordPlaceholder', '请输入登录密码'));
+  setPlaceholder('#studio-login-password-confirm', t('auth.passwordConfirmPlaceholder', '再次输入新密码'));
 }
 
 const form = document.querySelector('#studio-login-form');

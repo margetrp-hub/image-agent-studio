@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bot, Check, Eye, EyeOff, KeyRound, Link2, Pencil, Plus, RefreshCw, Rocket, Save, Search, Server, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Eye, EyeOff, KeyRound, Link2, Palette, Pencil, Plus, RefreshCw, Rocket, Save, Search, Server, Trash2, UserRound, X } from 'lucide-react';
 import { bindDialogFocusTrap } from '../util/focusTrap.js';
 import { Select } from '../../ui/index.js';
 import '../../styles/studio.provider-settings.css';
@@ -29,6 +29,7 @@ import {
 import { modelOptionsForProfile, providerSettingsFromProfile } from '../util/providerLibrary.js';
 import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
 import { PlatformProviderPicker } from './platformProviderPicker.jsx';
+import { SettingsAccountTab, SettingsAppearanceTab } from './SettingsExtraSections.jsx';
 
 const MANUAL_MODEL_OPTION = '__manual_model__';
 
@@ -124,6 +125,7 @@ export function SettingsPanel({
   profileLibraryState,
   assistantState,
   connectionSyncState,
+  workspacePrefsState = {},
   t
 }) {
   const { open, initialView = 'library', onClose, onOpenOnboarding } = dialogState;
@@ -157,6 +159,7 @@ export function SettingsPanel({
   const [bindingFeedback, setBindingFeedback] = useState('');
   const [activePresetId, setActivePresetId] = useState('');
   const [showSecret, setShowSecret] = useState(false);
+  const [activeSection, setActiveSection] = useState('providers');
   const [connectionTestState, setConnectionTestState] = useState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
   const directModeRef = useRef(false);
   const openMode = typeof initialView === 'string' ? initialView : 'library';
@@ -224,6 +227,7 @@ export function SettingsPanel({
     setBindingBusy(false);
     setBindingFeedback('');
     setActivePresetId('');
+    setActiveSection('providers');
     setConnectionTestState({ status: 'idle', latencyMs: 0, modelCount: 0, error: '' });
     if (openMode === 'edit-active') {
       const targetProfile = providerProfiles.find((profile) => profile.id === activeId) || providerProfiles[0] || null;
@@ -516,7 +520,7 @@ export function SettingsPanel({
       <section
         ref={dialogRef}
         tabIndex={-1}
-        className="settingsDialog"
+        className={`settingsDialog ${editing ? 'isEditingView' : 'isCenterView'}`}
         role="dialog"
         aria-modal="true"
         aria-label={STUDIO_STANDALONE ? t('settings.serviceTitle', '生成服务') : t('settings.title', '连接')}
@@ -533,114 +537,170 @@ export function SettingsPanel({
                 ? t('settings.providerEditor', '编辑供应商')
                 : t('settings.providerEditorNew', '新增供应商')
               : STUDIO_STANDALONE
-                ? t('settings.serviceTitle', '生成服务')
+                ? t('settings.centerTitle', '设置中心')
                 : t('settings.title', '连接')}</h2>
           </div>
           <button type="button" className="iconButton" onClick={onClose} aria-label={t('settings.close', '关闭')} title={t('settings.close', '关闭')}><X size={17} /></button>
         </div>
 
-        {!editing && STUDIO_STANDALONE && !isAuthenticated ? (
-          <div className="settingsGuestBanner">
-            <div className="settingsGuestBannerCopy">
-              <strong>{t('settings.guestByokTitle', '访客模式 · 使用自己的 API Key 免注册')}</strong>
-              <span>{t('settings.guestByokHint', '填入自己的接口地址与密钥即可直接生图、编辑与同步模型；如需云端历史同步、平台积分或发布社区灵感，可随时登录。')}</span>
-            </div>
-            {onLogin ? (
-              <button
-                type="button"
-                className="settingsGuestLoginButton"
-                onClick={() => {
-                  onClose();
-                  onLogin();
-                }}
-              >
-                <KeyRound size={14} />
-                {t('settings.guestLoginAction', '登录 / 注册')}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {!editing && STUDIO_STANDALONE && platformCatalog ? <PlatformProviderPicker {...platformCatalog} selectedId={providerSettings.apiKeySource === 'platform' ? providerSettings.platformProviderId : ''} onSelect={onSelectPlatformProvider} onRefresh={platformCatalog.refresh} t={t} /> : null}
-        {!editing ? <section className="providerLibrary" aria-label={t('settings.libraryTitle', '供应商库')}>
-          <div className="providerLibraryHead">
-            <div>
-              <strong>{t('settings.libraryTitle', '供应商库')}</strong>
-              <span>{t('settings.libraryCount', '{count} 个已保存供应商', { count: providerProfiles.length })}</span>
-            </div>
-            <div className="providerLibraryHeadActions">
-              {onOpenOnboarding ? <button type="button" className="providerLibraryStartButton" onClick={onOpenOnboarding}>
-                <Rocket size={14} />
-                {t('settings.quickStart', '快速开始')}
-              </button> : null}
-              <button type="button" className="providerLibraryNewButton" onClick={handleNewProvider}>
-                <Plus size={14} />
-                {t('settings.newProvider', '新增供应商')}
-              </button>
-            </div>
-          </div>
-          <label className="providerLibrarySearch">
-            <Search size={15} />
-            <input className="iasEmbeddedInput" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('settings.providerSearch', '搜索名称、地址或类型')} aria-label={t('settings.providerSearch', '搜索供应商')} />
-          </label>
-          <div className="providerLibraryList">
-            {filteredProfiles.length ? filteredProfiles.map((profile) => {
-              const active = profile.id === activeId;
-              const selected = profile.id === selectedProfileId;
-              return (
-                <article className={`providerLibraryItem ${active ? 'isActive' : ''} ${selected ? 'isSelected' : ''}`} key={profile.id}>
-                  <button type="button" className="providerLibraryItemMain" onClick={() => selectProfileForEditing(profile)}>
-                    <span className="providerLibraryItemIcon"><Server size={15} /></span>
-                    <span className="providerLibraryItemText">
-                      <strong>{profile.name}</strong>
-                      <small>{t(`providers.${profile.providerId}`, getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId)} · {profileEndpoint(profile, t)}</small>
-                    </span>
-                    {active ? <span className="providerLibraryActive"><Check size={13} />{t('settings.activeProvider', '使用中')}</span> : null}
+        {!editing ? (
+          <div className="settingsCenterLayout">
+            <nav className="settingsNavRail" role="tablist" aria-label={t('settings.centerSections', '设置分类')}>
+              {[
+                { id: 'providers', label: t('settings.tabProviders', '模型与供应商'), icon: Server },
+                { id: 'appearance', label: t('settings.tabAppearance', '外观与语言'), icon: Palette },
+                { id: 'account', label: t('settings.tabAccount', '账号与指引'), icon: UserRound }
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeSection === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`settingsNavItem ${active ? 'isActive' : ''}`}
+                    onClick={() => setActiveSection(tab.id)}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                    <span>{tab.label}</span>
                   </button>
-                  <div className="providerLibraryItemActions">
-                    {!active ? <button type="button" onClick={() => handleActivate(profile)} aria-label={t('settings.useProvider', '使用供应商')} title={t('settings.useProvider', '使用供应商')}><Check size={14} /></button> : null}
-                    <button type="button" onClick={() => selectProfileForEditing(profile)} aria-label={t('settings.editProvider', '编辑供应商')} title={t('settings.editProvider', '编辑供应商')}><Pencil size={14} /></button>
-                    <button type="button" className="danger" onClick={() => handleDelete(profile)} aria-label={t('settings.deleteProvider', '删除供应商')} title={t('settings.deleteProvider', '删除供应商')}><Trash2 size={14} /></button>
-                  </div>
-                </article>
-              );
-            }) : (
-              <div className="providerLibraryEmpty">{t('settings.noProviders', '还没有保存的供应商。')}</div>
-            )}
-          </div>
-          <section className="providerAssistantRoute" aria-label={t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}>
-            <div className="providerAssistantRouteHead">
-              <span><Bot size={15} /></span>
-              <div className="providerAssistantRouteHeadText">
-                <strong>{t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}</strong>
-                <small>{t('settings.assistantRouteHint', '用于提示词优化、参考图反推与 AI 达标调优审片，与生图模型独立')}</small>
-              </div>
-            </div>
-            {assistantProfile ? <div className="providerAssistantRouteFields">
-              <label className="providerAssistantProviderField">
-                <span>{t('settings.assistantProvider', '优化供应商')}</span>
-                <Select value={assistantProfile.id} onChange={(event) => handleAssistantProviderChange(event.target.value)}>
-                  {assistantProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
-                </Select>
-              </label>
-              <label className="providerAssistantModelField">
-                <span>{t('settings.assistantModel', '优化 / 审片模型')}</span>
-                <ModelSettingControl
-                  value={assistantModel || assistantModelDefault}
-                  options={assistantModels}
-                  onChange={(model) => {
-                    setFeedback('');
-                    onAssistantConfigChange?.({ providerProfileId: assistantProfile.id, model });
-                  }}
-                  placeholder={assistantModelDefault || 'gpt-5.5'}
+                );
+              })}
+            </nav>
+            <div className="settingsCenterBody" role="tabpanel">
+              {activeSection === 'providers' ? (
+                <>
+                  {STUDIO_STANDALONE && !isAuthenticated ? (
+                    <div className="settingsGuestBanner">
+                      <div className="settingsGuestBannerCopy">
+                        <strong>{t('settings.guestByokTitle', '访客模式 · 自有 API Key 免注册')}</strong>
+                        <span>{t('settings.guestByokHint', '填入接口地址与密钥即可直接生图与同步模型；如需云端历史同步或平台积分，可随时登录。')}</span>
+                      </div>
+                      {onLogin ? (
+                        <button
+                          type="button"
+                          className="settingsGuestLoginButton"
+                          onClick={() => {
+                            onClose();
+                            onLogin();
+                          }}
+                        >
+                          <KeyRound size={14} />
+                          {t('settings.guestLoginAction', '登录 / 注册')}
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {STUDIO_STANDALONE && platformCatalog ? <PlatformProviderPicker {...platformCatalog} selectedId={providerSettings.apiKeySource === 'platform' ? providerSettings.platformProviderId : ''} onSelect={onSelectPlatformProvider} onRefresh={platformCatalog.refresh} t={t} /> : null}
+                  <section className="providerLibrary" aria-label={t('settings.libraryTitle', '供应商库')}>
+                    <div className="providerLibraryHead">
+                      <div>
+                        <strong>{t('settings.libraryTitle', '供应商库')}</strong>
+                        <span>{t('settings.libraryCount', '{count} 个已保存供应商', { count: providerProfiles.length })}</span>
+                      </div>
+                      <div className="providerLibraryHeadActions">
+                        {onOpenOnboarding ? <button type="button" className="providerLibraryStartButton" onClick={onOpenOnboarding}>
+                          <Rocket size={14} />
+                          {t('settings.quickStart', '快速开始')}
+                        </button> : null}
+                        <button type="button" className="providerLibraryNewButton" onClick={handleNewProvider}>
+                          <Plus size={14} />
+                          {t('settings.newProvider', '新增供应商')}
+                        </button>
+                      </div>
+                    </div>
+                    <label className="providerLibrarySearch">
+                      <Search size={15} />
+                      <input className="iasEmbeddedInput" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('settings.providerSearch', '搜索名称、地址或类型')} aria-label={t('settings.providerSearch', '搜索供应商')} />
+                    </label>
+                    <div className="providerLibraryList">
+                      {filteredProfiles.length ? filteredProfiles.map((profile) => {
+                        const active = profile.id === activeId;
+                        const selected = profile.id === selectedProfileId;
+                        return (
+                          <article className={`providerLibraryItem ${active ? 'isActive' : ''} ${selected ? 'isSelected' : ''}`} key={profile.id}>
+                            <button type="button" className="providerLibraryItemMain" onClick={() => selectProfileForEditing(profile)}>
+                              <span className="providerLibraryItemIcon"><Server size={15} /></span>
+                              <span className="providerLibraryItemText">
+                                <strong>{profile.name}</strong>
+                                <small>{t(`providers.${profile.providerId}`, getImageProvider(profile.providerId, profile.apiKeySource)?.label || profile.providerId)} · {profileEndpoint(profile, t)}</small>
+                              </span>
+                              {active ? <span className="providerLibraryActive"><Check size={13} />{t('settings.activeProvider', '使用中')}</span> : null}
+                            </button>
+                            <div className="providerLibraryItemActions">
+                              {!active ? <button type="button" onClick={() => handleActivate(profile)} aria-label={t('settings.useProvider', '使用供应商')} title={t('settings.useProvider', '使用供应商')}><Check size={14} /></button> : null}
+                              <button type="button" onClick={() => selectProfileForEditing(profile)} aria-label={t('settings.editProvider', '编辑供应商')} title={t('settings.editProvider', '编辑供应商')}><Pencil size={14} /></button>
+                              <button type="button" className="danger" onClick={() => handleDelete(profile)} aria-label={t('settings.deleteProvider', '删除供应商')} title={t('settings.deleteProvider', '删除供应商')}><Trash2 size={14} /></button>
+                            </div>
+                          </article>
+                        );
+                      }) : (
+                        <div className="providerLibraryEmpty">{t('settings.noProviders', '还没有保存的供应商。')}</div>
+                      )}
+                    </div>
+                    <section className="providerAssistantRoute" aria-label={t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}>
+                      <div className="providerAssistantRouteHead">
+                        <span><Bot size={15} /></span>
+                        <div className="providerAssistantRouteHeadText">
+                          <strong>{t('settings.assistantRoute', 'AI 优化与审片模型（独立）')}</strong>
+                          <small>{t('settings.assistantRouteHint', '用于提示词优化、参考图反推与 AI 达标调优审片，与生图模型独立')}</small>
+                        </div>
+                      </div>
+                      {assistantProfile ? <div className="providerAssistantRouteFields">
+                        <label className="providerAssistantProviderField">
+                          <span>{t('settings.assistantProvider', '优化供应商')}</span>
+                          <Select value={assistantProfile.id} onChange={(event) => handleAssistantProviderChange(event.target.value)}>
+                            {assistantProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
+                          </Select>
+                        </label>
+                        <label className="providerAssistantModelField">
+                          <span>{t('settings.assistantModel', '优化 / 审片模型')}</span>
+                          <ModelSettingControl
+                            value={assistantModel || assistantModelDefault}
+                            options={assistantModels}
+                            onChange={(model) => {
+                              setFeedback('');
+                              onAssistantConfigChange?.({ providerProfileId: assistantProfile.id, model });
+                            }}
+                            placeholder={assistantModelDefault || 'gpt-5.5'}
+                            t={t}
+                          />
+                        </label>
+                      </div> : <div className="providerAssistantRouteEmpty">{t('settings.assistantRouteEmpty', '请先保存一个供应商')}</div>}
+                    </section>
+                  </section>
+                  {feedback ? <div className="providerLibraryFeedback" role="status">{feedback}</div> : null}
+                </>
+              ) : activeSection === 'appearance' ? (
+                <SettingsAppearanceTab
+                  theme={workspacePrefsState.theme}
+                  appearance={workspacePrefsState.appearance}
+                  currentLanguage={workspacePrefsState.currentLanguage}
+                  onThemeToggle={workspacePrefsState.onThemeToggle}
+                  onAppearanceChange={workspacePrefsState.onAppearanceChange}
+                  onAppearanceReset={workspacePrefsState.onAppearanceReset}
+                  onLanguageToggle={workspacePrefsState.onLanguageToggle}
                   t={t}
                 />
-              </label>
-            </div> : <div className="providerAssistantRouteEmpty">{t('settings.assistantRouteEmpty', '请先保存一个供应商')}</div>}
-          </section>
-        </section> : null}
-
-        {!editing && feedback ? <div className="providerLibraryFeedback" role="status">{feedback}</div> : null}
+              ) : (
+                <SettingsAccountTab
+                  isAuthenticated={isAuthenticated}
+                  accountLabel={workspacePrefsState.accountLabel}
+                  accountCredits={workspacePrefsState.accountCredits}
+                  isAdmin={workspacePrefsState.isAdmin}
+                  onLogin={onLogin}
+                  onLogout={workspacePrefsState.onLogout}
+                  onOpenBilling={workspacePrefsState.onOpenBilling}
+                  onOpenAdmin={workspacePrefsState.onOpenAdmin}
+                  onOpenOnboarding={onOpenOnboarding}
+                  onClose={onClose}
+                  t={t}
+                />
+              )}
+            </div>
+          </div>
+        ) : null}
 
         {editing ? <>
         {feedback ? <div className="providerEditorFeedback" role="status">{feedback}</div> : null}

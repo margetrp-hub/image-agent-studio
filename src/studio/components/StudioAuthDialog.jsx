@@ -370,6 +370,7 @@ export function StudioAuthDialog({
               value={resetToken}
               onChange={(event) => setResetToken(event.target.value)}
               autoComplete="one-time-code"
+              placeholder={t('auth.resetTokenPlaceholder', '输入管理员提供的一次性重置码')}
               disabled={submitting}
             />
           </label>
@@ -383,6 +384,7 @@ export function StudioAuthDialog({
               value={bootstrapToken}
               onChange={(event) => setBootstrapToken(event.target.value)}
               autoComplete="one-time-code"
+              placeholder={t('auth.bootstrapTokenPlaceholder', '输入环境变量中的初始化令牌')}
               disabled={submitting}
             />
           </label>
@@ -396,6 +398,9 @@ export function StudioAuthDialog({
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete={isRegister || isReset ? 'new-password' : 'current-password'}
+              placeholder={isRegister || isReset
+                ? t('auth.passwordNewPlaceholder', '至少 {min} 位字符', { min: minPasswordLength })
+                : t('auth.passwordPlaceholder', '请输入登录密码')}
               disabled={submitting}
             />
             <button
@@ -427,6 +432,7 @@ export function StudioAuthDialog({
               value={passwordConfirm}
               onChange={(event) => setPasswordConfirm(event.target.value)}
               autoComplete="new-password"
+              placeholder={t('auth.passwordConfirmPlaceholder', '再次输入新密码')}
               disabled={submitting}
             />
           </label>

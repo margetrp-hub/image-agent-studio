@@ -255,6 +255,15 @@ export function useCreationDeskState({
   const workflowView = layoutSections.workflowView === 'canvas' ? 'canvas' : 'board';
   const workflowCanvasActive = workspaceFlowMode === 'canvas' && workflowView === 'canvas';
 
+  const prevFlowModeRef = useRef(workspaceFlowMode);
+  useEffect(() => {
+    const prev = prevFlowModeRef.current;
+    prevFlowModeRef.current = workspaceFlowMode;
+    if (prev !== 'canvas' && workspaceFlowMode === 'canvas' && typeof window !== 'undefined' && window.innerWidth <= 900) {
+      setLayoutSections((current) => (current?.references ? { ...current, references: false } : current));
+    }
+  }, [workspaceFlowMode]);
+
   useEffect(() => {
     if (status !== 'loading') return undefined;
     setComposerNow(Date.now());

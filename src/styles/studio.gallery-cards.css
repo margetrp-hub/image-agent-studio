@@ -77,7 +77,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--studio-stage-bg, var(--studio-surface-soft)) !important;
+  background: color-mix(in srgb, var(--studio-text, #111827) 4%, var(--studio-surface-soft)) !important;
   border-radius: 0 !important;
   color: var(--studio-muted);
 }

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.50] - 2026-12-09
+
+### Added
+- **Two-Column Settings Center (`SettingsExtraSections.jsx`)**: Upgraded the non-editing Settings modal into a structured two-column workspace with `Models & Providers`, `Appearance & Language`, and `Account & Guide` tabs, consolidating theme/language/style/palette/typography/density controls and account/credits/BYOK privacy info.
+- **Dedicated History Workspace (`HistoryWorkspacePanel.jsx`) & Ready-to-Create Stage Showcase**: Split History out of `galleryWorkspace.jsx` into an independent module with record-count badges, dual CTA empty state, and 3 feature tip cards; upgraded the Quick Generate right-hand empty stage (`resultDisplay.jsx`) into an active-parameter showcase with 3 one-click starter cards (image + video) and an Inspiration Plaza link.
+- **Video Inspiration Quick Filters & Guest Login Escape Hatch**: Added dynamic `videoIntentGroups` filter pills and symmetric View Prompt / Use actions on `VideoInspirationCard`, plus a direct BYOK studio link on `login.html` and a two-action admin gate card (`Sign in` + `Back to Studio`) on `studioAdmin.jsx`.
+
+### Fixed
+- **Settings Surface Radii, Empty Platform Card & Overflow**: Replaced `999px` pill radii on multi-line banners and provider rows with field radii (`12px`), hid the empty `Platform Providers` white card when unconfigured, stacked `.providerAssistantRoute` into two clean rows to stop dropdown truncation and horizontal overflow, and removed duplicate Configure buttons in `AutoTuneConfigBody.jsx`.
+- **Quick Generate Fixed Footer Bar & Video Model State**: Separated `.singleFormScrollBody` from a fixed opaque `.singleActionBar` so expanding More Options or Auto-Tune never overlaps action buttons; added concise inline hint when no video model is available; fixed `currentSessionProject` displaying image models in video sessions.
+- **Workflow Layering, Mobile Context Drawer Occlusion & Sliding Pill Drift**: Anchored desktop `.referenceSidePanel.isOpen` at `top: 52px` (`height: calc(100dvh - 52px)`) below the `52px` topbar so top-right utility buttons are never occluded; defaulted narrow viewports (`<=900px`) to `references: false`; added `position: relative; isolation: isolate` and dual-frame `MutationObserver` re-measurement for `.slidingPillGroup` under `Material`/`Geist` styles; balanced storyboard empty-state centering with video-mode guidance.
+- **Auth Dialog Opacity, Brand Unity & Rail Labels**: Made `.studioAuthDialog` opaque with a clean backdrop to eliminate underlying bleed-through, added placeholders across auth/login inputs, unified the `WandSparkles` brand mark across workbench/login/admin, unified the Inspiration Plaza label, and added text labels to desktop expanded rail login buttons.
+
 ## [1.0.49] - 2026-12-08
 
 ### Fixed

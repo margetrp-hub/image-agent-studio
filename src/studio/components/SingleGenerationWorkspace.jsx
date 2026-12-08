@@ -14,7 +14,7 @@ import {
 import { STUDIO_STANDALONE } from '../../aiGatewayClient.js';
 import { Select, Tooltip } from '../../ui/index.js';
 import '../../styles/studio.motion-polish.css';
-import { clampCountForProvider, STARTER_PROMPT_PRESETS } from '../providers/index.js';
+import { clampCountForProvider, STARTER_PROMPT_PRESETS, VIDEO_STARTER_PRESETS } from '../providers/index.js';
 import { providerLabel } from '../util/providerSettings.js';
 import { compact } from '../util/formatters.js';
 import { MODERATION, normalizeCount, normalizeSize } from '../util/imageOptions.js';
@@ -74,7 +74,7 @@ export function SingleGenerationWorkspace({
   const {
     hasPrimaryResult, singleResultCount, videoResults, currentDownloadMeta,
     setPreviewVideo, setPreviewImage, handleShareResult, results, compareBeforeUrl,
-    openCompareForResult, handleExtendResultToCanvas, onCritiqueResult
+    openCompareForResult, handleExtendResultToCanvas, onCritiqueResult, onOpenInspiration
   } = resultState;
   const activeProviderNeedsConfig = providerSettings.apiKeySource === 'manual'
     && !String(providerSettings.manualGatewayBaseUrl || '').trim();
@@ -83,12 +83,47 @@ export function SingleGenerationWorkspace({
     || message
     || (timing && (timing.startedAt || timing.completedAt || timing.firstByteAt))
   );
+  const currentAspectItem = imageAspectOptions.find((item) => item.value === aspect);
+  const currentResolutionItem = imageResolutionTierOptions.find((item) => item.value === resolutionTier);
+  const stageContext = isVideoSingleMode
+    ? {
+      title: t('single.videoStageTitle', '准备生成视频'),
+      subtitle: t('single.videoStageHint', '描述画面主体与镜头运动，或点下方起手式快速体验'),
+      metaItems: [
+        hasVideoModels ? videoModel : t('params.noVideoModelShort', '未配置视频模型'),
+        videoAspect,
+        `${videoDuration}s · ${videoFps} fps`
+      ],
+      starters: VIDEO_STARTER_PRESETS.map((item) => {
+        const fullPrompt = t(item.promptKey, item.fallbackPrompt);
+        return { id: item.id, title: t(item.titleKey, item.fallbackTitle), preview: compact(fullPrompt, 42), prompt: fullPrompt };
+      }),
+      onApplyStarter: (nextPrompt) => setPrompt(nextPrompt),
+      onOpenInspiration
+    }
+    : {
+      title: t('single.imageStageTitle', '创作画布已就绪'),
+      subtitle: t('single.imageStageHint', '在左侧输入画面描述或选择起手式，按 Ctrl/⌘ + Enter 立即生成'),
+      metaItems: [
+        model || t('params.defaultModels', '默认模型'),
+        currentAspectItem ? (aspectLabel ? aspectLabel(currentAspectItem) : currentAspectItem.label) : aspect,
+        qualityLabel ? qualityLabel(quality) : quality,
+        currentResolutionItem ? resolutionTierLabel(currentResolutionItem) : resolutionTier
+      ],
+      starters: STARTER_PROMPT_PRESETS.slice(0, 3).map((item) => {
+        const fullPrompt = t(item.promptKey, item.fallbackPrompt);
+        return { id: item.id, title: t(item.titleKey, item.fallbackTitle), preview: compact(fullPrompt, 42), prompt: fullPrompt };
+      }),
+      onApplyStarter: (nextPrompt) => setPrompt(nextPrompt),
+      onOpenInspiration
+    };
 
   return (
     <div className="singleGenerationWorkspace">
       <div className="singleGenerationShell">
         <div className="singleGenerationControlColumn">
           <section className="singleGenerationPanel singleGenerationFormPanel">
+            <div className="singleFormScrollBody">
             <label className="singlePromptBox">
               <span>{t('single.promptLabel', '描述')}</span>
               <textarea
@@ -319,9 +354,17 @@ export function SingleGenerationWorkspace({
                   </div>
                   <Select id="singleVideoModelSelect" value={hasVideoModels ? videoModel : ''} onChange={(event) => setVideoModel(event.target.value)} disabled={!hasVideoModels}>
                     {hasVideoModels ? videoModelOptions.map((item) => <option key={item.id} value={item.id}>{item.label || item.id}</option>) : (
-                      <option value="">{t('params.currentKeyNoVideo', '当前 Key 未开放视频模型')}</option>
+                      <option value="">{t('params.noVideoModelShort', '暂无视频模型')}</option>
                     )}
                   </Select>
+                  {!hasVideoModels ? (
+                    <div className="singleFieldInlineHint">
+                      <span>{t('params.currentKeyNoVideo', '当前供应商未开放视频模型')}</span>
+                      {onOpenSettings ? (
+                        <button type="button" onClick={() => onOpenSettings('edit-active')}>{t('settings.switchOrSync', '切换 / 同步')}</button>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <div className="singleField">
@@ -497,6 +540,25 @@ export function SingleGenerationWorkspace({
             {!isVideoSingleMode ? (
               <AutoTuneControlBar compact autoTune={autoTune} t={t} />
             ) : null}
+            {showStatusPanel ? (
+              <section className="singleGenerationPanel singleStatusPanel">
+                <div className="singleGenerationHead">
+                  <div>
+                    <strong>{t('single.statusTitle', '生成状态')}</strong>
+                  </div>
+                  {isGenerating ? (
+                    <button type="button" onClick={stopGeneration}>
+                      <X size={14} />
+                      {t('composer.stopWaiting', '停止')}
+                    </button>
+                  ) : null}
+                </div>
+                <ProgressBar progress={progress} active={status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review'} t={t} />
+                <GenerationTimingPanel timing={timing} t={t} />
+                {message ? <p className={`singleStatusLine ${status}`}>{message}</p> : null}
+              </section>
+            ) : null}
+            </div>
             <div className="singleActionBar">
               <Tooltip side="top" content={t('composer.optimizeTooltip', 'AI 提示词优化 · 当前模型：{model}', { model: assistantRoute?.model || 'gpt-5.5' })}>
                 <button type="button" onClick={optimizeCurrentPrompt} disabled={optimizingPrompt}>
@@ -516,24 +578,6 @@ export function SingleGenerationWorkspace({
               </button>
             </div>
           </section>
-          {showStatusPanel ? (
-            <section className="singleGenerationPanel singleStatusPanel">
-              <div className="singleGenerationHead">
-                <div>
-                  <strong>{t('single.statusTitle', '生成状态')}</strong>
-                </div>
-                {isGenerating ? (
-                  <button type="button" onClick={stopGeneration}>
-                    <X size={14} />
-                    {t('composer.stopWaiting', '停止')}
-                  </button>
-                ) : null}
-              </div>
-              <ProgressBar progress={progress} active={status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review'} t={t} />
-              <GenerationTimingPanel timing={timing} t={t} />
-              {message ? <p className={`singleStatusLine ${status}`}>{message}</p> : null}
-            </section>
-          ) : null}
         </div>
         <div className="singleGenerationSide">
           <section className={`singleGenerationPanel singleLatestResult ${hasPrimaryResult ? 'hasResult' : ''}`}>
@@ -545,7 +589,7 @@ export function SingleGenerationWorkspace({
               </div>
             ) : null}
             {isVideoSingleMode ? (
-              <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} t={t} />
+              <VideoResultGrid urls={videoResults} downloadMeta={currentDownloadMeta} onPreview={(url, index) => setPreviewVideo({ url, index })} onShare={handleShareResult} stageContext={stageContext} t={t} />
             ) : (
               <ResultGrid
                 urls={results}
@@ -561,6 +605,7 @@ export function SingleGenerationWorkspace({
                 critiquing={Boolean(autoTune?.isCritiquing ?? autoTune?.critiquing)}
                 onPreview={(url, index) => setPreviewImage({ url, index })}
                 onShare={handleShareResult}
+                stageContext={stageContext}
                 t={t}
               />
             )}

@@ -71,5 +71,9 @@
   .providerLibraryActive {
     display: none;
   }
+  .settingsCenterLayout { grid-template-columns: 1fr; gap: 12px; }
+  .settingsNavRail { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; position: static; scrollbar-width: none; }
+  .settingsNavItem { width: auto; flex: 0 0 auto; white-space: nowrap; }
+  .settingsPrefRow, .settingsAccountActionGrid { grid-template-columns: 1fr; }
 }
 }

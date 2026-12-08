@@ -144,23 +144,14 @@
 }
 .singleGenerationFormPanel .autoTuneModeGroup { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .singleGenerationFormPanel .autoTuneModeBtn { justify-content: center; padding: 0 6px; white-space: nowrap; }
-@media (min-width: 1041px) {
-  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel { flex: 1 0 auto; min-height: 100%; padding-bottom: 0; }
-  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .singlePromptBox { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 120px; }
-  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .singlePromptBox textarea { flex: 1 1 auto; min-height: clamp(114px, 16vh, 210px); max-height: 280px; }
-  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel > .autoTuneControlBar { margin-top: auto; padding-top: 6px; }
-  .singleGenerationControlColumn:not(:has(.singleStatusPanel)) .singleGenerationFormPanel:not(:has(.autoTuneControlBar)) > .singleActionBar { margin-top: auto; }
-  .singleGenerationWorkspace .singleActionBar { padding: 12px 0 14px; }
-}
 @media (min-width: 1041px) and (max-height: 940px) {
-  .singleGenerationWorkspace .singleGenerationFormPanel { gap: 8px; padding: 12px 16px 0; }
-  .singlePromptBox textarea { min-height: 108px; padding: 10px 12px; }
+  .singleFormScrollBody { gap: 8px; padding: 12px 16px 12px; }
+  .singlePromptBox textarea { min-height: 104px; padding: 10px 12px; }
   .singleField :is(select, input, .singleCountStepper) { min-height: 38px; height: 38px; }
   .singleField:has(.singleKeyButton) .singleKeyButton { min-height: 38px; }
   .singleUploadDrop { min-height: 38px; padding: 6px 10px; }
   .singleGenerationWorkspace .singleAdvancedToggle { min-height: 30px; padding: 4px 0; margin-top: 0; }
-  .singleActionBar { margin-top: 2px; padding: 10px 0 14px; }
-  .singleGenerationWorkspace .singleStatusPanel { padding: 8px 16px 10px; gap: 5px; }
+  .singleActionBar { padding: 10px 16px 12px; }
 }
 
 /* Command K icon button ripple & hit animation */
@@ -181,7 +172,7 @@
 .cmdKRipple { position: absolute; z-index: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--studio-primary); pointer-events: none; animation: cmdKRippleOut 700ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
 
 /* Lucian #039 Sliding pill segmented switches */
-.slidingPillGroup { position: relative; }
+.slidingPillGroup { position: relative; isolation: isolate; }
 .slidingPillGroup > button { position: relative; z-index: 1; }
 .slidingPillThumb {
   position: absolute;

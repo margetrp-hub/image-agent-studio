@@ -228,6 +228,21 @@ export function StudioAppModals({
                 onSyncModels: settingsProps.onSyncModels,
                 onTestActiveConnection: settingsProps.onTestActiveConnection
               }}
+              workspacePrefsState={{
+                theme: settingsProps.theme,
+                appearance: settingsProps.appearance,
+                onAppearanceChange: settingsProps.onAppearanceChange,
+                onAppearanceReset: settingsProps.onAppearanceReset,
+                onThemeToggle: settingsProps.onThemeToggle,
+                currentLanguage: settingsProps.currentLanguage,
+                onLanguageToggle: settingsProps.onLanguageToggle,
+                accountLabel: settingsProps.accountLabel,
+                accountCredits: settingsProps.accountCredits,
+                isAdmin: settingsProps.isAdmin,
+                onLogout: settingsProps.onLogout,
+                onOpenBilling: settingsProps.onOpenBilling,
+                onOpenAdmin: settingsProps.onOpenAdmin
+              }}
               t={t}
             />
           </React.Suspense>

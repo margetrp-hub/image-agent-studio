@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowLeft, Check, ChevronRight, CircleAlert, Coins, Gauge, LogOut, Menu, Moon, RefreshCw, Server, Settings2, ShieldCheck, Sun, Ticket, Users, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, CircleAlert, Coins, Gauge, LogIn, LogOut, Menu, Moon, RefreshCw, Server, Settings2, ShieldCheck, Sun, Ticket, Users, WandSparkles, X } from 'lucide-react';
 import { clearSession } from './aiGatewayClient.js';
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, IconButton, Notice } from './ui/index.js';
 import { useAdminData } from './admin/useAdminData.js';
@@ -68,11 +68,26 @@ function AdminApp() {
     clearSession(); window.location.replace('./login.html');
   }
 
-  if (!state.user) return <main className="iasAdminGate"><ShieldCheck size={28} /><h1>{state.loading ? '正在加载管理后台' : '管理员权限'}</h1>{state.error && <Notice tone="danger">{state.error}</Notice>}{!state.loading && <a href="./studio.html" className="iasButton iasButtonSecondary"><ArrowLeft size={15} />返回工作台</a>}</main>;
+  if (!state.user) return (
+    <main className="iasAdminGate">
+      <div className="iasAdminGateCard">
+        <span className="iasAdminGateMark" aria-hidden="true"><ShieldCheck size={24} /></span>
+        <h1>{state.loading ? '正在加载管理后台' : '需要管理员身份登录'}</h1>
+        {!state.loading && <p className="iasAdminGateDesc">管理控制台仅对已授权的管理员账号开放，请使用管理员账号登录后访问。</p>}
+        {state.error && <Notice tone="danger">{state.error}</Notice>}
+        {!state.loading && (
+          <div className="iasAdminGateActions">
+            <a href="./login.html?redirect=./admin.html" className="iasButton iasButtonPrimary"><LogIn size={15} />前往登录</a>
+            <a href="./studio.html" className="iasButton iasButtonSecondary"><ArrowLeft size={15} />返回工作台</a>
+          </div>
+        )}
+      </div>
+    </main>
+  );
 
   return <div className="iasAdminApp">
     <a className="iasSkipLink" href="#admin-content" onClick={(event) => { event.preventDefault(); document.getElementById('admin-content')?.focus(); }}>跳到主要内容</a>
-    <aside className="iasAdminSidebar"><a className="iasAdminBrand" href="./studio.html"><span className="iasAdminBrandMark">I</span><span><strong>Image Agent Studio</strong><small>管理控制台</small></span></a><Navigation page={page} dirty={dirtyPages} /><div className="iasSidebarFoot"><a href="./studio.html"><ArrowLeft size={16} />返回工作台</a><span>{state.data.update.currentVersion ? `v${state.data.update.currentVersion.replace(/^v/, '')}` : 'Image Agent Studio'}</span></div></aside>
+    <aside className="iasAdminSidebar"><a className="iasAdminBrand" href="./studio.html"><span className="iasAdminBrandMark"><WandSparkles size={16} /></span><span><strong>Image Agent Studio</strong><small>管理控制台</small></span></a><Navigation page={page} dirty={dirtyPages} /><div className="iasSidebarFoot"><a href="./studio.html"><ArrowLeft size={16} />返回工作台</a><span>{state.data.update.currentVersion ? `v${state.data.update.currentVersion.replace(/^v/, '')}` : 'Image Agent Studio'}</span></div></aside>
     <div className="iasAdminWorkspace">
       <header className="iasAdminTopbar"><div className="iasAdminBreadcrumb"><IconButton className="iasMobileMenu" aria-label="打开管理导航" onClick={() => setMenuOpen(true)}><Menu size={19} /></IconButton><span>管理后台</span><ChevronRight size={14} /><strong>{selected.label}</strong></div><div className="iasAdminTopActions"><span className="iasAdminIdentity">{state.user.username || state.user.email}</span><IconButton aria-label="切换主题" title="切换主题" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</IconButton><IconButton aria-label="退出登录" title="退出登录" disabled={logoutBusy} onClick={() => state.dirty ? setLogoutOpen(true) : logout()}><LogOut size={17} /></IconButton></div></header>
       <main className="iasAdminBody" id="admin-content" tabIndex={-1} aria-busy={state.loading}>

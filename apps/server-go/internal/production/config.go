@@ -167,7 +167,7 @@ func LoadConfig() Config {
 		VideoPollInterval:            time.Duration(maxInt64(100, envInt64("STUDIO_VIDEO_POLL_INTERVAL_MS", 4000))) * time.Millisecond,
 		VideoPollMaxTransientFailure: int(maxInt64(1, envInt64("STUDIO_VIDEO_POLL_MAX_TRANSIENT_FAILURES", 450))),
 		StartedAt:                    time.Now(),
-		Version:                      firstNonEmpty(os.Getenv("STUDIO_VERSION"), os.Getenv("npm_package_version"), "1.0.49"),
+		Version:                      firstNonEmpty(os.Getenv("STUDIO_VERSION"), os.Getenv("npm_package_version"), "1.0.50"),
 		MaxBodyBytes:                 envInt64("STUDIO_MAX_BODY_BYTES", 120*1024*1024),
 		MaxImageBytes:                envInt64("STUDIO_MAX_IMAGE_BYTES", 32*1024*1024),
 		MaxVideoBytes:                envInt64("STUDIO_MAX_VIDEO_BYTES", 256*1024*1024),

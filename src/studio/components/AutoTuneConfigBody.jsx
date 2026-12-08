@@ -46,7 +46,7 @@ export const AutoTuneConfigBody = memo(function AutoTuneConfigBody({
               <span>{t('autoTune.modelLabel', '优化 / 审片模型')}</span>
               <em className="autoTuneModelBadge">{t('autoTune.modelIndependent', '与生图独立')}</em>
             </span>
-            {onOpenSettings ? (
+            {onOpenSettings && profiles.length > 0 ? (
               <button type="button" className="autoTuneModelConfigBtn" onClick={onOpenSettings}>
                 <SlidersHorizontal size={11} aria-hidden="true" />
                 <span>{t('autoTune.modelConfigure', '配置')}</span>

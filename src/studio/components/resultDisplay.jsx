@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Columns2, Download, ImageIcon, LoaderCircle, Share2, Video, WandSparkles } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Columns2, Download, ImageIcon, LoaderCircle, Share2, Sparkles, Video, WandSparkles } from 'lucide-react';
 import {
   buildStudioDownloadFilename,
   resultExtension,
@@ -33,6 +33,53 @@ function ResultMediaImage({ src, alt }) {
   );
 }
 
+function EmptyStageShowcase({ isVideo = false, stageContext, t }) {
+  const Icon = isVideo ? Video : ImageIcon;
+  const title = stageContext?.title || (isVideo ? t('canvas.videoResult', '视频结果') : t('composer.resultTitle', '生成结果'));
+  const subtitle = stageContext?.subtitle || t('composer.emptyResultHint', '输入描述后点击生成，作品会呈现在这里');
+  const metaItems = Array.isArray(stageContext?.metaItems) ? stageContext.metaItems.filter(Boolean) : [];
+  const starters = Array.isArray(stageContext?.starters) ? stageContext.starters : [];
+  return (
+    <div className={`emptyResult${stageContext ? ' hasStageShowcase' : ''}`}>
+      <div className="emptyResultFrame">
+        <span className="emptyResultIcon"><Icon size={24} /></span>
+        <p>{title}</p>
+        <small>{subtitle}</small>
+      </div>
+      {metaItems.length ? (
+        <div className="emptyStageMeta" aria-label={t('single.activeConfig', '当前参数')}>
+          {metaItems.map((item, idx) => <span key={idx}>{item}</span>)}
+        </div>
+      ) : null}
+      {starters.length ? (
+        <div className="emptyStageStarters">
+          <span className="emptyStageSectionLabel">{t('single.quickStarters', '快捷起手式')}</span>
+          <div className="emptyStageStarterGrid">
+            {starters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="emptyStageStarterCard"
+                onClick={() => stageContext.onApplyStarter?.(item.prompt)}
+              >
+                <strong>{item.title}</strong>
+                <span>{item.preview}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {stageContext?.onOpenInspiration ? (
+        <button type="button" className="emptyStageExploreBtn" onClick={stageContext.onOpenInspiration}>
+          <Sparkles size={14} />
+          <span>{t('single.browseInspiration', '浏览灵感广场')}</span>
+          <ArrowUpRight size={14} />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export const ResultGrid = memo(function ResultGrid({
   urls,
   featured = false,
@@ -49,6 +96,7 @@ export const ResultGrid = memo(function ResultGrid({
   embedPngMetadataEnabled = true,
   onPreview,
   onShare,
+  stageContext = null,
   t = (key, fallback) => fallback || key
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -59,15 +107,7 @@ export const ResultGrid = memo(function ResultGrid({
   }, [carousel, urls]);
 
   if (!urls.length && !pendingSkeletons) {
-    return (
-      <div className="emptyResult">
-        <div className="emptyResultFrame">
-          <span className="emptyResultIcon"><ImageIcon size={24} /></span>
-          <p>{t('composer.resultTitle', '生成结果')}</p>
-          <small>{t('composer.emptyResultHint', '输入描述后点击生成，作品会呈现在这里')}</small>
-        </div>
-      </div>
-    );
+    return <EmptyStageShowcase isVideo={false} stageContext={stageContext} t={t} />;
   }
   const currentIndex = Math.min(activeIndex, Math.max(0, urls.length - 1));
   const visibleResults = carousel && urls.length
@@ -233,17 +273,9 @@ export const ResultGrid = memo(function ResultGrid({
   );
 });
 
-export const VideoResultGrid = memo(function VideoResultGrid({ urls, downloadMeta, resultMetadata, onPreview, onShare, t = (key, fallback) => fallback || key }) {
+export const VideoResultGrid = memo(function VideoResultGrid({ urls, downloadMeta, resultMetadata, onPreview, onShare, stageContext = null, t = (key, fallback) => fallback || key }) {
   if (!urls.length) {
-    return (
-      <div className="emptyResult">
-        <div className="emptyResultFrame">
-          <span className="emptyResultIcon"><Video size={24} /></span>
-          <p>{t('canvas.videoResult', '视频结果')}</p>
-          <small>{t('composer.emptyResultHint', '输入描述后点击生成，作品会呈现在这里')}</small>
-        </div>
-      </div>
-    );
+    return <EmptyStageShowcase isVideo stageContext={stageContext} t={t} />;
   }
   return (
     <div className="resultGrid videoResultGrid">

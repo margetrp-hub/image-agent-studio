@@ -21,6 +21,7 @@ import { compact } from '../util/formatters.js';
 import '../../styles/studio.workflow-board.css';
 
 export function WorkflowStoryboard({
+  mode = 'image',
   nodes = [],
   queueItems = [],
   selectedNodeId = '',
@@ -274,11 +275,14 @@ export function WorkflowStoryboard({
         </div>
       ) : (
         <div className="workflowEmpty">
-          <span><Film size={24} /></span>
-          <strong>{t('workflow.emptyTitle', '从第一个关键帧开始')}</strong>
+          <span>{mode === 'video' ? <Video size={24} /> : <Film size={24} />}</span>
+          <strong>{mode === 'video' ? t('workflow.emptyVideoTitle', '从第一个视频镜头开始') : t('workflow.emptyTitle', '从第一个关键帧开始')}</strong>
+          <p>{mode === 'video'
+            ? t('workflow.emptyVideoHint', '可先生成关键帧再一键批量转视频，或直接在下方输入镜头描述开始视频创作。')
+            : t('workflow.emptyHint', '设定上方连贯性锚点后批量出图，后续可自由串联节点或一键转视频。')}</p>
           <button type="button" onClick={handleStartAnchoredBatch}>
             <Sparkles size={15} />
-            {t('workflow.createFirst', '创建图片镜头')}
+            {mode === 'video' ? t('workflow.createFirstKeyframe', '先生成关键帧') : t('workflow.createFirst', '创建图片镜头')}
           </button>
         </div>
       )}

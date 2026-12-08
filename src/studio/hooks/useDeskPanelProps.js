@@ -150,6 +150,7 @@ export function buildDeskPanelProps({
   };
 
   const storyboardProps = {
+    mode,
     nodes: canvasNodes,
     queueItems: activeGenerationQueueItems,
     selectedNodeId: selectedCanvasNodeId,
@@ -305,7 +306,8 @@ export function buildDeskPanelProps({
       singleResultCount: isVideoSingleMode ? videoResults.length : results.length,
       videoResults, currentDownloadMeta, setPreviewVideo, setPreviewImage,
       handleShareResult, results, compareBeforeUrl, openCompareForResult,
-      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult
+      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult,
+      onOpenInspiration: onOpenWorkspace ? () => onOpenWorkspace('inspiration') : undefined
     }
   };
 

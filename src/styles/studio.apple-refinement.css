@@ -618,7 +618,7 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
   right: 0;
   height: 52px;
   padding: 0 16px;
-  z-index: 30;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -680,6 +680,10 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) {
+  position: relative;
+  inset: auto;
+  transform: none;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -847,10 +851,17 @@ select.iasEmbeddedSelect { border: 0; border-radius: 0; background-color: transp
 }
 
 @media (max-width: 460px) {
+  .studioLayout .creationDesk .workbenchTopControls :is(.workflowModeSwitch, .workbenchModeSwitch, .workflowViewSwitch) button { padding: 0 6px; font-size: 11px; }
+  .studioLayout .creationDesk .workbenchTopControls .workbenchTopRight { gap: 3px; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopControls { flex-wrap: wrap; align-items: flex-start; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopLeft { flex: 1 1 0; flex-wrap: wrap; overflow: visible; gap: 4px; }
   :root[lang^="en"] .studioLayout .creationDesk .workbenchTopRight { align-self: flex-start; }
   :root[lang^="en"] .studioLayout .creationDesk .canvasViewToolbar { top: 120px; }
   .canvasFlowMode .bottomComposerBar .composerPanelTitle strong { font-size: 12.5px; }
 }
+.galleryRouteSkeleton { padding: 24px 28px; display: grid; gap: 18px; align-content: start; min-height: 320px; }
+.galleryRouteSkeleton.workflowRouteSkeleton { position: absolute; inset: 64px 20px 20px; padding: 0; }
+.gallerySkeletonBar { height: 42px; width: min(460px, 100%); border-radius: 10px; background: var(--studio-surface-soft); }
+.gallerySkeletonGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gallerySkeletonGrid span { height: 180px; border-radius: var(--studio-radius-card, 14px); background: var(--studio-surface-soft); }
 }

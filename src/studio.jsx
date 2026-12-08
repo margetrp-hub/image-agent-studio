@@ -422,7 +422,7 @@ function StudioApp() {
           </StudioErrorBoundary>
         ) : activeWorkspace === 'inspiration' ? (
           <StudioErrorBoundary scope="panel" t={t}>
-            <React.Suspense fallback={null}>
+            <React.Suspense fallback={<section className="galleryRouteSkeleton" aria-busy="true"><div className="gallerySkeletonBar" /><div className="gallerySkeletonGrid"><i /><i /><i /><i /><i /><i /></div></section>}>
               <GalleryWorkspacePanel
                 viewState={inspirationGalleryProps.viewState}
                 catalogState={inspirationGalleryProps.catalogState}
@@ -434,7 +434,7 @@ function StudioApp() {
           </StudioErrorBoundary>
         ) : (
           <StudioErrorBoundary scope="panel" t={t}>
-            <React.Suspense fallback={null}>
+            <React.Suspense fallback={<section className="galleryRouteSkeleton" aria-busy="true"><div className="gallerySkeletonBar" /><div className="gallerySkeletonGrid"><i /><i /><i /><i /></div></section>}>
               <GalleryWorkspacePanel
                 viewState={historyGalleryProps.viewState}
                 catalogState={historyGalleryProps.catalogState}
@@ -495,7 +495,24 @@ function StudioApp() {
             onTestActiveConnection: auth.testActiveConnection,
             onOpenOnboarding: auth.handleOpenFirstRun,
             isAuthenticated: Boolean(auth.session?.accessToken),
-            onLogin: auth.handleRequireLogin
+            onLogin: auth.handleRequireLogin,
+            onLogout: auth.session?.accessToken ? auth.handleLogout : undefined,
+            accountLabel: Boolean(auth.session?.accessToken)
+              ? (auth.profile?.email || auth.profile?.username || auth.session?.user?.email || auth.session?.user?.username || t('rail.loggedIn', '已登录用户'))
+              : t('rail.guestMode', '访客模式'),
+            accountCredits: STUDIO_STANDALONE && auth.creditsEnabled && auth.profile?.credits
+              ? Number(auth.profile.credits.balance || 0).toLocaleString(language === 'en' ? 'en-US' : 'zh-CN')
+              : null,
+            isAdmin: STUDIO_STANDALONE && auth.profile?.role === 'admin',
+            onOpenBilling: () => setBillingOpen(true),
+            onOpenAdmin: () => { window.location.href = STUDIO_ADMIN_URL; },
+            theme,
+            appearance,
+            onAppearanceChange: handleAppearanceChange,
+            onAppearanceReset: handleAppearanceReset,
+            onThemeToggle: handleThemeToggle,
+            currentLanguage: SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0],
+            onLanguageToggle: () => setLanguage((current) => nextLanguage(current))
           }
         }}
         billingState={{

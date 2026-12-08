@@ -1,5 +1,13 @@
 ﻿# Release Notes
 
+## 1.0.50
+
+### Highlights
+
+- **Site-Wide UI Hierarchy, Split Workspaces & Craft Polish**: Upgrades Settings into a clean two-column center (`Models & Providers` / `Appearance & Language` / `Account & Guide`), splits History into a dedicated `HistoryWorkspacePanel` with an informative empty stage, and turns Quick Generate's right-hand empty pane into an active-parameter showcase with one-click image/video starter cards.
+- **Zero-Occlusion Layouts Across Desktop & Mobile**: Separates Quick Generate's scrolling form body from an opaque fixed bottom action bar; docks the workflow right context panel at `top: 52px` below the topbar so top-right utility buttons stay clickable; collapses the context drawer by default on narrow viewports (`<=900px`); fixes `.slidingPillThumb` drift under `Material`/`Geist` design languages.
+- **Settings, Gallery, Auth & Admin Details**: Fixes multi-line pill radii clipping text, hides empty Platform Provider cards, stacks the AI Optimizer & Critique route bar cleanly without dropdown truncation, adds video category filter pills, eliminates auth dialog translucency bleed-through, unifies the `WandSparkles` brand mark and placeholders across `login.html` and `admin.html`, and adds a direct BYOK studio link on the login page.
+
 ## 1.0.49
 
 ### Highlights

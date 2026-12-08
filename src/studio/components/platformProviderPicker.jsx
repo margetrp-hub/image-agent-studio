@@ -2,6 +2,10 @@ import { Check, RefreshCw, Server } from 'lucide-react';
 import { platformModelSupports, platformPriceLabel } from '../providers/platformCatalog.js';
 
 export function PlatformProviderPicker({ catalog, status, error, selectedId, onSelect, onRefresh, t = (key, fallback) => fallback || key }) {
+  const hasProviders = Array.isArray(catalog?.providers) && catalog.providers.length > 0;
+  if (status !== 'loading' && !error && !catalog?.creditsEnabled && !hasProviders) {
+    return null;
+  }
   const opLabels = {
     image: t('platform.opImage', '生图'),
     edit: t('platform.opEdit', '编辑'),

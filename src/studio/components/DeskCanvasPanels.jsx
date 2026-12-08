@@ -34,7 +34,14 @@ export function DeskCanvasStage({ workflowCanvasActive, canvasPlaneProps, storyb
   }
   return (
     <StudioErrorBoundary scope="panel" t={t}>
-      <React.Suspense fallback={null}>
+      <React.Suspense
+        fallback={(
+          <div className="galleryRouteSkeleton workflowRouteSkeleton" aria-busy="true" aria-label={t('common.loading', '加载中')}>
+            <div className="gallerySkeletonBar" />
+            <div className="gallerySkeletonGrid"><span /><span /><span /></div>
+          </div>
+        )}
+      >
         <WorkflowStoryboard {...storyboardProps} t={t} />
       </React.Suspense>
     </StudioErrorBoundary>

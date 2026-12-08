@@ -37,75 +37,26 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleGenerationControlColumn {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  height: 100%;
-  min-height: 0;
-  padding: 0;
+  display: flex; flex-direction: column; align-items: stretch;
+  height: 100%; min-height: 0; padding: 0; overflow: hidden;
   border-right: 1px solid var(--glisse-glass-border-subtle, var(--studio-border));
   background: var(--studio-surface-strong);
   backdrop-filter: var(--glisse-blur-panel, blur(16px) saturate(1.25));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border)) transparent;
 }
-
-.singleGenerationControlColumn::-webkit-scrollbar {
-  width: 7px;
+.singleGenerationControlColumn > * { flex: 1 1 0; width: 100%; min-width: 0; min-height: 0; }
+.singleGenerationSide { display: grid; gap: 12px; padding: 0; background: var(--studio-stage-bg); grid-template-rows: minmax(0, 1fr); align-self: stretch; min-height: 0; }
+.singleGenerationWorkspace .singleGenerationFormPanel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0; width: 100%; padding: 0; align-self: stretch; overflow: hidden; }
+.singleFormScrollBody {
+  flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 11px;
+  padding: 14px 16px 14px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) transparent;
 }
-
-.singleGenerationControlColumn::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.singleGenerationControlColumn::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border));
-  background-clip: padding-box;
-}
-
-.singleGenerationControlColumn::-webkit-scrollbar-thumb:hover {
-  background: var(--studio-primary);
-  background-clip: padding-box;
-}
-
-.singleGenerationControlColumn::-webkit-scrollbar-button,
-.singleGenerationControlColumn::-webkit-scrollbar-corner {
-  display: none;
-  height: 0;
-  width: 0;
-}
-
-.singleGenerationControlColumn > * {
-  flex: 0 0 auto;
-  width: 100%;
-  min-width: 0;
-}
-
-.singleGenerationSide {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  background: var(--studio-stage-bg);
-  grid-template-rows: minmax(0, 1fr);
-  align-self: stretch;
-  min-height: 0;
-}
-
-.singleGenerationWorkspace .singleGenerationFormPanel {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  padding: 12px 16px 4px;
-  align-self: stretch;
-}
+.singleFormScrollBody::-webkit-scrollbar { width: 6px; }
+.singleFormScrollBody::-webkit-scrollbar-track { background: transparent; }
+.singleFormScrollBody::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)); background-clip: padding-box; }
+.singleFormScrollBody::-webkit-scrollbar-thumb:hover { background: var(--studio-primary); background-clip: padding-box; }
+.singleFormScrollBody::-webkit-scrollbar-button, .singleFormScrollBody::-webkit-scrollbar-corner { display: none; width: 0; height: 0; }
 
 .singleGenerationHead,
 .singleBlockTitle {
@@ -237,14 +188,10 @@ body:has(.singleGenerationWorkspace),
   padding: 0 12px;
 }
 
-.singleField select {
-  padding-right: 24px;
-  background-color: var(--studio-surface);
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.singleField select { padding-right: 30px; background-color: var(--studio-surface); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.singleFieldInlineHint { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--studio-muted); line-height: 1.4; }
+.singleFieldInlineHint button { border: 0; padding: 0; background: transparent; color: var(--studio-primary); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.singleFieldInlineHint button:hover { text-decoration: underline; }
 
 .singleField .singleCountStepper {
   min-height: 42px;
@@ -333,43 +280,15 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singlePromptBox textarea {
-  min-height: clamp(112px, 12vh, 160px);
-  max-height: 260px;
-  padding: 12px 13px;
-  line-height: 1.55;
-  resize: none;
-  scrollbar-gutter: auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border)) transparent;
+  min-height: 116px; max-height: 220px; padding: 11px 13px; line-height: 1.55; resize: none;
+  scrollbar-gutter: auto; scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)) transparent;
 }
-
-.singlePromptBox textarea::-webkit-scrollbar {
-  width: 7px;
-}
-
-.singlePromptBox textarea::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.singlePromptBox textarea::-webkit-scrollbar-thumb {
-  min-height: 34px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--studio-primary) 54%, var(--studio-border));
-  background-clip: padding-box;
-}
-
-.singlePromptBox textarea::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--studio-primary) 72%, var(--studio-muted));
-  background-clip: padding-box;
-}
-
-.singlePromptBox textarea::-webkit-scrollbar-button,
-.singlePromptBox textarea::-webkit-scrollbar-corner {
-  display: none;
-  width: 0;
-  height: 0;
-}
+.singlePromptBox textarea::-webkit-scrollbar { width: 6px; }
+.singlePromptBox textarea::-webkit-scrollbar-track { background: transparent; }
+.singlePromptBox textarea::-webkit-scrollbar-thumb { min-height: 34px; border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)); background-clip: padding-box; }
+.singlePromptBox textarea::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--studio-primary) 72%, var(--studio-muted)); background-clip: padding-box; }
+.singlePromptBox textarea::-webkit-scrollbar-button, .singlePromptBox textarea::-webkit-scrollbar-corner { display: none; width: 0; height: 0; }
 
 .singleKeyButton strong {
   min-width: 0;
@@ -517,16 +436,10 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleActionBar {
-  position: sticky;
-  bottom: 0;
-  margin-top: 6px;
-  z-index: 4;
-  display: grid;
-  grid-template-columns: minmax(0, 0.56fr) minmax(0, 1fr);
-  gap: 9px;
-  padding: 12px 0 12px;
-  border-top: 1px solid var(--studio-border);
-  background: var(--studio-surface-strong);
+  position: relative; flex: 0 0 auto; z-index: 4;
+  display: grid; grid-template-columns: minmax(0, 0.56fr) minmax(0, 1fr); gap: 9px;
+  padding: 11px 16px 12px; border-top: 1px solid var(--studio-border);
+  background: var(--studio-surface-solid, var(--studio-surface-strong));
 }
 
 .singleActionBar button:first-child {
@@ -561,66 +474,37 @@ body:has(.singleGenerationWorkspace),
 }
 
 .singleLatestResult .emptyResult {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 100%;
-  min-height: 280px;
-  padding: 24px;
-  border: 1px dashed var(--studio-border);
-  border-radius: var(--studio-radius-card, 11px);
-  background: var(--studio-stage-bg, var(--studio-surface-soft));
-  color: var(--studio-muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; height: 100%; min-height: 280px; padding: clamp(20px, 3vw, 32px);
+  border: 1px dashed var(--studio-border); border-radius: var(--studio-radius-card, 14px);
+  background: var(--studio-stage-bg, var(--studio-surface-soft)); color: var(--studio-muted);
 }
-
-.emptyResultFrame {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  max-width: 360px;
-  text-align: center;
-  text-wrap: balance;
+.emptyResultFrame { display: grid; justify-items: center; gap: 7px; max-width: 440px; text-align: center; text-wrap: balance; }
+.emptyResultIcon { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--studio-border); border-radius: 12px; background: var(--studio-surface-strong); color: var(--studio-primary); }
+.singleLatestResult .emptyResult p { margin: 0; color: var(--studio-text-strong); font-size: 16px; font-weight: 700; }
+.emptyResultFrame small { color: var(--studio-muted); font-size: 12.5px; line-height: 1.55; }
+.emptyStageMeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: 560px; }
+.emptyStageMeta span { padding: 4px 10px; border: 1px solid var(--studio-border); border-radius: 999px; background: var(--studio-surface); color: var(--studio-text); font-size: 11.5px; font-weight: 600; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emptyStageStarters { width: min(640px, 100%); display: grid; gap: 8px; margin-top: 4px; }
+.emptyStageSectionLabel { font-size: 11.5px; font-weight: 650; color: var(--studio-muted); text-align: center; }
+.emptyStageStarterGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.emptyStageStarterCard {
+  display: grid; gap: 4px; align-content: start; padding: 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--studio-border); border-radius: var(--studio-radius-field, 12px);
+  background: var(--studio-surface); color: var(--studio-text); transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
 }
-
-.emptyResultIcon {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--studio-border);
-  border-radius: 12px;
-  background: var(--studio-surface-strong);
-  color: var(--studio-primary);
+.emptyStageStarterCard:hover { border-color: color-mix(in srgb, var(--studio-primary) 45%, var(--studio-border)); background: var(--studio-surface-strong); transform: translateY(-1px); }
+.emptyStageStarterCard strong { font-size: 12.5px; font-weight: 650; color: var(--studio-text-strong); }
+.emptyStageStarterCard span { font-size: 11.5px; line-height: 1.45; color: var(--studio-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.emptyStageExploreBtn {
+  min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--studio-border); border-radius: 999px; background: var(--studio-surface);
+  color: var(--studio-text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
-
-.singleLatestResult .emptyResult p {
-  margin: 0;
-  color: var(--studio-text-strong);
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.emptyResultFrame small {
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.singleLatestResult :is(.resultGrid, .videoResultGrid, .emptyCanvasState, .resultEmptyState) {
-  min-height: 100%;
-}
-
-.singleStatusLine {
-  margin: 0;
-  padding: 11px 12px;
-  border-radius: var(--studio-radius-control, 16px);
-  background: var(--studio-surface-soft);
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
+.emptyStageExploreBtn:hover { border-color: var(--studio-primary); color: var(--studio-primary); background: var(--studio-surface-strong); }
+.singleLatestResult :is(.resultGrid, .videoResultGrid, .emptyCanvasState, .resultEmptyState) { min-height: 100%; }
+.singleStatusLine { margin: 0; padding: 10px 12px; border-radius: var(--studio-radius-field, 12px); background: var(--studio-surface-soft); color: var(--studio-muted); font-size: 12px; line-height: 1.45; }
 
 .singleStatusLine.error {
   background: color-mix(in srgb, var(--studio-danger) 10%, var(--studio-surface-soft));
@@ -746,98 +630,26 @@ body:has(.singleGenerationWorkspace),
   font-style: normal;
 }
 
-/* Keep the status readable while removing the repeated vertical padding. */
 .singleGenerationWorkspace .singleStatusPanel {
-  display: grid;
-  margin-top: auto;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-  padding: 10px 16px 12px;
-  border-top: 1px solid var(--studio-border);
+  display: grid; gap: 6px; width: 100%; min-width: 0;
+  padding: 10px 12px; border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-field, 12px); background: var(--studio-surface);
 }
-
-.singleActionBar + .singleStatusPanel {
-  border-top: 0;
-  padding-top: 4px;
-}
-
-.singleStatusPanel .singleGenerationHead {
-  align-items: center;
-  flex-wrap: nowrap;
-}
-
-.singleStatusPanel .singleGenerationHead > div {
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.singleStatusPanel .singleGenerationHead span {
-  margin-top: 0;
-  white-space: nowrap;
-}
-
-.singleStatusPanel .generationProgress {
-  margin-top: 0;
-  gap: 5px;
-}
-
-.singleStatusPanel .progressTrack {
-  height: 5px;
-}
-
-.singleStatusPanel .progressSteps {
-  gap: 5px;
-}
-
-.singleStatusPanel .progressSteps span {
-  min-height: 20px;
-  padding: 0 6px;
-  font-size: 11px;
-  color: var(--studio-text);
-}
-
-.singleStatusPanel .generationTimingPanel {
-  margin-top: 0;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 12px;
-}
-
-.singleStatusPanel .generationTimingPanel > div:first-child {
-  display: none;
-}
-
-.singleStatusPanel .generationTimingPanel dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.singleStatusPanel .generationTimingPanel dl div {
-  min-width: 0;
-  padding: 5px 6px;
-  border-radius: 8px;
-}
-
-.singleStatusPanel .generationTimingPanel dt {
-  font-size: 10px;
-}
-
-.singleStatusPanel .generationTimingPanel dd {
-  margin-top: 2px;
-  font-size: 11px;
-}
-
-.singleStatusPanel .singleStatusLine {
-  padding: 6px 8px;
-}
-
-.singleStatusPanel .singleStatusLine.success {
-  display: none;
-}
+.singleStatusPanel .singleGenerationHead { align-items: center; flex-wrap: nowrap; }
+.singleStatusPanel .singleGenerationHead > div { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.singleStatusPanel .singleGenerationHead span { margin-top: 0; white-space: nowrap; }
+.singleStatusPanel .generationProgress { margin-top: 0; gap: 5px; }
+.singleStatusPanel .progressTrack { height: 5px; }
+.singleStatusPanel .progressSteps { gap: 5px; }
+.singleStatusPanel .progressSteps span { min-height: 20px; padding: 0 6px; font-size: 11px; color: var(--studio-text); }
+.singleStatusPanel .generationTimingPanel { margin-top: 0; gap: 4px; padding: 6px; border-radius: 10px; }
+.singleStatusPanel .generationTimingPanel > div:first-child { display: none; }
+.singleStatusPanel .generationTimingPanel dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.singleStatusPanel .generationTimingPanel dl div { min-width: 0; padding: 5px 6px; border-radius: 8px; }
+.singleStatusPanel .generationTimingPanel dt { font-size: 10px; }
+.singleStatusPanel .generationTimingPanel dd { margin-top: 2px; font-size: 11px; }
+.singleStatusPanel .singleStatusLine { padding: 6px 8px; }
+.singleStatusPanel .singleStatusLine.success { display: none; }
 
 .singleReferenceThumbs figure {
   position: relative;
@@ -866,117 +678,33 @@ body:has(.singleGenerationWorkspace),
 }
 
 @media (max-width: 1040px) {
-  .singleGenerationWorkspace > div {
-    grid-template-columns: 1fr;
-  }
-
-  .singleGenerationControlColumn {
-    border-right: 0;
-    border-bottom: 1px solid var(--studio-border);
-  }
-
-  .singleGenerationSide {
-    grid-template-rows: auto;
-  }
+  .singleGenerationWorkspace > div { grid-template-columns: 1fr; }
+  .singleGenerationControlColumn { border-right: 0; border-bottom: 1px solid var(--studio-border); overflow: visible; height: auto; }
+  .singleGenerationWorkspace .singleGenerationFormPanel, .singleFormScrollBody { overflow: visible; flex: 0 0 auto; }
+  .singleGenerationSide { grid-template-rows: auto; }
+  .emptyStageStarterGrid { grid-template-columns: 1fr; }
 }
-
 @media (max-width: 760px) {
-  .singleGenerationWorkspace {
-    top: 52px;
-    padding: 0;
-    overflow-y: auto;
-  }
-
-  .singleGenerationWorkspace > div {
-    height: auto;
-    min-height: 100%;
-    gap: 0;
-  }
-
-  .singleGenerationControlColumn {
-    overflow: visible;
-    padding: 0;
-  }
-
-  .singleGenerationSide {
-    padding: 0;
-  }
-
-  .singleGenerationWorkspace section {
-    padding: 0;
-    border-radius: 0;
-  }
-
-  .singleGenerationWorkspace .singleGenerationFormPanel {
-    padding: 12px 12px 0;
-  }
-
-  .singleGenerationWorkspace .singleLatestResult {
-    padding: 12px;
-  }
-
-  .singleGenerationFormPanel > .singleGenerationHead {
-    flex-wrap: wrap;
-  }
-
-  .singleGenerationHead,
-  .singleBlockTitle {
-    gap: 10px;
-  }
-
-  .singleGenerationHead > button,
-  .singleActionBar button,
-  .singleKeyButton {
-    min-height: 44px;
-    padding: 0 11px;
-    border-radius: var(--studio-radius-control, 11px);
-  }
-
-  .singlePromptBox textarea {
-    min-height: 132px;
-    padding: 11px 12px;
-    border-radius: var(--studio-radius-field, 12px);
-  }
-
-  .singleUploadDrop {
-    min-height: 52px;
-    padding: 10px 12px;
-    border-radius: var(--studio-radius-control, 9px);
-  }
-
-  .singleFieldGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .singleParamsGrid, .singleActionBar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .singleField:has(.singleKeyButton) {
-    grid-template-columns: 1fr;
-  }
-
-  .singleField:has(.singleKeyButton) .singleKeyButton {
-    padding-right: 11px;
-  }
-
-  .singleStatusPanel .generationTimingPanel dl div {
-    flex-basis: calc(33.333% - 4px);
-  }
-
-  .singleLatestResult .resultCarouselButton {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
-  }
-
-  .singleLatestResult .resultCarouselPrevious {
-    left: 8px;
-  }
-
-  .singleLatestResult .resultCarouselNext {
-    right: 8px;
-  }
+  .singleGenerationWorkspace { top: 52px; padding: 0; overflow-y: auto; }
+  .singleGenerationWorkspace > div { height: auto; min-height: 100%; gap: 0; }
+  .singleGenerationControlColumn, .singleGenerationSide { overflow: visible; padding: 0; }
+  .singleGenerationWorkspace section { padding: 0; border-radius: 0; }
+  .singleFormScrollBody { padding: 12px 12px 10px; }
+  .singleActionBar { padding: 10px 12px 12px; position: sticky; bottom: 0; }
+  .singleGenerationWorkspace .singleLatestResult { padding: 12px; }
+  .singleGenerationFormPanel > .singleGenerationHead { flex-wrap: wrap; }
+  .singleGenerationHead, .singleBlockTitle { gap: 10px; }
+  .singleGenerationHead > button, .singleActionBar button, .singleKeyButton { min-height: 44px; padding: 0 11px; border-radius: var(--studio-radius-control, 11px); }
+  .singlePromptBox textarea { min-height: 120px; padding: 11px 12px; border-radius: var(--studio-radius-field, 12px); }
+  .singleUploadDrop { min-height: 52px; padding: 10px 12px; border-radius: var(--studio-radius-field, 10px); }
+  .singleFieldGrid { grid-template-columns: 1fr; }
+  .singleParamsGrid, .singleActionBar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .singleField:has(.singleKeyButton) { grid-template-columns: 1fr; }
+  .singleField:has(.singleKeyButton) .singleKeyButton { padding-right: 11px; }
+  .singleStatusPanel .generationTimingPanel dl div { flex-basis: calc(33.333% - 4px); }
+  .singleLatestResult .resultCarouselButton { width: 36px; height: 36px; min-height: 36px; }
+  .singleLatestResult .resultCarouselPrevious { left: 8px; }
+  .singleLatestResult .resultCarouselNext { right: 8px; }
 }
 .singleGenerationHead strong { font-weight: 650; line-height: 1.35; }
 .singleGenerationWorkspace :is(input, select, textarea) { font-size: 14px; }

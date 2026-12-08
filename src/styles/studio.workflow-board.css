@@ -68,10 +68,8 @@
   bottom: 18px;
 }
 
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowScenes,
-.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowEmpty {
-  padding-bottom: 252px;
-}
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowScenes { padding-bottom: 224px; }
+.studioLayout .creationDesk.composerOpen:not(.composerFolded) .workflowEmpty { padding-bottom: clamp(108px, 16vh, 164px); }
 
 .studioLayout .creationDesk.composerFolded .workflowEmpty {
   padding-bottom: 88px;
@@ -439,10 +437,8 @@
   color: var(--studio-primary);
 }
 
-.workflowEmpty strong {
-  color: var(--studio-text);
-  font-size: 15px;
-}
+.workflowEmpty strong { color: var(--studio-text-strong); font-size: 16px; font-weight: 700; }
+.workflowEmpty p { margin: 0; max-width: 380px; color: var(--studio-muted); font-size: 12.5px; line-height: 1.55; text-wrap: balance; }
 
 .workflowBatchBackdrop {
   position: fixed;

@@ -18,7 +18,12 @@ const DEFAULT_LAYOUT = Object.freeze({
   workflowView: 'board'
 });
 
+function isCompactViewport() {
+  return typeof window !== 'undefined' && Number(window.innerWidth || 0) > 0 && window.innerWidth <= 900;
+}
+
 export function loadWorkbenchLayout() {
+  const defaultRefsOpen = !isCompactViewport();
   try {
     const raw = localStorage.getItem(WORKBENCH_LAYOUT_KEY)
       || LEGACY_WORKBENCH_LAYOUT_KEYS.map((key) => localStorage.getItem(key)).find(Boolean)
@@ -26,7 +31,7 @@ export function loadWorkbenchLayout() {
     const stored = JSON.parse(raw);
     return {
       prompt: stored?.prompt === true,
-      references: stored?.references !== false,
+      references: isCompactViewport() ? false : (stored ? stored.references !== false : defaultRefsOpen),
       parameters: stored?.parameters !== false,
       parametersRail: stored?.parametersRail === true,
       bottomComposer: stored?.bottomComposer !== false,
@@ -39,7 +44,7 @@ export function loadWorkbenchLayout() {
         : 'board'
     };
   } catch {
-    return { ...DEFAULT_LAYOUT };
+    return { ...DEFAULT_LAYOUT, references: defaultRefsOpen };
   }
 }
 

@@ -1,36 +1,34 @@
 @layer workbench {
 .inspirationUploadPanel { width: min(680px, calc(100vw - 28px)) !important; }
 .inspirationUploadPanel textarea { resize: vertical !important; }
-
 @media (max-width: 900px) {
   .galleryWorkspacePanel.inspirationWorkspace { padding: 16px; }
   .inspirationWorkspace .galleryWorkspaceHead { flex-wrap: wrap; }
   .inspirationWorkspace .gallerySearch { flex-basis: 100%; }
 }
 @media (max-width: 760px) {
-  .inspirationWorkspace .caseTileActions button,
-  .inspirationWorkspace .communityPromptStats button { min-width: 36px; height: 36px; }
+  .inspirationWorkspace :is(.caseTileActions, .communityPromptStats) button { min-width: 36px; height: 36px; }
 }
 @media (max-width: 560px) {
-  .galleryWorkspacePanel.inspirationWorkspace { padding: 12px; }
-  .inspirationWorkspace .galleryWorkspaceHead { gap: 10px; margin-bottom: 12px; }
-  .inspirationWorkspace .galleryWorkspaceHead h2 { font-size: 20px; }
-  .inspirationWorkspace .galleryWorkspaceActions { width: 100%; justify-content: space-between; }
-  .inspirationWorkspace .galleryWorkspaceActions > .primaryAction { min-height: 40px; padding: 0 10px; }
-  .inspirationWorkspace .galleryKindSwitch { min-height: 40px; padding: 2px; gap: 2px; }
+  .galleryWorkspacePanel.inspirationWorkspace { padding: 10px 12px; }
+  .inspirationWorkspace .galleryWorkspaceHead { gap: 8px; margin-bottom: 8px; padding-bottom: 8px; }
+  .inspirationWorkspace .galleryWorkspaceHead h2 { font-size: 18px; }
+  .inspirationWorkspace .galleryWorkspaceActions { width: 100%; justify-content: space-between; gap: 6px; }
+  .inspirationWorkspace .galleryWorkspaceActions > :is(.primaryAction, .galleryBackToDeskBtn) { min-height: 36px; padding: 0 10px; }
+  .inspirationWorkspace .galleryKindSwitch { min-height: 36px; padding: 2px; gap: 2px; }
   .inspirationWorkspace .galleryKindSwitch button { padding: 0 8px; }
-  .inspirationWorkspace .galleryWorkspaceToolbar { gap: 8px; }
-  .inspirationWorkspace .gallerySourceSwitch { width: 100%; }
-  .inspirationWorkspace .gallerySourceSwitch button { flex: 1; min-height: 36px; }
-  .inspirationWorkspace .galleryCategoryFilter { flex: 1 1 140px; }
-  .inspirationWorkspace .galleryCategoryFilter select { width: 100%; }
-  .inspirationWorkspace .galleryFilterButton { min-height: 40px; padding: 0 8px; }
-  .inspirationWorkspace .gallerySearch input { height: 40px; }
-  .inspirationWorkspace .inspirationCanvasGrid,
-  .inspirationWorkspace .promptOnlyGrid { grid-template-columns: minmax(0, 1fr); }
-  .inspirationWorkspace .caseTileActions button,
-  .inspirationWorkspace .communityPromptStats button { min-width: 40px; height: 40px; }
-  .inspirationWorkspace .galleryLoadMore { min-height: 44px; }
+  .inspirationWorkspace .galleryWorkspaceToolbar { gap: 6px; margin-bottom: 6px; }
+  .inspirationWorkspace .gallerySourceSwitch { flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+  .inspirationWorkspace .gallerySourceSwitch button { flex: 1 0 auto; min-height: 32px; padding: 0 8px; }
+  .inspirationWorkspace .galleryCategoryFilter { flex: 1 1 160px; min-width: 140px; }
+  .inspirationWorkspace .galleryCategoryFilter select { width: 100%; min-width: 112px; height: 32px; }
+  .inspirationWorkspace .galleryFilterButton { min-height: 36px; padding: 0 9px; }
+  .inspirationWorkspace .gallerySearch { min-height: 36px; }
+  .inspirationWorkspace .gallerySearch input { height: 34px; }
+  .inspirationWorkspace .galleryQuickCategoryBar { margin: 0 0 10px; }
+  .inspirationWorkspace :is(.inspirationCanvasGrid, .promptOnlyGrid) { grid-template-columns: minmax(0, 1fr); }
+  .inspirationWorkspace :is(.caseTileActions, .communityPromptStats) button { min-width: 38px; height: 38px; }
+  .inspirationWorkspace .galleryLoadMore { min-height: 42px; }
 }
 @media (max-width: 420px) {
   .inspirationWorkspace .promptCardFooter .caseTileActions { width: 100%; justify-content: flex-end; }

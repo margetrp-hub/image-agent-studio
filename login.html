@@ -14,7 +14,9 @@
       <section class="studioLoginPanel" aria-labelledby="studio-login-title">
         <aside class="studioLoginAside">
           <div class="studioLoginBrand">
-            <span class="studioLoginMark" aria-hidden="true">I</span>
+            <span class="studioLoginMark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
+            </span>
             <div>
               <h1 id="studio-login-title">Image Agent Studio</h1>
               <p>独立创作工作台</p>
@@ -47,40 +49,43 @@
           <form class="studioLoginForm" id="studio-login-form" novalidate>
             <label class="studioLoginField" id="studio-login-identifier-field" for="studio-login-identifier">
               <span id="studio-login-identifier-label">账号</span>
-              <input class="iasInput" id="studio-login-identifier" name="identifier" type="text" autocomplete="username" maxlength="254" required autofocus />
+              <input class="iasInput" id="studio-login-identifier" name="identifier" type="text" autocomplete="username" placeholder="邮箱或用户名" maxlength="254" required autofocus />
             </label>
             <label class="studioLoginField" id="studio-login-email-field" for="studio-login-email" hidden>
               <span>邮箱</span>
-              <input class="iasInput" id="studio-login-email" name="email" type="email" autocomplete="email" maxlength="254" />
+              <input class="iasInput" id="studio-login-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" />
             </label>
             <label class="studioLoginField" id="studio-login-username-field" for="studio-login-username" hidden>
               <span>用户名</span>
-              <input class="iasInput" id="studio-login-username" name="username" type="text" autocomplete="username" maxlength="80" />
+              <input class="iasInput" id="studio-login-username" name="username" type="text" autocomplete="username" placeholder="用于工作台显示的名称" maxlength="80" />
             </label>
             <label class="studioLoginField" id="studio-login-reset-token-field" for="studio-login-reset-token" hidden>
               <span>一次性重置码</span>
-              <input class="iasInput" id="studio-login-reset-token" name="resetToken" type="text" autocomplete="one-time-code" maxlength="128" />
+              <input class="iasInput" id="studio-login-reset-token" name="resetToken" type="text" autocomplete="one-time-code" placeholder="管理员提供的一次性重置码" maxlength="128" />
             </label>
             <label class="studioLoginField" id="studio-login-bootstrap-token-field" for="studio-login-bootstrap-token" hidden>
               <span>初始化令牌</span>
-              <input class="iasInput" id="studio-login-bootstrap-token" name="bootstrapToken" type="password" autocomplete="one-time-code" maxlength="256" />
+              <input class="iasInput" id="studio-login-bootstrap-token" name="bootstrapToken" type="password" autocomplete="one-time-code" placeholder="输入初始化令牌" maxlength="256" />
             </label>
             <label class="studioLoginField" for="studio-login-password">
               <span id="studio-login-password-label">密码</span>
               <span class="studioLoginPasswordWrap">
-                <input class="iasInput" id="studio-login-password" name="password" type="password" autocomplete="current-password" maxlength="4096" required aria-describedby="studio-login-password-hint" />
+                <input class="iasInput" id="studio-login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" maxlength="4096" required aria-describedby="studio-login-password-hint" />
                 <button type="button" class="studioLoginPasswordToggle" id="studio-login-password-toggle" aria-label="显示密码">显示</button>
               </span>
               <small class="studioLoginFieldHint" id="studio-login-password-hint" hidden></small>
             </label>
             <label class="studioLoginField" id="studio-login-password-confirm-field" for="studio-login-password-confirm" hidden>
               <span>确认新密码</span>
-              <input class="iasInput" id="studio-login-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="4096" />
+              <input class="iasInput" id="studio-login-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" placeholder="再次输入新密码" maxlength="4096" />
             </label>
             <button class="studioLoginRecoveryLink" id="studio-login-recovery-link" type="button">忘记密码？</button>
             <button class="studioLoginSubmit iasButton iasButtonPrimary" id="studio-login-submit" type="submit">登录</button>
             <p class="studioLoginStatus" id="studio-login-status" role="status" aria-live="polite"></p>
           </form>
+          <div class="studioLoginGuestBack">
+            <a id="studio-login-guest-link" href="./studio.html">跳过登录，使用自有 API Key 进入工作台 →</a>
+          </div>
         </div>
       </section>
     </main>

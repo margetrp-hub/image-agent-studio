@@ -143,16 +143,21 @@ export function currentSessionProject(session, queueStatuses = DEFAULT_VISIBLE_Q
   const firstNode = nodes[0] || {};
   const firstQueueItem = queueItems[0] || {};
   const sessionId = session.sessionId || 'current-session';
+  const isVideoSession = session.mode === 'video';
+  const sessionModel = isVideoSession
+    ? (session.parameters?.videoModel || (session.model && !/^gpt-image/i.test(String(session.model)) ? session.model : ''))
+    : session.model;
   return {
     id: sessionId,
     sessionId,
     current: true,
+    mode: session.mode || 'image',
     titleKey: 'rail.currentSession',
     title: '当前会话',
     prompt: session.prompt || firstNode.prompt || firstQueueItem.prompt || '',
     createdAt: session.createdAt || session.timing?.startedAt || session.updatedAt || Date.now(),
     updatedAt: session.updatedAt || session.timing?.startedAt || session.createdAt || Date.now(),
-    model: session.model,
+    model: sessionModel,
     resultUrls: nodes.map((node) => node.url).filter(Boolean),
     displayResultUrls: nodes.map((node) => node.url).filter(Boolean),
     resultItems: nodes.map((node, index) => ({
