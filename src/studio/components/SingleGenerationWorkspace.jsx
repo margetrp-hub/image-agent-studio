@@ -540,24 +540,6 @@ export function SingleGenerationWorkspace({
             {!isVideoSingleMode ? (
               <AutoTuneControlBar compact autoTune={autoTune} t={t} />
             ) : null}
-            {showStatusPanel ? (
-              <section className="singleGenerationPanel singleStatusPanel">
-                <div className="singleGenerationHead">
-                  <div>
-                    <strong>{t('single.statusTitle', '生成状态')}</strong>
-                  </div>
-                  {isGenerating ? (
-                    <button type="button" onClick={stopGeneration}>
-                      <X size={14} />
-                      {t('composer.stopWaiting', '停止')}
-                    </button>
-                  ) : null}
-                </div>
-                <ProgressBar progress={progress} active={status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review'} t={t} />
-                <GenerationTimingPanel timing={timing} t={t} />
-                {message ? <p className={`singleStatusLine ${status}`}>{message}</p> : null}
-              </section>
-            ) : null}
             </div>
             <div className="singleActionBar">
               <Tooltip side="top" content={t('composer.optimizeTooltip', 'AI 提示词优化 · 当前模型：{model}', { model: assistantRoute?.model || 'gpt-5.5' })}>
@@ -578,6 +560,24 @@ export function SingleGenerationWorkspace({
               </button>
             </div>
           </section>
+          {showStatusPanel ? (
+            <section className="singleGenerationPanel singleStatusPanel">
+              <div className="singleGenerationHead">
+                <div>
+                  <strong>{t('single.statusTitle', '生成状态')}</strong>
+                </div>
+                {isGenerating ? (
+                  <button type="button" onClick={stopGeneration}>
+                    <X size={14} />
+                    {t('composer.stopWaiting', '停止')}
+                  </button>
+                ) : null}
+              </div>
+              <ProgressBar progress={progress} active={status === 'loading' || status === 'success' || progress.stage === 'failed' || progress.stage === 'pending_review'} t={t} />
+              <GenerationTimingPanel timing={timing} t={t} />
+              {message ? <p className={`singleStatusLine ${status}`}>{message}</p> : null}
+            </section>
+          ) : null}
         </div>
         <div className="singleGenerationSide">
           <section className={`singleGenerationPanel singleLatestResult ${hasPrimaryResult ? 'hasResult' : ''}`}>

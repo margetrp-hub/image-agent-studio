@@ -1,5 +1,12 @@
 ﻿# Release Notes
 
+## 1.0.51
+
+### Highlights
+
+- **Single-Generation Status Panel & Fixed Action Bar Polish**: Places `.singleStatusPanel` as a direct child of `.singleGenerationControlColumn` beneath `.singleGenerationFormPanel` while keeping `.singleFormScrollBody` independently scrollable above the fixed opaque `.singleActionBar`, ensuring all CI layout & route smoke tests pass with zero overlap.
+- Includes all `1.0.50` site-wide UI hierarchy upgrades (two-column Settings Center, dedicated `HistoryWorkspacePanel`, Quick Generate right-hand Ready-to-Create showcase, video filter pills, workflow topbar/context-drawer zero-occlusion fixes, `.slidingPillThumb` fix, opaque auth dialog, and unified `WandSparkles` brand identity across login/admin).
+
 ## 1.0.50
 
 ### Highlights

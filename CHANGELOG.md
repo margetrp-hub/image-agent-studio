@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.51] - 2026-12-09
+
+### Fixed
+- **Single-Generation Status Panel Direct-Child Contract**: Kept `.singleStatusPanel` as a direct child of `.singleGenerationControlColumn` directly below `.singleGenerationFormPanel` (with `.singleFormScrollBody` scrolling independently above the opaque fixed `.singleActionBar`), preserving zero-overlap action bar behavior while satisfying all `smoke:image:route` layout assertions.
+
 ## [1.0.50] - 2026-12-09
 
 ### Added
