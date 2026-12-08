@@ -53,6 +53,7 @@ export const MaskEditor = forwardRef(function MaskEditor({
   const wrapRef = useRef(null);
   const stateRef = useRef(createMaskState());
   const drawingRef = useRef(false);
+  const cachedImageRef = useRef({ url: '', img: null });
   const [maskState, setMaskState] = useState(() => createMaskState());
 
   const syncState = (updater) => {
@@ -90,10 +91,9 @@ export const MaskEditor = forwardRef(function MaskEditor({
     const imageContext = imageCanvas.getContext('2d');
     const maskContext = maskCanvas.getContext('2d');
     if (!imageContext || !maskContext) return;
-    const image = new Image();
-    image.onload = () => {
+    const paintWithImage = (img) => {
       imageContext.clearRect(0, 0, width, height);
-      imageContext.drawImage(image, 0, 0, width, height);
+      imageContext.drawImage(img, 0, 0, width, height);
       maskContext.clearRect(0, 0, width, height);
       maskContext.globalAlpha = clamp(Number(state.overlayAlpha) || 50, 10, 100) / 100;
       if (state.inverted) {
@@ -102,6 +102,15 @@ export const MaskEditor = forwardRef(function MaskEditor({
       }
       drawMaskSnapshot(maskContext, state);
       maskContext.globalAlpha = 1;
+    };
+    if (cachedImageRef.current.url === state.imageUrl && cachedImageRef.current.img?.complete) {
+      paintWithImage(cachedImageRef.current.img);
+      return;
+    }
+    const image = new Image();
+    image.onload = () => {
+      cachedImageRef.current = { url: state.imageUrl, img: image };
+      paintWithImage(image);
     };
     image.src = state.imageUrl;
   };
@@ -208,6 +217,14 @@ export const MaskEditor = forwardRef(function MaskEditor({
       strokes: [...stateRef.current.strokes, currentStroke],
       currentStroke: null
     });
+    syncState(next);
+    redraw(next);
+  };
+
+  const cancelStroke = () => {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    const next = { ...stateRef.current, currentStroke: null };
     syncState(next);
     redraw(next);
   };
@@ -348,8 +365,7 @@ export const MaskEditor = forwardRef(function MaskEditor({
               onPointerDown={startStroke}
               onPointerMove={moveStroke}
               onPointerUp={finishStroke}
-              onPointerCancel={finishStroke}
-              onPointerLeave={finishStroke}
+              onPointerCancel={cancelStroke}
             />
             <canvas ref={cursorCanvasRef} className="maskCursorCanvas" />
           </div>

@@ -451,6 +451,7 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
         onPointerMove={workflowCanvasActive ? canvasInteraction.moveCanvasPan : undefined}
         onPointerUp={workflowCanvasActive ? canvasInteraction.endCanvasPan : undefined}
         onPointerCancel={workflowCanvasActive ? canvasInteraction.endCanvasPan : undefined}
+        onWheel={workflowCanvasActive ? canvasInteraction.handleCanvasWheel : undefined}
       >
         <div className="workbenchTopControls">
           <div className="workbenchTopLeft">

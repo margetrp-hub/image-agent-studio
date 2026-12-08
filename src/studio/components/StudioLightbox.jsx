@@ -5,6 +5,7 @@ import { StudioModal, CopyTextButton } from './studioModal.jsx';
 import { PromptSectionList } from './promptTools.jsx';
 import { ProtectedStudioImage } from './media.jsx';
 import { applyPromptTemplateArgs, extractPromptTemplateArgs } from '../util/promptTemplate.js';
+import { createDelayedLoading } from '../util/uxPrimitives.js';
 import {
   buildStudioDownloadFilename,
   formatHistoryTime,
@@ -52,6 +53,12 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoad
   const templateArgs = useMemo(() => extractPromptTemplateArgs(promptText), [promptText]);
   const [argValues, setArgValues] = useState({});
   const [applyArgs, setApplyArgs] = useState(true);
+  const [showPromptLoading, setShowPromptLoading] = useState(false);
+  useEffect(() => {
+    const ctrl = createDelayedLoading({ delayMs: 160, minDurationMs: 320, onChange: setShowPromptLoading });
+    ctrl.setLoading(Boolean(promptLoading));
+    return () => ctrl.destroy();
+  }, [promptLoading]);
   useEffect(() => {
     const initial = {};
     templateArgs.forEach((arg) => {
@@ -100,7 +107,7 @@ export function Lightbox({ url, fallbackSrc = '', promptOnly = false, promptLoad
           </div>
         </div>
         <div className="lightboxMetaChips">{[...new Set(meta)].map((item) => <span key={item}>{item}</span>)}</div>
-        {promptLoading ? <p className="promptLoadingHint" role="status">{t('lightbox.loadingPrompt', '正在加载完整提示词...')}</p> : null}
+        {showPromptLoading ? <p className="promptLoadingHint" role="status">{t('lightbox.loadingPrompt', '正在加载完整提示词...')}</p> : null}
         {templateArgs.length ? (
           <div className="lightboxTemplateArgs">
             <div className="lightboxTemplateArgHead">

@@ -6,6 +6,7 @@ import { wantsPromptRewrite } from '../util/formatters.js';
 import { RESOLUTION_TIER_LABELS } from '../util/resultFiles.js';
 import { usesGatewayAccount } from '../util/providerSettings.js';
 import { imageUrlToFile, providerSetupMessage, readFileAsDataUrl } from '../util/studioHelpers.js';
+import { pushStudioToast } from '../util/toastBus.js';
 
 export function usePromptAssistant({
   promptAssistantClient,
@@ -250,8 +251,19 @@ export function usePromptAssistant({
   function replaceSuggestion() {
     const nextPrompt = promptSuggestion?.finalPrompt || promptSuggestion?.raw || '';
     if (!nextPrompt) return;
+    const prevPrompt = String(assistantBasePrompt || '');
     setPrompt(nextPrompt);
     setPromptSuggestion(null);
+    if (prevPrompt && prevPrompt !== nextPrompt) {
+      pushStudioToast({
+        title: t('autoTune.promptApplied', '已采纳调优提示词。'),
+        variant: 'success',
+        action: {
+          label: t('toast.undo', '撤销'),
+          onClick: () => setPrompt(prevPrompt)
+        }
+      });
+    }
   }
 
   function useSuggestionForGenerate() {
@@ -306,9 +318,21 @@ export function usePromptAssistant({
         language: (document.documentElement.lang || 'zh').startsWith('en') ? 'en' : 'zh'
       });
       if (result?.prompt) {
+        const prevPrompt = String(assistantBasePrompt || '');
         setPrompt(result.prompt);
         setStatus('success');
-        setMessage(t('composer.reversePromptDone', '已根据参考图反推并填入提示词，可继续微调后生成。'));
+        const doneMsg = t('composer.reversePromptDone', '已根据参考图反推并填入提示词，可继续微调后生成。');
+        setMessage(doneMsg);
+        if (prevPrompt && prevPrompt !== result.prompt) {
+          pushStudioToast({
+            title: doneMsg,
+            variant: 'success',
+            action: {
+              label: t('toast.undo', '撤销'),
+              onClick: () => setPrompt(prevPrompt)
+            }
+          });
+        }
       } else {
         setStatus('error');
         setMessage(t('composer.reversePromptEmpty', '未能从图片识别出有效提示词，请换一张或手动描述。'));

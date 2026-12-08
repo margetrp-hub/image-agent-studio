@@ -1408,11 +1408,15 @@ export const dictionaries = {
       hintToggleContinuous: '单次生成与连续多轮生成之间快速切换',
       clearQuery: '清空搜索',
       stateOn: '已开启',
-      stateOff: '已关闭'
+      stateOff: '已关闭',
+      rescueHeading: '未精确命中 · 你可能想找',
+      rescueBadge: '近似推荐'
     },
     toast: {
       regionLabel: '通知',
       dismiss: '关闭通知',
+      undo: '撤销',
+      restored: '已撤销刚才的操作',
       copied: '已复制到剪贴板',
       copyFailed: '复制失败，请手动复制',
       templateApplied: '已带入模板提示词',
@@ -1421,9 +1425,9 @@ export const dictionaries = {
       published: '已发布到灵感库',
       withdrawn: '已撤回公开分享',
       newSession: '已开启新会话',
-      themeDark: '已切换至 Glisse 深色液态玻璃',
+      themeDark: '已切换为深色模式',
       loginSuccess: '登录成功',
-      themeLight: '已切换至 Glisse 浅色液态玻璃'
+      themeLight: '已切换为浅色模式'
     },
     autoTune: {
       title: '连续工作与 AI 调优',
@@ -2957,11 +2961,15 @@ export const dictionaries = {
       hintToggleContinuous: 'Quickly toggle between Single Run and Continuous mode',
       clearQuery: 'Clear search',
       stateOn: 'Enabled',
-      stateOff: 'Disabled'
+      stateOff: 'Disabled',
+      rescueHeading: 'Closest matches',
+      rescueBadge: 'Suggested'
     },
     toast: {
       regionLabel: 'Notifications',
       dismiss: 'Dismiss notification',
+      undo: 'Undo',
+      restored: 'Previous state restored',
       copied: 'Copied to clipboard',
       copyFailed: 'Copy failed, please copy manually',
       templateApplied: 'Template prompt loaded',
@@ -2970,9 +2978,9 @@ export const dictionaries = {
       published: 'Published to Inspiration Library',
       withdrawn: 'Publication withdrawn',
       newSession: 'New session started',
-      themeDark: 'Switched to Glisse Dark Liquid Glass',
+      themeDark: 'Switched to Dark mode',
       loginSuccess: 'Signed in',
-      themeLight: 'Switched to Glisse Light Liquid Glass'
+      themeLight: 'Switched to Light mode'
     },
     autoTune: {
       title: 'Continuous Work & AI Auto-Tune',

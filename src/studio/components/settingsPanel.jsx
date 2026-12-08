@@ -28,6 +28,7 @@ import {
 } from '../util/providerSettings.js';
 import { modelOptionsForProfile, providerSettingsFromProfile } from '../util/providerLibrary.js';
 import { normalizeProviderEndpoint } from '../util/urlNormalize.js';
+import { normalizeForgivingInput } from '../util/uxPrimitives.js';
 import { PlatformProviderPicker } from './platformProviderPicker.jsx';
 import { SettingsAccountTab, SettingsAppearanceTab } from './SettingsExtraSections.jsx';
 
@@ -846,6 +847,10 @@ export function SettingsPanel({
                   type={showSecret ? 'text' : 'password'}
                   value={draft.manualApiKey}
                   onChange={(event) => updateDraft({ manualApiKey: event.target.value })}
+                  onBlur={(event) => {
+                    const cleaned = normalizeForgivingInput(event.target.value, 'apiKey');
+                    if (cleaned !== draft.manualApiKey) updateDraft({ manualApiKey: cleaned });
+                  }}
                   placeholder="sk-..."
                 />
                 <button

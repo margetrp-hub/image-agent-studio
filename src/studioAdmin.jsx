@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, Check, ChevronRight, CircleAlert, Coins, Gauge, LogIn, LogOut, Menu, Moon, RefreshCw, Server, Settings2, ShieldCheck, Sun, Ticket, Users, WandSparkles, X } from 'lucide-react';
 import { clearSession } from './aiGatewayClient.js';
+import { loadTheme, saveTheme } from './studio/storage/themeStorage.js';
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, IconButton, Notice } from './ui/index.js';
 import { useAdminData } from './admin/useAdminData.js';
 import { OverviewPage, SettingsPage } from './admin/SettingsPages.jsx';
@@ -38,11 +39,7 @@ function AdminApp() {
   const state = useAdminData();
   const [page, setPage] = useState(currentPage);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('image-agent-studio:theme:v1') || localStorage.getItem('image-sub2api-studio:theme:v1');
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
+  const [theme, setTheme] = useState(() => loadTheme());
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const selected = PAGES.find((item) => item.id === page);
@@ -53,7 +50,8 @@ function AdminApp() {
 
   useEffect(() => {
     document.documentElement.dataset.iasTheme = theme;
-    localStorage.setItem('image-agent-studio:theme:v1', theme);
+    document.documentElement.dataset.theme = theme;
+    saveTheme(theme);
   }, [theme]);
   useEffect(() => {
     const navigate = () => { setPage(currentPage()); setMenuOpen(false); state.setStatus(''); state.setError(''); };

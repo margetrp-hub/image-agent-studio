@@ -17,7 +17,7 @@ export function TopUtilityActions({
   t = (_key, fallback) => fallback || ''
 }) {
   const langTitle = `${t('language.current', '当前语言')} · ${t('language.switchTo', 'Switch language')}`;
-  const themeTitle = theme === 'dark' ? t('rail.lightGlisse', 'Glisse · 切换浅色玻璃') : t('rail.darkGlisse', 'Glisse · 切换深色玻璃');
+  const themeTitle = theme === 'dark' ? t('rail.light', '切换浅色') : t('rail.dark', '切换深色');
 
   return (
     <>

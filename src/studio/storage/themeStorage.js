@@ -1,5 +1,6 @@
 // Persists theme mode and appearance preferences across the workstation.
 const THEME_KEY = 'image-sub2api-studio:theme:v1';
+const ADMIN_THEME_KEY = 'image-agent-studio:theme:v1';
 const LEGACY_THEME_KEY = 'ohlaoo-studio:theme:v1';
 const APPEARANCE_KEY = 'image-sub2api-studio:appearance:v1';
 
@@ -18,7 +19,7 @@ export const DEFAULT_APPEARANCE = Object.freeze({
 
 export function loadTheme() {
   try {
-    const stored = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
+    const stored = localStorage.getItem(THEME_KEY) || localStorage.getItem(ADMIN_THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
     if (stored === 'dark' || stored === 'light') return stored;
   } catch {
     // Ignore storage failures and fall back to a stable default.
@@ -33,6 +34,7 @@ export function saveTheme(theme) {
   if (theme !== 'dark' && theme !== 'light') return;
   try {
     localStorage.setItem(THEME_KEY, theme);
+    localStorage.setItem(ADMIN_THEME_KEY, theme);
   } catch {
     // Theme is a UI preference; don't break rendering if storage is unavailable.
   }

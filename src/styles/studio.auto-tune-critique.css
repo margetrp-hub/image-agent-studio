@@ -90,4 +90,6 @@
 }
 
 .autoTuneActionBtn.isPrimary { border-color: var(--studio-primary); background: var(--studio-primary); color: var(--studio-on-primary, #ffffff); }
+.autoTuneDiffAdd { text-decoration: none; background: color-mix(in srgb, var(--studio-success, #16a34a) 16%, transparent); color: var(--studio-success, #15803d); border-radius: 3px; padding: 0 2px; }
+.autoTuneDiffDel { text-decoration: line-through; background: color-mix(in srgb, var(--studio-danger, #dc2626) 13%, transparent); color: var(--studio-danger, #b91c1c); opacity: 0.85; border-radius: 3px; padding: 0 2px; }
 }

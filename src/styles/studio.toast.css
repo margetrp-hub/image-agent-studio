@@ -170,6 +170,22 @@
   background: var(--studio-surface-soft);
   color: var(--studio-text-strong);
 }
+.studioToastAction {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: 7px;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text-strong);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.studioToastAction:hover {
+  border-color: var(--studio-primary);
+  color: var(--studio-primary);
+}
 
 @keyframes studioToastProgressShrink {
   from { transform: scaleX(1); }

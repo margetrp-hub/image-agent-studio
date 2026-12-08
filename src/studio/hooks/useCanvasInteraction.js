@@ -20,6 +20,7 @@ import {
 } from '../util/canvasConstants.js';
 import { nodeHeight, nodeWidth } from '../util/canvasGeometry.js';
 import { clamp } from '../util/formatters.js';
+import { snapToMagneticDetent } from '../util/uxPrimitives.js';
 
 export function canvasPlanePointFromEvent(event, canvasView) {
   const eventTarget = event.currentTarget || event.target;
@@ -110,12 +111,23 @@ export function useCanvasInteraction(deps) {
       const updates = pendingZoomRef.current;
       pendingZoomRef.current = [];
       setCanvasView((current) => {
-        const zoom = updates.reduce((value, update) => (
+        const rawZoom = updates.reduce((value, update) => (
           clamp(typeof update === 'function' ? update(value) : update, CANVAS_MIN_ZOOM, CANVAS_MAX_ZOOM)
         ), current.zoom);
+        const snapped = snapToMagneticDetent(rawZoom, [1], 0.035, {
+          activeDetent: current.zoom === 1 ? 1 : null
+        });
+        const zoom = Math.round(snapped.value * 100) / 100;
         return zoom === current.zoom ? current : { ...current, zoom };
       });
     });
+  }
+
+  function handleCanvasWheel(event) {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    const step = event.deltaY < 0 ? 0.08 : -0.08;
+    setCanvasZoom((value) => value + step);
   }
 
   function resetCanvasView() {
@@ -167,6 +179,7 @@ export function useCanvasInteraction(deps) {
     const pointEvent = {
       clientX: event.clientX,
       clientY: event.clientY,
+      shiftKey: Boolean(event.shiftKey),
       currentTarget: event.currentTarget,
       target: event.target
     };
@@ -203,6 +216,20 @@ export function useCanvasInteraction(deps) {
   function endCanvasPan(event) {
     const drag = canvasDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.type === 'pointercancel') {
+      flushCanvasUpdates();
+      if (drag.type === 'pan') {
+        setCanvasView((current) => ({ ...current, x: drag.originX, y: drag.originY }));
+      } else if (drag.type === 'node-move') {
+        updateCanvasNode(drag.nodeId, { x: Math.round(drag.originX), y: Math.round(drag.originY) });
+      } else if (drag.type === 'node-resize') {
+        updateCanvasNode(drag.nodeId, { width: Math.round(drag.originWidth), height: Math.round(drag.originHeight) });
+      } else if (drag.type === 'link-create') {
+        setCanvasLinkDraft(null);
+      }
+      canvasDragRef.current = null;
+      return;
+    }
     if (event.type === 'pointerup' && drag.type !== 'link-create') moveCanvasPan(event);
     flushCanvasUpdates();
     if (drag.type === 'node-move' && drag.moved) {
@@ -293,8 +320,12 @@ export function useCanvasInteraction(deps) {
 
   function moveCanvasNode(event, drag) {
     const zoom = canvasView.zoom || 1;
-    const dx = (event.clientX - drag.startX) / zoom;
-    const dy = (event.clientY - drag.startY) / zoom;
+    let dx = (event.clientX - drag.startX) / zoom;
+    let dy = (event.clientY - drag.startY) / zoom;
+    if (event.shiftKey) {
+      if (Math.abs(dx) >= Math.abs(dy)) dy = 0;
+      else dx = 0;
+    }
     if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >= CANVAS_DRAG_CLICK_TOLERANCE) {
       drag.moved = true;
     }
@@ -339,6 +370,7 @@ export function useCanvasInteraction(deps) {
 
   return {
     setCanvasZoom,
+    handleCanvasWheel,
     resetCanvasView,
     startCanvasPan,
     moveCanvasPan,

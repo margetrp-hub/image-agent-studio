@@ -101,7 +101,11 @@ export function useCanvasNodeActions({
   function deleteCanvasNode(node) {
     if (!node?.id) return;
     const deletedIds = new Set([node.id]);
+    let prevNodesSnapshot = null;
+    let prevLinksSnapshot = null;
+    const prevSelectedId = selectedCanvasNodeId;
     setCanvasNodes((current) => {
+      prevNodesSnapshot = current;
       let changed = true;
       while (changed) {
         changed = false;
@@ -114,14 +118,32 @@ export function useCanvasNodeActions({
       }
       return current.filter((item) => !deletedIds.has(item.id));
     });
-    setCanvasCustomLinks((current) => current.filter((link) => !deletedIds.has(link.fromId) && !deletedIds.has(link.toId)));
+    setCanvasCustomLinks((current) => {
+      prevLinksSnapshot = current;
+      return current.filter((link) => !deletedIds.has(link.fromId) && !deletedIds.has(link.toId));
+    });
     setCanvasLinkDraft((current) => (current && deletedIds.has(current.fromId) ? null : current));
     if (deletedIds.has(selectedCanvasNodeId)) setSelectedCanvasNodeId('');
     if (deletedIds.has(canvasEditorNodeId)) closeCanvasEditor();
     const delMsg = t('statusMessages.nodeDeleted', '#{index} 已从当前画布移除。', { index: node.canvasIndex || '' });
     setStatus('success');
     setMessage(delMsg);
-    pushStudioToast({ title: delMsg, variant: 'info', durationMs: 2400 });
+    pushStudioToast({
+      title: delMsg,
+      variant: 'info',
+      durationMs: 5200,
+      action: {
+        label: t('toast.undo', '撤销'),
+        onClick: () => {
+          if (prevNodesSnapshot) setCanvasNodes(prevNodesSnapshot);
+          if (prevLinksSnapshot) setCanvasCustomLinks(prevLinksSnapshot);
+          if (prevSelectedId) setSelectedCanvasNodeId(prevSelectedId);
+          const restored = t('toast.restored', '已撤销刚才的操作');
+          setStatus('success');
+          setMessage(restored);
+        }
+      }
+    });
     window.setTimeout(() => setStatus('idle'), 1200);
   }
 

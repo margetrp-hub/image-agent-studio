@@ -18,23 +18,31 @@ export function pushStudioToast({
   title,
   description = '',
   variant = 'success',
-  durationMs
+  durationMs,
+  action = null
 } = {}) {
   const normalizedTitle = String(title || '').trim();
   const normalizedDesc = String(description || '').trim();
   if (!normalizedTitle && !normalizedDesc) return null;
 
+  const validAction = action && typeof action.onClick === 'function' && String(action.label || '').trim()
+    ? { label: String(action.label).trim(), onClick: action.onClick }
+    : null;
+
   const resolvedDuration = Number.isFinite(durationMs)
     ? Math.max(1500, Math.min(10000, durationMs))
-    : variant === 'error'
+    : validAction
       ? 5200
-      : variant === 'warning'
-        ? 4400
-        : 3400;
+      : variant === 'error'
+        ? 5200
+        : variant === 'warning'
+          ? 4400
+          : 3400;
 
   const now = Date.now();
-  const duplicate = toasts.find((item) => (
+  const duplicate = !validAction && toasts.find((item) => (
     !item.leaving
+    && !item.action
     && item.title === normalizedTitle
     && item.description === normalizedDesc
     && item.variant === variant
@@ -48,6 +56,7 @@ export function pushStudioToast({
     title: normalizedTitle,
     description: normalizedDesc,
     variant,
+    action: validAction,
     durationMs: resolvedDuration,
     createdAt: now,
     leaving: false,

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Columns2, Download, MoveHorizontal, RotateCcw, SplitSquareHorizontal, X } from 'lucide-react';
 import { bindDialogFocusTrap } from '../util/focusTrap.js';
+import { snapToMagneticDetent } from '../util/uxPrimitives.js';
 import '../../styles/studio.compare-overlay.css';
 
 export function CompareOverlay({
@@ -19,6 +20,10 @@ export function CompareOverlay({
   const dialogRef = useRef(null);
   const stageRef = useRef(null);
   const draggingRef = useRef(false);
+  const activeDetentRef = useRef(50);
+  const holdTimerRef = useRef(null);
+  const heldPreviewRef = useRef(false);
+  const suppressNextClickRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -51,8 +56,10 @@ export function CompareOverlay({
   const updateFromClientX = useCallback((clientX) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect || !rect.width) return;
-    const ratio = ((clientX - rect.left) / rect.width) * 100;
-    setPosition(Math.round(Math.max(0, Math.min(100, ratio)) * 10) / 10);
+    const raw = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const snapped = snapToMagneticDetent(raw, [50], 2.5, { activeDetent: activeDetentRef.current });
+    activeDetentRef.current = snapped.detent;
+    setPosition(Math.round(snapped.value * 10) / 10);
   }, []);
 
   useEffect(() => {
@@ -60,14 +67,17 @@ export function CompareOverlay({
       if (!draggingRef.current) return;
       updateFromClientX(event.clientX);
     };
-    const onPointerUp = () => {
+    const stopDrag = () => {
       draggingRef.current = false;
     };
     window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointerup', stopDrag);
+      window.removeEventListener('pointercancel', stopDrag);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     };
   }, [updateFromClientX]);
 
@@ -97,10 +107,21 @@ export function CompareOverlay({
             <strong>{t('compare.title', '前后对比')}</strong>
             <span>{beforeText} vs {afterText}</span>
           </div>
-          <div className="compareOverlayModes" role="tablist" aria-label={t('compare.viewMode', '对比模式')}>
+          <div
+            className="compareOverlayModes"
+            role="tablist"
+            aria-label={t('compare.viewMode', '对比模式')}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                setMode((cur) => (cur === 'split' ? 'side' : 'split'));
+              }
+            }}
+          >
             <button
               type="button"
               role="tab"
+              tabIndex={mode === 'split' ? 0 : -1}
               aria-selected={mode === 'split'}
               className={mode === 'split' ? 'active' : ''}
               onClick={() => setMode('split')}
@@ -111,6 +132,7 @@ export function CompareOverlay({
             <button
               type="button"
               role="tab"
+              tabIndex={mode === 'side' ? 0 : -1}
               aria-selected={mode === 'side'}
               className={mode === 'side' ? 'active' : ''}
               onClick={() => setMode('side')}
@@ -134,10 +156,43 @@ export function CompareOverlay({
             <button
               type="button"
               className={`compareOverlayAction ${showingBefore ? 'active' : ''}`}
-              onPointerDown={() => setShowingBefore(true)}
-              onPointerUp={() => setShowingBefore(false)}
-              onPointerLeave={() => setShowingBefore(false)}
-              onClick={() => setShowingBefore((current) => !current)}
+              aria-pressed={showingBefore}
+              onPointerDown={() => {
+                if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+                heldPreviewRef.current = false;
+                holdTimerRef.current = setTimeout(() => {
+                  heldPreviewRef.current = true;
+                  setShowingBefore(true);
+                }, 180);
+              }}
+              onPointerUp={() => {
+                if (holdTimerRef.current) {
+                  clearTimeout(holdTimerRef.current);
+                  holdTimerRef.current = null;
+                }
+                if (heldPreviewRef.current) {
+                  heldPreviewRef.current = false;
+                  suppressNextClickRef.current = true;
+                  setShowingBefore(false);
+                }
+              }}
+              onPointerCancel={() => {
+                if (holdTimerRef.current) {
+                  clearTimeout(holdTimerRef.current);
+                  holdTimerRef.current = null;
+                }
+                if (heldPreviewRef.current) {
+                  heldPreviewRef.current = false;
+                  setShowingBefore(false);
+                }
+              }}
+              onClick={() => {
+                if (suppressNextClickRef.current) {
+                  suppressNextClickRef.current = false;
+                  return;
+                }
+                setShowingBefore((current) => !current);
+              }}
             >
               <span>{showingBefore ? beforeText : t('compare.holdBefore', '切换原图')}</span>
             </button>
@@ -179,6 +234,7 @@ export function CompareOverlay({
               ref={stageRef}
               className="compareSplitStage"
               onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
                 draggingRef.current = true;
                 updateFromClientX(event.clientX);
               }}

@@ -2,6 +2,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search, Sparkles, X } from 'lucide-react';
 import { trapTabKey } from '../util/focusTrap.js';
+import { findZeroResultSuggestions } from '../util/uxPrimitives.js';
 import '../../styles/studio.command-palette.css';
 
 function renderHighlightedText(text, rawQuery) {
@@ -43,8 +44,9 @@ export function CommandPalette({
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const hasPositionedRef = useRef(false);
+  const composingRef = useRef(false);
 
-  const filtered = useMemo(() => {
+  const { filtered, isRescued } = useMemo(() => {
     const q = String(query || '').trim().toLowerCase();
     const enabled = (Array.isArray(commands) ? commands : []).filter((item) => item && !item.hidden);
     const matched = !q ? enabled : enabled.filter((item) => {
@@ -54,6 +56,23 @@ export function CommandPalette({
         .toLowerCase();
       return q.split(/\s+/).filter(Boolean).every((token) => text.includes(token));
     });
+    if (!matched.length && q) {
+      const rescued = findZeroResultSuggestions(q, enabled, {
+        limit: 5,
+        minScore: 0.28,
+        getText: (item) => [item.label, item.hint, item.group, item.keywords].filter(Boolean)
+      });
+      if (rescued.length) {
+        return {
+          filtered: rescued.map((item) => ({
+            ...item,
+            group: t('commandPalette.rescueHeading', '未精确命中 · 你可能想找'),
+            isRescueSuggestion: true
+          })),
+          isRescued: true
+        };
+      }
+    }
     const groupOrder = [];
     const buckets = new Map();
     matched.forEach((item) => {
@@ -64,8 +83,8 @@ export function CommandPalette({
       }
       buckets.get(g).push(item);
     });
-    return groupOrder.flatMap((g) => buckets.get(g));
-  }, [commands, query]);
+    return { filtered: groupOrder.flatMap((g) => buckets.get(g)), isRescued: false };
+  }, [commands, query, t]);
 
   const groupedRows = useMemo(() => {
     const rows = [];
@@ -90,7 +109,7 @@ export function CommandPalette({
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
     return () => {
       cancelAnimationFrame(frame);
-      if (previousActive && typeof previousActive.focus === 'function') {
+      if (previousActive && previousActive.isConnected !== false && typeof previousActive.focus === 'function') {
         previousActive.focus();
       }
     };
@@ -142,7 +161,7 @@ export function CommandPalette({
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         setActiveIndex((current) => (filtered.length ? (current - 1 + filtered.length) % filtered.length : 0));
-      } else if (event.key === 'Enter' && !event.isComposing) {
+      } else if (event.key === 'Enter' && !event.isComposing && !composingRef.current && event.keyCode !== 229) {
         const picked = filtered[activeIndex];
         if (picked && !picked.disabled) {
           event.preventDefault();
@@ -183,6 +202,8 @@ export function CommandPalette({
             aria-controls="studio-command-listbox"
             aria-activedescendant={filtered[activeIndex] ? `studio-cmd-option-${filtered[activeIndex].id}` : undefined}
             value={query}
+            onCompositionStart={() => { composingRef.current = true; }}
+            onCompositionEnd={() => { composingRef.current = false; }}
             onChange={(event) => {
               setQuery(event.target.value);
               setActiveIndex(0);
@@ -258,15 +279,31 @@ export function CommandPalette({
                   <Icon size={15} />
                 </span>
                 <span className="commandPaletteItemText">
-                  <strong>{renderHighlightedText(item.label, query)}</strong>
-                  {item.hint ? <small>{renderHighlightedText(item.hint, query)}</small> : null}
+                  <strong>{isRescued ? item.label : renderHighlightedText(item.label, query)}</strong>
+                  {item.hint ? <small>{isRescued ? item.hint : renderHighlightedText(item.hint, query)}</small> : null}
                 </span>
-                {item.shortcut ? <kbd className="commandPaletteShortcut">{item.shortcut}</kbd> : null}
+                {item.isRescueSuggestion
+                  ? <kbd className="commandPaletteShortcut">{t('commandPalette.rescueBadge', '近似推荐')}</kbd>
+                  : item.shortcut ? <kbd className="commandPaletteShortcut">{item.shortcut}</kbd> : null}
               </button>
             );
           }) : (
             <div className="commandPaletteEmpty">
-              {t('commandPalette.empty', '没有匹配的命令')}
+              <span>{t('commandPalette.empty', '没有匹配的命令')}</span>
+              {query ? (
+                <button
+                  type="button"
+                  className="commandPaletteClear"
+                  style={{ marginLeft: 8 }}
+                  onClick={() => {
+                    setQuery('');
+                    setActiveIndex(0);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {t('commandPalette.clearQuery', '清空搜索')}
+                </button>
+              ) : null}
             </div>
           )}
         </div>

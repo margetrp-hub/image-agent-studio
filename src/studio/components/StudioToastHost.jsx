@@ -297,6 +297,23 @@ export function StudioToastHost({ items = [], t = (key, fallback) => fallback ||
                 {item.title ? <strong className="studioToastTitle">{item.title}</strong> : null}
                 {item.description ? <p className="studioToastDesc">{item.description}</p> : null}
               </div>
+              {item.action ? (
+                <button
+                  type="button"
+                  className="studioToastAction"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    try {
+                      item.action.onClick();
+                    } finally {
+                      dismiss(item.id, 0);
+                    }
+                  }}
+                >
+                  {item.action.label}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="studioToastClose"

@@ -7,6 +7,21 @@ import '../../styles/studio.modal.css';
 export function StudioModal({ open, onClose, title, className = '', overlayClassName = '', onKeyDown, children }) {
   const returnFocus = useRef(null);
   const panelRef = useRef(null);
+  useEffect(() => {
+    if (!returnFocus.current && typeof document !== 'undefined') {
+      returnFocus.current = document.activeElement;
+    }
+    return () => {
+      const target = returnFocus.current;
+      if (target && target.isConnected && typeof target.focus === 'function') {
+        requestAnimationFrame(() => {
+          if (typeof document !== 'undefined' && (!document.activeElement || document.activeElement === document.body)) {
+            target.focus();
+          }
+        });
+      }
+    };
+  }, []);
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <Dialog.Portal>

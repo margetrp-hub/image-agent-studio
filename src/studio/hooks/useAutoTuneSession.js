@@ -592,6 +592,8 @@ export function useAutoTuneSession({
     const cfg = configRef.current;
     const nextPrompt = String(latestCritique?.tunedPrompt || '').trim();
     if (!nextPrompt) return;
+    const prevPrompt = String(rt.prompt ?? '');
+    const prevQuality = rt.quality;
     rt.setPrompt?.(nextPrompt);
     let patch = null;
     if (cfg.autoApplyQuality && latestCritique?.paramPatch?.quality) {
@@ -603,7 +605,19 @@ export function useAutoTuneSession({
     }
     const appliedMsg = rt.t('autoTune.promptApplied', '已采纳调优提示词。');
     setStatusMessage(appliedMsg);
-    pushStudioToast({ title: appliedMsg, variant: 'success', durationMs: 2600 });
+    pushStudioToast({
+      title: appliedMsg,
+      variant: 'success',
+      action: prevPrompt && prevPrompt !== nextPrompt
+        ? {
+          label: rt.t('toast.undo', '撤销'),
+          onClick: () => {
+            rt.setPrompt?.(prevPrompt);
+            if (patch && prevQuality) rt.setQuality?.(prevQuality);
+          }
+        }
+        : null
+    });
     if (andRegenerate) {
       rt.enqueueGeneration?.({
         prompt: nextPrompt,

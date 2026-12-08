@@ -28,7 +28,11 @@ function isLoopbackOrLocalHost(hostname) {
  * strips full endpoint tails (like /v1/images/generations), and strips query/hash.
  */
 export function normalizeProviderEndpoint(raw, providerId = '') {
-  const original = String(raw || '').trim();
+  const original = String(raw || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/\u3000/g, ' ')
+    .trim();
   if (!original) return { url: '', corrected: false, reason: '' };
 
   let candidate = original.replace(/^["'`]+|["'`]+$/g, '').trim();

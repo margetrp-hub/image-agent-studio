@@ -131,6 +131,7 @@ export function WorkbenchModeSwitch({ activeWorkspace, onChange, t }) {
           <button
             key={item.value}
             type="button"
+            tabIndex={active ? 0 : -1}
             data-pill-value={item.value}
             className={active ? 'active' : ''}
             aria-pressed={active}
@@ -178,6 +179,7 @@ export function WorkflowModeSwitch({ activeMode, onChange, t }) {
           <button
             key={item.value}
             type="button"
+            tabIndex={active ? 0 : -1}
             data-pill-value={item.value}
             className={active ? 'active' : ''}
             aria-label={item.ariaLabel || item.label}
@@ -221,6 +223,7 @@ export function WorkflowViewSwitch({ activeView, onChange, t }) {
           <button
             key={item.value}
             type="button"
+            tabIndex={active ? 0 : -1}
             data-pill-value={item.value}
             className={active ? 'active' : ''}
             aria-pressed={active}

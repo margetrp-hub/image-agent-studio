@@ -74,8 +74,8 @@ export function Topbar({
               variant="topbar"
               t={t}
             />
-            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('rail.lightGlisse', 'Glisse · 切换浅色玻璃') : t('rail.darkGlisse', 'Glisse · 切换深色玻璃')}>
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')}>
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <button type="button" className="iconButton" onClick={onLogout} aria-label={t('topbar.logout', '退出')}>
               <LogOut size={18} />
@@ -91,8 +91,8 @@ export function Topbar({
               variant="topbar"
               t={t}
             />
-            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('rail.lightGlisse', 'Glisse · 切换浅色玻璃') : t('rail.darkGlisse', 'Glisse · 切换深色玻璃')}>
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <button type="button" className="iconButton themeButton" onClick={onThemeToggle} aria-label={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')} title={theme === 'dark' ? t('topbar.light', '切换浅色') : t('topbar.dark', '切换深色')}>
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <button type="button" className="topbarLogin" onClick={onLogin}>
               <KeyRound size={16} />

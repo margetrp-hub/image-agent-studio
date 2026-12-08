@@ -60,16 +60,22 @@ export function SettingsAppearanceTab({
               <button
                 type="button"
                 className={theme === 'light' ? 'isActive' : ''}
+                aria-pressed={theme === 'light'}
+                aria-label={t('appearance.light', '浅色')}
+                title={t('appearance.light', '浅色')}
                 onClick={() => { if (theme !== 'light') onThemeToggle?.(); }}
               >
-                <Sun size={14} />{t('appearance.light', '浅色')}
+                <Sun size={14} aria-hidden="true" />
               </button>
               <button
                 type="button"
                 className={theme === 'dark' ? 'isActive' : ''}
+                aria-pressed={theme === 'dark'}
+                aria-label={t('appearance.dark', '深色')}
+                title={t('appearance.dark', '深色')}
                 onClick={() => { if (theme !== 'dark') onThemeToggle?.(); }}
               >
-                <Moon size={14} />{t('appearance.dark', '深色')}
+                <Moon size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -94,34 +100,35 @@ export function SettingsAppearanceTab({
         </div>
         <div className="settingsOptionChipGrid">
           {APPEARANCE_DESIGNS.map((item) => {
-            const active = design === item.id;
+            const active = design === item.value;
             return (
               <button
-                key={item.id}
+                key={item.value}
                 type="button"
+                aria-pressed={active}
                 className={`settingsOptionTile ${active ? 'isActive' : ''}`}
-                onClick={() => onAppearanceChange?.({ design: item.id })}
+                onClick={() => onAppearanceChange?.({ design: item.value })}
               >
-                <strong>{t(item.labelKey, item.fallback)}</strong>
-                <small>{t(item.descKey, item.descFallback)}</small>
+                <strong>{t(item.labelKey, item.fallbackLabel)}</strong>
+                <small>{t(item.descKey, item.fallbackDesc)}</small>
               </button>
             );
           })}
         </div>
         <div className="settingsPaletteStrip" role="radiogroup" aria-label={t('appearance.paletteTitle', '主题色')}>
           {APPEARANCE_PALETTES.map((item) => {
-            const active = palette === item.id;
+            const active = palette === item.value;
             return (
               <button
-                key={item.id}
+                key={item.value}
                 type="button"
                 role="radio"
                 aria-checked={active}
                 className={`settingsPaletteChip ${active ? 'isActive' : ''}`}
-                onClick={() => onAppearanceChange?.({ palette: item.id })}
+                onClick={() => onAppearanceChange?.({ palette: item.value })}
               >
                 <span className="settingsSwatchDot" style={{ background: item.swatch }} aria-hidden="true" />
-                <span>{t(item.labelKey, item.fallback)}</span>
+                <span>{t(item.labelKey, item.fallbackLabel)}</span>
                 {active ? <Check size={12} /> : null}
               </button>
             );
@@ -139,12 +146,13 @@ export function SettingsAppearanceTab({
         <div className="settingsOptionChipGrid isCompact">
           {APPEARANCE_FONTS.map((item) => (
             <button
-              key={item.id}
+              key={item.value}
               type="button"
-              className={`settingsOptionTile ${font === item.id ? 'isActive' : ''}`}
-              onClick={() => onAppearanceChange?.({ font: item.id })}
+              aria-pressed={font === item.value}
+              className={`settingsOptionTile ${font === item.value ? 'isActive' : ''}`}
+              onClick={() => onAppearanceChange?.({ font: item.value })}
             >
-              <strong>{t(item.labelKey, item.fallback)}</strong>
+              <strong>{t(item.labelKey, item.fallbackLabel)}</strong>
             </button>
           ))}
         </div>
@@ -170,12 +178,13 @@ export function SettingsAppearanceTab({
             <div className="settingsSegmentedRow" role="group" aria-label={t('appearance.densityTitle', '界面密度')}>
               {APPEARANCE_DENSITIES.map((item) => (
                 <button
-                  key={item.id}
+                  key={item.value}
                   type="button"
-                  className={density === item.id ? 'isActive' : ''}
-                  onClick={() => onAppearanceChange?.({ density: item.id })}
+                  aria-pressed={density === item.value}
+                  className={density === item.value ? 'isActive' : ''}
+                  onClick={() => onAppearanceChange?.({ density: item.value })}
                 >
-                  {t(item.labelKey, item.fallback)}
+                  {t(item.labelKey, item.fallbackLabel)}
                 </button>
               ))}
             </div>

@@ -6,6 +6,7 @@ import { formatDate, formatNumber, getErrorMessage } from './adminShared.js';
 function UserActionDialog({ action, state, onClose }) {
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
+  const [confirmUsername, setConfirmUsername] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -39,8 +40,9 @@ function UserActionDialog({ action, state, onClose }) {
       {error && <Notice tone="danger">{error}</Notice>}
     </div> : <form className="iasDialogForm" onSubmit={submit}>
       {kind === 'adjust' && <><label className="iasField"><span>变动数量</span><Input autoFocus required type="number" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} /></label><label className="iasField"><span>原因</span><Textarea required value={reason} onChange={(event) => setReason(event.target.value)} maxLength={240} /></label></>}
+      {kind === 'disable' && <label className="iasField"><span>输入用户名“{user.username}”确认禁用</span><Input autoFocus required value={confirmUsername} onChange={(event) => setConfirmUsername(event.target.value)} placeholder={user.username} /></label>}
       {error && <Notice tone="danger">{error}</Notice>}
-      <div className="iasDialogActions"><DialogClose asChild><Button variant="quiet" disabled={saving}>取消</Button></DialogClose><Button variant={kind === 'disable' ? 'danger' : 'primary'} type="submit" disabled={saving}>{saving ? '处理中...' : kind === 'adjust' ? '确认调账' : kind === 'reset' ? '生成重置码' : '确认禁用'}</Button></div>
+      <div className="iasDialogActions"><DialogClose asChild><Button variant="quiet" disabled={saving}>取消</Button></DialogClose><Button variant={kind === 'disable' ? 'danger' : 'primary'} type="submit" disabled={saving || (kind === 'disable' && confirmUsername.trim() !== String(user.username || '').trim())}>{saving ? '处理中...' : kind === 'adjust' ? '确认调账' : kind === 'reset' ? '生成重置码' : '确认禁用'}</Button></div>
     </form>}
   </DialogContent></Dialog>;
 }

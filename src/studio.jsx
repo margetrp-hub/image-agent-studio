@@ -48,6 +48,7 @@ import { Topbar } from './studio/components/topbar.jsx';
 import { StudioToastBridge } from './studio/components/StudioToastBridge.jsx';
 import { StudioErrorBoundary } from './studio/components/StudioErrorBoundary.jsx';
 import { pushStudioToast } from './studio/util/toastBus.js';
+import { createScrollRestoration } from './studio/util/uxPrimitives.js';
 import { loadFirstRunState } from './studio/util/firstRun.js';
 import {
   clearCurrentSessionCache,
@@ -99,7 +100,32 @@ function StudioApp() {
   const [appearance, setAppearance] = useState(() => loadAppearance());
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
-  const [activeWorkspace, setActiveWorkspace] = useState(() => (initialCurrentSession?.mode === 'video' ? 'video' : 'image'));
+  const [activeWorkspace, setActiveWorkspace] = useState(() => {
+    const hashMatch = typeof window !== 'undefined' ? window.location.hash.match(/workspace=(image|video|inspiration|history)/) : null;
+    if (hashMatch) return hashMatch[1];
+    return initialCurrentSession?.mode === 'video' ? 'video' : 'image';
+  });
+  const scrollRestorationRef = useRef(null);
+  if (!scrollRestorationRef.current) {
+    scrollRestorationRef.current = createScrollRestoration({ storageKey: 'image-sub2api-studio:scroll:v1' });
+  }
+  const prevWorkspaceRef = useRef(activeWorkspace);
+  useEffect(() => {
+    const prev = prevWorkspaceRef.current;
+    const scroller = document.querySelector('.galleryWorkspace') || document.querySelector('.studioWorkspaceShell') || window;
+    if (prev && prev !== activeWorkspace) {
+      scrollRestorationRef.current.save(prev, scroller);
+    }
+    prevWorkspaceRef.current = activeWorkspace;
+    const nextScroller = document.querySelector('.galleryWorkspace') || window;
+    scrollRestorationRef.current.restore(activeWorkspace, nextScroller);
+    if (typeof window !== 'undefined' && !window.location.search.includes('code=')) {
+      const nextHash = `#workspace=${activeWorkspace}`;
+      if (window.location.hash !== nextHash && (!window.location.hash || window.location.hash.startsWith('#workspace='))) {
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+      }
+    }
+  }, [activeWorkspace]);
   const [canvasFocusSignal, setCanvasFocusSignal] = useState(0);
 
   const localRuntimeDetected = !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY && typeof document !== 'undefined' && (

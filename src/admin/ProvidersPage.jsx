@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, IconButton, Notice, Switch } from '../ui/index.js';
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, IconButton, Input, Notice, Switch } from '../ui/index.js';
 import ProviderEditor, { PLATFORM_PROVIDER_TYPES } from './ProviderEditor.jsx';
 import ModelPricingEditor from './ModelPricingEditor.jsx';
 import { useUnsavedProviderChanges } from './useUnsavedProviderChanges.js';
@@ -13,6 +13,7 @@ export function ProvidersPage({ client, onError }) {
   const [selectedId, setSelectedId] = useState('');
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -100,15 +101,25 @@ export function ProvidersPage({ client, onError }) {
       const connectionChanged = editing.id && (draft.baseUrl !== editing.baseUrl || draft.providerId !== editing.providerId || Boolean(draft.apiKey));
       return mutate(() => client.saveAdminProvider(editing.id, { ...draft, ...(connectionChanged ? { enabled: false } : {}) }), connectionChanged ? '连接已更新，供应商已停用，待重新同步模型。' : '供应商已保存。');
     }} /> : null}
-    <Dialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !busy) setDeleting(null); }}>
+    <Dialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !busy) { setDeleting(null); setDeleteConfirmText(''); } }}>
       <DialogContent className="iasDialog iasPlatformProviderDialog">
-        <div className="iasPlatformProviderHeading"><DialogTitle>删除供应商</DialogTitle><IconButton title="关闭" aria-label="关闭" disabled={busy} onClick={() => setDeleting(null)}><X size={18} /></IconButton></div>
-        <DialogDescription>删除“{deleting?.name}”后，该供应商的模型将不可用。</DialogDescription>
+        <div className="iasPlatformProviderHeading"><DialogTitle>删除供应商</DialogTitle><IconButton title="关闭" aria-label="关闭" disabled={busy} onClick={() => { setDeleting(null); setDeleteConfirmText(''); }}><X size={18} /></IconButton></div>
+        <DialogDescription>删除“{deleting?.name}”后，该供应商的模型将不可用。为防误删，请输入供应商名称确认。</DialogDescription>
+        <label className="iasField">
+          <span>输入“{deleting?.name}”以解锁删除</span>
+          <Input
+            autoFocus
+            value={deleteConfirmText}
+            onChange={(event) => setDeleteConfirmText(event.target.value)}
+            placeholder={deleting?.name || ''}
+          />
+        </label>
         {error ? <Notice tone="danger">{error}</Notice> : null}
-        <div className="iasPlatformProviderActions"><Button disabled={busy} onClick={() => setDeleting(null)}>取消</Button><Button variant="danger" disabled={busy} onClick={async () => {
+        <div className="iasPlatformProviderActions"><Button disabled={busy} onClick={() => { setDeleting(null); setDeleteConfirmText(''); }}>取消</Button><Button variant="danger" disabled={busy || deleteConfirmText.trim() !== String(deleting?.name || '').trim()} onClick={async () => {
           try {
             await mutate(() => client.deleteAdminProvider(deleting.id), '供应商已删除。');
             setDeleting(null);
+            setDeleteConfirmText('');
             await load();
           } catch { /* The error notice remains visible. */ }
         }}><Trash2 size={15} />删除</Button></div>

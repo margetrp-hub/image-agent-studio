@@ -38,4 +38,18 @@ test('toastBus pushes, deduplicates rapid identical toasts, and transitions leav
   unsubscribe();
   clearStudioToasts();
   assert.equal(getStudioToasts().length, 0);
+
+  let undone = false;
+  const undoId = pushStudioToast({
+    title: 'Node removed',
+    variant: 'info',
+    action: { label: 'Undo', onClick: () => { undone = true; } }
+  });
+  assert.ok(undoId);
+  const [entry] = getStudioToasts();
+  assert.equal(entry.durationMs, 5200);
+  assert.equal(entry.action?.label, 'Undo');
+  entry.action.onClick();
+  assert.equal(undone, true);
+  clearStudioToasts();
 });

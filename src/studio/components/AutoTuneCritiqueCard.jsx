@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   X
 } from 'lucide-react';
+import { computeWordDiff } from '../util/uxPrimitives.js';
 import '../../styles/studio.auto-tune-critique.css';
 
 function defaultTranslate(_key, fallback, vars) {
@@ -27,6 +28,13 @@ export const AutoTuneCritiqueCard = memo(function AutoTuneCritiqueCard({ autoTun
     applyLatestTunedPrompt,
     dismissCritique
   } = autoTune;
+
+  const originalPrompt = String(latestCritique?.originalPrompt || latestCritique?.basePrompt || autoTune.basePrompt || '').trim();
+  const tunedPrompt = String(latestCritique?.tunedPrompt || '').trim();
+  const diffParts = useMemo(() => {
+    if (!originalPrompt || !tunedPrompt || originalPrompt === tunedPrompt) return null;
+    return computeWordDiff(originalPrompt, tunedPrompt);
+  }, [originalPrompt, tunedPrompt]);
 
   if (!latestCritique && !isCritiquing && !critiqueError) {
     return null;
@@ -128,7 +136,15 @@ export const AutoTuneCritiqueCard = memo(function AutoTuneCritiqueCard({ autoTun
           <div className="autoTuneTunedPromptHead">
             <span>{t('autoTune.tunedPromptLabel', '调优后提示词')}</span>
           </div>
-          <p className="autoTuneTunedPromptBox">{latestCritique.tunedPrompt}</p>
+          <p className="autoTuneTunedPromptBox">
+            {diffParts ? diffParts.map((part, idx) => (
+              part.type === 'added'
+                ? <ins key={idx} className="autoTuneDiffAdd">{part.text}</ins>
+                : part.type === 'removed'
+                  ? <del key={idx} className="autoTuneDiffDel">{part.text}</del>
+                  : <span key={idx}>{part.text}</span>
+            )) : latestCritique.tunedPrompt}
+          </p>
           <div className="autoTuneCritiqueActions">
             <button
               type="button"
