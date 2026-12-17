@@ -1007,6 +1007,7 @@ export const dictionaries = {
     },
     auth: {
       redirectingToLogin: '正在前往登录...',
+      syncingSession: '正在同步账号会话...',
       gatewayReconnectNotice: '网关连接失效或暂时不可用，请检查凭据后重新连接。',
       openGateway: '打开网关',
       reconnect: '重新连接',
@@ -2560,6 +2561,7 @@ export const dictionaries = {
     },
     auth: {
       redirectingToLogin: 'Redirecting to sign in...',
+      syncingSession: 'Syncing account session...',
       gatewayReconnectNotice: 'The gateway connection expired or is unavailable. Check credentials and reconnect.',
       openGateway: 'Open gateway',
       reconnect: 'Reconnect',

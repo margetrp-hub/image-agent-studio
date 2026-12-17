@@ -19,6 +19,7 @@ const expectedCssImports = [
   './styles/studio.imageforge-polish.css',
   './styles/studio.composer-codex.css',
   './styles/studio.workstation-shell.css',
+  './styles/studio.embedded.css',
   './styles/studio.composer-state-polish.css',
   './styles/studio.apple-refinement.css',
   './styles/studio.single-flow.css',
@@ -146,6 +147,10 @@ const cssBudgets = {
   'src/styles/studio.workstation-shell.css': {
     lines: 960,
     important: 52
+  },
+  'src/styles/studio.embedded.css': {
+    lines: 60,
+    important: 0
   },
   'src/styles/studio.composer-state-polish.css': {
     lines: 740,

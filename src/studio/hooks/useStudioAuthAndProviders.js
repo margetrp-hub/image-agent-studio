@@ -540,6 +540,15 @@ export function useStudioAuthAndProviders({
   useEffect(() => {
     if (STUDIO_GATEWAY_PROXY && !session?.accessToken) {
       if (embeddedAuthStatus === 'pending') return;
+      if (typeof window !== 'undefined' && window.self !== window.top) {
+        setBootError('GATEWAY_AUTH_REQUIRED');
+        try {
+          window.parent.postMessage({ type: 'ohlao:studio:auth-required' }, window.location.origin);
+        } catch {
+          // Ignore cross-origin postMessage restrictions.
+        }
+        return;
+      }
       window.location.replace(getLoginUrl());
     }
   }, [session?.accessToken, embeddedAuthStatus]);

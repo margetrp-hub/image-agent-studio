@@ -30,16 +30,19 @@ export function Topbar({
   onThemeToggle,
   workspaces,
   studioBackUrl,
-  imageGenerationRouteLabel
+  imageGenerationRouteLabel,
+  embedded = false
 }) {
   return (
     <header className="studioTopbar">
       <div className="topbarBrandGroup">
-        <a className="brandLockup" href={assetPath(studioBackUrl)} aria-label={t('app.back', '返回画廊')} title={t('app.back', '返回画廊')}>
-          <ArrowLeft className="brandBackIcon" size={18} />
-          <WandSparkles size={21} />
-          <span>{t('app.brand', '创作工作台')}</span>
-        </a>
+        {!embedded ? (
+          <a className="brandLockup" href={assetPath(studioBackUrl)} aria-label={t('app.back', '返回画廊')} title={t('app.back', '返回画廊')}>
+            <ArrowLeft className="brandBackIcon" size={18} />
+            <WandSparkles size={21} />
+            <span>{t('app.brand', '创作工作台')}</span>
+          </a>
+        ) : null}
         <nav className="workspaceNav" aria-label={t('topbar.navAria', '创作工作区')}>
           {workspaces.map((item) => (
             <button
@@ -64,7 +67,8 @@ export function Topbar({
             ? t('single.serverGeneration', '图片生成')
             : workspaceConnectionLabel(activeWorkspace, imageGenerationRouteLabel, t)}</strong>
         </button>
-        {isAuthenticated ? (
+        {!embedded ? (
+          isAuthenticated ? (
           <>
             <AppearancePicker
               theme={theme}
@@ -99,7 +103,8 @@ export function Topbar({
               {t('topbar.login', '登录')}
             </button>
           </>
-        )}
+        )
+        ) : null}
       </div>
     </header>
   );

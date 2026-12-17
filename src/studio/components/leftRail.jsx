@@ -55,7 +55,8 @@ export function LeftRail({
   } = historyState;
   const {
     theme, onThemeToggle, collapsed, onToggleCollapse,
-    mobileOpen = false, onCloseMobile, currentLanguage, onLanguageToggle
+    mobileOpen = false, onCloseMobile, currentLanguage, onLanguageToggle,
+    embedded = false
   } = shellState;
   const railRef = useRef(null);
   const mobileCloseRef = useRef(null);
@@ -176,22 +177,33 @@ export function LeftRail({
         aria-modal={mobileOpen ? 'true' : undefined}
         aria-label={t('rail.aria', '创作侧栏')}
       >
-      <div className="sideBrand">
-        <span className="sideBrandMark"><WandSparkles size={15} /></span>
-        <span>
-          <strong>{t('rail.brand', 'Image Studio')}</strong>
-          <em>{t('rail.brandMeta', 'Studio')}</em>
-        </span>
-        <Tooltip side="right" content={t('rail.collapse', '收起侧栏')}>
-          <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
-            <PanelLeftClose size={15} />
-          </button>
-        </Tooltip>
+      {!embedded ? (
+        <div className="sideBrand">
+          <span className="sideBrandMark"><WandSparkles size={15} /></span>
+          <span>
+            <strong>{t('rail.brand', 'Image Studio')}</strong>
+            <em>{t('rail.brandMeta', 'Studio')}</em>
+          </span>
+          <Tooltip side="right" content={t('rail.collapse', '收起侧栏')}>
+            <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
+              <PanelLeftClose size={15} />
+            </button>
+          </Tooltip>
+        </div>
+      ) : null}
+      <div className={embedded ? 'railNewSessionRow' : undefined}>
+        <button type="button" className="newChatButton" onClick={() => { onNewSession(); onCloseMobile?.(); }}>
+          <CirclePlus size={16} />
+          {t('rail.newSession', '新建会话')}
+        </button>
+        {embedded ? (
+          <Tooltip side="right" content={t('rail.collapse', '收起侧栏')}>
+            <button ref={mobileCloseRef} type="button" className="sideCollapseButton" onClick={mobileOpen ? onCloseMobile : onToggleCollapse} aria-label={t('rail.collapse', '收起侧栏')}>
+              <PanelLeftClose size={15} />
+            </button>
+          </Tooltip>
+        ) : null}
       </div>
-      <button type="button" className="newChatButton" onClick={() => { onNewSession(); onCloseMobile?.(); }}>
-        <CirclePlus size={16} />
-        {t('rail.newSession', '新建会话')}
-      </button>
       <nav className="sidePrimaryNav" aria-label={t('rail.workspaces', '工作区')}>
         <button type="button" className={activeWorkspace === 'image' || activeWorkspace === 'video' ? 'active' : ''} data-workspace="image" onClick={() => { onWorkspaceChange('image'); onCloseMobile?.(); }}>
           <MessageSquareText size={16} />
@@ -319,7 +331,7 @@ export function LeftRail({
           </span>
           <KeyRound size={15} />
         </button>
-        {(mobileOpen || (accountCredits !== null && accountCredits !== undefined) || onLogin || onLogout || isAdmin) ? (
+        {!embedded && (mobileOpen || (accountCredits !== null && accountCredits !== undefined) || onLogin || onLogout || isAdmin) ? (
           <div className="railPreferenceRow">
             {accountCredits !== null && accountCredits !== undefined ? <Tooltip side="top" content={t('rail.billing', '积分充值')}><button type="button" className="railThemeButton" onClick={() => { onOpenBilling(); onCloseMobile?.(); }} aria-label={t('rail.billing', '积分充值')}><WalletCards size={16} /></button></Tooltip> : null}
             {mobileOpen && onOpenFirstRun ? <button type="button" className="railThemeButton" onClick={() => { onOpenFirstRun(); onCloseMobile?.(); }} aria-label={t('rail.quickSetup', '快速向导')}><Rocket size={15} /></button> : null}

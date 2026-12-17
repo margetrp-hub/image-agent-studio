@@ -1,0 +1,43 @@
+@layer workbench {
+/* Embedded host iframe overrides: compact chrome & host theme font/surface inheritance. */
+html[data-studio-embedded="1"] body {
+  background: var(--studio-bg);
+  font-family: var(--studio-font-sans, inherit);
+}
+
+html[data-studio-embedded="1"] .studioTopbar {
+  padding-inline: 14px 96px;
+  min-height: 46px;
+  height: 46px;
+}
+
+html[data-studio-embedded="1"] .railNewSessionRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+html[data-studio-embedded="1"] .railNewSessionRow .newChatButton {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+html[data-studio-embedded="1"] .railNewSessionRow .sideCollapseButton {
+  flex: none;
+  margin: 0;
+}
+
+html[data-studio-embedded="1"] .railBottomBar {
+  padding-top: 8px;
+}
+
+html[data-studio-embedded="1"] .railAccountCard {
+  padding: 7px 9px;
+}
+
+html[data-studio-embedded="1"] .studioLayout .templateRail {
+  padding-top: 10px;
+}
+}

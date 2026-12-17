@@ -17,6 +17,7 @@ import './styles/studio.composer-final.css';
 import './styles/studio.imageforge-polish.css';
 import './styles/studio.composer-codex.css';
 import './styles/studio.workstation-shell.css';
+import './styles/studio.embedded.css';
 import './styles/studio.composer-state-polish.css';
 import './styles/studio.apple-refinement.css';
 import './styles/studio.single-flow.css';
@@ -24,6 +25,7 @@ import './styles/studio.typography.css';
 import {
   clearSession,
   getLoginUrl,
+  hasSameOriginGatewaySession,
   isEmbeddedStudioLaunch,
   loadSession,
   STUDIO_GATEWAY_PROXY,
@@ -73,10 +75,89 @@ function canUseClientGenerationFallback() {
   return Boolean(import.meta.env.DEV && !STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY);
 }
 
+const isStudioEmbedded = typeof window !== 'undefined' && window.self !== window.top;
+if (isStudioEmbedded && typeof document !== 'undefined') {
+  document.documentElement.dataset.studioEmbedded = '1';
+}
+
+function applyHostStudioTokens(tokens) {
+  if (typeof document === 'undefined' || !tokens || typeof tokens !== 'object') return;
+  const root = document.documentElement;
+  for (const [key, value] of Object.entries(tokens)) {
+    if ((key.startsWith('--studio-') || key.startsWith('--ias-')) && typeof value === 'string' && value.length <= 220) {
+      root.style.setProperty(key, value);
+    }
+  }
+}
+
+function syncInitialHostThemeFromParent() {
+  if (!isStudioEmbedded || typeof window === 'undefined') return null;
+  try {
+    const pDoc = window.parent.document.documentElement;
+    const scheme = pDoc.getAttribute('data-theme') === 'dark' || pDoc.classList.contains('dark') ? 'dark' : 'light';
+    const cs = window.parent.getComputedStyle(pDoc);
+    const pick = (name) => cs.getPropertyValue(name).trim();
+    const bg = pick('--canvas');
+    const surface = pick('--surface');
+    const soft = pick('--surface-soft');
+    const border = pick('--border');
+    const text = pick('--text');
+    const muted = pick('--muted');
+    const accent = pick('--accent');
+    const onAccent = pick('--on-accent');
+    const accentSoft = pick('--accent-soft');
+    const radiusPanel = pick('--radius-panel');
+    const radiusCtrl = pick('--radius-control');
+    const fontSans = pick('--font-sans');
+    const tokens = {};
+    if (bg) { tokens['--studio-bg'] = bg; tokens['--ias-bg'] = bg; tokens['--studio-stage-bg'] = bg; }
+    if (surface) {
+      tokens['--studio-surface'] = surface;
+      tokens['--studio-surface-strong'] = surface;
+      tokens['--ias-surface'] = surface;
+    }
+    if (soft) { tokens['--studio-surface-soft'] = soft; tokens['--studio-surface-hover'] = soft; }
+    if (border) { tokens['--studio-border'] = border; tokens['--studio-border-strong'] = border; tokens['--ias-line'] = border; }
+    if (text) { tokens['--studio-text'] = text; tokens['--studio-text-strong'] = text; tokens['--ias-ink'] = text; }
+    if (muted) { tokens['--studio-muted'] = muted; tokens['--ias-copy'] = muted; }
+    if (accent) {
+      tokens['--studio-primary'] = accent;
+      tokens['--studio-primary-strong'] = accent;
+      tokens['--studio-cta-bg'] = accent;
+      tokens['--studio-cta-hover'] = accent;
+      tokens['--studio-accent'] = accent;
+      tokens['--studio-info'] = accent;
+      tokens['--ias-accent'] = accent;
+    }
+    if (onAccent) tokens['--studio-on-primary'] = onAccent;
+    if (accentSoft) tokens['--studio-accent-soft'] = accentSoft;
+    if (radiusPanel) tokens['--studio-radius-panel'] = radiusPanel;
+    if (radiusCtrl) tokens['--studio-radius-control'] = radiusCtrl;
+    if (fontSans) tokens['--studio-font-sans'] = fontSans;
+    applyHostStudioTokens(tokens);
+    const design = pDoc.getAttribute('data-ui-design');
+    const pack = pDoc.getAttribute('data-ui-pack');
+    const palette = pDoc.getAttribute('data-palette');
+    if (design) document.documentElement.dataset.uiDesign = design;
+    if (pack) document.documentElement.dataset.uiPack = pack;
+    if (palette) {
+      document.documentElement.dataset.palette = palette;
+      document.documentElement.dataset.uiPalette = palette;
+    }
+    return scheme;
+  } catch {
+    return null;
+  }
+}
+
+const initialParentTheme = syncInitialHostThemeFromParent();
+
 // A host-authorized entry must not hydrate a different, previously stored account.
 // Clear only the old login, before any client or mount effect can read it; history stays intact.
-const authorizingStudioEntry = (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && isEmbeddedStudioLaunch();
-if (authorizingStudioEntry) clearSession();
+const explicitEmbeddedAuth = (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && isEmbeddedStudioLaunch();
+const sameOriginAutoAuth = !explicitEmbeddedAuth && hasSameOriginGatewaySession();
+const authorizingStudioEntry = explicitEmbeddedAuth || sameOriginAutoAuth;
+if (explicitEmbeddedAuth) clearSession();
 
 function StudioApp() {
   const authorizingOnEntry = authorizingStudioEntry;
@@ -96,7 +177,7 @@ function StudioApp() {
   const [inspirationUploadDraft, setInspirationUploadDraft] = useState(null);
   const [language, setLanguage] = useState(() => loadStudioLanguage());
   const t = useMemo(() => createTranslator(language), [language]);
-  const [theme, setTheme] = useState(() => loadTheme());
+  const [theme, setTheme] = useState(() => initialParentTheme || loadTheme());
   const [appearance, setAppearance] = useState(() => loadAppearance());
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
@@ -168,15 +249,51 @@ function StudioApp() {
     root.dataset.theme = theme;
     root.dataset.iasTheme = theme;
     root.dataset.studioSkin = 'glisse';
-    root.dataset.uiDesign = appearance.design;
-    root.dataset.uiPalette = appearance.palette;
-    root.dataset.uiFont = appearance.font;
-    root.dataset.uiDensity = appearance.density;
     root.style.colorScheme = theme;
-    root.style.setProperty('--studio-font-scale', String((appearance.fontSize || 15) / 15));
-    saveTheme(theme);
-    saveAppearance(appearance);
+    if (!isStudioEmbedded) {
+      root.dataset.uiDesign = appearance.design;
+      root.dataset.uiPalette = appearance.palette;
+      root.dataset.uiFont = appearance.font;
+      root.dataset.uiDensity = appearance.density;
+      root.style.setProperty('--studio-font-scale', String((appearance.fontSize || 15) / 15));
+      saveTheme(theme);
+      saveAppearance(appearance);
+    }
   }, [theme, appearance]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.self !== window.top) {
+      document.documentElement.dataset.studioEmbedded = '1';
+    }
+    const onHostTheme = (event) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || (data.type !== 'ohlao:theme-sync' && data.type !== 'ohlao:theme')) return;
+      const nextScheme = data.scheme === 'dark' || data.theme === 'dark'
+        ? 'dark'
+        : (data.scheme === 'light' || data.theme === 'light' ? 'light' : null);
+      if (nextScheme) setTheme(nextScheme);
+      const root = document.documentElement;
+      if (data.palette) {
+        root.dataset.palette = data.palette;
+        root.dataset.uiPalette = data.palette;
+      }
+      if (data.design) root.dataset.uiDesign = data.design;
+      if (data.pack) root.dataset.uiPack = data.pack;
+      else if ('pack' in data) delete root.dataset.uiPack;
+      if (data.uiTheme) root.dataset.uiTheme = data.uiTheme;
+      if (data.decoration) root.dataset.decoration = data.decoration;
+      if (data.font) root.dataset.font = data.font;
+      if (data.fontSize) root.style.fontSize = data.fontSize;
+      if (data.tokens) applyHostStudioTokens(data.tokens);
+      if (typeof data.locale === 'string' && data.locale) {
+        setLanguage(data.locale.toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
+      }
+    };
+    window.addEventListener('message', onHostTheme);
+    return () => window.removeEventListener('message', onHostTheme);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -214,7 +331,20 @@ function StudioApp() {
   }
 
   if ((STUDIO_GATEWAY_PROXY && !auth.session?.accessToken) || (STUDIO_STANDALONE && !auth.session?.accessToken && auth.embeddedAuthStatus === 'pending')) {
-    return <main className="studioError">{t('auth.redirectingToLogin', '正在前往登录...')}</main>;
+    if (isStudioEmbedded && auth.bootError) {
+      return (
+        <main className="studioError">
+          <span>{t('auth.gatewayReconnectNotice', '登录状态尚未同步，请点击右上角刷新重试。')}</span>
+        </main>
+      );
+    }
+    return (
+      <main className="studioError">
+        {authorizingOnEntry
+          ? t('auth.syncingSession', '正在同步账号会话...')
+          : t('auth.redirectingToLogin', '正在前往登录...')}
+      </main>
+    );
   }
 
   const creationDeskProps = buildCreationDeskProps({
@@ -380,6 +510,7 @@ function StudioApp() {
         workspaces={WORKSPACES}
         studioBackUrl={STUDIO_BACK_URL}
         imageGenerationRouteLabel={t('statusMessages.autoRoute', '自动选择')}
+        embedded={isStudioEmbedded}
       />
       <div className={`studioLayout ${railCollapsed ? 'railCollapsed' : ''}`}>
         <LeftRail
@@ -431,7 +562,8 @@ function StudioApp() {
             collapsed: railCollapsed,
             onToggleCollapse: () => setRailCollapsed((value) => !value),
             mobileOpen: mobileRailOpen,
-            onCloseMobile: () => setMobileRailOpen(false)
+            onCloseMobile: () => setMobileRailOpen(false),
+            embedded: isStudioEmbedded
           }}
           t={t}
         />

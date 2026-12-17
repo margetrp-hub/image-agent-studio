@@ -129,6 +129,16 @@ const { cachedStudioAssetBlob } = createStudioAssetFetcher({
   studioGuestHeaders
 });
 
+export function hasSameOriginGatewaySession() {
+  if (!STUDIO_GATEWAY_PROXY || typeof window === 'undefined') return false;
+  if (loadSession()?.accessToken) return false;
+  try {
+    return Boolean(loadSub2ApiSession()?.accessToken);
+  } catch {
+    return false;
+  }
+}
+
 export {
   isEmbeddedStudioLaunch,
   loadSession,
@@ -298,16 +308,42 @@ export function saveProviderSettings(settings) {
 }
 
 let authorizedBootstrap;
+async function trySameOriginGatewayExchange() {
+  if (!STUDIO_GATEWAY_PROXY || typeof window === 'undefined') return null;
+  let sub2Session = null;
+  try {
+    sub2Session = loadSub2ApiSession();
+  } catch {
+    return null;
+  }
+  if (!sub2Session?.accessToken) return null;
+  try {
+    return await exchangeEmbeddedSession({
+      token: sub2Session.accessToken,
+      parentOrigin: window.location.origin
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function bootstrapEmbeddedSession() {
   if (!STUDIO_STANDALONE && !STUDIO_GATEWAY_PROXY) return null;
   // Share one exchange across React effect restarts; never create two sessions for one click.
   if (authorizedBootstrap) return authorizedBootstrap;
   if (authorizedLaunchParams()) {
-    authorizedBootstrap = receiveAuthorizedLaunch(exchangeEmbeddedSession);
+    authorizedBootstrap = receiveAuthorizedLaunch(exchangeEmbeddedSession).catch(async (err) => {
+      const fallback = await trySameOriginGatewayExchange();
+      if (fallback?.accessToken) return fallback;
+      throw err;
+    });
     return authorizedBootstrap;
   }
-  // Gateway embedding only accepts the exact-frame handshake, never URL credentials.
-  if (STUDIO_GATEWAY_PROXY) return null;
+  // Gateway embedding & fullscreen same-origin tabs can exchange the host's same-origin auth_token.
+  if (STUDIO_GATEWAY_PROXY) {
+    authorizedBootstrap = trySameOriginGatewayExchange();
+    return authorizedBootstrap;
+  }
   const launch = embeddedLaunchParams();
   if (!launch) return null;
   clearEmbeddedLaunchParams();
