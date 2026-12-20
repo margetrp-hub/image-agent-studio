@@ -109,7 +109,9 @@ export function createAuthStorage({
   }
 
   function isEmbeddedStudioLaunch() {
-    return Boolean(authorizedLaunchParams() || embeddedLaunchParams());
+    const authorized = authorizedLaunchParams(window, { requireSameOrigin: gatewayProxy });
+    if (authorized) return !authorized.invalid;
+    return !gatewayProxy && Boolean(embeddedLaunchParams());
   }
 
   function loadSub2ApiSession() {

@@ -1,19 +1,39 @@
-export function authorizedLaunchParams(host = window) {
+function isGatewayProxyMode(host) {
+  const viteEnv = import.meta.env || {};
+  const doc = host?.document ?? (typeof document !== 'undefined' ? document : null);
+  const domAuthMode = doc
+    ? String(doc.querySelector?.('meta[name="studio-auth-mode"]')?.getAttribute?.('content') || '').trim().toLowerCase()
+    : '';
+  const standalone = domAuthMode
+    ? domAuthMode === 'standalone'
+    : String(viteEnv.VITE_STUDIO_STANDALONE || '').toLowerCase() === 'true';
+  return !standalone && (
+    domAuthMode
+      ? domAuthMode === 'gateway'
+      : String(viteEnv.VITE_STUDIO_GATEWAY_PROXY || '').toLowerCase() === 'true'
+  );
+}
+
+export function authorizedLaunchParams(host = window, options = {}) {
   const url = new URL(host.location.href);
   if (url.searchParams.get('ohlao_authorize') !== '1') return null;
   const state = url.searchParams.get('state') || '';
   const parentOrigin = url.searchParams.get('parent_origin') || '';
+  const requireSameOrigin = options.requireSameOrigin ?? isGatewayProxyMode(host);
   try {
     const origin = new URL(parentOrigin);
     const secure = origin.protocol === 'https:' || (origin.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname));
-    if (!secure || origin.origin !== parentOrigin || !/^[a-zA-Z0-9-]{20,80}$/.test(state)) throw new Error('INVALID_AUTHORIZATION');
+    const hostOrigin = host.location?.origin || url.origin;
+    if (!secure || origin.origin !== parentOrigin || (requireSameOrigin && origin.origin !== hostOrigin) || !/^[a-zA-Z0-9-]{20,80}$/.test(state)) {
+      throw new Error('INVALID_AUTHORIZATION');
+    }
   } catch { return { invalid: true }; }
   return { state, parentOrigin };
 }
 
 /** The server verifies identity; gateway mode retains the upstream session. */
-export function receiveAuthorizedLaunch(exchange, host = window) {
-  const launch = authorizedLaunchParams(host);
+export function receiveAuthorizedLaunch(exchange, host = window, options = {}) {
+  const launch = authorizedLaunchParams(host, options);
   const source = host.parent && host.parent !== host ? host.parent : host.opener;
   if (!launch || launch.invalid || !source) return Promise.reject(new Error('INVALID_AUTHORIZATION'));
   const next = new URL(host.location.href);

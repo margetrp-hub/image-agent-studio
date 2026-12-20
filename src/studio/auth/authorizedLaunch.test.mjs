@@ -94,3 +94,30 @@ test('embedded entry trusts only its parent, and parent cancellation aborts the 
   assert.equal(f.messages.at(-1).data.ok, false);
   assert.equal(f.listeners.size, 0);
 });
+
+test('gateway proxy mode rejects cross-origin parent_origin and allows same-origin launch', async () => {
+  const cross = fixture();
+  cross.host.location.origin = 'https://studio.example.invalid';
+  cross.host.document = {
+    querySelector: (selector) => (selector === 'meta[name="studio-auth-mode"]' ? { getAttribute: () => 'gateway' } : null)
+  };
+  assert.deepEqual(authorizedLaunchParams(cross.host), { invalid: true });
+  await assert.rejects(receiveAuthorizedLaunch(() => assert.fail('must not exchange'), cross.host), /INVALID_AUTHORIZATION/);
+  assert.equal(cross.messages.length, 0);
+
+  const same = fixture();
+  const sameOrigin = 'https://studio.example.invalid';
+  const state = '11111111-2222-4333-8444-555555555555';
+  same.host.location = {
+    origin: sameOrigin,
+    href: `${sameOrigin}/studio/?ohlao_authorize=1&state=${state}&parent_origin=${encodeURIComponent(sameOrigin)}`
+  };
+  same.host.document = cross.host.document;
+  assert.deepEqual(authorizedLaunchParams(same.host), { state, parentOrigin: sameOrigin });
+  const task = receiveAuthorizedLaunch(async (launch) => {
+    assert.deepEqual(launch, { token: 'test-session', parentOrigin: sameOrigin });
+    return { accessToken: 'gateway-session' };
+  }, same.host);
+  await same.send({ origin: sameOrigin });
+  assert.deepEqual(await task, { accessToken: 'gateway-session' });
+});

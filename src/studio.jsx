@@ -23,7 +23,6 @@ import './styles/studio.apple-refinement.css';
 import './styles/studio.single-flow.css';
 import './styles/studio.typography.css';
 import {
-  clearSession,
   getLoginUrl,
   hasSameOriginGatewaySession,
   isEmbeddedStudioLaunch,
@@ -153,11 +152,10 @@ function syncInitialHostThemeFromParent() {
 const initialParentTheme = syncInitialHostThemeFromParent();
 
 // A host-authorized entry must not hydrate a different, previously stored account.
-// Clear only the old login, before any client or mount effect can read it; history stays intact.
+// Defer clearing any stored session until embedded exchange succeeds after origin validation.
 const explicitEmbeddedAuth = (STUDIO_STANDALONE || STUDIO_GATEWAY_PROXY) && isEmbeddedStudioLaunch();
 const sameOriginAutoAuth = !explicitEmbeddedAuth && hasSameOriginGatewaySession();
 const authorizingStudioEntry = explicitEmbeddedAuth || sameOriginAutoAuth;
-if (explicitEmbeddedAuth) clearSession();
 
 function StudioApp() {
   const authorizingOnEntry = authorizingStudioEntry;

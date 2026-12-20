@@ -78,6 +78,27 @@ test('createAuthStorage handles authHeadersFromSession, workspace tokens, and st
     // Corrupted JSON falls back cleanly without throwing
     globalThis.localStorage.setItem('broken', '{invalid-json');
     assert.equal(auth.readJsonStorage('broken'), null);
+
+    // Gateway proxy mode ignores cross-origin authorized launches so external openers cannot hijack or wipe sessions
+    const gatewayAuth = createAuthStorage({ gatewayProxy: true });
+    const state = '11111111-2222-4333-8444-555555555555';
+    globalThis.window.location = {
+      search: `?ohlao_authorize=1&state=${state}&parent_origin=${encodeURIComponent('https://evil.example')}`,
+      hash: '',
+      pathname: '/studio/',
+      origin: 'https://studio.example',
+      href: `https://studio.example/studio/?ohlao_authorize=1&state=${state}&parent_origin=${encodeURIComponent('https://evil.example')}`
+    };
+    assert.equal(gatewayAuth.isEmbeddedStudioLaunch(), false);
+
+    globalThis.window.location = {
+      search: `?ohlao_authorize=1&state=${state}&parent_origin=${encodeURIComponent('https://studio.example')}`,
+      hash: '',
+      pathname: '/studio/',
+      origin: 'https://studio.example',
+      href: `https://studio.example/studio/?ohlao_authorize=1&state=${state}&parent_origin=${encodeURIComponent('https://studio.example')}`
+    };
+    assert.equal(gatewayAuth.isEmbeddedStudioLaunch(), true);
   } finally {
     globalThis.localStorage = prevLocal;
     globalThis.sessionStorage = prevSession;

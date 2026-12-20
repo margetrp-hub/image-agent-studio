@@ -156,6 +156,10 @@ export async function runDeskVideoGeneration({
     }
     persistedResultUrls = Array.isArray(finalJob.resultUrls) ? finalJob.resultUrls : [];
     urls = await Promise.all(persistedResultUrls.map((url) => historyClient.resolveAssetUrl(url).catch(() => url)));
+    if (!isCurrentRequest()) {
+      revokeBlobUrls(urls);
+      return false;
+    }
     payload = {
       task_id: finalJob.requestIds?.[0] || finalJob.id,
       id: finalJob.requestIds?.[0] || finalJob.id,
@@ -209,7 +213,10 @@ export async function runDeskVideoGeneration({
     });
     urls = getVideoUrls(payload);
   }
-  if (!isCurrentRequest()) return false;
+  if (!isCurrentRequest()) {
+    revokeBlobUrls(urls);
+    return false;
+  }
   if (!urls.length) {
     throw new Error(t('statusMessages.videoNoUrlReturned', '视频任务已完成，但没有返回视频地址。'));
   }
@@ -496,7 +503,10 @@ export async function runDeskImageGeneration({
       : await client.generateImage({ ...request, route: 'images', referenceImages: [] });
     urls = getImageUrls(payload);
   }
-  if (!isCurrentRequest()) return false;
+  if (!isCurrentRequest()) {
+    revokeBlobUrls(urls);
+    return false;
+  }
   if (!urls.length) {
     throw new Error(t('statusMessages.noImagesReturned', '请求完成，但没有返回图片。'));
   }
