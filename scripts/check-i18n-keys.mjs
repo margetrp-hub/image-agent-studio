@@ -140,7 +140,6 @@ const bareChineseDictionaryAndParserAllowlist = new Set([
   'src/studio/providers/presets.js',
   'src/studio/generation/modelSync.js',
   'src/studio/errors/catalog.js',
-  'src/studio/errors/translations.js',
   'src/studio/util/billing.js',
   'src/studio/util/recipes.js',
   'src/studio/util/share.js',
